@@ -2,13 +2,13 @@ import { Pinecone } from "@pinecone-database/pinecone";
 import { PineconeStore } from "@langchain/pinecone";
 import { OpenAIEmbeddings } from "@langchain/openai";
 import envVariables from "../envConfig.js";
-import { textAda002 } from "../constants.js";
+import { textAda002, textLarge3 } from "../constants.js";
 
 export async function queryPinecone(query, limit = 20, VDBConfig = {
   indexName: "newvector1", // Default index name
-  namespace: "ai-formula-1", // Default namespace
-  embeddingModel: textAda002, // Default embedding model
-}) {
+  namespace: "newlyvv-ai-formula-1", // Default namespace
+  embeddingModel: textLarge3, // Default embedding model
+},metaData = {}) {
   // Initialize Pinecone client
   const pinecone = new Pinecone(); // No need to call init separately
 
@@ -29,10 +29,10 @@ export async function queryPinecone(query, limit = 20, VDBConfig = {
   });
 
   // Perform similarity search
-  const results = await vectorStore.similaritySearch(query, limit);
+  const results = await vectorStore.similaritySearch(query, limit,metaData);
   console.log(results.length)
   // Return the documents
-  return results.map((result) => result.pageContent);
+  return results;
 }
 
 // Example function call

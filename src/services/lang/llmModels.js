@@ -6,7 +6,8 @@ export const deepResearch = 'sonar-deep-research'
 export const GPT4o = 'gpt-4o'
 export const GPT4o_mini = 'gpt-4o-mini'
 export const GPTo3_mini = 'o3-mini'
-
+export const GPTSearch = 'gpt-4o-search-preview-2025-03-11'
+export const GPT4_1 = 'gpt-4.1-2025-04-14'
 // anthropic 
 
 export const CLAUDE_sonnat = 'claude-3-5-sonnet-20240620'

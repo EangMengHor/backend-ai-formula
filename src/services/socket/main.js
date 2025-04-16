@@ -54,8 +54,8 @@ class SocketEmitter {
         this.socket.emit('event', { type: "search" });
     }
 
-    emitFileData(){
-        this.socket.emit('event',{type:"fileData"})
+    emitFileData() {
+        this.socket.emit('event', { type: "fileData" })
     }
 
     async emitSearchUrls(urls) {
@@ -70,6 +70,11 @@ class SocketEmitter {
     }
     emitFinish() {
         this.socket.emit('event', { type: "finish" });
+    }
+
+    // swarm()
+    emitSwarmMap(obj) {
+        this.socket.emit('event', { type: "swarmMap", swarmMap: obj })
     }
 }
 
@@ -86,7 +91,7 @@ export default async function handleSocketSerivce(socket) {
     const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms == 75 ? ms : 1000));
 
     // Handle incoming messages from the client
-    socket.on('test', async function ({ prompt, sessionId,model }) {
+    socket.on('test', async function ({ prompt, sessionId, model }) {
         console.log('Received message:', prompt, sessionId);
 
         try {
@@ -184,14 +189,14 @@ export default async function handleSocketSerivce(socket) {
     });
 
 
-    socket.on('chat', async function ({ prompt, sessionId,mode }) {
+    socket.on('chat', async function ({ prompt, sessionId, mode, isSwarm, swarmIds, isAutoSwarm }) {
         const validate = chatSchema.parse({ prompt, sessionId })
         if (validate.error) {
             socket.emit('error', { message: validate.error.details[0].message });
             return;
         }
         console.log("prompt", prompt, sessionId);
-        const data = await chat(prompt, sessionId,mode, socketEmitter)
+        const data = await chat(prompt, sessionId, mode, isSwarm, swarmIds, isAutoSwarm, socketEmitter)
         // const data = await getChatData(sessionId)
         // console.log(data,"is here")
         // shrink if tokens are too large

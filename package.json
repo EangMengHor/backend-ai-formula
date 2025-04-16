@@ -6,17 +6,19 @@
   "scripts": {
     "test": "node --inspect test.js",
     "start": "node --inspect index.js",
-    "autoStart": "nodemon index.js"
+    "autoStart": "nodemon index.js",
+    "conrad": "node --inspect src/services/lang/getKnowledgeModule.js"
   },
   "author": "",
   "license": "ISC",
   "description": "",
   "dependencies": {
     "@langchain/anthropic": "^0.3.15",
-    "@langchain/community": "^0.3.38",
+    "@langchain/community": "^0.3.40",
     "@langchain/core": "^0.3.43",
-    "@langchain/langgraph": "^0.2.62",
-    "@langchain/openai": "^0.5.2",
+    "@langchain/langgraph": "^0.2.63",
+    "@langchain/langgraph-swarm": "^0.0.3",
+    "@langchain/openai": "^0.5.4",
     "@langchain/pinecone": "^0.2.0",
     "@pinecone-database/pinecone": "^5.1.1",
     "@supabase/supabase-js": "^2.49.4",
@@ -25,7 +27,9 @@
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
+    "ioredis": "^5.6.1",
     "langchain": "^0.3.19",
+    "neo4j-driver": "^5.28.1",
     "node-cache": "^5.1.2",
     "nodemon": "^3.1.9",
     "p-limit": "^6.2.0",

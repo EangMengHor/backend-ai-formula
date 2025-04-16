@@ -1,3 +1,7 @@
 // this table is for chats of the user
 export const chatTableName = 'n8n_chat_histories'
 export const knowledgenamespaces = 'knowledgenamespaces'
+export const SessionKnowledgeGraphTable = 'sessionKnowledgeGraph'
+// knowledge base tablex
+export const superiorPersonaTableName = 'superior-persona'
+export const personasTableName = 'persona'
