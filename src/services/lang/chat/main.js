@@ -1,6 +1,6 @@
 import { ChatOpenAI } from "@langchain/openai";
 import { trimMessages } from "../../../chatHistoryTokenLimiter.js";
-import { getChatData } from "../../../db/services/getchatData.js";
+import { getChatData } from "../../../db/services/getChatData.js";
 import envVariables from "../../../envConfig.js";
 import { Annotation, StateGraph, Send, MemorySaver } from "@langchain/langgraph";
 import { openaiLLm, openRouterLLm, perplexityLLm } from "../llms.js";
