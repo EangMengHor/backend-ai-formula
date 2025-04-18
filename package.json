@@ -4,8 +4,8 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "test": "node --inspect test.js",
-    "start": "node --inspect index.js",
+    "test": "node  test.js",
+    "start": "node  index.js",
     "autoStart": "nodemon index.js",
     "conrad": "node --inspect src/services/lang/getKnowledgeModule.js"
   },
