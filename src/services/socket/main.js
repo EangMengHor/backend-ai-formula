@@ -59,7 +59,9 @@ class SocketEmitter {
     }
 
     async emitSearchUrls(urls) {
+        console.log("urls", urls)
         const metadata = await fetchUrlsMetadata(urls);
+        console.log("metadata", metadata)
         this.socket.emit('event', {
             type: "searchUrls",
             urls: metadata
@@ -76,12 +78,24 @@ class SocketEmitter {
     emitSwarmMap(obj) {
         this.socket.emit('event', { type: "swarmMap", swarmMap: obj })
     }
+
+    emitSwarmId(id) {
+        this.socket.emit('event', { type: "swarmId", swarmId: id })
+    }
+
+    // acknowledge
+
+
 }
 
 
 export default async function handleSocketSerivce(socket) {
     socket.on('connect', () => {
         console.log('Client connected:', socket.id);
+        socket.emit('event', {
+            type: "swarmId", swarmId:
+                3375
+        })
     });
 
     // Create an instance of the SocketEmitter
@@ -190,16 +204,17 @@ export default async function handleSocketSerivce(socket) {
 
 
     socket.on('chat', async function ({ prompt, sessionId, mode, isSwarm, swarmIds, isAutoSwarm }) {
+
         const validate = chatSchema.parse({ prompt, sessionId })
         if (validate.error) {
             socket.emit('error', { message: validate.error.details[0].message });
             return;
         }
-        console.log("prompt", prompt, sessionId);
+        console.log("prompt", prompt, sessionId, mode, isSwarm, swarmIds, isAutoSwarm);
         const data = await chat(prompt, sessionId, mode, isSwarm, swarmIds, isAutoSwarm, socketEmitter)
         // const data = await getChatData(sessionId)
         // console.log(data,"is here")
         // shrink if tokens are too large
         // const newChat = trimMessages()
     })
-}
+} ``

@@ -98,3 +98,19 @@ export const eachSwarmElement = z.object({
   export const knowledgeGraphValidatorSchema = z.object({
     isValid:z.boolean().describe("this is the boolean value that tells if the knowledge graph is valid or not"),
   })
+
+  // this is used for converting user's query into stand alone question
+  export const standAloneQueryArray  = z.object({
+    validTerms:z.array(z.string()).describe("this is array of valid terms that are used in users question.")
+  })
+
+
+
+  // superior persona on realtime
+  export const superiorPersonaSchema = z.object({
+    personas:z.array(z.object({
+      name:z.string().describe("name of the persona"),
+      description:z.string().describe("description of the persona"),
+      id:z.number().describe("id of the persona"),
+    }))
+  })

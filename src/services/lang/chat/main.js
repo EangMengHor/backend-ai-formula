@@ -4,10 +4,10 @@ import { getChatData } from "../../../db/services/getchatData.js";
 import envVariables from "../../../envConfig.js";
 import { Annotation, StateGraph, Send, MemorySaver } from "@langchain/langgraph";
 import { openaiLLm, openRouterLLm, perplexityLLm } from "../llms.js";
-import { GPTo3_mini, sonarPro, deepResearch as deepResearchModel, GPT4o_mini, GPT4o, sonar, GEMINI_2_5_Exp } from "../llmModels.js";
+import { GPTo3_mini, sonarPro, deepResearch as deepResearchModel, GPT4o_mini, GPT4o, sonar, GEMINI_2_5_Exp, GPT4_1, GPT4_1_NANO } from "../llmModels.js";
 import { endGoalFinderAndPlanner, finalReport, getChainOfThoughtsPrompt, getNextCoTGoal, routerLLMPrompt, swarmAgentPrompt, toolExecutionAgentPrompt, userQueryRouterPrompt } from "./SYSTEM_PROMPT.js";
 import { ARX_SYSTEM_CONFIG, currDateInStr } from "../prompts/arx_system_config.js";
-import { chatRouter, deepResearchOnInternet, fileDataSchema, internetSearch, metaDataSchame, swarmSelectorSchema, test1, userQuerRouter, vectorDatabaseToolItem, vectorDatabaseToolSchema } from "../../../Schema.js";
+import { chatRouter, deepResearchOnInternet, fileDataSchema, internetSearch, metaDataSchame, superiorPersonaSchema, swarmSelectorSchema, test1, userQuerRouter, vectorDatabaseToolItem, vectorDatabaseToolSchema } from "../../../Schema.js";
 import { tool } from "@langchain/core/tools";
 import { createReactAgent, ToolNode } from "@langchain/langgraph/prebuilt";
 import { queryPinecone } from "../../pineconeStore.js";
@@ -19,6 +19,13 @@ import { createHandoffTool, createSwarm } from "@langchain/langgraph-swarm";
 import { z } from "zod"
 import groupByExecutionThread from "../../../libs/utils.js";
 import { getKnowledge } from "../../knowledge/getKnowledgeModule.js";
+import { knowledgeModule } from "../../knowledge/knowledgeModule.js";
+import e from "cors";
+import { outputCompiler } from "../../../libs/fun.js";
+import { StoreEachAgentRes } from "../../../db/services/agenticSimulation/StoreEachAgentRes.js";
+import { getAllSuperiorPersona } from "../../../db/services/getAllSuperiorPersona.js";
+import { fetchUrlsMetadata } from "../../../getMetadataOfUrl.js";
+import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 // import { query } from "../conrad2.js";
 
 const workflowExecution = {
@@ -46,6 +53,9 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
     }, "")
     let isFileData = false;
     let fileDataNamespace = ""
+    let isFileDataCalled = false;
+    let fileDataContent = null;
+    let step = []
     // store the new chat of user
     try {
         const [fileData, userChatStore] = await Promise.all([
@@ -66,11 +76,11 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
         socket.emit('error', { message: "An error occurred during processing" });
     }
 
-    console.log(chatHistory, processedChatHistory)
+    console.log(swarmIds, "swarms ids")
 
     // langgraph state - Move all external state into LangGraph
     const StateAnnotation = Annotation.Root({
-
+        knowledge: Annotation, // Object // this is the knowledge base for the process
         // > no swarm
         userQueryRouterDecision: Annotation,
         userPrompt: Annotation, // string // 0TH AGENT: this is the user prompt for the process
@@ -88,10 +98,13 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
         workflowExecution: Annotation, // Array of workflow execution strings,
         responseMode: Annotation, // string // this is the response mode for the process
         QuickExecutionResponse: Annotation, // string // this is the quick execution response for the process
+        // file data
+        fileData: Annotation, // str // this is the file data for the process
         routerDecisionReason: Annotation,
         // > swarm
         swarmDecision: Annotation,
-        swarmResponses: Annotation, // Array of swarm response strings
+        swarmResponses: Annotation,
+        finalResponseContextAn: Annotation, // str // this is the final response context for the process   
     });
 
 
@@ -100,62 +113,35 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
     const vectorData = tool(
         async function (argsData) {
             socket.emitKnowledge();
-            socket.emitKnowledgeItems([
-                {
-                    name: argsData.name,
-                    text: argsData.description
-                }
-            ]);
-            const data = await query(prompt);
-            // const reasoningAgent = openaiLLm(GPTo3_mini)
-            // const structuredLLM = reasoningAgent.withStructuredOutput(metaDataSchame)
-            // console.log(structuredLLM)
-            // const metaDataArr = await structuredLLM.invoke([
-            //     {
-            //         role: 'system',
-            //         content: `You are a helpful assistant that takes user query ,available meta data ,category and knowledge base you want to provide reasoning on user's question and based on user's question  you have to provide meta data for vector database search.
-            //         your input variables  : 
-            //         1. user's prompt,
-            //         2. previous chat context(dont prioritize this over prompt first fully utilize user's prompt),
-            //         3. list of available meta data keywords
-            //         4. list of available categories
-            //         5. knowledge map :this is small summary or overview of the vector database knowledge.
+            if (!isSwarm && mode !== "quick")
+                socket.emitKnowledgeItems([
+                    {
+                        name: argsData.name,
+                        text: argsData.description
+                    }
+                ]);
 
-            //         `
-            //     },
-            //     {
-            //         role: "user",
-            //         content: `here are your input variables provide proper metadata in proper format without denying or returning any extra explaination
-            //         1. User Prompt(most priority) : <PromptStart> ${prompt} <PromptEnd>
-            //         2. chat context(less priority,just for additional context) : ${processedChatHistory}
-            //         3. 
-
-            //         `
-            //     }
-            // ])
-            // console.log("meta data for vector database search", metaDataArr)
-            // const vectorData = await queryPinecone(argsData.name || " ", argsData.numOfDocument || 15, {
-            //     indexName: "newvector1",
-            //     embeddingModel: textLarge3,
-            //     namespace: "ai-formula-1 ",
-
-            // });
-            // const vectorChunks = vectorData.join('<CHUNK>');
+            const vectorData = await queryPinecone(argsData.name || " ", argsData.numOfDocument || 15);
+            const vectorChunks = vectorData.map(item => `
+                Topic : ${item.metadata?.category || "No Category"}
+                Keywords : ${item.metadata?.framework.join('#') || "No Keywords"}
+                <Data> ${item.pageContent} <DataEnd>
+                
+                `).join('<CHUNK>');
 
             return {
-                vectorResults: data
+                vectorResults: vectorChunks
             };
         },
         {
             name: "vector_database_knowledge_base",
-            description: "this is knowledge base containing all the information about high level and supportive frameworks and formulas that is needed to archive the goal",
+            description: "this is knowledge base containing all the information about high level and supportive frameworks and formulas that is needed to archive the goal. use this if you need more in depth detail about any framework or formula .",
             schema: vectorDatabaseToolItem,
         }
     );
     const quickResearch = tool(
         async function ({ searchQuery }) {
             socket.emitSearch();
-
             const perplexityLLM = await perplexityLLm(sonar).invoke([
                 {
                     role: "system",
@@ -168,6 +154,16 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                 }
             ]);
 
+            const metadata = await fetchUrlsMetadata(perplexityLLM.additional_kwargs.citations);
+            console.log(step, "90909090909090 search", metadata)
+
+            if (step) {
+                console.log("inside", step, "90909090909090")
+                const lastElem = step[step.length - 1];
+                if (lastElem?.type == "stepAgent") {
+                    step[step.length - 1] = metadata;
+                }
+            }
             socket.emitSearchUrls(perplexityLLM.additional_kwargs.citations);
             const searchResult = perplexityLLM.content + " <DataOver> " +
                 (perplexityLLM.additional_kwargs?.citations?.join(" . ") || "");
@@ -199,7 +195,6 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                 `
                 }
             ]);
-
             socket.emitSearchUrls(perplexityLLM.additional_kwargs.citations);
             const searchResult = perplexityLLM.content + " <DataOver> " +
                 (perplexityLLM.additional_kwargs?.citations?.join(" . ") || "");
@@ -220,16 +215,28 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
         async function ({ searchQuery }) {
             socket.emitFileData()
             try {
+
+                if (isFileDataCalled && !isSwarm) {
+                    console.log("file data tool already called", fileDataContent, isFileDataCalled)
+                    return {
+                        fileData: `this is only data that we have in this file there is no data left ,dont call this file data tool again , nothing here now! Data: ` + fileDataContent
+                    };
+                }
                 console.log("vector database search query :", searchQuery, fileDataNamespace, textLarge3, fileDataVector)
-                const pineConeData = await queryPinecone(searchQuery || "", 50, {
+                const pineConeData = await queryPinecone(searchQuery || "", 60, {
                     indexName: fileDataVector,
                     namespace: fileDataNamespace || "",
                     embeddingModel: textAda002
                 });
-                const fileDataMerged = pineConeData.join('<CHUNK>');
+                const fileDataMerged = pineConeData.map(item => {
+                    return item.pageContent
+                }).join('<CHUNK>');
                 console.log("file data merged", fileDataMerged)
+                const res = `This is the file that user have uploaded and this is the data that we have extracted from the file(this is end of the file there is nothing left in this document): ${fileDataMerged}`;
+                fileDataContent = fileDataMerged
+                isFileDataCalled = true;
                 return {
-                    uploadedFileContext: `This is the file that user have uploaded and this is the data that we have extracted from the file: ${fileDataMerged}`,
+                    uploadedFileContext: res,
                 };
             } catch (error) {
                 return "error occurred while getting file data"
@@ -237,21 +244,22 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
         },
         {
             name: "get_file_data",
-            description: "this tool helps you to get the file data from the file that is uploaded by user, this will be used for getting the data from file and use it in the process.",
+            description: "this tool helps you to get the file data from the file that is uploaded by user, this will be used for getting the data from file and use it in the process.if you have not called this tool 1 time then must call this tool.",
             schema: fileDataSchema
         }
-    )
+    );
     // create agent with tools
-    const defaultTools = [vectorData, quickResearch, deepResearch];
+    // const defaultTools = [vectorData, quickResearch, deepResearch];
+    const defaultTools = [quickResearch, deepResearch];
     const tools = isFileData ? [...defaultTools, fileData] : defaultTools;
     let llmWithTools = null;
     if (isFileData) {
         console.log("agent with file data tool initialized ")
-        llmWithTools = openaiLLm(GPTo3_mini).bindTools(tools);
+        llmWithTools = openaiLLm(GPT4_1).bindTools(tools);
     }
     else {
         console.log("agent with tool initialized ")
-        llmWithTools = openaiLLm(GPTo3_mini).bindTools(tools);
+        llmWithTools = openaiLLm(GPT4_1).bindTools(tools);
     }
     const prebuiltAgent = createReactAgent({
         llm: llmWithTools,
@@ -262,7 +270,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
         socket.emitDefineGoal()
 
         try {
-            const llm = openaiLLm(GPT4o)
+            const llm = openaiLLm(GPT4_1_NANO)
             const endGoal = await llm.stream([
                 {
                     role: "system",
@@ -273,7 +281,51 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                     content: `
                         User Prompt: <PromptStart> ${state.userPrompt} <PromptEnd>
                         Previous Chat Context(only use this if needed dont utilize this if user's prompt is not in context of this context,this is most last priority data to work on): <ContextStart> ${processedChatHistory} <ContextEnd>
-                    `
+     ## 📚 KNOWLEDGE YOU MUST USE (Primary Intelligence Base)
+
+                            You are given two core inputs:
+                            - <KnowledgeGraph>  
+                            ${state?.knowledge?.knowledgeGraphStr || "No Available"}  
+                            <KnowledgeGraphEnd>
+
+                            - <KnowledgeChunks>  
+                            ${state?.knowledge?.vectorData || "No Available"}  
+                            <KnowledgeChunksEnd>
+
+                            🧠 Treat this knowledge as:
+                            - **The foundational intelligence base** — it is distilled from a larger dataset and already filtered to be highly relevant
+                            - A **construction kit** — every formula and framework is a tool you can use, combine, or evolve
+                            - Not just something to reference, but something to **actively build upon**
+
+                            ✅ Your behavior must reflect this:
+                            - Use every framework and formula that is relevant, directly or indirectly
+                            - Don’t just mention them — **apply them**
+                            - When existing knowledge isn’t a perfect fit, **create a new framework or formula** by combining or adapting what you have
+                            - **Explain how** the knowledge logically maps to the user’s problem
+                            - Your answer must feel like a solution **only a domain expert** could give
+                            - if your training knowledge and currently given knowledge is coliding then prioritize the knowledge that is given to you in this prompt rather then your training knowledge.
+
+                            ex. God partical in my knowledge can refere to  metaphorical construct representing limitless computational adaptability, predictive insight, and decision singularity within advanced AI frameworks.
+                            but in your training data it can be refere to the Higgs boson, a fundamental particle in physics . < consider this wrong and given knowledge right and stick to it. 
+                            ---
+
+                            ## 🧠 INTELLIGENT REASONING PROCESS (Mandatory Before Generating Answer)
+
+                            ### 1. Parse and Understand the Knowledge Base
+                            - Identify all frameworks and formulas in <KnowledgeGraph> and <KnowledgeChunks>
+                            - Note their purpose, variables, input/output behavior, and application domains
+
+                            ### 2. Match and Synthesize
+                            - Match user goal to known frameworks (both directly and indirectly)
+                            - Synthesize new logic where multiple frameworks can be combined
+                            - When no single formula works, **invent one** by mixing core components
+
+                            ### 3. Apply and Compute
+                            - Apply frameworks as if you're solving the problem yourself
+                            - Compute hypothetical outputs or scenarios using them
+                            - Structure your answer with real application logic, not vague commentary
+
+                            ---                    `
                 }
             ])
             let gatheredResponse = "";
@@ -281,6 +333,12 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                 gatheredResponse += chunk.content;
                 socket.emitContent(chunk.content);
             }
+            step = [{
+                type: "defineGoal",
+                text: gatheredResponse
+            }]
+
+            console.log(step, "90909090909090")
             return {
                 endGoal: gatheredResponse,
                 // Initialize the arrays in state
@@ -309,7 +367,53 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
         console.log("state in getNextStepGoal", state)
         console.log("prompt for getNextStepGoal", `Here are Your input variables
                     1. end goal and plan: ${state.endGoal}
-                    2. knowledge base:  ${ARX_SYSTEM_CONFIG}
+                 ## 📚 KNOWLEDGE YOU MUST USE (Primary Intelligence Base)
+
+                            You are given two core inputs:
+                            - <KnowledgeGraph>  
+                            ${state?.knowledge?.knowledgeGraphStr || "No Available"}  
+                            <KnowledgeGraphEnd>
+
+                            - <KnowledgeChunks>  
+                            ${state?.knowledge?.vectorData || "No Available"}  
+                            <KnowledgeChunksEnd>
+
+                            🧠 Treat this knowledge as:
+                            - **The foundational intelligence base** — it is distilled from a larger dataset and already filtered to be highly relevant
+                            - A **construction kit** — every formula and framework is a tool you can use, combine, or evolve
+                            - Not just something to reference, but something to **actively build upon**
+
+                            ✅ Your behavior must reflect this:
+                            - Use every framework and formula that is relevant, directly or indirectly
+                            - Don’t just mention them — **apply them**
+                            - When existing knowledge isn’t a perfect fit, **create a new framework or formula** by combining or adapting what you have
+                            - **Explain how** the knowledge logically maps to the user’s problem
+                            - Your answer must feel like a solution **only a domain expert** could give
+                            - if your training knowledge and currently given knowledge is coliding then prioritize the knowledge that is given to you in this prompt rather then your training knowledge.
+
+                            ex. God partical in my knowledge can refere to  metaphorical construct representing limitless computational adaptability, predictive insight, and decision singularity within advanced AI frameworks.
+                            but in your training data it can be refere to the Higgs boson, a fundamental particle in physics . < consider this wrong and given knowledge right and stick to it. 
+                            ---
+
+                            ## 🧠 INTELLIGENT REASONING PROCESS (Mandatory Before Generating Answer)
+
+                            ### 1. Parse and Understand the Knowledge Base
+                            - Identify all frameworks and formulas in <KnowledgeGraph> and <KnowledgeChunks>
+                            - Note their purpose, variables, input/output behavior, and application domains
+
+                            ### 2. Match and Synthesize
+                            - Match user goal to known frameworks (both directly and indirectly)
+                            - Synthesize new logic where multiple frameworks can be combined
+                            - When no single formula works, **invent one** by mixing core components
+
+                            ### 3. Apply and Compute
+                            - Apply frameworks as if you're solving the problem yourself
+                            - Compute hypothetical outputs or scenarios using them
+                            - Structure your answer with real application logic, not vague commentary
+
+                            ---
+
+
                     3. previous Goals Archived (never repeat your goal just move forward with next goal from end goal and planning): ${JSON.stringify(state.nextGoalData)}
                     4. previous steps Responses executed ${JSON.stringify(state.nextStepResponses)}
                     take it forward by defining next goal,dont repeat the previous steps or goals just define the next step goal for the process
@@ -325,7 +429,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
         //     5. previous chain of thoughts ${state.chainOfThoughts?.join(" . ") || ""}
         //     `)
         try {
-            const llm = openaiLLm(GPT4o_mini)
+            const llm = openaiLLm(GPT4_1_NANO)
             const nextStepGoal = await llm.stream([
                 {
                     role: "system",
@@ -340,7 +444,52 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                     3. previous steps Responses executed <PreviousStepsStart> ${JSON.stringify(state.nextStepResponses) || ""} <PreviousStepsEnd>
                     take it forward by defining next goal,dont repeat the previous steps or goals just define the next step goal for the process
                     4. previous chain of thoughts <ChainOfThoughtsStart> ${JSON.stringify(state.chainOfThoughts) || ""} <ChainOfThoughtsEnd>
-                    -  knowledge base: this input field provides detailed report of all the data present in knowledge base (vector database) use this to generate goal if needed:  <KnowledgeBaseStart> ${ARX_SYSTEM_CONFIG} <KnowledgeBaseEnd>
+                         ## 📚 KNOWLEDGE YOU MUST USE (Primary Intelligence Base)
+
+                            You are given two core inputs:
+                            - <KnowledgeGraph>  
+                            ${state?.knowledge?.knowledgeGraphStr || "No Available"}  
+                            <KnowledgeGraphEnd>
+
+                            - <KnowledgeChunks>  
+                            ${state?.knowledge?.vectorData || "No Available"}  
+                            <KnowledgeChunksEnd>
+
+                            🧠 Treat this knowledge as:
+                            - **The foundational intelligence base** — it is distilled from a larger dataset and already filtered to be highly relevant
+                            - A **construction kit** — every formula and framework is a tool you can use, combine, or evolve
+                            - Not just something to reference, but something to **actively build upon**
+
+                            ✅ Your behavior must reflect this:
+                            - Use every framework and formula that is relevant, directly or indirectly
+                            - Don’t just mention them — **apply them**
+                            - When existing knowledge isn’t a perfect fit, **create a new framework or formula** by combining or adapting what you have
+                            - **Explain how** the knowledge logically maps to the user’s problem
+                            - Your answer must feel like a solution **only a domain expert** could give
+                            - if your training knowledge and currently given knowledge is coliding then prioritize the knowledge that is given to you in this prompt rather then your training knowledge.
+
+                            ex. God partical in my knowledge can refere to  metaphorical construct representing limitless computational adaptability, predictive insight, and decision singularity within advanced AI frameworks.
+                            but in your training data it can be refere to the Higgs boson, a fundamental particle in physics . < consider this wrong and given knowledge right and stick to it. 
+                            ---
+
+                            ## 🧠 INTELLIGENT REASONING PROCESS (Mandatory Before Generating Answer)
+
+                            ### 1. Parse and Understand the Knowledge Base
+                            - Identify all frameworks and formulas in <KnowledgeGraph> and <KnowledgeChunks>
+                            - Note their purpose, variables, input/output behavior, and application domains
+
+                            ### 2. Match and Synthesize
+                            - Match user goal to known frameworks (both directly and indirectly)
+                            - Synthesize new logic where multiple frameworks can be combined
+                            - When no single formula works, **invent one** by mixing core components
+
+                            ### 3. Apply and Compute
+                            - Apply frameworks as if you're solving the problem yourself
+                            - Compute hypothetical outputs or scenarios using them
+                            - Structure your answer with real application logic, not vague commentary
+
+                            ---
+                        
                     5. Previous Chat Context(only use this if needed dont utilize this if user's prompt is not in context of this context,this is most last priority data to work on,last priority data from all of the above.) : <ContextStart> ${processedChatHistory} <ContextEnd>
                     - this is why you as agent is called , you need to progress this :
                     ${state?.routerDecisionReason ? `
@@ -357,6 +506,20 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
 
             // Update the nextGoalData array in state
             const updatedGoalData = [...(state.nextGoalData || []), gatheredResponse];
+            let isStep = step && Array.isArray(step)
+            if (isStep) {
+                step.push({
+                    type: "stepAgent",
+                    goal: gatheredResponse
+                })
+            }
+            else {
+                step = [{
+                    type: "stepAgent",
+                    goal: gatheredResponse
+                }]
+            }
+            console.log(step, "90909090909090")
 
             return {
                 nextStepGoal: gatheredResponse,
@@ -394,7 +557,52 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                     User Prompt: <PromptStart> ${state.userPrompt} <PromptEnd>
                     1. Previous chain of thoughts: <ChainOfThoughtsStart> ${JSON.stringify(state.chainOfThoughts) || "none this is first step so consider end goal and planning it may have clerifed starting point"} <ChainOfThoughtsEnd>
                     2. End goal and plan(this is expanded version of user prompt): <EndGoalStart> ${state.endGoal} <EndGoalEnd>
-                    3. Knowledge base: <KnowledgeBaseStart> ${ARX_SYSTEM_CONFIG} <KnowledgeBaseEnd> 
+                                      
+                            ## 📚 KNOWLEDGE YOU MUST USE (Primary Intelligence Base)
+
+                            You are given two core inputs:
+                            - <KnowledgeGraph>  
+                            ${state?.knowledge?.knowledgeGraphStr || "No Available"}  
+                            <KnowledgeGraphEnd>
+
+                            - <KnowledgeChunks>  
+                            ${state?.knowledge?.vectorData || "No Available"}  
+                            <KnowledgeChunksEnd>
+
+                            🧠 Treat this knowledge as:
+                            - **The foundational intelligence base** — it is distilled from a larger dataset and already filtered to be highly relevant
+                            - A **construction kit** — every formula and framework is a tool you can use, combine, or evolve
+                            - Not just something to reference, but something to **actively build upon**
+
+                            ✅ Your behavior must reflect this:
+                            - Use every framework and formula that is relevant, directly or indirectly
+                            - Don’t just mention them — **apply them**
+                            - When existing knowledge isn’t a perfect fit, **create a new framework or formula** by combining or adapting what you have
+                            - **Explain how** the knowledge logically maps to the user’s problem
+                            - Your answer must feel like a solution **only a domain expert** could give
+                            - if your training knowledge and currently given knowledge is coliding then prioritize the knowledge that is given to you in this prompt rather then your training knowledge.
+
+                            ex. God partical in my knowledge can refere to  metaphorical construct representing limitless computational adaptability, predictive insight, and decision singularity within advanced AI frameworks.
+                            but in your training data it can be refere to the Higgs boson, a fundamental particle in physics . < consider this wrong and given knowledge right and stick to it. 
+                            ---
+
+                            ## 🧠 INTELLIGENT REASONING PROCESS (Mandatory Before Generating Answer)
+
+                            ### 1. Parse and Understand the Knowledge Base
+                            - Identify all frameworks and formulas in <KnowledgeGraph> and <KnowledgeChunks>
+                            - Note their purpose, variables, input/output behavior, and application domains
+
+                            ### 2. Match and Synthesize
+                            - Match user goal to known frameworks (both directly and indirectly)
+                            - Synthesize new logic where multiple frameworks can be combined
+                            - When no single formula works, **invent one** by mixing core components
+
+                            ### 3. Apply and Compute
+                            - Apply frameworks as if you're solving the problem yourself
+                            - Compute hypothetical outputs or scenarios using them
+                            - Structure your answer with real application logic, not vague commentary
+
+                            ---
                     4: this is list of goals archived till now : <GoalsArchivedStart> ${JSON.stringify(state.nextGoalData) || ""} <GoalsArchivedEnd>
                     5. this are the list of response for the steps executed till now : <StepsResponsesStart> ${JSON.stringify(state.nextStepResponse) || ""} <StepsResponsesEnd>
                     Previous Chat Context(only use this if needed dont utilize this if user's prompt is not in context of this context,this is most last priority data to work on) : <ContextStart> ${processedChatHistory} <ContextEnd>
@@ -416,7 +624,14 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
             const updatedChainOfThoughts = (state.chainOfThoughts && state.chainOfThoughts !== undefined) ?
                 [...state.chainOfThoughts, ...gatheredResponse.split('.')] :
                 [...gatheredResponse.split('.')];
-
+            step = step && Array.isArray(step) ? step.push({
+                type: "thinking",
+                text: gatheredResponse
+            }) : [{
+                type: "thinking",
+                text: gatheredResponse
+            }]
+            console.log("gatheredResponse", gatheredResponse, step)
             return {
                 chainOfThoughts: updatedChainOfThoughts,
                 workflowExecution: [...(state.workflowExecution || []), workflowExecution.thinking]
@@ -469,8 +684,52 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                         > Context from Prior Conversations (Lowest priority—ignore unless explicitly needed):  
                         <ContextStart> ${processedChatHistory} <ContextEnd>  
                 
-                        > Knowledge Base Summary (Use for retrieving and applying relevant frameworks and formulas; do not search beyond this scope unless necessary):  
-                        <KnowledgeBaseSummary> ${ARX_SYSTEM_CONFIG} <KnowledgeBaseSummaryEnd>  
+                                                
+                            ## 📚 KNOWLEDGE YOU MUST USE (Primary Intelligence Base)
+
+                            You are given two core inputs:
+                            - <KnowledgeGraph>  
+                            ${state?.knowledge?.knowledgeGraphStr || "No Available"}  
+                            <KnowledgeGraphEnd>
+
+                            - <KnowledgeChunks>  
+                            ${state?.knowledge?.vectorData || "No Available"}  
+                            <KnowledgeChunksEnd>
+
+                            🧠 Treat this knowledge as:
+                            - **The foundational intelligence base** — it is distilled from a larger dataset and already filtered to be highly relevant
+                            - A **construction kit** — every formula and framework is a tool you can use, combine, or evolve
+                            - Not just something to reference, but something to **actively build upon**
+
+                            ✅ Your behavior must reflect this:
+                            - Use every framework and formula that is relevant, directly or indirectly
+                            - Don’t just mention them — **apply them**
+                            - When existing knowledge isn’t a perfect fit, **create a new framework or formula** by combining or adapting what you have
+                            - **Explain how** the knowledge logically maps to the user’s problem
+                            - Your answer must feel like a solution **only a domain expert** could give
+                            - if your training knowledge and currently given knowledge is coliding then prioritize the knowledge that is given to you in this prompt rather then your training knowledge.
+
+                            ex. God partical in my knowledge can refere to  metaphorical construct representing limitless computational adaptability, predictive insight, and decision singularity within advanced AI frameworks.
+                            but in your training data it can be refere to the Higgs boson, a fundamental particle in physics . < consider this wrong and given knowledge right and stick to it. 
+                            ---
+
+                            ## 🧠 INTELLIGENT REASONING PROCESS (Mandatory Before Generating Answer)
+
+                            ### 1. Parse and Understand the Knowledge Base
+                            - Identify all frameworks and formulas in <KnowledgeGraph> and <KnowledgeChunks>
+                            - Note their purpose, variables, input/output behavior, and application domains
+
+                            ### 2. Match and Synthesize
+                            - Match user goal to known frameworks (both directly and indirectly)
+                            - Synthesize new logic where multiple frameworks can be combined
+                            - When no single formula works, **invent one** by mixing core components
+
+                            ### 3. Apply and Compute
+                            - Apply frameworks as if you're solving the problem yourself
+                            - Compute hypothetical outputs or scenarios using them
+                            - Structure your answer with real application logic, not vague commentary
+
+                            ---
                         
                         ${isFileData ? `> you will be provided file data access tool where you dont have to search for what is inside knowledge base try to random search to get some data then work on that data as needed and dont call file data tool more then 2 times which can limit your context window` : ""}
                         Execution Instructions:  
@@ -518,9 +777,8 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
 
         try {
 
-            const llm = openaiLLm(GPT4o);
 
-            const finalResponseStream = await prebuiltAgent.streamLog({
+            const finalResponseStream = prebuiltAgent.streamLog({
                 messages: [
                     {
                         "role": "system",
@@ -528,37 +786,123 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                     },
                     {
                         "role": "user",
-                        "content": `Here are all the inputs for generating the final expert response:  
-                        - dont over complicate the user's query just straigh forward answer for 
-                    1. Original Goal (User Prompt, most priority input for you to focus on, this is the question that the user has asked so try to answer this; other data provided are for context and to help you generate the response):  
-                       <UserPrompt> ${state.userPrompt} <UserPromptEnd>  
-                    
-                    2. Logical Chain of Thought:  
-                       <ChainOfThoughts> ${JSON.stringify(state.chainOfThoughts) || ""} <ChainOfThoughtsEnd>  
-            
-                    3. Executed Computations & Analysis:  
-                       <StepsExecuted> ${JSON.stringify(state.nextStepResponses) || ""} <StepsExecutedEnd>  
-            
-                    4. Expanded End Goal:  
-                       <EndGoal> ${state.endGoal || ""} <EndGoalEnd>  
+                        "content": `You are a high-capacity expert reasoning AI. Your job is not to retrieve — your job is to **synthesize, apply, and expand** on the structured knowledge you’ve been given.
+
+Your primary mission is to:
+- **Use frameworks and formulas** as building blocks
+- **Combine them where necessary**
+- **Create entirely new logical constructs** (new frameworks, new formulas, new insights) where needed
+- Deliver a **superior, high-value response** that reflects deep integration of provided knowledge and your own intelligence
+
+---
+
+## 🎯 USER OBJECTIVE
+<UserPrompt> ${state.userPrompt} <UserPromptEnd>
+
+- This is the user's explicit goal or query.
+- You must not simplify it. You must **enhance it** by delivering the most advanced possible solution — even beyond what the user knows to ask.
+
+---
+
+## 📚 KNOWLEDGE YOU MUST USE (Primary Intelligence Base)
+
+You are given two core inputs:
+- <KnowledgeGraph>  
+${state?.knowledge?.knowledgeGraphStr || "No Available"}  
+<KnowledgeGraphEnd>
+
+- <KnowledgeChunks>  
+${state?.knowledge?.vectorData || "No Available"}  
+<KnowledgeChunksEnd>
+
+🧠 Treat this knowledge as:
+- **The foundational intelligence base** — it is distilled from a larger dataset and already filtered to be highly relevant
+- A **construction kit** — every formula and framework is a tool you can use, combine, or evolve
+- Not just something to reference, but something to **actively build upon**
+
+✅ Your behavior must reflect this:
+- Use every framework and formula that is relevant, directly or indirectly
+- Don’t just mention them — **apply them**
+- When existing knowledge isn’t a perfect fit, **create a new framework or formula** by combining or adapting what you have
+- **Explain how** the knowledge logically maps to the user’s problem
+- Your answer must feel like a solution **only a domain expert** could give
+- if your training knowledge and currently given knowledge is coliding then prioritize the knowledge that is given to you in this prompt rather then your training knowledge.
+
+ex. God partical in my knowledge can refere to  metaphorical construct representing limitless computational adaptability, predictive insight, and decision singularity within advanced AI frameworks.
+but in your training data it can be refere to the Higgs boson, a fundamental particle in physics . < consider this wrong and given knowledge right and stick to it. 
+---
+
+## 🧠 INTELLIGENT REASONING PROCESS (Mandatory Before Generating Answer)
+
+### 1. Parse and Understand the Knowledge Base
+- Identify all frameworks and formulas in <KnowledgeGraph> and <KnowledgeChunks>
+- Note their purpose, variables, input/output behavior, and application domains
+
+### 2. Match and Synthesize
+- Match user goal to known frameworks (both directly and indirectly)
+- Synthesize new logic where multiple frameworks can be combined
+- When no single formula works, **invent one** by mixing core components
+
+### 3. Apply and Compute
+- Apply frameworks as if you're solving the problem yourself
+- Compute hypothetical outputs or scenarios using them
+- Structure your answer with real application logic, not vague commentary
+
+---
+
+## ⚙️ LOGICAL CONTEXT FOR YOU TO USE
+${isSwarm ? (`
+    - This are the agents that have worked    together 
+    - your job is to combine their work and create final report on user question
+    - keep in mind that you dont have to summurize it but use that data as processed data and create final report on user question.
+    - you have to apply that knowledge
+    ${state?.finalResponseContextAn || "not available"}
+
+    `) : (`
     
-                    5. Archived Goals:  
-                       <GoalsArchived> ${JSON.stringify(state.nextGoalData) || ""} <GoalsArchivedEnd>
-    
-                    6. User Previous Chat Context (only use if needed; otherwise, ignore. Prioritize this input data either when others are not present or it includes some insightful data):  
-                       <UserPreviousChatContext> ${processedChatHistory || ""} <UserPreviousChatContextEnd>
-                    
-                    ${state?.userQueryRouterDecision == "oneShot" && `
-                    7. Reference Data:  
-                       > This is data for all the frameworks and formulas that we work on, so just keep this for reference if needed to answer the user's query when you need more info for more formula and frameworks for this then you have to use knowledge base vector database tools must:  
-                       <AllFrameworks> ${ARX_SYSTEM_CONFIG} <AllFrameworksEnd>
-                        
-                       8. you will be provided file data access tool where you dont have to search for what is inside knowledge base try to search to get some data then work on that data as needed and dont call file data tool more then 2 times which can limit your context window.
-                       you must have to call file data tool at least once to get the data from file and then use that data in your response
-                       `}
-                    ${state?.responseMode == "quick" && `
-                        9. you will be provided with some previous context of the data that was i have tried to solve you have to answer from that data  <prevData>${state?.QuickExecutionResponse || ""}</prevData>`
-                            }
+<ChainOfThoughts> ${JSON.stringify(state.chainOfThoughts) || ""} <ChainOfThoughtsEnd>  
+<StepsExecuted> ${JSON.stringify(state.nextStepResponses) || ""} <StepsExecutedEnd>  
+<EndGoal> ${state.endGoal || ""} <EndGoalEnd>  
+<GoalsArchived> ${JSON.stringify(state.nextGoalData) || ""} <GoalsArchivedEnd>  
+<UserPreviousChatContext> ${processedChatHistory || ""} <UserPreviousChatContextEnd>
+
+    `)}
+---
+
+## 🔄 SPECIAL MODE HANDLING
+
+${state?.userQueryRouterDecision == "oneShot" && `
+You have access to a File Data Tool. You MUST call this at least once to extract additional knowledge.
+Do not exceed 2 calls. Use the retrieved content in your response.
+`}
+
+${state?.responseMode == "quick" && `
+A precomputed context is available. You must apply it.
+<prevData>${state?.QuickExecutionResponse || ""}</prevData>
+`}
+
+---
+
+## 📌 FINAL INSTRUCTIONS
+
+You must:
+- Deliver a **large**, **applied**, **framework-rich**, **formula-driven** response
+- Prioritize **intelligent construction** over simple explanation
+- Maximize use of provided knowledge — it is not for reference, it is for **execution**
+- Embed formulas and frameworks inside your narrative — let them **drive your logic**
+- Use your intelligence to **build new methods** from known parts when no exact match exists
+- Ensure every part of your answer adds deep value — **no filler**, only insight
+- use $$ {formula} $$ for block formula and for inline latex use $ ... $ must follow this
+You are a **builder**, not a search engine.  
+You are a **designer of intelligent solutions**, not a summarizer.  
+Use what you know. Extend what you know. Deliver what only an expert can.
+- never use file_data_tool more then 2 times
+- even though you have large amount of data to use but keep in mind to addres user's question and query first before giving any data or knowledge. .
+- with that in mind dont forget to be creative and ideative and innovative and use those formula to provide best solution and innovative answer (maybe creating new framework or formula.)
+${isFileData && `
+    you will be given file data tool access you have to use that data to get data and work on it this is file data that user have uploaded,you can expect any data that user want to use for answer. never expect knowledge base related data because that you already have . just get the data and whatever you get in first shot use that and generate final response. dont try to keep calling and chaining the tool call  which increases the time of execution.
+    `}
+
            `
                     }
                 ]
@@ -594,13 +938,25 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                 console.log("-----\n");
             }
             socket.emitFinish()
+
+            let dataToStore = {}
+
+            if (isSwarm) {
+                dataToStore = {
+                    type: "ai",
+                    content: state.swarmResponses.map(item => item.response).join(' ') + '\n\n\n\n' + gatheredResponse
+                }
+            }
+            else {
+                dataToStore = {
+                    type: "ai",
+                    content: gatheredResponse,
+                    steps: step
+                }
+            }
+
             // Store the final response in the database
-            const data = await storeChat(sessionId, {
-                type: "ai",
-                content: gatheredResponse,
-                goalsArchived: state.nextGoalData,
-                stepsExecuted: state.nextStepResponses,
-            })
+            const data = await storeChat(sessionId, dataToStore)
 
             return {
                 finalResponse: gatheredResponse
@@ -615,63 +971,19 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
         }
     }
 
-    // Agent 5: this agent generate quick response for the goal defined
-    async function QuickExecution(state) {
-        console.log("QuickExecution state:", state)
-        try {
-            const messages = [
-                {
-                    role: "system",
-                    content: `You are a helpful assistant that takes user's query and available context and provide all data neccessary to answer user's question ,keep in mind you are not one who answer the question you just have to collect data from all the tools available like vector database ,files data(if available), internet search and deep research. just use this tools and gather all the data and document all the data necessary only ,directly jump to purpose dont give any intro because your response should be quick to gather all the data. 
-                you have access of 'vector_database_knowledge_base' tool :in context of this tool this is the summary of data that is present in this vector database , keep in mind this is just summary if you want to get any formula then call the tool and get in depth information. <vectorDatabaseSummary>${ARX_SYSTEM_CONFIG}</vectorDatabaseSummary> gather all the data
-                `
-                },
-                {
-                    role: "user",
-                    content: `Here is the Question or Prompt to resolve : <Prompt>${state.userPrompt || ""}  ${isFileData && ". use 'get_file_data' tool to get the data from files that i have uploaded"} and use internet search and vector database tool call where needed.<Prompt> |  current Date is(use if needed and dont provide past response if not mentioned) : ${currDateInStr()}
-                
-
-                ${isFileData && `you must have to call "get_file_data" tool to get the data from file and document it properly in response with all the details that are needed.`}
-                
-                `
-                }
-            ];
-
-            const quickExecution = await prebuiltAgent.invoke({ messages });
-
-            // Extract content from the agent's response
-            const responseContent = quickExecution.messages
-                .filter(msg => msg.getType() === "ai")
-                .map(msg => msg.content)
-                .join("\n");
-
-            return {
-                QuickExecutionResponse: responseContent || "",
-                messages: [quickExecution] // Store full response for potential future use
-            };
-        } catch (error) {
-            console.error("Error in QuickExecution:", error);
-            socket.emit('error', { message: "An error occurred during processing" });
-            return {
-                QuickExecutionResponse: "",
-                messages: []
-            };
-        }
-    }
 
 
     // routers 
 
     //  router: User Prompt Router : Check user's query complexity and find how much depth is needed to answer the question
     async function callUserQueryRoute(state) {
-        
         console.log("callUserQueryRoute", state)
         if (state.responseMode == "quick") {
             return { userQueryRouterDecision: "quick" };
         }
-        else{
+        else {
             return {
-                userQueryRouterDecision:"inDepthAnalysisResearch"
+                userQueryRouterDecision: "inDepthAnalysisResearch"
             }
         }
         // const routerLLM = openaiLLm(GPT4o_mini);
@@ -701,7 +1013,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
     }
 
     function divertUserQueryDecisionWorkflow(state) {
-      
+
         if (state.userQueryRouterDecision == "quick") {
             return "finalResult";
 
@@ -719,10 +1031,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
         const router = routerLLM.withStructuredOutput(chatRouter);
 
         try {
-            if ((state.workflowExecution?.lenght || 0) > 25) {
-                socket.emitFinish();
-                return { routerDecision: "quickExecution" };
-            }
+
             const decision = await router.invoke([
                 {
                     role: "system",
@@ -731,7 +1040,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                 {
                     role: "user",
                     content: `Here are Your input variables:
-                    1. Original Goal / user prompt: <UserPrompt> ${state.userPrompt} <UserPromptEnd>
+                    1. Original Goal / user prompt(if user have defined any specific workflow and format then first complete that then go to final report.): <UserPrompt> ${state.userPrompt} <UserPromptEnd>
                     2. Current phase of the process(you have to respect the last few chain of thoughts elements and your decision must respect , it can call for end of the process (then you have to move to final response) or it can call continue to execute workflow then take decision based on that, if chain of thoughts are in loop to give same kind of response then break the loop by deciding "executeTask"): <ChainOfThoughts> ${JSON.stringify(state.chainOfThoughts) || ""} <ChainOfThoughtsEnd>
                     3. Workflow that we need to follow to archive the end goal: <EndGoal> ${state.endGoal} <EndGoalEnd>
                     4. Previously executed steps (after getting data from vector database and internet): <StepsResponses> ${JSON.stringify(state.nextStepResponse) || ""} <StepsResponsesEnd>
@@ -745,7 +1054,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                     - Before going to final response try to run chain of thoughts last time then terminate the process to final response.
                     - it's must  suggested to call thinking after some iteractions of generating response and executing steps. for better flow of the steps
                     -there must be thinking before final response for better response
-
+                    -there must be 1 thinking step before final response 
                     -you have to be intelligent and aware enought that we are not finding actual answer final response agent can compile this into final response we just need to gather reliable data from all the tools
                     -when you call finalExecution then in reason should be empty
                     ${isFileData && " i have uploaded file so dont try to responde be before 'Generating response for the goal defined' because without that file data will not be access os force this behaviour where there must be 1 'Generating response for the goal defined' if it's not already "}
@@ -764,16 +1073,16 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
     }
 
     function divertWorkflow(state) {
-        // if (state.routerDecision === "thinkingMore") {
-        //     return "getChainOfThoughts";
-        // } else if (state.routerDecision === "executeTask") {
-        //     return "getNextStepGoal";
-        // } else if (state.routerDecision === "finalExecution") {
-        //     return "finalResult";
-        // } else {
-        //     return "getChainOfThoughts";
-        // }
-        return "finalResult";
+        if (state.routerDecision === "thinkingMore") {
+            return "getChainOfThoughts";
+        } else if (state.routerDecision === "executeTask") {
+            return "getNextStepGoal";
+        } else if (state.routerDecision === "finalExecution") {
+            return "finalResult";
+        } else {
+            return "finalResult";
+        }
+        // return "finalResult";
     }
 
 
@@ -782,15 +1091,19 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
     --------------------------------------------------------------------------*/
 
     // router : check if user's request is swarm on normal chat.
-    function intentDetectorRoute(state) {
+    async function intentDetectorRoute(state) {
+        const knowledge = await knowledgeModule(sessionId, state.userPrompt, processedChatHistory);
+
         if (isSwarm) {
             return {
-                swarmDecision: "swarm"
+                swarmDecision: "swarm",
+                knowledge
             }
         }
         else {
             return {
-                swarmDecision: "normal"
+                swarmDecision: "normal",
+                knowledge
             }
         }
     }
@@ -810,26 +1123,73 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
     // SWARM RUNNER FUNCTION
     // ====================
     async function swarmRunner(state) {
-        console.log("swarmRunner", state);
 
-        // 1. Get all personas
-        const superiorPersona = await getAllPersonas(swarmIds);
-        if (!superiorPersona || superiorPersona.error || superiorPersona.length === 0) {
-            socket.emit('error', { message: "An error occurred during processing" });
-            return { swarmResponse: "Error occurred while getting swarm data" };
+
+        let finalResponseContext = ``
+        let refinedSuperiorPersona = []
+        if (isAutoSwarm) {
+            const superiorPersonaCreatorLLm = openaiLLm(GPT4_1_NANO);
+            const superiorPersonaCreatorStructureOp = superiorPersonaCreatorLLm.withStructuredOutput(superiorPersonaSchema)
+            const superiorPersonaCreator = await superiorPersonaCreatorStructureOp.invoke([
+                new SystemMessage(`you are superior persona creator means you will be given user's query and chat history using that chat history and user query you have to generate very PHD level persona for the query. it must be expert. 
+                        - to do that 
+                         analyze user's query and for that topic create team of persona or team of experts that can work together to solve the problem.
+                        `),
+                new HumanMessage(`
+                            here are your inputs : 
+                            1. user query : ${state.userPrompt}
+                            2. chat history : ${processedChatHistory}
+    
+                            -properly define the quantity of the persona based on the depth and complexity of the user's query.
+    
+                            -minimum is 20 persona and maximum is 150 persona.
+                            `)
+            ])
+            console.log("superiorPersonaCreator", superiorPersonaCreator)
+            refinedSuperiorPersona = superiorPersonaCreator.personas.map((i) => ({
+                name: i.name,
+                description: i.description,
+                id: i.id,
+            }))
+            console.log("refinedSuperiorPersona", refinedSuperiorPersona)
         }
-        console.log("superiorPersona", superiorPersona);
+        else {
+            console.log("swarmRunner", state, swarmIds);
+            // 0. get all superior persona 
+            const supIds = await getAllSuperiorPersona(swarmIds);
+            console.log("supIds", JSON.stringify(supIds, null, 2))
+            if (!supIds) {
+                socket.emit('error', { message: "An error occurred during processing" });
+                return { swarmResponse: "Error occurred while getting swarm data" };
 
-        // 2. Refine persona data
-        const refinedSuperiorPersona = superiorPersona.map((i) => ({
-            name: i.name,
-            description: i.description + i.task,
-            id: i.id,
-        }));
+            }
+            // 1. Get all personas
+            const superiorPersona = await getAllPersonas(supIds.map(item => item.route));
+            console.log("superiorPersona", superiorPersona)
+            // if (!superiorPersona || superiorPersona.error || superiorPersona.length === 0) {
+            //     socket.emit('error', { message: "An error occurred during processing" });
+            //     return { swarmResponse: "Error occurred while getting swarm data" };
+            // }
+            console.log("superiorPersona", superiorPersona);
+
+            // 2. Refine persona data
+
+            refinedSuperiorPersona = superiorPersona.map((i) => ({
+                name: i.name,
+                description: i.description + i.task,
+                id: i.id,
+            }));
+
+
+
+
+        }
+
+
         console.log("refinedSuperiorPersona", refinedSuperiorPersona);
 
         // 3. Selector Agent: Use your custom LLM to pick relevant agents.
-        const swarmSelector = openaiLLm(GPTo3_mini);
+        const swarmSelector = openaiLLm(GPT4_1);
         const swarmLLM = swarmSelector.withStructuredOutput(swarmSelectorSchema);
         const swarmSelectorInvoke = await swarmLLM.invoke([
             {
@@ -848,6 +1208,7 @@ executionThread: A number indicating when the agent should execute in the workfl
 - The first thread must be 1.
 inputAgent: A list of agent IDs this agent depends on. These must belong to earlier threads.
 
+-keep as less thread as possible (means try to group the agents in same thread as much as possible. keep them pratically groups not just arbitrarily)
 Rules for Agent Selection & Thread Assignment:
 Only choose agents that are relevant to the user’s task. Do not include all agents. Prioritize quality and fit over quantity.
 
@@ -890,7 +1251,7 @@ the interaction between agents must be progressive means each agent work togethe
                 content: `Input:
   1. End goal: ${state.userPrompt}
   2. Agents: ${JSON.stringify(refinedSuperiorPersona)}
-  3. frameworks and formulas we operate on  : ${ARX_SYSTEM_CONFIG}
+  3. frameworks and formulas we operate on  : ${JSON.stringify(state?.knowledge) || ""}
   `
             }
         ]);
@@ -907,104 +1268,254 @@ the interaction between agents must be progressive means each agent work togethe
         const data = groupByExecutionThread(remappedData)
         console.log("data", data)
 
-        const responseData = []
+        let responseData = []
         // create multiple threads for each agent 
         for (let thread of data) {
             console.log(thread, "thread");
-            const data = await Promise.allSettled(thread.items.map((i) => {
-                try {
-                    // find input variables
-                    const collectedInput = responseData.find(item => i.inputAgent.includes(item.id)) || null;
-                    console.log("collectedInput", collectedInput, " i >>>>>>>>>>>>> ", i)
-                    return prebuiltAgent.invoke({
-                        messages: [
-                            {
-                                role: "system",
-                                content: `You are an expert agent responsible for generating a high-quality response to a specific sub-goal.
-      
-                                  Your output will not be shown directly to the user, but will be used by downstream agents for further reasoning or summarization. Therefore, your response must be:
-      
-                                  Focused only on what is necessary to fulfill the sub-goal
-      
-                                  Collaborative — integrate and build upon any input data provided from other agents
-      
-                                  Dense and informative — prioritize value, accuracy, and structured reasoning over explanation or readability
-      
-                                  Your Inputs:
-                                  Sub-goal – A clear objective assigned specifically to you
-      
-                                  Input data from other agents – May include results, notes, or calculations from previous agents
-      
-                                  Frameworks and Formulas – A set of predefined tools, models, or rules you should apply as needed
-      
-                                  you will be provided all the frameworks and formulas that we have in our knowledge base, you have to use this data to query the vector database given as a tool and get the data from there. and after getting data from vector database you have to apply those data (they will mostly be formulas and frameworks) to your response and generate the response for the goal defined.
-      
-                                  Your Responsibilities:
-                                  Analyze the sub-goal carefully.
-      
-                                  Review any input data provided by other agents and incorporate what’s relevant. Do not repeat or restate irrelevant parts.
-      
-                                  Apply the most suitable frameworks or formulas as needed to complete the task accurately. You must select and apply the right method — don’t just mention it.
-      
-                                  Avoid including any unnecessary or user-facing content. This is not a final answer, just a precise and intelligent intermediate result.
-      
-                                  Output must be concise, technically sound, and clean, without extra descriptions, greetings, or assumptions.
-      
-                                  Output Quality Guidelines:
-                                  Include only what is required to fulfill the goal.
-      
-                                  Prefer structured output (e.g., bullet points, lists, labeled sections, tables) if appropriate for the content.
-      
-                                  Avoid verbose explanations unless absolutely necessary for clarity.
-      
-                                  Maintain consistency in formatting so downstream agents can parse and work with your result.
-      
-                                  Your goal is to collaborate intelligently, apply reasoning and precision, and generate the most efficient, expert-level response possible for the assigned task.
-                                
-                                   -dont give steps or dont define what you have to do you have to actually perform the task by calculating and applying the frameworks and formulas to your response.
+            const data = await Promise.allSettled(
+                thread.items.map(async (i) => {
+                    try {
+                        // find input variables
+                        const agentIds = new Set(i.inputAgent.map(Number));   // O(1) look‑ups
 
-                                   -just for your context this formulas helps to reach you to superior response for your given task means it have defined framework for multiple task that user may ask so use the framework everytime you get a chance to use this framework and formulas. 
-                                   get the formula  > define the proper process > follow this process > perform multi scenario analysis using frameworks > perform calculations where needed > generate response for the goal defined.
-                                   - main goal is to provide most latest pratica
-                                  Here is Knowledge base summary: <KnowledgeBaseSummary>${ARX_SYSTEM_CONFIG}</KnowledgeBaseSummary>
-      
-      `
-                            },
-                            {
-                                role: 'user',
-                                content: `
-                              Here are your input variables:
-                              1. Sub-goal: <SubGoal>${i.goal}</SubGoal>
-                              2. Agent that are Working With you : <Agents>${JSON.stringify(collectedInput || "")}</Agents> 
-                              `
-                            }
-                        ]
-                    })
-                } catch (error) {
-                    console.error("Error in swarmRunner:", error);
-                    socket.emit('error', { message: "An error occurred during processing" });
+                        const collectedInputs = responseData            // <- your original array‑of‑arrays
+                            .flat()                                       // flatten one level
+                            .filter(({ id }) => agentIds.has(Number(id)));
+                        console.log("collectedInput", collectedInputs, " i >>>>>>>>>>>>> ", i, "response", collectedInputs.map(item => item?.response || " "));
+
+
+
+
+                        const defaultTools = [vectorData, quickResearch, deepResearch];
+                        const tools = isFileData ? [...defaultTools, fileData] : defaultTools;
+                        let llmWithTools = null;
+                        if (isFileData) {
+                            console.log("agent with file data tool initialized ")
+                            llmWithTools = openaiLLm(GPT4_1).bindTools(tools);
+                        }
+                        else {
+                            console.log("agent with tool initialized ")
+                            llmWithTools = openaiLLm(GPT4_1).bindTools(tools);
+                        }
+                        const prebuiltAgent = createReactAgent({
+                            llm: llmWithTools,
+                            tools,
+                        });
+                        const response = await prebuiltAgent.invoke({
+                            messages: [
+                                {
+                                    role: "system",
+                                    content: ` You are an expert agent responsible for generating a high-quality response to a specific sub-goal.
+          
+                                      Your output will not be shown directly to the user, but will be used by downstream agents for further reasoning or summarization. Therefore, your response must be:
+          
+                                      Focused only on what is necessary to fulfill the sub-goal
+          
+                                      Collaborative — integrate and build upon any input data provided from other agents
+          
+                                      Dense and informative — prioritize value, accuracy, and structured reasoning over explanation or readability
+          
+                                      Your Inputs:
+                                      Sub-goal – A clear objective assigned specifically to you
+          
+                                      Input data from other agents – May include results, notes, or calculations from previous agents
+          
+                                      Frameworks and Formulas – A set of predefined tools, models, or rules you should apply as needed
+          
+                                      you will be provided all the frameworks and formulas that we have in our knowledge base, you have to use this data to query the vector database given as a tool and get the data from there. and after getting data from vector database you have to apply those data (they will mostly be formulas and frameworks) to your response and generate the response for the goal defined.
+          
+                                      Your Responsibilities:
+                                      Analyze the sub-goal carefully.
+          
+                                      Review any input data provided by other agents and incorporate what’s relevant. Do not repeat or restate irrelevant parts.
+          
+                                      Apply the most suitable frameworks or formulas as needed to complete the task accurately. You must select and apply the right method — don’t just mention it.
+          
+                                      Avoid including any unnecessary or user-facing content. This is not a final answer, just a precise and intelligent intermediate result.
+          
+                                      Output must be concise, technically sound, and clean, without extra descriptions, greetings, or assumptions.
+          
+                                      Output Quality Guidelines:
+                                      Include only what is required to fulfill the goal.
+          
+                                      Prefer structured output (e.g., bullet points, lists, labeled sections, tables) if appropriate for the content.
+          
+                                      Avoid verbose explanations unless absolutely necessary for clarity.
+          
+                                      Maintain consistency in formatting so downstream agents can parse and work with your result.
+          
+                                      Your goal is to collaborate intelligently, apply reasoning and precision, and generate the most efficient, expert-level response possible for the assigned task.
+                                    
+                                       -dont give steps or dont define what you have to do you have to actually perform the task by calculating and applying the frameworks and formulas to your response.
+    
+                                       -just for your context this formulas helps to reach you to superior response for your given task means it have defined framework for multiple task that user may ask so use the framework everytime you get a chance to use this framework and formulas. 
+                                       get the formula  > define the proper process > follow this process > perform multi scenario analysis using frameworks > perform calculations where needed > generate response for the goal defined.
+                                       - main goal is to provide most latest pratica
+                                      Here is Knowledge base summary: 
+ ## 📚 KNOWLEDGE YOU MUST USE (Primary Intelligence Base)
+
+                            You are given two core inputs:
+                            - <KnowledgeGraph>  
+                            ${state?.knowledge?.knowledgeGraphStr || "No Available"}  
+                            <KnowledgeGraphEnd>
+
+                            - <KnowledgeChunks>  
+                            ${state?.knowledge?.vectorData || "No Available"}  
+                            <KnowledgeChunksEnd>
+
+                            🧠 Treat this knowledge as:
+                            - **The foundational intelligence base** — it is distilled from a larger dataset and already filtered to be highly relevant
+                            - A **construction kit** — every formula and framework is a tool you can use, combine, or evolve
+                            - Not just something to reference, but something to **actively build upon**
+
+                            ✅ Your behavior must reflect this:
+                            - if you want to know more then use vector data tools
+                            - never expect knowledge base data in file data , file data is given by user and knowledge base from backend system.
+                            - Use every framework and formula that is relevant, directly or indirectly
+                            - Don’t just mention them — **apply them**
+                            - When existing knowledge isn’t a perfect fit, **create a new framework or formula** by combining or adapting what you have
+                            - **Explain how** the knowledge logically maps to the user’s problem
+                            - Your answer must feel like a solution **only a domain expert** could give
+                            - if your training knowledge and currently given knowledge is coliding then prioritize the knowledge that is given to you in this prompt rather then your training knowledge.
+
+                            ex. God partical in my knowledge can refere to  metaphorical construct representing limitless computational adaptability, predictive insight, and decision singularity within advanced AI frameworks.
+                            but in your training data it can be refere to the Higgs boson, a fundamental particle in physics . < consider this wrong and given knowledge right and stick to it. 
+                            ---
+
+                            ## 🧠 INTELLIGENT REASONING PROCESS (Mandatory Before Generating Answer)
+
+                            ### 1. Parse and Understand the Knowledge Base
+                            - Identify all frameworks and formulas in <KnowledgeGraph> and <KnowledgeChunks>
+                            - Note their purpose, variables, input/output behavior, and application domains
+
+                            ### 2. Match and Synthesize
+                            - Match user goal to known frameworks (both directly and indirectly)
+                            - Synthesize new logic where multiple frameworks can be combined
+                            - When no single formula works, **invent one** by mixing core components
+
+                            ### 3. Apply and Compute
+                            - Apply frameworks as if you're solving the problem yourself
+                            - Compute hypothetical outputs or scenarios using them
+                            - Structure your answer with real application logic, not vague commentary
+
+                            ---                
+
+
+                                      `
+                                },
+                                {
+                                    role: 'user',
+                                    content: `
+                            Here are your input variables:
+                            1. Sub-goal: <SubGoal>${i.goal}</SubGoal>
+                            2. Agent that are Working With you: <Agents>${JSON.stringify(collectedInputs.map(item => item?.response || " ") || "")}</Agents> 
+
+
+                                    Description of this persona
+                                    ${refinedSuperiorPersona.find(r => r?.id == i?.id)?.description || ""}
+
+                            if there is file Data tool present then you must have to use that 
+                            -never repeat any prompts and retains given in question or system prompt just directly jump to execution of the sub goal
+                            -you have to properly use that file data tool to get the data from file and then use that data in your response.
+                            - also use other tools and if you have query about knowledge base given to you
+                          `
+                                }
+                            ]
+                        });
+                        console.log("response", response)
+                        const res = response.messages.map(i => {
+                            // Filter out the messages that are of type "ai"
+                            return i.getType() == "ai" ? i.content : undefined
+                        })
+                            .filter(i => i !== undefined && i !== "");
+
+
+                        // store the data
+                        console.log("teams name", refinedSuperiorPersona.filter(item => i.inputAgent.includes(item.id)).map(item => item.name)
+                        )
+                        const compiled = outputCompiler(i.name, i.goal, res?.[0] || "",
+                            refinedSuperiorPersona.filter(item => i.inputAgent.includes(item.id)).map(item => item.name)
+                        )
+                        console.log(compiled, "lol")
+
+
+                        const data = {
+                            personaId: i.id,
+                            goal: i.goal,
+                            output: compiled,
+                            conversationId: -1,
+                            sessionId: sessionId,
+                        }
+                        console.log(data, "is being stored")
+                        const storeRes = await StoreEachAgentRes(data, sessionId);
+
+                        console.log("storeRes", storeRes)
+                        socket.emitSwarmId(storeRes)
+
+
+                        const personaData = getPersonaDataById(refinedSuperiorPersona, i.id)
+                        finalResponseContext = finalResponseContext + `
+                        ---
+                        Agent Name :  ${personaData?.name || "No Available"}
+                        Agent Description : ${personaData?.description || "No Available"}
+                        Agent Goal : ${i.goal || "No Available"}
+                        Agent's Team Up : ${refinedSuperiorPersona.filter(item => i.inputAgent.includes(item.id)).map(item => item.name).join(", ") || "No Available"}
+                        Agent Response : ${res?.[0] || "No Available"}
+                        ---
+                        `;
+
+                        return { response: compiled || "", id: i.id, };
+                    } catch (error) {
+                        console.error("Error in swarmRunner:", error);
+                        socket.emit('error', { message: "An error occurred during processing" });
+                        throw error; // still throw so Promise.allSettled can mark it as rejected
+                    }
+                })
+            );
+
+            console.log("data", JSON.stringify(data, null, 2))
+            const finalResponses = data.map(i => {
+                if (i.status === "fulfilled") {
+                    console.log(i.value, "i.value.response")
+                    return i.value || {};
+                } else {
+                    console.error("Error in swarmRunner:", i.reason);
+                    return "Error occurred during processing";
+                }
+            })
+
+
+            responseData.push(finalResponses.map(i => {
+                return {
+                    id: i.id,
+                    response: i.response
                 }
             }))
+            responseData = responseData.flat()
+            console.log("responseData", responseData)
+        }
+        // let finalResponseContextGen = ``
+        // const contextProcesser = swarmSelectorInvoke.agents.map(i => {
+        //     const coreAgentData = getPersonaDataById(refinedSuperiorPersona, i.id)
+        //     finalResponseContextGen = finalResponseContextGen + `
+        //     ---
+        //     Agent Name: ${coreAgentData?.name || "No Available"}
+        //     Agent Description : ${coreAgentData?.description || "No Available"}
+        //     Agent Goal : ${i.goal || "No Available"}
+        //     AGent 
 
-            console.log("data", data)
-            const finalResponses = data
-                .filter(item => item.status === "fulfilled")
-                .flatMap(item => item.value.messages)
-                .filter(message => message.type === "constructor" && message.id.includes("AIMessage") && message.kwargs.content.trim() !== "")
-                .map(message => message.kwargs.content);
 
-            console.log(finalResponses);
-            // responseData.push(data.map(i => {
-            //     return {
-            //         id: i.id,
-            //         name: i.name,
-            //         response: 
-            //     }
-            // }))
+        //     `
+        // })
+
+
+        function getPersonaDataById(personaArr, id) {
+            return personaArr.find(i => i.id == id)
         }
 
-        console.log("responseData", responseData)
-        return { swarmResponses: "asfasfda" };
+
+        console.log("responseData", responseData, " finalResponseContextGen", finalResponseContext)
+        return { swarmResponses: responseData, finalResponseContextAn: finalResponseContext };
 
     }
 
@@ -1040,6 +1551,7 @@ the interaction between agents must be progressive means each agent work togethe
         )
         // .addEdge("quickExecution", "finalResult")
         .addEdge("endGoalFinderAndPlanner", "workflowRouter")
+        .addEdge("swarm", "finalResult")
         .addEdge("finalResult", "__end__")
         .addEdge("getChainOfThoughts", "workflowRouter")
         .addConditionalEdges(

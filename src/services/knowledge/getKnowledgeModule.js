@@ -1,23 +1,67 @@
-import { AIMessage, HumanMessage } from "@langchain/core/messages";
-import { GPT4o, GPTo3_mini, sonarPro, deepResearch as deepResearchModel, GPTSearch, GPT4o_mini } from "../lang/llmModels.js";
+import { AIMessage, HumanMessage, SystemMessage } from "@langchain/core/messages";
+import { GPT4o, GPTo3_mini, sonarPro, deepResearch as deepResearchModel, GPTSearch, GPT4o_mini, GPT4_1_NANO } from "../lang/llmModels.js";
 import { openaiLLm, perplexityLLm } from "../lang/llms.js";
 import { getSession } from "../../db/neo4j.db.js";
-import { deepResearchOnInternet, internetSearch, narrowedDomain, PlannerOutputSchema, vectorDatabaseToolItem } from "../../Schema.js";
+import { deepResearchOnInternet, internetSearch, narrowedDomain, PlannerOutputSchema, standAloneQueryArray, vectorDatabaseToolItem } from "../../Schema.js";
 import { queryPinecone } from "../pineconeStore.js";
 import { tool } from "@langchain/core/tools";
 import { currDateInStr } from "../lang/prompts/arx_system_config.js";
 import { createReactAgent } from "@langchain/langgraph/prebuilt";
 import pLimit from 'p-limit';
 import sanitizeUnicode from "../../libs/sanitizer.js";
+import { textLarge3 } from "../../constants.js";
 
 const llm = openaiLLm(GPTo3_mini);
 const lowReason = openaiLLm(GPTo3_mini, 'low')
-const llm4 = openaiLLm('gpt-4.1-2025-04-14')
+const llm4 = openaiLLm(GPT4_1_NANO)
 const structuredOut = llm4.withStructuredOutput(narrowedDomain);
 const state = {
     citation: [],
     searchLogs: []
 }
+// this function takes query : break it donw into array and use the grpah vector db to get the data of the query
+
+export async function getDirectGraphIdUsingVectorGraph(query) {
+    try {
+        const standaloneQueryLLM = openaiLLm(GPT4_1_NANO);
+
+        const standAloneQueryStructuredOp = standaloneQueryLLM.withStructuredOutput(standAloneQueryArray);
+
+        const standAloneQuery = await standAloneQueryStructuredOp.invoke([
+            new SystemMessage(`you are agent that helps me to extract all the scientific terms and formulas that are mentioned in this question(optional it can not be mentioned also). means user can say "using god partical tell me..." so your output should include ['god partical'] 2. using ARCF and omnisynth tell me what ..." so output should include ['ARCF','omnisynth']
+                -there can be case where you dont know what are this framework and formulas are but this are custom data so you just have to find pattern where user show intent to use this to do this and return all the terms that are needed to be used in the query.
+                only alpha numeric and space and _ and - are allowed in the query.
+                maximum 5 terms not more than this at all.
+                `),
+            new HumanMessage(`Here is query: "${query}"`)
+        ])
+
+        console.log("standAloneQuery", standAloneQuery, "standAloneQuery");
+
+
+        // use pinecone
+        const limit = pLimit(10)
+        const queryPromises = await Promise.all(
+            standAloneQuery.validTerms.map(terms => limit(async () => {
+                const queryResult = await queryPinecone(terms, 4, {
+                    indexName: "newvector1",
+                    namespace: "knowledgeGraph",
+                    embeddingModel: textLarge3
+                })
+                console.log("queryResult", queryResult, "queryResult")
+                return queryResult
+            }))
+        )
+
+        return [...new Set(queryPromises.flat().map(item => item?.metadata?.graphId))]
+    } catch (error) {
+        console.error("Error in getDirectGraphIdUsingVectorGraph:", error);
+        return null;
+
+    }
+}
+
+
 
 // Updated query to replace size() with COUNT {}
 async function getAllDomains() {
@@ -469,11 +513,23 @@ export async function getKnowledge(query) {
       <FrameworkEnd>
     `;
 
-    const narrowedGraphIds = await narrowDeepGraphByQuery(textedHighDenceNodes, expandedQuestion);
+
+
+    // ids collector module
+    // const narrowedGraphIds = await narrowDeepGraphByQuery(textedHighDenceNodes, expandedQuestion);
+    const idsCollectorPromise = await Promise.all([
+        getDirectGraphIdUsingVectorGraph(query),
+        narrowDeepGraphByQuery(textedHighDenceNodes, expandedQuestion)
+    ])
+
+    // remove duplicate and cap the limit to 160 ids
+    const narrowedGraphIds = [...new Set(idsCollectorPromise.flat())].filter(Boolean).slice(0, 160);
+    console.log("idsCollectorPromise", idsCollectorPromise, "idsCollectorPromise")
+
     const allKnownNodes = [...highDenseNodes.domains, ...highDenseNodes.popularFrameworks];
 
     const subgraphs = await Promise.all(
-        narrowedGraphIds.map(id => maxRecursive([id], 6))
+        narrowedGraphIds.map(id => maxRecursive([id], 3))
     );
     console.log(subgraphs, "subgraphs")
     const textualGraph = subgraphs

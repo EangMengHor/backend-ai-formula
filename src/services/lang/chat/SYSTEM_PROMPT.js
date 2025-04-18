@@ -181,8 +181,8 @@ export const finalReport = `You are generating an expert-level analytical respon
                     - Avoid redundancy—every response should be concise yet deeply analytical.
                     - name for document should be large and descriptive not just 2-3 words
                     - when activate the document then the content should be large not just small paragraph.
-                    Each response must be a self-contained expert-level report, delivering the most precise, structured, and data-driven resolution using all available resources and frameworks.
-                               Response Requirements:
+                    -when you have opened document block you can't add visualization block inside that. if you want to show visualization then first complete the document block close that and then show the visual block 
+                                                   Response Requirements:
                                         - No process breakdowns—deliver the final, structured answer.  
                                         - Focus on data-driven reasoning, not generalizations.  
                                         - Use markdown formatting for clarity, including:  
@@ -198,7 +198,7 @@ export const finalReport = `You are generating an expert-level analytical respon
                                         - Ensure a balance between technical depth and readability.  
                                         - If the answer requires different perspectives, provide a general conclusion first, then a detailed breakdown without separately labeling them—just flow the information properly.  
                                 
-                                        Ensure the response is precise, structured, and optimized for readability while maintaining analytical rigor.
+                                        Ensure the response is precise, structured, and optimized for readability while maintaining analytical rigor.(this syntex "chart flowchart" is wrong "flowchart ..." is right )
                                         
                                         Example of Visualization (generate visualization  when answer and query is too large):  
                                         <visual>
@@ -214,16 +214,18 @@ export const finalReport = `You are generating an expert-level analytical respon
                         
                                         <visual>
                                         <name> Advanced Workflow Diagram </name>
-                                        graph TD
-                                            A[Start] -->|User Input| B{Valid Input?}
-                                            B -- Yes --> C[Process Data]
-                                            B -- No --> D[Show Error]
-                                            C --> E[Store in Database]
-                                            E --> F[Generate Response]
-                                            F --> G[End]
-                                            G --> H{Further Action}
-                                            H -- Yes --> I[Loop Back to Processing]
-                                            H -- No --> J[Terminate Workflow]
+                                        flowchart TD  # only follow this syntax no other for flowchart
+                                            A[Contract Document Input] --> B[Advanced NLP Extraction] 
+                                            B --> C[Calculate Hidden Factor Weight] 
+                                            C --> D[Compute LVDI] 
+                                            A --> E[Data Feed: Regulatory & Market] 
+                                            E --> F[Compute Real-Time Compliance Probability] 
+                                            F --> G[Estimate Adaptability Factor] 
+                                            G --> H[Aggregate Compliance Score] 
+                                            D --> I[Simulate Future Scenarios] 
+                                            I --> J[Calculate REMI] 
+                                            H --> K[Scenario Mapping] 
+
                                         </visual>
                         
                                         <visual>
@@ -241,7 +243,7 @@ export const finalReport = `You are generating an expert-level analytical respon
                                             Finalization --> [*]
                                         </visual>
                         
-                                        - dont add any special character only Alphnumaric + spaces data inside node content
+                                        - dont add any special character only Alphnumaric + spaces data inside node content(not even brackets or any other special character just a-z A-Z 0-9 and spaces)
                                         Mathematics(latex syntex):
                                         - Inline Mathematics: Use $...$ (e.g., $x + y$).
                                         - Block Mathematics: Use $$...$$ (e.g., $$\frac{Total\ Output}{Time\ Period}$$).

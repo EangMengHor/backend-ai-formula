@@ -31,13 +31,14 @@ async function validateAndCreate(sessionId, userQuery, knowledgeGraph, chatConte
     try {
         const isValid = await validatorAgent({
             userQuery,
-            knowledgeGraph: knowledgeGraph || "",
+            knowledgeGraph: knowledgeGraph.knowledgeGraphStr || "",
             chatContext: chatContext || "",
         });
         console.log({ status: "success", message: "Validator Agent Output", data: isValid });
 
         if (isValid) {
-            console.log({ status: "success", message: "Knowledge graph is valid." });
+            console.log({ status: "success", message: "Knowledge graph is valid.", data: knowledgeGraph });
+            
             return knowledgeGraph || null;
         } else {
             const data = await createAndStoreKnowledgeGraph(sessionId, userQuery);
@@ -55,9 +56,10 @@ export async function knowledgeModule(sessionId, userQuery, chatContext) {
     console.log({ status: "info", message: "Starting knowledge module..." });
     try {
         const redisData = await getRedisData(`KnowledgeGraph-${sessionId}`);
+        console.log({ status: "info", message: "Checking Redis for knowledge graph...", data: redisData });
         if (redisData?.knowledgeGraphStr) {
             console.log({ status: "success", message: "Knowledge graph found in Redis", data: redisData });
-            return await validateAndCreate(sessionId, userQuery, redisData.knowledgeGraphStr, chatContext);
+            return await validateAndCreate(sessionId, userQuery, redisData, chatContext);
         }
 
         console.log({ status: "info", message: "Knowledge graph not found in Redis. Checking database..." });

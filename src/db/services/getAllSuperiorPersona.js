@@ -7,9 +7,10 @@ export async function getAllSuperiorPersona(idArray) {
         const supabaseClient = await getKnowledgeBaseSupabaseClient()
         const allSuperiorPersona = await supabaseClient
             .from(superiorPersonaTableName)
-            .select('*')
-            .in('route', idArray)
+            .select('route')
+            .in('id', idArray)
         console.log(allSuperiorPersona, "allSuperiorPersona")
+        return allSuperiorPersona.data || []
     } catch (error) {
         throw error;
 
