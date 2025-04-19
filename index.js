@@ -1,13 +1,15 @@
 import { Server as SocketIOServer } from 'socket.io';
 import express from 'express';
 import http from 'http';
-import handleSocketSerivce from './src/services/socket/main.js';
+import handleSocketService from './src/services/socket/main.js';
 import cors from 'cors';
 import { getSupabaseClient } from './src/db/connectdb.db.js';
 
+// Initialize Express application
 const app = express();
-const PORT = 5000;
+const PORT = 8080;
 
+// Middleware: Enable CORS for all origins and HTTP methods
 app.use(
   cors({
     origin: '*',
@@ -16,30 +18,32 @@ app.use(
   })
 );
 
-/* ---------- simple health‑check route ---------- */
-app.get('/', (_req, res) => {
-  res.json({ status: 'ok', message: 'API is running' });
+// Health-check route to verify server status
+app.get('/health', (req, res) => {
+  res.status(200).send('OK');
 });
-/* ---------------------------------------------- */
 
-// supabase database
+// Initialize Supabase client (database connection)
 getSupabaseClient();
 
+// Create an HTTP server using Express
 const server = http.createServer(app);
 
-// Create a Socket.IO server
+// Initialize Socket.IO server with CORS configuration
 const io = new SocketIOServer(server, {
   cors: {
-    origin: true,
-    credentials: true,
+    origin: true, // Allow all origins
+    credentials: true, // Allow credentials (cookies, etc.)
   },
-  allowEIO3: true,
+  allowEIO3: true, // Enable support for older Socket.IO clients
 });
 
 // Handle Socket.IO connections
-io.on('connection', (socket) => handleSocketSerivce(socket));
+io.on('connection', (socket) => {
+  handleSocketService(socket); // Delegate socket handling to a separate service
+});
 
-// Start the server
+// Start the server and listen on the specified port
 server.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
