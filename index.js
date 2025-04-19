@@ -31,11 +31,8 @@ const server = http.createServer(app);
 
 // Initialize Socket.IO server with CORS configuration
 const io = new SocketIOServer(server, {
-  cors: {
-    origin: true, // Allow all origins
-    credentials: true, // Allow credentials (cookies, etc.)
-  },
-  allowEIO3: true, // Enable support for older Socket.IO clients
+  transports: ['websocket'],    // no polling
+  cors: { origin: true, credentials: true },
 });
 
 // Handle Socket.IO connections
