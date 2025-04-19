@@ -7,7 +7,7 @@ import { getSupabaseClient } from './src/db/connectdb.db.js';
 
 // Initialize Express application
 const app = express();
-const PORT = 8080;
+const PORT = parseInt(process.env.PORT, 10) || 8080;
 
 // Middleware: Enable CORS for all origins and HTTP methods
 app.use(
