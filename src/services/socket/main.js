@@ -83,6 +83,10 @@ class SocketEmitter {
         this.socket.emit('event', { type: "swarmId", swarmId: id })
     }
 
+    emit(key,value){
+        this.socket.emit(key, value)
+    }
+
     // acknowledge
 
 
@@ -217,4 +221,4 @@ export default async function handleSocketSerivce(socket) {
         // shrink if tokens are too large
         // const newChat = trimMessages()
     })
-} ``
+} 

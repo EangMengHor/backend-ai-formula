@@ -5,9 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node  test.js",
-    "start": "node  index.js",
-    "autoStart": "nodemon index.js",
-    "conrad": "node --inspect src/services/lang/getKnowledgeModule.js"
+    "start": "node  index.js"
   },
   "author": "",
   "license": "ISC",

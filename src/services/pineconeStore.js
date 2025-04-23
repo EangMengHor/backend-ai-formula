@@ -4,11 +4,16 @@ import { OpenAIEmbeddings } from "@langchain/openai";
 import envVariables from "../envConfig.js";
 import { textAda002, textLarge3 } from "../constants.js";
 
-export async function queryPinecone(query, limit = 20, VDBConfig = {
-  indexName: "newvector1", // Default index name
-  namespace: "newlyvv-ai-formula-1", // Default namespace
-  embeddingModel: textLarge3, // Default embedding model
-},metaData = {}) {
+export async function queryPinecone(
+  query,
+  limit = 20,
+  VDBConfig = {
+    indexName: "newvector1", // Default index name
+    namespace: "newlyvv-ai-formula-1", // Default namespace
+    embeddingModel: textLarge3, // Default embedding model
+  },
+  metaData = {}
+) {
   // Initialize Pinecone client
   const pinecone = new Pinecone(); // No need to call init separately
 
@@ -29,13 +34,9 @@ export async function queryPinecone(query, limit = 20, VDBConfig = {
   });
 
   // Perform similarity search
-  const results = await vectorStore.similaritySearch(query, limit,metaData);
+  const results = await vectorStore.similaritySearch(query, limit, metaData);
   console.log(results.length)
   // Return the documents
   return results;
 }
 
-// Example function call
-// queryPinecone("Core Objectives for ESG Services", 5)
-  // .then((results) => console.log("Query Results:", results, results.length))
-  // .catch((error) => console.error("Error querying Pinecone:", error));

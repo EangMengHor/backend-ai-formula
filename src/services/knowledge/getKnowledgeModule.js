@@ -10,6 +10,7 @@ import { createReactAgent } from "@langchain/langgraph/prebuilt";
 import pLimit from 'p-limit';
 import sanitizeUnicode from "../../libs/sanitizer.js";
 import { textLarge3 } from "../../constants.js";
+import { getRedisData, setRedisData } from "../../db/redis.js";
 
 const llm = openaiLLm(GPTo3_mini);
 const lowReason = openaiLLm(GPTo3_mini, 'low')
@@ -66,14 +67,18 @@ export async function getDirectGraphIdUsingVectorGraph(query) {
 // Updated query to replace size() with COUNT {}
 async function getAllDomains() {
     const session = getSession();
-
+    const getCachedData = await getRedisData("allDomains");
+    if (getCachedData) {
+        console.log("getCachedData", getCachedData, "getCachedData")
+        return getCachedData;
+    }
     const query = `
         MATCH (d:Domain)
         WITH collect({ name: d.name, description: d.description, id: d.id }) AS domains
         MATCH (f:Framework)
         OPTIONAL MATCH (f)--()
         WITH domains, f, COUNT(*) AS relCount
-        WHERE relCount > 5
+        WHERE relCount > 4
         RETURN domains, collect({ framework: f, id: f.id }) AS popularFrameworks
     `;
 
@@ -117,8 +122,13 @@ async function getAllDomains() {
                 description: prop?.description || 'No description available',
             };
         });
-
-        return { domains: mappedDomains, popularFrameworks: mappedPopularFrameworks };
+        const finalData = { domains: mappedDomains, popularFrameworks: mappedPopularFrameworks }
+        await setRedisData({
+            key: "allDomains",
+            value:finalData,
+            expiryInSeconds: 3600 * 24 * 5, // 5 day
+        })
+        return finalData;
     } catch (error) {
         console.error("Error in getAllDomains:", error);
         return { domains: [], popularFrameworks: [] };
@@ -491,9 +501,10 @@ function graphToStructuredTextByParent({ nodes, relationships }, parentInfo = nu
     return sections.join('\n\n');
 }
 
-export async function getKnowledge(query) {
-    console.log("test")
-
+export async function getKnowledge(question, context) {
+   try {
+    const query = "current most priority input this is most latest question that user have asked : " + question + "<Chat Context Of Previous Chat(this is context just for reference main and most priority input is question)>" + context + "<Chat Context End>"
+    console.log("test", query, "test")
     if (!query) {
         console.warn("Query is empty.");
         return { vectorData: '', knowledgeGraph: '' };
@@ -501,8 +512,7 @@ export async function getKnowledge(query) {
 
     const highDenseNodes = await getAllDomains();
     console.log("highDenseNodes", highDenseNodes, "highDenseNodes")
-    const expandedQuestion = await expandQuestion(query, highDenseNodes);
-    console.log("expandedQuestion", expandedQuestion, "expandedQuestion")
+    // const expandedQuestion = await expandQuestion(query, highDenseNodes);
     const textedHighDenceNodes = `
       Available Domains <Domains>
       ${highDenseNodes.domains.map((item, index) => `${index}. ${item?.name}. Description: ${item?.description}. Id: ${item?.id} || `).join('')}
@@ -519,7 +529,7 @@ export async function getKnowledge(query) {
     // const narrowedGraphIds = await narrowDeepGraphByQuery(textedHighDenceNodes, expandedQuestion);
     const idsCollectorPromise = await Promise.all([
         getDirectGraphIdUsingVectorGraph(query),
-        narrowDeepGraphByQuery(textedHighDenceNodes, expandedQuestion)
+        narrowDeepGraphByQuery(textedHighDenceNodes, query)
     ])
 
     // remove duplicate and cap the limit to 160 ids
@@ -528,23 +538,67 @@ export async function getKnowledge(query) {
 
     const allKnownNodes = [...highDenseNodes.domains, ...highDenseNodes.popularFrameworks];
 
+    // Track unique nodes and relationships across all subgraphs
+    const uniqueNodeMap = new Map(); // Map by internalId
+    const uniqueRelMap = new Map(); // Map by relationship id
+    const idToParentMap = new Map(); // Track which parentId a node came from
+
     const subgraphs = await Promise.all(
-        narrowedGraphIds.map(id => maxRecursive([id], 3))
+        narrowedGraphIds.map(id => maxRecursive([id], 7))
     );
-    console.log(subgraphs, "subgraphs")
-    const textualGraph = subgraphs
-        .map(([[graph]], index) => {
-            const parentId = narrowedGraphIds[index];
+
+    // Process subgraphs to remove duplicates
+    const uniqueSubgraphs = subgraphs.map(([[graph]], index) => {
+        const parentId = narrowedGraphIds[index];
+        if (!graph) return null;
+
+        // Create filtered copies with only unique nodes and relationships
+        const filteredGraph = {
+            nodes: graph.nodes.filter(node => {
+                if (!node.internalId) return false;
+                const nodeKey = node.internalId.toString();
+
+                if (!uniqueNodeMap.has(nodeKey)) {
+                    uniqueNodeMap.set(nodeKey, node);
+                    idToParentMap.set(nodeKey, parentId);
+                    return true;
+                }
+                return false;
+            }),
+            relationships: graph.relationships.filter(rel => {
+                if (!rel.id) return false;
+                const relKey = rel.id.toString();
+
+                if (!uniqueRelMap.has(relKey)) {
+                    uniqueRelMap.set(relKey, rel);
+                    return true;
+                }
+                return false;
+            })
+        };
+
+        return filteredGraph;
+    }).filter(Boolean);
+
+    console.log(uniqueSubgraphs.length, "unique subgraphs out of", subgraphs.length);
+
+    const textualGraph = uniqueSubgraphs
+        .map((graph, index) => {
+            if (!graph || !graph.nodes || !graph.relationships) return null;
+
+            // Find the appropriate parentId for this graph
+            const nodeIds = graph.nodes.map(n => n.internalId?.toString()).filter(Boolean);
+            const parentId = nodeIds.length > 0 && idToParentMap.has(nodeIds[0])
+                ? idToParentMap.get(nodeIds[0])
+                : narrowedGraphIds[index];
+
             const parentInfo = allKnownNodes.find(n => n.id === parentId);
-            console.log("parentInfo", parentInfo, "parentId", parentId, "graph", graph)
-            if (!graph) return null;
+            if (!parentInfo) return null;
+
             return graphToStructuredTextByParent(graph, parentInfo);
         })
         .filter(Boolean)
         .join('\n\n');
-
-    console.log(textualGraph, "textualGraph");
-
     try {
         const workflowPlanner = await llm4.withStructuredOutput(PlannerOutputSchema).invoke([
             new AIMessage(`Your job is to select the most relevant internal node IDs (formulas, frameworks, models) required to execute a high-precision workflow for another agent.
@@ -620,7 +674,6 @@ Current Date: ${currDateInStr()}
         `)
         ])
         // ... existing code before this block ...
-        console.log("workflowPlanner", query, ":: :: ", workflowPlanner)
 
         const allSelectedIds = workflowPlanner.ids ? workflowPlanner.ids.map(id => id.toString()) : [];
         const allSelectedIdsSet = new Set(allSelectedIds); // Use a Set for efficient lookup
@@ -643,12 +696,17 @@ Current Date: ${currDateInStr()}
 
             const parentId = narrowedGraphIds[index];
             // Find the original parent info using the ID from the narrowing step
-            const parentInfo = allKnownNodes.find(n => n.id === parentId);
-
+            let parentInfo = allKnownNodes.find(n => n.id === parentId);
+            console.log("parentInfo", parentInfo, "parentId", parentId, "index", index)
             if (!parentInfo) {
                 console.warn(`Could not find parentInfo for parentId: ${parentId} at index ${index}.`);
-                return; // Skip if parent info is missing
+                parentInfo = {
+                    name: "Unknown",
+                    description: "No description available",
+                    id: parentId
+                }
             }
+
 
             // Filter nodes within the current subgraph based on allSelectedIds
             const currentFilteredNodes = graph.nodes.filter(node => node.id && allSelectedIdsSet.has(node.id.toString()));
@@ -679,6 +737,7 @@ Current Date: ${currDateInStr()}
 
             // Add the filtered nodes and relationships from the current subgraph
             // to the collection associated with its original parent
+
             entry.nodes.push(...currentFilteredNodes);
             entry.relationships.push(...currentFilteredRelationships);
         });
@@ -810,6 +869,11 @@ Current Date: ${currDateInStr()}
         console.error("Error in getKnowledge:", error);
         return { vectorData: '', knowledgeGraph: '' };
     }
+   } catch (error) {
+    console.error("Error in getKnowledge:", error);
+    return { vectorData: '', knowledgeGraph: '' };
+    
+   }
 }
 
 

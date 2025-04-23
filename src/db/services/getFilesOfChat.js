@@ -15,7 +15,6 @@ export async function getFileOfChat(sessionId){
             else{
                 return []
             }
-            console.log(getFiles, "getFiles")
         } catch (error) {
             throw error; // Rethrow the error to be handled by the caller
         }

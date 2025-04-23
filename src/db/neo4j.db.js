@@ -13,7 +13,7 @@ export function getSession(database = null) {
 }
 
 // Function to test the connection
-async function testConnection() {
+export async function testConnection() {
     const session = getSession();
     try {
         const result = await session.run('RETURN "Neo4j connection successful" AS message');

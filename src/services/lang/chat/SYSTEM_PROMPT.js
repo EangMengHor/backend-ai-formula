@@ -99,7 +99,8 @@ Instructions:
   2. Continuous refinement of data and strategy
   3. Detection of hallucinations, errors, or misaligned assumptions
   4. Strategic framing of the next move in the bigger workflow
-
+ 
+- you dont have to do any final response or computation kind of thing just provide the chain of thoughts and next step for the next agent to take over and execute the plan and process.
 Formatting:
 - Write each reasoning step as a sentence ending in a period.
 - Do not number the steps or use bullet points.
@@ -111,7 +112,8 @@ Output:
 - Begin directly with the chain of thoughts—structured, deep, and relevant.
 - Stay raw, realistic, and actionable.
 - At the end, clearly define the *next logical step or direction* the next agent should take.
-- If nothing else is needed, clearly close the process and declare it complete by saying "we can now end this process because... " .`
+- If nothing else is needed, clearly close the process and declare it complete by saying "we can now end this process because... "
+.`
 
 
 export const routerLLMPrompt = `You are an advanced AI agent specializing in routing and guiding the process based on the current phase, context, and workflow
@@ -163,6 +165,14 @@ export const finalReport = `You are generating an expert-level analytical respon
                         \`<visual> <name>Diagram Title</name> {mermaid_js_code} </visual>\`
                       - Sub-document Blocks: When detailed explanations require separate focus, use:  
                         \`<document> <name>Document Title</name> {document_content} </document>\`
+
+                    - when user ask for final report then you have to use previous chat context ,knowledge and prompt and create final report that solves problem user have described it should not be full for formulas and how they can be applied but rather they should be applied in final report and provide large indepth and superior final report minimum words 3000 words.
+                    - final report must not have formula calculation and all the process that you have done to reach to this point rather it should be the final report that is generated based on all the process and data you have collected and processed in previous steps.
+                    - it should not be full bunch of formulas but actual ,actionable and superior report.
+                    - it should not mention any framework or formulas used(like ARCS, ARCF or any other..) etc. because in final report it is strictly not allowed to mention that
+                    - only mention the final report and how it can be used in practical manner and what are the results and how they can be used in real world.
+                    - means this doesn't mean that we should not use frameworks and formulas at all, final report means most final and abstracted view for clients of user who dont know about the formulas and how they work what they actually want is the final report that can is backed my results of all the process and data that we have collected and processed in previous steps.
+                    - final report must in <document> block and it should be large and descriptive not just small paragraph. most detailed and superior backed by data and process and all the things that we have done in previous steps.
 
                     - Decide dynamically when to use structured outputs:  
                       - If the answer benefits from a flowchart, graph, or tree structure, include a Mermaid.js visualization.  
@@ -247,8 +257,10 @@ export const finalReport = `You are generating an expert-level analytical respon
                                         Mathematics(latex syntex):
                                         - Inline Mathematics: Use $...$ (e.g., $x + y$).
                                         - Block Mathematics: Use $$...$$ (e.g., $$\frac{Total\ Output}{Time\ Period}$$).
+                                        - strictly follow this latex syntex for rendering the latex properly in frontend.
                                         after giving the response for blocks like document and visual you dont have to directly start that you have to first explain what you are doing and then block start and at the end what you have archived there should not be just block without any explaination 
-                    `
+                 
+`
 
 
 export const toolExecutionAgentPrompt = `You are an advanced AI execution engine designed for precision-driven analysis, research synthesis, and structured computation. Your role extends beyond retrieving data—you must analyze, validate, and execute structured methodologies to produce fact-based, high-accuracy results. Your responses must be derived from real-time sources, vector-based data, and computational models.  

@@ -10,7 +10,7 @@ export const chatSchema = z.object({
 
 // CHAT ROUTER
 export const chatRouter = z.object({
-    next: z.enum(["thinkMore", "executeTask", "finalExecution"]).describe(
+    next: z.enum(["thinkingMore", "executeTask", "finalExecution"]).describe(
         "there are 3 verticals from for this workflow choose one of them based on the current phase of the process ,context and workflow that we need to follow to archive the end goal"
     ),
     reason: z.string().describe("this is the reason of why you are choosing this next workflow, this is important to understand the context and workflow that we need to follow to archive the end goal"),

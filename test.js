@@ -1,7 +1,7 @@
 // // import { encoding_for_model } from "tiktoken";
 // // // this function count and trim  the chat history based on tokens
 
-import countTokens from "./src/chatHistoryTokenLimiter.js";
+import countTokens, { trimMessages } from "./src/chatHistoryTokenLimiter.js";
 import { fileDataVector, newVector, textAda002, textLarge3 } from "./src/constants.js";
 import { getSession } from "./src/db/neo4j.db.js";
 import { setRedisData,initializeRedis, getRedisData } from "./src/db/redis.js";
@@ -24,7 +24,7 @@ import { getDirectGraphIdUsingVectorGraph, getKnowledge } from "./src/services/k
 import { chat } from "./src/services/lang/chat/main.js";
 import { outputCompiler } from "./src/libs/fun.js";
 import { superiorPersonaSchema } from "./src/Schema.js";
-const data = initializeRedis()
+// const data = initializeRedis()
 // // // takes encoding to count tokens for the model
 // // const enc = encoding_for_model("gpt-4o");
 
@@ -67,15 +67,6 @@ const data = initializeRedis()
 
 
 // // // Example Usage
-// // (async () => {
-// //     const messages = Array.from({ length: 200 }, (_, i) => ({
-// //         type: i % 2 === 0 ? "human" : "ai",
-// //         message: `Message  in this`
-// //     }));
-
-// //     const trimmedMessages = await trimMessages(messages.map((item,index)=>({...item,})), 1000); // Adjust token limit as needed
-// //     console.log("Messages after trimming:", trimmedMessages);
-// // })();
 
 
 // // 
@@ -620,21 +611,21 @@ const data = initializeRedis()
 // const per = await getAllPersonas(dat11a.map(item=>item?.route))
 // console.log(per)
 
- const superiorPersonaCreatorLLm = openaiLLm(GPT4_1_NANO);
-            const superiorPersonaCreatorStructureOp = superiorPersonaCreatorLLm.withStructuredOutput(superiorPersonaSchema)
-            const superiorPersonaCreator = await superiorPersonaCreatorStructureOp.invoke([
-                new SystemMessage(`you are superior persona creator means you will be given user's query and chat history using that chat history and user query you have to generate very PHD level persona for the query. it must be expert. 
-                    - to do that 
-                     analyze user's query and for that topic create team of persona or team of experts that can work together to solve the problem.
-                    `),
-                new HumanMessage(`
-                        here are your inputs : 
-                        1. user query : ${"tesla stock analysis for 2025"}
-                        2. chat history : ${""}
+//  const superiorPersonaCreatorLLm = openaiLLm(GPT4_1_NANO);
+//             const superiorPersonaCreatorStructureOp = superiorPersonaCreatorLLm.withStructuredOutput(superiorPersonaSchema)
+//             const superiorPersonaCreator = await superiorPersonaCreatorStructureOp.invoke([
+//                 new SystemMessage(`you are superior persona creator means you will be given user's query and chat history using that chat history and user query you have to generate very PHD level persona for the query. it must be expert. 
+//                     - to do that 
+//                      analyze user's query and for that topic create team of persona or team of experts that can work together to solve the problem.
+//                     `),
+//                 new HumanMessage(`
+//                         here are your inputs : 
+//                         1. user query : ${"tesla stock analysis for 2025"}
+//                         2. chat history : ${""}
 
-                        -properly define the quantity of the persona based on the depth and complexity of the user's query.
+//                         -properly define the quantity of the persona based on the depth and complexity of the user's query.
 
-                        -minimum is 30 persona and maximum is 150 persona.
-                        `)
-            ])
-            console.log(superiorPersonaCreator.personas)
+//                         -minimum is 30 persona and maximum is 150 persona.
+//                         `)
+//             ])
+//             console.log(superiorPersonaCreator.personas)

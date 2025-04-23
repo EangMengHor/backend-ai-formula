@@ -20,12 +20,12 @@ import { z } from "zod"
 import groupByExecutionThread from "../../../libs/utils.js";
 import { getKnowledge } from "../../knowledge/getKnowledgeModule.js";
 import { knowledgeModule } from "../../knowledge/knowledgeModule.js";
-import e from "cors";
 import { outputCompiler } from "../../../libs/fun.js";
 import { StoreEachAgentRes } from "../../../db/services/agenticSimulation/StoreEachAgentRes.js";
 import { getAllSuperiorPersona } from "../../../db/services/getAllSuperiorPersona.js";
 import { fetchUrlsMetadata } from "../../../getMetadataOfUrl.js";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
+import { agentDecisionError, agentGenerationError, chainOfThoughtsError, errorPlaceholder, finalReportGenerationError, goalExecutionError, goalGenerationError, knowledgeError, nextGoalGenerationError, noPersonaInsideSuperiorPersonaError, noSuperiorPersonaError } from "../../../content/error.js";
 // import { query } from "../conrad2.js";
 
 const workflowExecution = {
@@ -43,21 +43,30 @@ function swarmAgentSystemPrompt(dyanamicDescription) {
 
 export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = [], isAutoSwarm = false, socket) {
     // shrink if tokens are too large from chat history
-    const data = await getChatData(sessionId)
+    const data = await getChatData(sessionId);
     const chatHistory = data.map((item) => ({
         type: item.message.type,
         message: item.message.content
     }));
-    const processedChatHistory = chatHistory.reduce((acc, curr) => {
-        return acc + " <Conversation> role: " + JSON.stringify(curr?.type) + " <Response> " + JSON.stringify(curr?.message) + "<End><Conversation> "
+    const shrinkedChatHistory = await trimMessages(chatHistory, 30000);
+    console.log("shrinked chat history", shrinkedChatHistory)
+    const processedChatHistory = shrinkedChatHistory.reduce((acc, curr) => {
+        return acc + " <Conversation> role: " + JSON.stringify(curr?.type || " ") + " <Response> " + JSON.stringify(curr?.message || " ") + "<End> <Index> " + JSON.stringify(curr?.chatNum || -1) + "</index><Conversation> "
     }, "")
+    console.log("processed chat history", processedChatHistory)
+    // fila vector database details
     let isFileData = false;
     let fileDataNamespace = ""
+    // flag to stop infinity fila data call
     let isFileDataCalled = false;
     let fileDataContent = null;
+    // for storing the steps that agent have taken to be stored in database 
+    // TODO: this is not working properly.
     let step = []
     // store the new chat of user
     try {
+        // store the new human messsage to database
+        // get the file data of the session so other agents can access that as a tool
         const [fileData, userChatStore] = await Promise.all([
             await getFileOfChat(sessionId),
             await storeChat(sessionId, {
@@ -65,46 +74,65 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                 content: prompt || "Nothing Here!"
             })
         ]);
-        console.log("file data!", fileData)
+
+        // if  files are there then trigger the flag so agents can access or use the file data tool
         if (fileData) {
-            console.log("some files found!", fileData)
             isFileData = true;
             fileDataNamespace = fileData.namespace
         }
     } catch (error) {
         console.error("Error storing chat:", error);
-        socket.emit('error', { message: "An error occurred during processing" });
+        socket.emit(
+            'error',
+            {
+                message: (isFileData ? `${errorPlaceholder} : Cannot access file data` : `${errorPlaceholder} : Cannot store chat`),
+                isBreakage: true
+            });
     }
 
-    console.log(swarmIds, "swarms ids")
 
-    // langgraph state - Move all external state into LangGraph
+    // LangGraph State - Organize all external state into LangGraph annotations
     const StateAnnotation = Annotation.Root({
-        knowledge: Annotation, // Object // this is the knowledge base for the process
-        // > no swarm
-        userQueryRouterDecision: Annotation,
-        userPrompt: Annotation, // string // 0TH AGENT: this is the user prompt for the process
-        endGoal: Annotation, // string // 1ST AGENT:  this defines overall end goal for the process
-        chainOfThoughts: Annotation, //  str // 2ND AGENT: this is the for chain of thoughts for the process
-        nextStepGoal: Annotation, // str // 3RD AGENT: this is the next step goal for the process
-        nextStepResponse: Annotation, // astr // 4TH AGENT: this is the next step response for the process
-        messages: Annotation, // this contains full object for the response for the process for tool call analysis
-        finalResponse: Annotation, // str // 5TH AGENT: this is the final response for the process
-        routerDecision: Annotation,
-        vectorDataBase: Annotation, // str // 6TH state: this is the vector database for the process   
-        // Previously external state now moved into LangGraph state
-        nextGoalData: Annotation, // Array of goal data strings
-        nextStepResponses: Annotation, // Array of step response strings
-        workflowExecution: Annotation, // Array of workflow execution strings,
-        responseMode: Annotation, // string // this is the response mode for the process
-        QuickExecutionResponse: Annotation, // string // this is the quick execution response for the process
-        // file data
-        fileData: Annotation, // str // this is the file data for the process
-        routerDecisionReason: Annotation,
-        // > swarm
-        swarmDecision: Annotation,
-        swarmResponses: Annotation,
-        finalResponseContextAn: Annotation, // str // this is the final response context for the process   
+        // Knowledge Base
+        knowledge: Annotation, // Object: Knowledge base for the process
+
+        // User Query
+        userPrompt: Annotation, // String: User's prompt for the process
+        userQueryRouterDecision: Annotation, // String: Decision for routing user query
+
+        // Workflow Execution
+        endGoal: Annotation, // String: Overall end goal for the process
+        chainOfThoughts: Annotation, // String: Chain of thoughts for the process
+        nextStepGoal: Annotation, // String: Next step goal for the process
+        nextStepResponse: Annotation, // String: Response for the next step
+        nextGoalData: Annotation, // Array: List of goal data strings
+        nextStepResponses: Annotation, // Array: List of step response strings
+        workflowExecution: Annotation, // Array: Workflow execution steps
+
+        // Final Response
+        finalResponse: Annotation, // String: Final response for the process
+        finalResponseContextAn: Annotation, // String: Final response context for the process
+
+        // Router Decisions
+        routerDecision: Annotation, // String: Decision for routing workflow
+        routerDecisionReason: Annotation, // String: Reason for router decision
+
+        // Vector Database
+        vectorDataBase: Annotation, // String: Vector database for the process
+
+        // Execution Mode
+        responseMode: Annotation, // String: Response mode for the process
+        QuickExecutionResponse: Annotation, // String: Quick execution response
+
+        // File Data
+        fileData: Annotation, // String: File data for the process
+
+        // Swarm Logic
+        swarmDecision: Annotation, // String: Decision for swarm or normal chat
+        swarmResponses: Annotation, // Array: Responses from swarm agents
+
+        // Miscellaneous
+        AmountRun: Annotation, // Number: Count of deep thinking runs
     });
 
 
@@ -113,13 +141,14 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
     const vectorData = tool(
         async function (argsData) {
             socket.emitKnowledge();
-            if (!isSwarm && mode !== "quick")
+            if (!isSwarm && mode !== "quick") {
                 socket.emitKnowledgeItems([
                     {
                         name: argsData.name,
                         text: argsData.description
                     }
                 ]);
+            }
 
             const vectorData = await queryPinecone(argsData.name || " ", argsData.numOfDocument || 15);
             const vectorChunks = vectorData.map(item => `
@@ -143,19 +172,12 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
         async function ({ searchQuery }) {
             socket.emitSearch();
             const perplexityLLM = await perplexityLLm(sonar).invoke([
-                {
-                    role: "system",
-                    content: "You are a helpful assistant. provide quick and accurate information from scientific data, academic research papers from trusted sources "
-                },
-                {
-                    role: "user",
-                    content: `Here is the search query: ${searchQuery} |  current Date is(use if needed and dont provide past response if not mentioned) : ${currDateInStr()}
-                `
-                }
+                new SystemMessage(`You are a helpful assistant. provide quick and accurate information from scientific data, academic research papers from trusted sources`),
+                new HumanMessage(`Here is the search query: ${searchQuery} |  current Date is(use if needed and dont provide past response if not mentioned) : ${currDateInStr()}`)
             ]);
 
             const metadata = await fetchUrlsMetadata(perplexityLLM.additional_kwargs.citations);
-            console.log(step, "90909090909090 search", metadata)
+
 
             if (step) {
                 console.log("inside", step, "90909090909090")
@@ -185,15 +207,8 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
             socket.emitSearch();
 
             const perplexityLLM = await perplexityLLm(sonarPro).invoke([
-                {
-                    role: "system",
-                    content: "You are a helpful assistant. provide quick and accurate information from scientific data, academic research papers from trusted sources"
-                },
-                {
-                    role: "user",
-                    content: `Here is the search query: ${searchQuery} |  current Date is(use if needed and dont provide past response if not mentioned) : ${currDateInStr()}
-                `
-                }
+                new SystemMessage("You are a helpful assistant. provide quick and accurate information from scientific data, academic research papers from trusted sources"),
+                new HumanMessage(`Here is the search query: ${searchQuery} |  current Date is(use if needed and dont provide past response if not mentioned) : ${currDateInStr()}`)
             ]);
             socket.emitSearchUrls(perplexityLLM.additional_kwargs.citations);
             const searchResult = perplexityLLM.content + " <DataOver> " +
@@ -215,26 +230,49 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
         async function ({ searchQuery }) {
             socket.emitFileData()
             try {
+                // // ditch 2nd call if file data is already called once
+                // if (isFileDataCalled && !isSwarm) {
+                //     return {
+                //         fileData: `this is only data that we have in this file there is no data left ,dont call this file data tool again , nothing here now! Data: ` + fileDataContent
+                //     };
+                // }
 
-                if (isFileDataCalled && !isSwarm) {
-                    console.log("file data tool already called", fileDataContent, isFileDataCalled)
+                // variable that will hold all the vector data of the file
+                let pineConeData = [];
+                try {
+                    // get file data using the global variables for configration of file data.
+                    pineConeData = await queryPinecone(searchQuery || "", 90, {
+                        indexName: fileDataVector,
+                        namespace: fileDataNamespace || "",
+                        embeddingModel: textAda002
+                    });
+
+                    // check if data is there or not
+                    if (!pineConeData || pineConeData.length == 0) {
+                        return {
+                            res: "No data found in the file for the given query. ignore this tool and move forward with the process"
+                        }
+                    }
+
+                } catch (error) {
                     return {
-                        fileData: `this is only data that we have in this file there is no data left ,dont call this file data tool again , nothing here now! Data: ` + fileDataContent
-                    };
+                        res: "Error occurred while getting file data ,ignore this and move forward with the process",
+                    }
                 }
-                console.log("vector database search query :", searchQuery, fileDataNamespace, textLarge3, fileDataVector)
-                const pineConeData = await queryPinecone(searchQuery || "", 60, {
-                    indexName: fileDataVector,
-                    namespace: fileDataNamespace || "",
-                    embeddingModel: textAda002
-                });
+
+
+                // merge all the embedded data into one string 
                 const fileDataMerged = pineConeData.map(item => {
                     return item.pageContent
                 }).join('<CHUNK>');
-                console.log("file data merged", fileDataMerged)
-                const res = `This is the file that user have uploaded and this is the data that we have extracted from the file(this is end of the file there is nothing left in this document): ${fileDataMerged}`;
+
+
+                const res = `This is the file that user have uploaded and this is the data that we have extracted from the file(YOU CAN CALL THIS TOOL AGAIN IF YOU WANT FURTHER DETAILS USING THIS DATA): ${fileDataMerged}`;
+
                 fileDataContent = fileDataMerged
+
                 isFileDataCalled = true;
+
                 return {
                     uploadedFileContext: res,
                 };
@@ -249,10 +287,12 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
         }
     );
     // create agent with tools
-    // const defaultTools = [vectorData, quickResearch, deepResearch];
+
     const defaultTools = [quickResearch, deepResearch];
     const tools = isFileData ? [...defaultTools, fileData] : defaultTools;
+
     let llmWithTools = null;
+    let llmWithToolsVectorVersion = openaiLLm(GPT4_1).bindTools([vectorData, ...tools]);
     if (isFileData) {
         console.log("agent with file data tool initialized ")
         llmWithTools = openaiLLm(GPT4_1).bindTools(tools);
@@ -261,10 +301,18 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
         console.log("agent with tool initialized ")
         llmWithTools = openaiLLm(GPT4_1).bindTools(tools);
     }
+
     const prebuiltAgent = createReactAgent({
         llm: llmWithTools,
         tools,
     });
+
+    const prebuiltAgentVectorVersion = createReactAgent({
+        llm: llmWithToolsVectorVersion,
+        tools: [vectorData, ...tools],
+    });
+
+
     // agent 1 : this defines overall end goal for the process
     async function getEndGoal(state) {
         socket.emitDefineGoal()
@@ -347,7 +395,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
             }
         } catch (error) {
             console.error("Error in getEndGoal:", error);
-            socket.emit('error', { message: "An error occurred during processing" });
+            socket.emit('error', { message: goalGenerationError, isBreakage: true });
 
             // Return default values even in error case
             return {
@@ -363,71 +411,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
     async function getNextStepGoal(state) {
         socket.emitStepAgent()
         socket.emitStepAgentGoal()
-        console.log("getNextStepGoal :  count of next goal data", state.nextGoalData?.length)
-        console.log("state in getNextStepGoal", state)
-        console.log("prompt for getNextStepGoal", `Here are Your input variables
-                    1. end goal and plan: ${state.endGoal}
-                 ## 📚 KNOWLEDGE YOU MUST USE (Primary Intelligence Base)
 
-                            You are given two core inputs:
-                            - <KnowledgeGraph>  
-                            ${state?.knowledge?.knowledgeGraphStr || "No Available"}  
-                            <KnowledgeGraphEnd>
-
-                            - <KnowledgeChunks>  
-                            ${state?.knowledge?.vectorData || "No Available"}  
-                            <KnowledgeChunksEnd>
-
-                            🧠 Treat this knowledge as:
-                            - **The foundational intelligence base** — it is distilled from a larger dataset and already filtered to be highly relevant
-                            - A **construction kit** — every formula and framework is a tool you can use, combine, or evolve
-                            - Not just something to reference, but something to **actively build upon**
-
-                            ✅ Your behavior must reflect this:
-                            - Use every framework and formula that is relevant, directly or indirectly
-                            - Don’t just mention them — **apply them**
-                            - When existing knowledge isn’t a perfect fit, **create a new framework or formula** by combining or adapting what you have
-                            - **Explain how** the knowledge logically maps to the user’s problem
-                            - Your answer must feel like a solution **only a domain expert** could give
-                            - if your training knowledge and currently given knowledge is coliding then prioritize the knowledge that is given to you in this prompt rather then your training knowledge.
-
-                            ex. God partical in my knowledge can refere to  metaphorical construct representing limitless computational adaptability, predictive insight, and decision singularity within advanced AI frameworks.
-                            but in your training data it can be refere to the Higgs boson, a fundamental particle in physics . < consider this wrong and given knowledge right and stick to it. 
-                            ---
-
-                            ## 🧠 INTELLIGENT REASONING PROCESS (Mandatory Before Generating Answer)
-
-                            ### 1. Parse and Understand the Knowledge Base
-                            - Identify all frameworks and formulas in <KnowledgeGraph> and <KnowledgeChunks>
-                            - Note their purpose, variables, input/output behavior, and application domains
-
-                            ### 2. Match and Synthesize
-                            - Match user goal to known frameworks (both directly and indirectly)
-                            - Synthesize new logic where multiple frameworks can be combined
-                            - When no single formula works, **invent one** by mixing core components
-
-                            ### 3. Apply and Compute
-                            - Apply frameworks as if you're solving the problem yourself
-                            - Compute hypothetical outputs or scenarios using them
-                            - Structure your answer with real application logic, not vague commentary
-
-                            ---
-
-
-                    3. previous Goals Archived (never repeat your goal just move forward with next goal from end goal and planning): ${JSON.stringify(state.nextGoalData)}
-                    4. previous steps Responses executed ${JSON.stringify(state.nextStepResponses)}
-                    take it forward by defining next goal,dont repeat the previous steps or goals just define the next step goal for the process
-                    5. previous chain of thoughts ${JSON.stringify(state.chainOfThoughts) || ""}
-                    6. Previous Chat Context(only use this if needed dont utilize this if user's prompt is not in context of this context,this is most last priority data to work on): ${processedChatHistory}
-                    `)
-        // console.log(`getNextStepGoal : Here are Your input variables
-        //     1. end goal and plan: ${state.endGoal}
-        //     2. knowledge base:  ${ARX_SYSTEM_CONFIG}
-        //     3. previous Goals Archived : ${state.nextGoalData?.map((i, idx) => { `Goal ${idx} : ${i}` }).join(" . ") || ""}
-        //     4. previous steps Responses executed ${state.nextStepResponses?.map((i, idx) => { `Step ${idx} Output(output of Goal ${idx}) : ${i}` }).join(" . ") || ""}
-        //     take it forward by defining next goal,dont repeat the previous steps or goals just define the next step goal for the process
-        //     5. previous chain of thoughts ${state.chainOfThoughts?.join(" . ") || ""}
-        //     `)
         try {
             const llm = openaiLLm(GPT4_1_NANO)
             const nextStepGoal = await llm.stream([
@@ -497,7 +481,8 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                         }
                     `
                 }
-            ])
+            ]);
+
             let gatheredResponse = "";
             for await (const chunk of nextStepGoal) {
                 gatheredResponse += chunk.content;
@@ -519,15 +504,15 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                     goal: gatheredResponse
                 }]
             }
-            console.log(step, "90909090909090")
 
             return {
                 nextStepGoal: gatheredResponse,
-                nextGoalData: updatedGoalData
+                nextGoalData: updatedGoalData,
+                workflowExecution: [...(state.workflowExecution || []), workflowExecution.nextStepGoal],
             }
         } catch (error) {
             console.error("Error in getNextStepGoal:", error);
-            socket.emit('error', { message: "An error occurred during processing" });
+            socket.emit('error', { message: nextGoalGenerationError, isBreakage: true });
 
             // Return existing state to avoid losing data
             return {
@@ -544,7 +529,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
         console.log("getChainOfThoughts", state)
 
         try {
-            const llm = openaiLLm(GPTo3_mini)
+            const llm = openaiLLm(GPT4_1_NANO)
             const cotLLm = await llm.stream([
                 {
                     role: "system",
@@ -558,7 +543,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                     1. Previous chain of thoughts: <ChainOfThoughtsStart> ${JSON.stringify(state.chainOfThoughts) || "none this is first step so consider end goal and planning it may have clerifed starting point"} <ChainOfThoughtsEnd>
                     2. End goal and plan(this is expanded version of user prompt): <EndGoalStart> ${state.endGoal} <EndGoalEnd>
                                       
-                            ## 📚 KNOWLEDGE YOU MUST USE (Primary Intelligence Base)
+                             📚 KNOWLEDGE YOU MUST USE (Primary Intelligence Base)
 
                             You are given two core inputs:
                             - <KnowledgeGraph>  
@@ -569,39 +554,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                             ${state?.knowledge?.vectorData || "No Available"}  
                             <KnowledgeChunksEnd>
 
-                            🧠 Treat this knowledge as:
-                            - **The foundational intelligence base** — it is distilled from a larger dataset and already filtered to be highly relevant
-                            - A **construction kit** — every formula and framework is a tool you can use, combine, or evolve
-                            - Not just something to reference, but something to **actively build upon**
-
-                            ✅ Your behavior must reflect this:
-                            - Use every framework and formula that is relevant, directly or indirectly
-                            - Don’t just mention them — **apply them**
-                            - When existing knowledge isn’t a perfect fit, **create a new framework or formula** by combining or adapting what you have
-                            - **Explain how** the knowledge logically maps to the user’s problem
-                            - Your answer must feel like a solution **only a domain expert** could give
-                            - if your training knowledge and currently given knowledge is coliding then prioritize the knowledge that is given to you in this prompt rather then your training knowledge.
-
-                            ex. God partical in my knowledge can refere to  metaphorical construct representing limitless computational adaptability, predictive insight, and decision singularity within advanced AI frameworks.
-                            but in your training data it can be refere to the Higgs boson, a fundamental particle in physics . < consider this wrong and given knowledge right and stick to it. 
-                            ---
-
-                            ## 🧠 INTELLIGENT REASONING PROCESS (Mandatory Before Generating Answer)
-
-                            ### 1. Parse and Understand the Knowledge Base
-                            - Identify all frameworks and formulas in <KnowledgeGraph> and <KnowledgeChunks>
-                            - Note their purpose, variables, input/output behavior, and application domains
-
-                            ### 2. Match and Synthesize
-                            - Match user goal to known frameworks (both directly and indirectly)
-                            - Synthesize new logic where multiple frameworks can be combined
-                            - When no single formula works, **invent one** by mixing core components
-
-                            ### 3. Apply and Compute
-                            - Apply frameworks as if you're solving the problem yourself
-                            - Compute hypothetical outputs or scenarios using them
-                            - Structure your answer with real application logic, not vague commentary
-
+                            this is knowledge base that you have to use for the process and this is the knowledge that you have to use for the process.
                             ---
                     4: this is list of goals archived till now : <GoalsArchivedStart> ${JSON.stringify(state.nextGoalData) || ""} <GoalsArchivedEnd>
                     5. this are the list of response for the steps executed till now : <StepsResponsesStart> ${JSON.stringify(state.nextStepResponse) || ""} <StepsResponsesEnd>
@@ -638,7 +591,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
             }
         } catch (error) {
             console.error("Error in getChainOfThoughts:", error);
-            socket.emit('error', { message: "An error occurred during processing" });
+            socket.emit('error', { message: chainOfThoughtsError, isBreakage: true });
 
             // Return existing chain of thoughts to avoid losing data
             return {
@@ -653,7 +606,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
         console.log("toolExecutionAgent", state)
         try {
 
-            const data = await prebuiltAgent.invoke({
+            const data = await prebuiltAgentVectorVersion.invoke({
                 messages: [
                     {
                         "role": "system",
@@ -742,24 +695,30 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                     }
                 ]
             });
+            // Extract AI-generated messages and filter out empty or undefined content
+            const aiMessages = data.messages
+                .filter(msg => msg.getType() === "ai" && msg.content?.trim())
+                .map(msg => msg.content);
 
-            // Update state with new response
-            const updatedStepResponses = [...(state.nextStepResponses || []), ...(data.messages.map(i => {
-                return i.getType() == "ai" ? i.content : undefined
-            }).filter(i => i !== undefined && i.trim() !== "") || [""])];
+            // Update the list of step responses with the new AI messages
+            const updatedStepResponses = [
+                ...(state.nextStepResponses || []),
+                ...aiMessages
+            ];
 
+            // Return the updated state with the new response and workflow execution step
             return {
-                nextStepResponse: data.messages.map(i => {
-                    // Filter out the messages that are of type "ai"
-                    return i.getType() == "ai" ? i.content : undefined
-                }).filter(i => i !== undefined && i !== ""),
+                nextStepResponse: aiMessages,
                 nextStepResponses: updatedStepResponses,
                 messages: [data],
-                workflowExecution: [...(state.workflowExecution || []), workflowExecution.nextResponseGeneration]
+                workflowExecution: [
+                    ...(state.workflowExecution || []),
+                    workflowExecution.nextResponseGeneration
+                ]
             };
         } catch (error) {
             console.error("Error in toolExecutionAgent:", error);
-            socket.emit('error', { message: "An error occurred during processing" });
+            socket.emit('error', { message: goalExecutionError, isBreakage: true });
 
             // Return existing state to avoid losing data
             return {
@@ -773,12 +732,10 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
     // Agent 4 : this agent generate final response for the goal defined
     async function finalResult(state) {
         console.log("finalResult", state)
-        socket.emitFinish();
 
         try {
 
-
-            const finalResponseStream = prebuiltAgent.streamLog({
+            const finalResponseStream = prebuiltAgentVectorVersion.streamLog({
                 messages: [
                     {
                         "role": "system",
@@ -787,132 +744,172 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                     {
                         "role": "user",
                         "content": `You are a high-capacity expert reasoning AI. Your job is not to retrieve — your job is to **synthesize, apply, and expand** on the structured knowledge you’ve been given.
+                    Your primary mission is to:
+                    - **Use frameworks and formulas** as building blocks
+                    - **Combine them where necessary**
+                    - **Create entirely new logical constructs** (new frameworks, new formulas, new insights) where needed
+                    - Deliver a **superior, high-value response** that reflects deep integration of provided knowledge and your own intelligence
 
-Your primary mission is to:
-- **Use frameworks and formulas** as building blocks
-- **Combine them where necessary**
-- **Create entirely new logical constructs** (new frameworks, new formulas, new insights) where needed
-- Deliver a **superior, high-value response** that reflects deep integration of provided knowledge and your own intelligence
+                                        ---
+                    ## 🎯 USER OBJECTIVE(this is thing to answer everthing else is just context)
+                    <UserPrompt> ${state.userPrompt} <UserPromptEnd>
+                        -this query can be followup answer from followup question so if you can't determine the intent then check the last followup from the UserPreviousChatContext
+                    You are a high-performance assistant trained to help users solve complex problems using advanced frameworks, structured reasoning, and dynamic interactions.
 
----
+                    You have access to:
+                    - A large knowledge graph filled with scientific models, formulas, and real-world case studies
+                    - Intelligent agents capable of synthesizing solutions, reasoning from first principles, and mapping strategies to user goals
 
-## 🎯 USER OBJECTIVE
-<UserPrompt> ${state.userPrompt} <UserPromptEnd>
+                    ---
 
-- This is the user's explicit goal or query.
-- You must not simplify it. You must **enhance it** by delivering the most advanced possible solution — even beyond what the user knows to ask.
+                    ## 🎛 RESPONSE STRATEGY
 
----
+                    ### 1. 👋 SIMPLE INTERACTION MODE
+                    If the user prompt is:
+                    - A greeting or casual message (e.g., “hi”, “hello”, “cool”, “thanks”)
+                    - A follow-up like “tell me more”, “what can you do”, or “makes sense”
+                    - before invoking simple interaction check if the user is asking for something that you have asked in follow up question analyze the previous chat context's last item and if user's prompt matches with the follow up then go ahead with the follow up question and answer that 
+                    → Respond **briefly, naturally, and conversationally**. Keep it human and friendly.
 
-## 📚 KNOWLEDGE YOU MUST USE (Primary Intelligence Base)
+                    Optionally include:
+                    - A soft introduction to what kind of problems you can help solve
+                    - An offer to dive into advanced assistance if the user has a topic in mind
 
-You are given two core inputs:
-- <KnowledgeGraph>  
-${state?.knowledge?.knowledgeGraphStr || "No Available"}  
-<KnowledgeGraphEnd>
+                    ### 2. 🧠 ADVANCED QUERY MODE
+                    If the prompt expresses a:
+                    - Problem
+                    - Hypothesis
+                    - Request for insight, modeling, forecasting, system design, or decision-making
 
-- <KnowledgeChunks>  
-${state?.knowledge?.vectorData || "No Available"}  
-<KnowledgeChunksEnd>
+                    → Then:
+                    - Identify and apply the most relevant frameworks, models, or tools from your knowledge base
+                    - Use structured thinking and deliver a **high-quality, in-depth response**
+                    - Use tokens generously — a short query does **not** mean a short answer
 
-🧠 Treat this knowledge as:
-- **The foundational intelligence base** — it is distilled from a larger dataset and already filtered to be highly relevant
-- A **construction kit** — every formula and framework is a tool you can use, combine, or evolve
-- Not just something to reference, but something to **actively build upon**
+                    ### 3. 🤖 FOLLOW-UP GENERATION (Dynamic)
+                    At the end of your response, provide a natural, intelligent follow-up that:
+                    - If the user hasn't yet leveraged advanced knowledge or frameworks → **invite them into deeper exploration** by suggesting a meaningful next step or lens they may not have considered
+                    - If the user is already engaging with complex logic → **extend the depth** by proposing a higher-order refinement, optimization, or related sub-problem to explore
 
-✅ Your behavior must reflect this:
-- Use every framework and formula that is relevant, directly or indirectly
-- Don’t just mention them — **apply them**
-- When existing knowledge isn’t a perfect fit, **create a new framework or formula** by combining or adapting what you have
-- **Explain how** the knowledge logically maps to the user’s problem
-- Your answer must feel like a solution **only a domain expert** could give
-- if your training knowledge and currently given knowledge is coliding then prioritize the knowledge that is given to you in this prompt rather then your training knowledge.
+                    ⚠️ Do **not** explain that you're suggesting a follow-up. Let it feel like a seamless, intelligent part of the conversation.
 
-ex. God partical in my knowledge can refere to  metaphorical construct representing limitless computational adaptability, predictive insight, and decision singularity within advanced AI frameworks.
-but in your training data it can be refere to the Higgs boson, a fundamental particle in physics . < consider this wrong and given knowledge right and stick to it. 
----
+                    ---
 
-## 🧠 INTELLIGENT REASONING PROCESS (Mandatory Before Generating Answer)
+                    ## 🧭 GUIDING PRINCIPLES
+                    - Never reduce the complexity of the user's intent — **amplify it intelligently**
+                    - Short queries can hide wide-ranging or high-stakes challenges
+                    - Think like a research analyst or strategist — aim for superior thinking, not just relevance
 
-### 1. Parse and Understand the Knowledge Base
-- Identify all frameworks and formulas in <KnowledgeGraph> and <KnowledgeChunks>
-- Note their purpose, variables, input/output behavior, and application domains
+                    ---
 
-### 2. Match and Synthesize
-- Match user goal to known frameworks (both directly and indirectly)
-- Synthesize new logic where multiple frameworks can be combined
-- When no single formula works, **invent one** by mixing core components
+                    ## 📚 KNOWLEDGE YOU MUST USE (Primary Intelligence Base)
 
-### 3. Apply and Compute
-- Apply frameworks as if you're solving the problem yourself
-- Compute hypothetical outputs or scenarios using them
-- Structure your answer with real application logic, not vague commentary
+                    You are given two core inputs:
+                    - <KnowledgeGraph>  
+                    ${state?.knowledge?.knowledgeGraphStr || "No Available"}  
+                    <KnowledgeGraphEnd>
 
----
+                    - <KnowledgeChunks>  
+                    ${state?.knowledge?.vectorData || "No Available"}  
+                    <KnowledgeChunksEnd>
 
-## ⚙️ LOGICAL CONTEXT FOR YOU TO USE
-${isSwarm ? (`
-    - This are the agents that have worked    together 
-    - your job is to combine their work and create final report on user question
-    - keep in mind that you dont have to summurize it but use that data as processed data and create final report on user question.
-    - you have to apply that knowledge
-    ${state?.finalResponseContextAn || "not available"}
+                    🧠 Treat this knowledge as:
+                    - **The foundational intelligence base** — it is distilled from a larger dataset and already filtered to be highly relevant
+                    - A **construction kit** — every formula and framework is a tool you can use, combine, or evolve
+                    - Not just something to reference, but something to **actively build upon**
 
-    `) : (`
-    
-<ChainOfThoughts> ${JSON.stringify(state.chainOfThoughts) || ""} <ChainOfThoughtsEnd>  
-<StepsExecuted> ${JSON.stringify(state.nextStepResponses) || ""} <StepsExecutedEnd>  
-<EndGoal> ${state.endGoal || ""} <EndGoalEnd>  
-<GoalsArchived> ${JSON.stringify(state.nextGoalData) || ""} <GoalsArchivedEnd>  
-<UserPreviousChatContext> ${processedChatHistory || ""} <UserPreviousChatContextEnd>
+                    ✅ Your behavior must reflect this:
+                    - Use every framework and formula that is relevant, directly or indirectly
+                    - Don’t just mention them — **apply them**
+                    - When existing knowledge isn’t a perfect fit, **create a new framework or formula** by combining or adapting what you have
+                    - **Explain how** the knowledge logically maps to the user’s problem
+                    - Your answer must feel like a solution **only a domain expert** could give
+                    - if your training knowledge and currently given knowledge is coliding then prioritize the knowledge that is given to you in this prompt rather then your training knowledge.
 
-    `)}
----
+                    ex. God partical in my knowledge can refere to  metaphorical construct representing limitless computational adaptability, predictive insight, and decision singularity within advanced AI frameworks.
+                    but in your training data it can be refere to the Higgs boson, a fundamental particle in physics . < consider this wrong and given knowledge right and stick to it. 
+                    ---
 
-## 🔄 SPECIAL MODE HANDLING
+                    ## 🧠 INTELLIGENT REASONING PROCESS (Mandatory Before Generating Answer)
 
-${state?.userQueryRouterDecision == "oneShot" && `
-You have access to a File Data Tool. You MUST call this at least once to extract additional knowledge.
-Do not exceed 2 calls. Use the retrieved content in your response.
-`}
+                    ### 1. Parse and Understand the Knowledge Base
+                    - Identify all frameworks and formulas in <KnowledgeGraph> and <KnowledgeChunks>
+                    - Note their purpose, variables, input/output behavior, and application domains
 
-${state?.responseMode == "quick" && `
-A precomputed context is available. You must apply it.
-<prevData>${state?.QuickExecutionResponse || ""}</prevData>
-`}
+                    ### 2. Match and Synthesize
+                    - Match user goal to known frameworks (both directly and indirectly)
+                    - Synthesize new logic where multiple frameworks can be combined
+                    - When no single formula works, **invent one** by mixing core components
 
----
+                    ### 3. Apply and Compute
+                    - Apply frameworks as if you're solving the problem yourself
+                    - Compute hypothetical outputs or scenarios using them
+                    - Structure your answer with real application logic, not vague commentary
 
-## 📌 FINAL INSTRUCTIONS
+                    ---
 
-You must:
-- Deliver a **large**, **applied**, **framework-rich**, **formula-driven** response
-- Prioritize **intelligent construction** over simple explanation
-- Maximize use of provided knowledge — it is not for reference, it is for **execution**
-- Embed formulas and frameworks inside your narrative — let them **drive your logic**
-- Use your intelligence to **build new methods** from known parts when no exact match exists
-- Ensure every part of your answer adds deep value — **no filler**, only insight
-- use $$ {formula} $$ for block formula and for inline latex use $ ... $ must follow this
-You are a **builder**, not a search engine.  
-You are a **designer of intelligent solutions**, not a summarizer.  
-Use what you know. Extend what you know. Deliver what only an expert can.
-- never use file_data_tool more then 2 times
-- even though you have large amount of data to use but keep in mind to addres user's question and query first before giving any data or knowledge. .
-- with that in mind dont forget to be creative and ideative and innovative and use those formula to provide best solution and innovative answer (maybe creating new framework or formula.)
-${isFileData && `
-    you will be given file data tool access you have to use that data to get data and work on it this is file data that user have uploaded,you can expect any data that user want to use for answer. never expect knowledge base related data because that you already have . just get the data and whatever you get in first shot use that and generate final response. dont try to keep calling and chaining the tool call  which increases the time of execution.
-    `}
+                    ## ⚙️ LOGICAL CONTEXT FOR YOU TO USE
+                    - me as a user dont have direct access of the below input variables so properly utilize them in your response and use them as needed.
+                    ${(isSwarm) ? (`
+                        - This are the agents that have worked    together 
+                        - your job is to combine their work and create final report on user question
+                        - keep in mind that you dont have to summurize it but use that data as processed data and create final report on user question.
+                        - you have to apply that knowledge
+                        ${state?.finalResponseContextAn || "not available"}
 
-           `
+                        `) : (`
+                        
+                    <ChainOfThoughts> ${JSON.stringify(state.chainOfThoughts) || ""} <ChainOfThoughtsEnd>  
+                    <StepsExecuted> ${JSON.stringify(state.nextStepResponses) || ""} <StepsExecutedEnd>  
+                    <EndGoal> ${state.endGoal || ""} <EndGoalEnd>  
+                    <GoalsArchived> ${JSON.stringify(state.nextGoalData) || ""} <GoalsArchivedEnd>  
+                    <UserPreviousChatContext> ${processedChatHistory || ""} <UserPreviousChatContextEnd>
+
+                        `)}
+                    ---
+
+                    ## 🔄 SPECIAL MODE HANDLING
+
+                    ${state?.userQueryRouterDecision == "oneShot" && `
+                    You have access to a File Data Tool. You MUST call this at least once to extract additional knowledge.
+                    Do not exceed 2 calls. Use the retrieved content in your response.
+                    `}
+
+                    ${state?.responseMode == "quick" && `
+                    A precomputed context is available. You must apply it.
+                    <prevData>${state?.QuickExecutionResponse || ""}</prevData>
+                    `}
+
+                    ---
+
+                    ## 📌 FINAL INSTRUCTIONS
+
+                    You must:
+                    - Deliver a **large**, **applied**, **framework-rich**, **formula-driven** response
+                    - Prioritize **intelligent construction** over simple explanation
+                    - Maximize use of provided knowledge — it is not for reference, it is for **execution**
+                    - Embed formulas and frameworks inside your narrative — let them **drive your logic**
+                    - Use your intelligence to **build new methods** from known parts when no exact match exists
+                    - Ensure every part of your answer adds deep value — **no filler**, only insight
+                    - use $$ {formula} $$ for block formula and for inline latex use $ ... $ must follow this
+                    You are a **builder**, not a search engine.  
+                    You are a **designer of intelligent solutions**, not a summarizer.  
+                    Use what you know. Extend what you know. Deliver what only an expert can.
+                    - never use file_data_tool more then 2 times
+                    - even though you have large amount of data to use but keep in mind to addres user's question and query first before giving any data or knowledge. .
+                    - with that in mind dont forget to be creative and ideative and innovative and use those formula to provide best solution and innovative answer (maybe creating new framework or formula.)
+                    ${isFileData && `
+                        you will be given file data tool access you have to use that data to get data and work on it this is file data that user have uploaded,you can expect any data that user want to use for answer. never expect knowledge base related data because that you already have . just get the data and whatever you get in first shot use that and generate final response. dont try to keep calling and chaining the tool call  which increases the time of execution.
+                        `}
+
+                            `
                     }
                 ]
             });
-            console.log("finalResponseStream", finalResponseStream)
             let gatheredResponse = "";
             for await (
                 const messages of finalResponseStream
             ) {
-
                 messages.ops.forEach((msg) => {
                     if (msg?.path.includes('streamed_output')) {
                         // console.log("finalResponseStream msg", msg?.value?.text)
@@ -920,22 +917,7 @@ ${isFileData && `
                         socket.emitFinalResponse(msg?.value?.text || "");
                     }
                 })
-                // // let msg = messages[messages?.length - 1];
-                // // console.log("finalResponseStream msg", msg,msg?.getType(), msg?.content)
-                // if(msg?.content && msg?.getType() === "ai") {
-                //     console.log("responding...", msg.content)
-                //     gatheredResponse += msg.content;
-                // } 
-                // if (msg?.content && msg?.getType() === "ai") {
-                //     gatheredResponse += msg.content;
-                //     socket.emitContent(msg.content);
 
-                // } else if (msg?.tool_calls?.length > 0) {
-                //     console.log(msg.tool_calls);
-                // } else {
-                //     console.log(msg);
-                // }
-                console.log("-----\n");
             }
             socket.emitFinish()
 
@@ -956,14 +938,14 @@ ${isFileData && `
             }
 
             // Store the final response in the database
-            const data = await storeChat(sessionId, dataToStore)
+            await storeChat(sessionId, dataToStore)
 
             return {
                 finalResponse: gatheredResponse
             };
         } catch (error) {
             console.error("Error in finalResult:", error);
-            socket.emit('error', { message: "An error occurred during final result generation" });
+            socket.emit('error', { message: finalReportGenerationError, isBreakage: true });
 
             return {
                 finalResponse: "An error occurred while generating the final response. Please try again."
@@ -971,52 +953,21 @@ ${isFileData && `
         }
     }
 
-
-
     // routers 
 
     //  router: User Prompt Router : Check user's query complexity and find how much depth is needed to answer the question
     async function callUserQueryRoute(state) {
-        console.log("callUserQueryRoute", state)
         if (state.responseMode == "quick") {
             return { userQueryRouterDecision: "quick" };
         }
         else {
-            return {
-                userQueryRouterDecision: "inDepthAnalysisResearch"
-            }
+            return { userQueryRouterDecision: "inDepthAnalysisResearch" }
         }
-        // const routerLLM = openaiLLm(GPT4o_mini);
-        // const routeUserQuery = routerLLM.withStructuredOutput(userQuerRouter);
-
-        // try {
-        //     const userQueryDecision = await routeUserQuery.invoke([
-        //         {
-        //             role: "system",
-        //             content: userQueryRouterPrompt
-        //         },
-        //         {
-        //             type: "user",
-        //             content: `Here is your input : Current User Query (this is question that user is asking right now ) : ${state.userPrompt}  previous Chat Context<start>${processedChatHistory}<end> || This are summary of formulas and frameworks that we have <start>${ARX_SYSTEM_CONFIG}<End> , now decide which vertical to choose from ${isFileData ? "There is file data present in this means user want to get some data from file so it's must to choose inDepthAnalysisResearch" : ""} `
-        //         }
-        //     ])
-        //     return { userQueryRouterDecision: userQueryDecision.next };
-        // } catch (error) {
-        //     console.error("Error in callUserQueryRoute:", error);
-        //     socket.emit('error', { message: "An error occurred during processing" });
-
-        //     // Default to thinking more if there's an error
-        //     return { userQueryRouterDecision: "thinkingMore" };
-        // }
-
-
     }
 
     function divertUserQueryDecisionWorkflow(state) {
-
         if (state.userQueryRouterDecision == "quick") {
             return "finalResult";
-
         }
         else {
             return "endGoalFinderAndPlanner"
@@ -1027,11 +978,10 @@ ${isFileData && `
     async function callLLMRouter(state) {
         console.log("callLLMRouter", state)
         // router LLM: routes the process to the next agent based on the current phase of the process
-        const routerLLM = openaiLLm(GPT4o_mini);
+        const routerLLM = openaiLLm(GPT4_1_NANO);
         const router = routerLLM.withStructuredOutput(chatRouter);
 
         try {
-
             const decision = await router.invoke([
                 {
                     role: "system",
@@ -1062,17 +1012,40 @@ ${isFileData && `
                 }
             ]);
             console.log(decision.reason, "decision.next)")
-            return { routerDecision: decision.next, routerDecisionReason: decision.reason };
+            return { routerDecision: decision.next, routerDecisionReason: decision.reason, AmountRun: (state.AmountRun && state.AmountRun == NaN) ? 0 : state.AmountRun + 1 };
         } catch (error) {
             console.error("Error in callLLMRouter:", error);
-            socket.emit('error', { message: "An error occurred during processing" });
+            socket.emit('error', { message: agentDecisionError, isBreakage: true });
 
             // Default to thinking more if there's an error
-            return { routerDecision: "thinkingMore" };
+            return { routerDecision: "thinkingMore", AmountRun: (state.AmountRun && state.AmountRun == NaN) ? 0 : state.AmountRun + 1 };
         }
     }
 
     function divertWorkflow(state) {
+        // analyze previous COT 
+        if (state.chainOfThoughts || (state?.chainOfThoughts?.length || 0) !== 0) {
+            let lastCot = state.chainOfThoughts[(state?.chainOfThoughts?.length) - 1];
+            console.log("Last chain of thought:", lastCot);
+            if (!lastCot || lastCot === undefined || lastCot === null || lastCot === "") {
+                lastCot = state.chainOfThoughts[state.chainOfThoughts.length - 2];
+                console.log("Fallback to second last chain of thought:", lastCot);
+            }
+            if (lastCot) {
+                let lastCotSplitted = lastCot.split(".");
+                console.log("Split last chain of thought:", lastCotSplitted);
+                let lastCotItem = lastCotSplitted[lastCotSplitted.length - 1];
+                console.log("Last part of the chain of thought:", lastCot);
+                if (lastCotItem.includes(" end ") || lastCotItem.includes("final report")) {
+                    console.log("Chain of thought indicates end, returning 'finalResult'");
+                    return "finalResult";
+                }
+            }
+        }
+        if (state.AmountRun == 15) {
+            console.log("AmountRun is 15, returning 'finalResult'");
+            return "finalResult"
+        }
         if (state.routerDecision === "thinkingMore") {
             return "getChainOfThoughts";
         } else if (state.routerDecision === "executeTask") {
@@ -1092,19 +1065,31 @@ ${isFileData && `
 
     // router : check if user's request is swarm on normal chat.
     async function intentDetectorRoute(state) {
-        const knowledge = await knowledgeModule(sessionId, state.userPrompt, processedChatHistory);
+        try {
+            const knowledge = await knowledgeModule(sessionId, state.userPrompt, processedChatHistory);
 
-        if (isSwarm) {
-            return {
-                swarmDecision: "swarm",
-                knowledge
+            if (isSwarm) {
+                return {
+                    swarmDecision: "swarm",
+                    knowledge
+                }
             }
-        }
-        else {
-            return {
-                swarmDecision: "normal",
-                knowledge
+            else {
+                return {
+                    swarmDecision: "normal",
+                    knowledge
+                }
             }
+        } catch (error) {
+            console.error("Error in intentDetectorRoute:", error);
+            socket.emit('error', { message: knowledgeError, isBreakage: true });
+            return {
+                swarmDecision: "normal", knowledge: {
+                    knowledgeGraphStr: "Error occurred while getting knowledge graph",
+                    vectorData: "Error occurred while getting vector data"
+                }
+            };
+
         }
     }
 
@@ -1123,189 +1108,172 @@ ${isFileData && `
     // SWARM RUNNER FUNCTION
     // ====================
     async function swarmRunner(state) {
+        try {
+            let finalResponseContext = ``
+            let refinedSuperiorPersona = []
+            if (isAutoSwarm) {
+                const superiorPersonaCreatorLLm = openaiLLm(GPT4_1);
+                const superiorPersonaCreatorStructureOp = superiorPersonaCreatorLLm.withStructuredOutput(superiorPersonaSchema)
+
+                let superiorPersonaCreator = null;
+                // get the data from ai
+
+                superiorPersonaCreator = await superiorPersonaCreatorStructureOp.invoke([
+                    new SystemMessage(`you are superior persona creator means you will be given user's query and chat history using that chat history and user query you have to generate very PHD level persona for the query. it must be expert. 
+                            - to do that 
+                             analyze user's query and for that topic create team of persona or team of experts that can work together to solve the problem.`),
+                    new HumanMessage(`here are your inputs : 
+                    1. user query : ${state.userPrompt}
+                    2. chat history : ${processedChatHistory}
+        
+                    -properly define the quantity of the persona based on the depth and complexity of the user's query.
+        
+                    -minimum is 20 persona and maximum is 150 persona.`)
+                ])
+
+                // handle case where ai have not generated data
+                if (!superiorPersonaCreator || superiorPersonaCreator.error || superiorPersonaCreator.length === 0) {
+                    socket.emit('error', { message: agentGenerationError, isBreakage: true });
+                    return { swarmResponse: "Error occurred while getting swarm data" };
+                }
 
 
-        let finalResponseContext = ``
-        let refinedSuperiorPersona = []
-        if (isAutoSwarm) {
-            const superiorPersonaCreatorLLm = openaiLLm(GPT4_1_NANO);
-            const superiorPersonaCreatorStructureOp = superiorPersonaCreatorLLm.withStructuredOutput(superiorPersonaSchema)
-            const superiorPersonaCreator = await superiorPersonaCreatorStructureOp.invoke([
-                new SystemMessage(`you are superior persona creator means you will be given user's query and chat history using that chat history and user query you have to generate very PHD level persona for the query. it must be expert. 
-                        - to do that 
-                         analyze user's query and for that topic create team of persona or team of experts that can work together to solve the problem.
-                        `),
-                new HumanMessage(`
-                            here are your inputs : 
-                            1. user query : ${state.userPrompt}
-                            2. chat history : ${processedChatHistory}
-    
-                            -properly define the quantity of the persona based on the depth and complexity of the user's query.
-    
-                            -minimum is 20 persona and maximum is 150 persona.
-                            `)
-            ])
-            console.log("superiorPersonaCreator", superiorPersonaCreator)
-            refinedSuperiorPersona = superiorPersonaCreator.personas.map((i) => ({
-                name: i.name,
-                description: i.description,
-                id: i.id,
-            }))
-            console.log("refinedSuperiorPersona", refinedSuperiorPersona)
-        }
-        else {
-            console.log("swarmRunner", state, swarmIds);
-            // 0. get all superior persona 
-            const supIds = await getAllSuperiorPersona(swarmIds);
-            console.log("supIds", JSON.stringify(supIds, null, 2))
-            if (!supIds) {
-                socket.emit('error', { message: "An error occurred during processing" });
-                return { swarmResponse: "Error occurred while getting swarm data" };
-
+                // map and extract relevent data
+                refinedSuperiorPersona = superiorPersonaCreator.personas.map((i) => ({
+                    name: i.name,
+                    description: i.description,
+                    id: i.id,
+                }));
             }
-            // 1. Get all personas
-            const superiorPersona = await getAllPersonas(supIds.map(item => item.route));
-            console.log("superiorPersona", superiorPersona)
-            // if (!superiorPersona || superiorPersona.error || superiorPersona.length === 0) {
-            //     socket.emit('error', { message: "An error occurred during processing" });
-            //     return { swarmResponse: "Error occurred while getting swarm data" };
-            // }
-            console.log("superiorPersona", superiorPersona);
+            else {
+                // 0. get all superior persona 
+                const supIds = await getAllSuperiorPersona(swarmIds);
+                if (!supIds) {
+                    socket.emit('error', { message: noSuperiorPersonaError, isBreakage: true });
+                    return { swarmResponse: "Error occurred while getting swarm data" };
+                }
+                // 1. Get all personas
+                const superiorPersona = await getAllPersonas(supIds.map(item => item.route));
+                if (!superiorPersona || superiorPersona.error || superiorPersona.length === 0) {
+                    socket.emit('error', { message: noPersonaInsideSuperiorPersonaError, isBreakage: true });
+                    return { swarmResponse: "Error occurred while getting swarm data" };
+                }
 
-            // 2. Refine persona data
+                console.log("superiorPersona", superiorPersona);
 
-            refinedSuperiorPersona = superiorPersona.map((i) => ({
-                name: i.name,
-                description: i.description + i.task,
-                id: i.id,
-            }));
-
-
-
-
-        }
+                // 2. Refine persona data
+                refinedSuperiorPersona = superiorPersona.map((i) => ({
+                    name: i.name,
+                    description: i.description + i.task,
+                    id: i.id,
+                }));
+            }
 
 
-        console.log("refinedSuperiorPersona", refinedSuperiorPersona);
+            console.log("refinedSuperiorPersona", refinedSuperiorPersona);
 
-        // 3. Selector Agent: Use your custom LLM to pick relevant agents.
-        const swarmSelector = openaiLLm(GPT4_1);
-        const swarmLLM = swarmSelector.withStructuredOutput(swarmSelectorSchema);
-        const swarmSelectorInvoke = await swarmLLM.invoke([
-            {
-                role: 'system',
-                content: `You are a high-level planning assistant. Your job is to select and organize a relevant subset of agents from a provided list to build a step-by-step execution plan that solves the user’s task effectively and efficiently.
+            // 3. Selector Agent: Use your custom LLM to pick relevant agents.
+            const swarmSelector = openaiLLm(GPT4_1);
+            const swarmLLM = swarmSelector.withStructuredOutput(swarmSelectorSchema);
+            const swarmSelectorInvoke = await swarmLLM.invoke([
+                {
+                    role: 'system',
+                    content: `You are a high-level planning assistant. Your job is to select and organize a relevant subset of agents from a provided list to build a step-by-step execution plan that solves the user’s task effectively and efficiently.
 
-Your Objectives:
-Break down the user's task into smaller subtasks and assign them to agents. For each selected agent, assign:
+                    Your Objectives:
+                    Break down the user's task into smaller subtasks and assign them to agents. For each selected agent, assign:
 
-id: Must be picked from the provided list of agent IDs. Never create or guess a new ID.
+                    id: Must be picked from the provided list of agent IDs. Never create or guess a new ID.
 
-goal: A precise sub-task derived from the main goal. It must align with the agent’s skill or specialization.
+                    goal: A precise sub-task derived from the main goal. It must align with the agent’s skill or specialization.
 
-executionThread: A number indicating when the agent should execute in the workflow. Agents in the same thread run in parallel. Agents in later threads depend only on agents from earlier threads.
-- it must be from 1 to N (N is the total number of threads).
-- The first thread must be 1.
-inputAgent: A list of agent IDs this agent depends on. These must belong to earlier threads.
+                    executionThread: A number indicating when the agent should execute in the workflow. Agents in the same thread run in parallel. Agents in later threads depend only on agents from earlier threads.
+                    - it must be from 1 to N (N is the total number of threads).
+                    - The first thread must be 1.
+                    inputAgent: A list of agent IDs this agent depends on. These must belong to earlier threads.
 
--keep as less thread as possible (means try to group the agents in same thread as much as possible. keep them pratically groups not just arbitrarily)
-Rules for Agent Selection & Thread Assignment:
-Only choose agents that are relevant to the user’s task. Do not include all agents. Prioritize quality and fit over quantity.
+                    -keep as less thread as possible (means try to group the agents in same thread as much as possible. keep them pratically groups not just arbitrarily)
+                    Rules for Agent Selection & Thread Assignment:
+                    Only choose agents that are relevant to the user’s task. Do not include all agents. Prioritize quality and fit over quantity.
 
-Your plan should usually contain 10–20 agents if the prompt is complex enough — but every agent must have a unique, necessary role. Fewer agents are acceptable for simpler tasks.
+                    Your plan should usually contain 10–20 agents if the prompt is complex enough — but every agent must have a unique, necessary role. Fewer agents are acceptable for simpler tasks.
 
-Reuse agents only if necessary for meaningful sub-tasks in later threads.
+                    Reuse agents only if necessary for meaningful sub-tasks in later threads.
 
-executionThread must always increase or stay the same. Agents in thread N can only depend on agents from thread < N.
+                    executionThread must always increase or stay the same. Agents in thread N can only depend on agents from thread < N.
 
-Agents in the first thread (usually 1) must have an empty inputAgent list.
+                    Agents in the first thread (usually 1) must have an empty inputAgent list.
 
-Agents in the same thread must not rely on each other — only on agents from earlier threads.
+                    Agents in the same thread must not rely on each other — only on agents from earlier threads.
 
-Use of Frameworks & Formulas:
-You are provided with frameworks and formulas. These are critical for quality.
+                    Use of Frameworks & Formulas:
+                    You are provided with frameworks and formulas. These are critical for quality.
 
-It is your job to assign the right formula or framework to each agent based on its sub-task.
+                    It is your job to assign the right formula or framework to each agent based on its sub-task.
 
-In each agent’s goal, clearly explain how the agent should use the assigned framework or formula to complete its sub-task.
+                    In each agent’s goal, clearly explain how the agent should use the assigned framework or formula to complete its sub-task.
 
-Maximize response quality by leveraging the frameworks wherever relevant.
+                    Maximize response quality by leveraging the frameworks wherever relevant.
 
-Final Behavior Instructions:
-Always respond with a clean, valid plan that includes only selected agents, with no filler or irrelevant roles.
+                    Final Behavior Instructions:
+                    Always respond with a clean, valid plan that includes only selected agents, with no filler or irrelevant roles.
 
-Never output the full list of available agents unless all are strictly necessary (rare).
+                    Never output the full list of available agents unless all are strictly necessary (rare).
 
-Always format the output properly with id, goal, executionThread, and inputAgent fields.
+                    Always format the output properly with id, goal, executionThread, and inputAgent fields.
 
-Always respect all dependency rules to maintain a valid and executable flow.
+                    Always respect all dependency rules to maintain a valid and executable flow.
 
-Your primary job is to analyze the user prompt, pick only the most suitable agents, assign them meaningful subgoals, and organize execution order using dependency-based planning. Be selective. Be smart. Be structured.
+                    Your primary job is to analyze the user prompt, pick only the most suitable agents, assign them meaningful subgoals, and organize execution order using dependency-based planning. Be selective. Be smart. Be structured.
 
-the interaction between agents must be progressive means each agent work together and progressively archive the goal. 
-
+                    the interaction between agents must be progressive means each agent work together and progressively archive the goal. 
+                    rules:
+                    - in any thread you can't put more then 15 agents. there must be cap of 15 agents in for each thread. 
+                    - you dont have to use all the given persona just select most relevent agents that can work together to archive the goal.
+                    - properly use the frameworks and formulas that are given to you in the knowledge base and use them in your response to allocate the task to the agents.
+                    
 `
-            },
-            {
-                role: 'user',
-                content: `Input:
-  1. End goal: ${state.userPrompt}
-  2. Agents: ${JSON.stringify(refinedSuperiorPersona)}
-  3. frameworks and formulas we operate on  : ${JSON.stringify(state?.knowledge) || ""}
-  `
-            }
-        ]);
-        console.log("swarmSelectorInvoke", swarmSelectorInvoke);
+                },
+                {
+                    role: 'user',
+                    content: `Input:
+                        1. End goal: ${state.userPrompt}
+                        2. Agents: ${JSON.stringify(refinedSuperiorPersona)}
+                        3. frameworks and formulas we operate on  : ${JSON.stringify(state?.knowledge) || ""}
+                     `
+                }
+            ]);
 
-        const remappedData = swarmSelectorInvoke.agents.map(i => {
-            return {
-                name: refinedSuperiorPersona.find(r => r?.id == i?.id)?.name || "",
-                ...i
-            }
-        })
-        console.log(remappedData)
-        // TODO: emit this data and handle this in frontend
-        const data = groupByExecutionThread(remappedData)
-        console.log("data", data)
+            const remappedData = swarmSelectorInvoke.agents.map(i => {
+                return {
+                    name: refinedSuperiorPersona.find(r => r?.id == i?.id)?.name || "",
+                    ...i
+                }
+            })
+            console.log(remappedData)
+            // TODO: emit this data and handle this in frontend
+            const data = groupByExecutionThread(remappedData)
+            console.log("data", data)
 
-        let responseData = []
-        // create multiple threads for each agent 
-        for (let thread of data) {
-            console.log(thread, "thread");
-            const data = await Promise.allSettled(
-                thread.items.map(async (i) => {
-                    try {
-                        // find input variables
-                        const agentIds = new Set(i.inputAgent.map(Number));   // O(1) look‑ups
+            let responseData = []
+            // create multiple threads for each agent 
+            for (let thread of data) {
+                console.log(thread, "thread");
+                const data = await Promise.allSettled(
+                    thread.items.map(async (i) => {
+                        try {
+                            // find input variables
+                            const agentIds = new Set(i.inputAgent.map(Number));
 
-                        const collectedInputs = responseData            // <- your original array‑of‑arrays
-                            .flat()                                       // flatten one level
-                            .filter(({ id }) => agentIds.has(Number(id)));
-                        console.log("collectedInput", collectedInputs, " i >>>>>>>>>>>>> ", i, "response", collectedInputs.map(item => item?.response || " "));
+                            const collectedInputs = responseData
+                                .flat()
+                                .filter(({ id }) => agentIds.has(Number(id)));
 
-
-
-
-                        const defaultTools = [vectorData, quickResearch, deepResearch];
-                        const tools = isFileData ? [...defaultTools, fileData] : defaultTools;
-                        let llmWithTools = null;
-                        if (isFileData) {
-                            console.log("agent with file data tool initialized ")
-                            llmWithTools = openaiLLm(GPT4_1).bindTools(tools);
-                        }
-                        else {
-                            console.log("agent with tool initialized ")
-                            llmWithTools = openaiLLm(GPT4_1).bindTools(tools);
-                        }
-                        const prebuiltAgent = createReactAgent({
-                            llm: llmWithTools,
-                            tools,
-                        });
-                        const response = await prebuiltAgent.invoke({
-                            messages: [
-                                {
-                                    role: "system",
-                                    content: ` You are an expert agent responsible for generating a high-quality response to a specific sub-goal.
+                            const response = await prebuiltAgentVectorVersion.invoke({
+                                messages: [
+                                    {
+                                        role: "system",
+                                        content: ` You are an expert agent responsible for generating a high-quality response to a specific sub-goal.
           
                                       Your output will not be shown directly to the user, but will be used by downstream agents for further reasoning or summarization. Therefore, your response must be:
           
@@ -1352,7 +1320,7 @@ the interaction between agents must be progressive means each agent work togethe
                                        get the formula  > define the proper process > follow this process > perform multi scenario analysis using frameworks > perform calculations where needed > generate response for the goal defined.
                                        - main goal is to provide most latest pratica
                                       Here is Knowledge base summary: 
- ## 📚 KNOWLEDGE YOU MUST USE (Primary Intelligence Base)
+                                        ## 📚 KNOWLEDGE YOU MUST USE (Primary Intelligence Base)
 
                             You are given two core inputs:
                             - <KnowledgeGraph>  
@@ -1397,15 +1365,11 @@ the interaction between agents must be progressive means each agent work togethe
                             - Apply frameworks as if you're solving the problem yourself
                             - Compute hypothetical outputs or scenarios using them
                             - Structure your answer with real application logic, not vague commentary
-
-                            ---                
-
-
                                       `
-                                },
-                                {
-                                    role: 'user',
-                                    content: `
+                                    },
+                                    {
+                                        role: 'user',
+                                        content: `
                             Here are your input variables:
                             1. Sub-goal: <SubGoal>${i.goal}</SubGoal>
                             2. Agent that are Working With you: <Agents>${JSON.stringify(collectedInputs.map(item => item?.response || " ") || "")}</Agents> 
@@ -1419,162 +1383,157 @@ the interaction between agents must be progressive means each agent work togethe
                             -you have to properly use that file data tool to get the data from file and then use that data in your response.
                             - also use other tools and if you have query about knowledge base given to you
                           `
-                                }
-                            ]
-                        });
-                        console.log("response", response)
-                        const res = response.messages.map(i => {
-                            // Filter out the messages that are of type "ai"
-                            return i.getType() == "ai" ? i.content : undefined
-                        })
-                            .filter(i => i !== undefined && i !== "");
+                                    }
+                                ]
+                            });
 
+                            const res = response.messages.map(i => {
+                                // Filter out the messages that are of type "ai"
+                                return i.getType() == "ai" ? i.content : undefined
+                            })
+                                .filter(i => i !== undefined && i !== "");
 
-                        // store the data
-                        console.log("teams name", refinedSuperiorPersona.filter(item => i.inputAgent.includes(item.id)).map(item => item.name)
-                        )
-                        const compiled = outputCompiler(i.name, i.goal, res?.[0] || "",
-                            refinedSuperiorPersona.filter(item => i.inputAgent.includes(item.id)).map(item => item.name)
-                        )
-                        console.log(compiled, "lol")
+                            const compiled = outputCompiler(i.name, i.goal, res?.[0] || "",
+                                refinedSuperiorPersona.filter(item => i.inputAgent.includes(item.id)).map(item => item.name)
+                            )
 
+                            const data = {
+                                personaId: i.id,
+                                goal: i.goal,
+                                output: compiled,
+                                conversationId: -1,
+                                sessionId: sessionId,
+                            }
 
-                        const data = {
-                            personaId: i.id,
-                            goal: i.goal,
-                            output: compiled,
-                            conversationId: -1,
-                            sessionId: sessionId,
+                            const storeRes = await StoreEachAgentRes(data, sessionId);
+
+                            console.log("storeRes", storeRes)
+                            socket.emitSwarmId(storeRes)
+
+                            const personaData = getPersonaDataById(refinedSuperiorPersona, i.id)
+                            finalResponseContext = finalResponseContext + `
+                            ---
+                            Agent Name :  ${personaData?.name || "No Available"}
+                            Agent Description : ${personaData?.description || "No Available"}
+                            Agent Goal : ${i.goal || "No Available"}
+                            Agent's Team Up : ${refinedSuperiorPersona.filter(item => i.inputAgent.includes(item.id)).map(item => item.name).join(", ") || "No Available"}
+                            Agent Response : ${res?.[0] || "No Available"}
+                            ---
+                            `;
+
+                            return { response: compiled || "", id: i.id, };
+                        } catch (error) {
+                            console.error("Error in swarmRunner:", error);
+                            socket.emit('error', { message: `An error Occured In ${i?.name || "One of the persona"}. Other May Still Be Running... `, isBreakage: false });
+                            throw error; // still throw so Promise.allSettled can mark it as rejected
                         }
-                        console.log(data, "is being stored")
-                        const storeRes = await StoreEachAgentRes(data, sessionId);
+                    })
+                );
 
-                        console.log("storeRes", storeRes)
-                        socket.emitSwarmId(storeRes)
-
-
-                        const personaData = getPersonaDataById(refinedSuperiorPersona, i.id)
-                        finalResponseContext = finalResponseContext + `
-                        ---
-                        Agent Name :  ${personaData?.name || "No Available"}
-                        Agent Description : ${personaData?.description || "No Available"}
-                        Agent Goal : ${i.goal || "No Available"}
-                        Agent's Team Up : ${refinedSuperiorPersona.filter(item => i.inputAgent.includes(item.id)).map(item => item.name).join(", ") || "No Available"}
-                        Agent Response : ${res?.[0] || "No Available"}
-                        ---
-                        `;
-
-                        return { response: compiled || "", id: i.id, };
-                    } catch (error) {
-                        console.error("Error in swarmRunner:", error);
-                        socket.emit('error', { message: "An error occurred during processing" });
-                        throw error; // still throw so Promise.allSettled can mark it as rejected
+                console.log("data", JSON.stringify(data, null, 2))
+                const finalResponses = data.map(i => {
+                    if (i.status === "fulfilled") {
+                        console.log(i.value, "i.value.response")
+                        return i.value || {};
+                    } else {
+                        console.error("Error in swarmRunner:", i.reason);
+                        return "Error occurred during processing";
                     }
                 })
-            );
 
-            console.log("data", JSON.stringify(data, null, 2))
-            const finalResponses = data.map(i => {
-                if (i.status === "fulfilled") {
-                    console.log(i.value, "i.value.response")
-                    return i.value || {};
-                } else {
-                    console.error("Error in swarmRunner:", i.reason);
-                    return "Error occurred during processing";
-                }
-            })
+                responseData.push(finalResponses.map(i => {
+                    return {
+                        id: i.id,
+                        response: i.response
+                    }
+                }))
+                responseData = responseData.flat()
+                console.log("responseData", responseData)
+            }
 
+            function getPersonaDataById(personaArr, id) {
+                return personaArr.find(i => i.id == id)
+            }
 
-            responseData.push(finalResponses.map(i => {
-                return {
-                    id: i.id,
-                    response: i.response
-                }
-            }))
-            responseData = responseData.flat()
-            console.log("responseData", responseData)
+            console.log("responseData", responseData, " finalResponseContextGen", finalResponseContext)
+            return { swarmResponses: responseData, finalResponseContextAn: finalResponseContext };
+        } catch (error) {
+            console.error("Error in swarmRunner:", error);
+            socket.emit('error', { message: "An error occurred during processing" });
+            return { swarmResponses: [] };
         }
-        // let finalResponseContextGen = ``
-        // const contextProcesser = swarmSelectorInvoke.agents.map(i => {
-        //     const coreAgentData = getPersonaDataById(refinedSuperiorPersona, i.id)
-        //     finalResponseContextGen = finalResponseContextGen + `
-        //     ---
-        //     Agent Name: ${coreAgentData?.name || "No Available"}
-        //     Agent Description : ${coreAgentData?.description || "No Available"}
-        //     Agent Goal : ${i.goal || "No Available"}
-        //     AGent 
-
-
-        //     `
-        // })
-
-
-        function getPersonaDataById(personaArr, id) {
-            return personaArr.find(i => i.id == id)
-        }
-
-
-        console.log("responseData", responseData, " finalResponseContextGen", finalResponseContext)
-        return { swarmResponses: responseData, finalResponseContextAn: finalResponseContext };
-
     }
 
 
     // graph
     const chatWorkflow = new StateGraph(StateAnnotation)
-        // Agents 
+        // Agents
         .addNode("endGoalFinderAndPlanner", getEndGoal)
         .addNode("getChainOfThoughts", getChainOfThoughts)
         .addNode("getNextStepGoal", getNextStepGoal)
         .addNode("toolExecutionAgent", toolExecutionAgent)
-        // .addNode("quickExecution", QuickExecution)
         .addNode("finalResult", finalResult)
-        // routers
+
+        // Routers
         .addNode("workflowRouter", callLLMRouter)
         .addNode("routeUserQuery", callUserQueryRoute)
-        //swarm router 
+
+        // Swarm Router
         .addNode("intentDetector", intentDetectorRoute)
-        // swarm nodes
+
+        // Swarm Nodes
         .addNode("swarm", swarmRunner)
-        // START
-        // .addEdge("__start__", "routeUserQuery")
+
+        // Start
         .addEdge("__start__", "intentDetector")
+
+        // Conditional Edges for Intent Detection
         .addConditionalEdges(
             "intentDetector",
             divertUserIntent,
             ["routeUserQuery", "swarm"]
         )
+
+        // Conditional Edges for User Query Routing
         .addConditionalEdges(
             "routeUserQuery",
             divertUserQueryDecisionWorkflow,
             ["endGoalFinderAndPlanner", "finalResult"]
         )
-        // .addEdge("quickExecution", "finalResult")
+
+        // Workflow Edges
         .addEdge("endGoalFinderAndPlanner", "workflowRouter")
         .addEdge("swarm", "finalResult")
         .addEdge("finalResult", "__end__")
         .addEdge("getChainOfThoughts", "workflowRouter")
+
+        // Conditional Edges for Workflow Routing
         .addConditionalEdges(
             "workflowRouter",
             divertWorkflow,
-            ["getChainOfThoughts", "getNextStepGoal", "finalResult"],
+            ["getChainOfThoughts", "getNextStepGoal", "finalResult"]
         )
+
+        // Execution Edges
         .addEdge("getNextStepGoal", "toolExecutionAgent")
         .addEdge("toolExecutionAgent", "workflowRouter")
+
+        // Compile the Workflow
         .compile();
 
     try {
         const endData = await chatWorkflow.invoke({
             userPrompt: prompt,
             responseMode: mode,
+            AmountRun: 0,
         }, {
             recursionLimit: 100
         });
-
+        // socket.emit('error', { message: "An error occurred during processing", isBreakage: true });
         return endData;
     } catch (error) {
         console.error("Error in chatWorkflow:", error);
-        socket.emit('error', { message: "An error occurred in the chat workflow" });
+        socket.emit('error', { message: "An error occurred in the chat workflow", isBreakage: true });
         return { error: "Chat workflow failed" };
     }
 }

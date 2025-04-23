@@ -13,7 +13,7 @@ export async function trimMessages(argsMessage, tokenLimit) {
         ...i,
         chatNum:index+1
     }));
-    if (messages.length <= 14) return messages; // Ensure minimum 15 messages
+    if (messages.length <= 15) return messages; // Ensure minimum 15 messages
 
     let tokenCounts = messages.map(msg => countTokens(JSON.stringify(msg)));
     let totalTokens = tokenCounts.reduce((acc, count) => acc + count, 0);

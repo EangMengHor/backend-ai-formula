@@ -4,9 +4,9 @@ import { getSessionIdKnowledgeGraph } from "../../db/services/knowledgeModule/ge
 import { validatorAgent } from "../lang/validatorAgent.js";
 import { getKnowledge } from "./getKnowledgeModule.js";
 
-async function createAndStoreKnowledgeGraph(sessionId, userQuery) {
-    console.log({ status: "info", message: "Creating and storing a new knowledge graph..." });
-    const newKnowledgeGraph = await getKnowledge(userQuery);
+async function createAndStoreKnowledgeGraph(sessionId, userQuery, chatContext) {
+    console.log({ status: "info", message: "    ..." }, userQuery, "user query", chatContext);
+    const newKnowledgeGraph = await getKnowledge(userQuery, chatContext);
     console.log({ status: "success", message: "New knowledge graph generated", data: newKnowledgeGraph });
 
     await setRedisData({
@@ -38,10 +38,10 @@ async function validateAndCreate(sessionId, userQuery, knowledgeGraph, chatConte
 
         if (isValid) {
             console.log({ status: "success", message: "Knowledge graph is valid.", data: knowledgeGraph });
-            
+
             return knowledgeGraph || null;
         } else {
-            const data = await createAndStoreKnowledgeGraph(sessionId, userQuery);
+            const data = await createAndStoreKnowledgeGraph(sessionId, userQuery, chatContext);
             console.log({ status: "info", message: "Knowledge graph is invalid. Creating a new one...", data });
             return data;
         }
@@ -53,7 +53,7 @@ async function validateAndCreate(sessionId, userQuery, knowledgeGraph, chatConte
 
 // Main --------------------------------------------------------
 export async function knowledgeModule(sessionId, userQuery, chatContext) {
-    console.log({ status: "info", message: "Starting knowledge module..." });
+    console.log("receiving this ", userQuery, "user query", chatContext);
     try {
         const redisData = await getRedisData(`KnowledgeGraph-${sessionId}`);
         console.log({ status: "info", message: "Checking Redis for knowledge graph...", data: redisData });
@@ -70,7 +70,7 @@ export async function knowledgeModule(sessionId, userQuery, chatContext) {
         }
 
         console.log({ status: "info", message: "Knowledge graph not found in Redis or database. Creating a new one..." });
-        return await createAndStoreKnowledgeGraph(sessionId, userQuery);
+        return await createAndStoreKnowledgeGraph(sessionId, userQuery, chatContext);
     } catch (error) {
         console.error({ status: "error", message: "Error in knowledge module", error });
         throw new Error(`Knowledge module error in knowledgeModule: ${error.message}`);
