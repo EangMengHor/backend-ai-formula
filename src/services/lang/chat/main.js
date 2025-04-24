@@ -48,7 +48,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
         type: item.message.type,
         message: item.message.content
     }));
-    const shrinkedChatHistory = await trimMessages(chatHistory, 30000);
+    const shrinkedChatHistory = await trimMessages(chatHistory, 120000);
     console.log("shrinked chat history", shrinkedChatHistory)
     const processedChatHistory = shrinkedChatHistory.reduce((acc, curr) => {
         return acc + " <Conversation> role: " + JSON.stringify(curr?.type || " ") + " <Response> " + JSON.stringify(curr?.message || " ") + "<End> <Index> " + JSON.stringify(curr?.chatNum || -1) + "</index><Conversation> "
@@ -227,7 +227,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
         }
     );
     const fileData = tool(
-        async function ({ searchQuery }) {
+        async function ({ searchQuery, numOfDocuments }) {
             socket.emitFileData()
             try {
                 // // ditch 2nd call if file data is already called once
@@ -241,7 +241,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                 let pineConeData = [];
                 try {
                     // get file data using the global variables for configration of file data.
-                    pineConeData = await queryPinecone(searchQuery || "", 90, {
+                    pineConeData = await queryPinecone(searchQuery || "", (((typeof numOfDocuments == "number") && numOfDocuments > 0) ? numOfDocuments : 30), {
                         indexName: fileDataVector,
                         namespace: fileDataNamespace || "",
                         embeddingModel: textAda002
@@ -1232,6 +1232,8 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                     - you dont have to use all the given persona just select most relevent agents that can work together to archive the goal.
                     - properly use the frameworks and formulas that are given to you in the knowledge base and use them in your response to allocate the task to the agents.
                     
+                    -- here is chat history of the user that you can use to get the data from there and use that data in your response (if relevent)
+                    ${processedChatHistory || ""}
 `
                 },
                 {
@@ -1330,12 +1332,14 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                             - <KnowledgeChunks>  
                             ${state?.knowledge?.vectorData || "No Available"}  
                             <KnowledgeChunksEnd>
-
+                             -- here is chat history of the user that you can use to get the data from there and use that data in your response (if relevent)
+                            <UserPreviousChatContext>              
+                             ${processedChatHistory || ""} <UserPreviousChatContextEnd>
                             🧠 Treat this knowledge as:
                             - **The foundational intelligence base** — it is distilled from a larger dataset and already filtered to be highly relevant
                             - A **construction kit** — every formula and framework is a tool you can use, combine, or evolve
                             - Not just something to reference, but something to **actively build upon**
-
+                            - A **living knowledge base** — it is not static, and you can adapt it to your needs
                             ✅ Your behavior must reflect this:
                             - if you want to know more then use vector data tools
                             - never expect knowledge base data in file data , file data is given by user and knowledge base from backend system.
@@ -1373,10 +1377,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                             Here are your input variables:
                             1. Sub-goal: <SubGoal>${i.goal}</SubGoal>
                             2. Agent that are Working With you: <Agents>${JSON.stringify(collectedInputs.map(item => item?.response || " ") || "")}</Agents> 
-
-
-                                    Description of this persona
-                                    ${refinedSuperiorPersona.find(r => r?.id == i?.id)?.description || ""}
+                                    Description of this persona: ${refinedSuperiorPersona.find(r => r?.id == i?.id)?.description || ""}
 
                             if there is file Data tool present then you must have to use that 
                             -never repeat any prompts and retains given in question or system prompt just directly jump to execution of the sub goal
