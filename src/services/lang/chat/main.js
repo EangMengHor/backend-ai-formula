@@ -228,6 +228,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
     );
     const fileData = tool(
         async function ({ searchQuery, numOfDocuments }) {
+           
             socket.emitFileData()
             try {
                 // // ditch 2nd call if file data is already called once
@@ -246,7 +247,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                         namespace: fileDataNamespace || "",
                         embeddingModel: textAda002
                     });
-
+                    console.log(pineConeData.length, "pinecone data")
                     // check if data is there or not
                     if (!pineConeData || pineConeData.length == 0) {
                         return {
@@ -265,7 +266,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                 const fileDataMerged = pineConeData.map(item => {
                     return item.pageContent
                 }).join('<CHUNK>');
-
+                console.log(fileDataMerged, "file data merged")
 
                 const res = `This is the file that user have uploaded and this is the data that we have extracted from the file(YOU CAN CALL THIS TOOL AGAIN IF YOU WANT FURTHER DETAILS USING THIS DATA): ${fileDataMerged}`;
 
@@ -999,6 +1000,8 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                     7. After some steps and processes are done then it's good to call thinkMore for better response here are steps that have been executed: <WorkflowExecution> ${(state.workflowExecution || [])?.join("->")} <WorkflowExecutionEnd>
                     - Be aware of pattern of infinity loop and try to avoid that.
                     - Keep in mind not to terminate the process to finalResponse until meaningful data is gathered to give superior response using all the frameworks and formulas.
+                    - chat history is : <UserPreviousChatContext> ${processedChatHistory} <UserPreviousChatContextEnd>
+                    - this is chat history that you have to use for the process.
                     -you are not allowed to call "thinkMore" for more than 3 times in a row, if you are calling chain of thoughts then you have to call final response and execute task in between that. otherwise chain of thoughts will be in loop and it will not give any meaningful data.
                     -you have to properly decide the next step based on the data that is provided data and if if the chain of thoughts suggest to end the process then move forward to finalExecution. dont try to take your decision in this case
                     - Before going to final response try to run chain of thoughts last time then terminate the process to final response.
