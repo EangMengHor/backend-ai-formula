@@ -91,9 +91,9 @@ import { superiorPersonaSchema } from "./src/Schema.js";
 
 // // console.log(await dataTest())
 
-// // queryPinecone("Market Dynamics framework ", 20)
-// //   .then((results) => console.log("Query Results:", results))
-// //   .catch((error) => console.error("Error querying Pinecone:", error));
+// queryPinecone("Market Dynamics framework ", 40)
+//   .then((results) => console.log("Query Results:", results.map(item=>item.pageContent).join("<CHUNK>")))
+//   .catch((error) => console.error("Error querying Pinecone:", error));
 
 
 // // 
@@ -629,3 +629,6 @@ import { superiorPersonaSchema } from "./src/Schema.js";
 //                         `)
 //             ])
 //             console.log(superiorPersonaCreator.personas)
+
+
+

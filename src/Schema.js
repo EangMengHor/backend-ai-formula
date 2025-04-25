@@ -52,7 +52,7 @@ export const deepResearchOnInternet = z.object({
 
 export const fileDataSchema = z.object({
     searchQuery: z.string().describe("provide query of what to search inside file for user "),
-    numOfDocuments: z.number().describe("number of documents chunks to be fetched from file(range must be 5-70)"),
+    numOfDocuments: z.number().describe("number of documents chunks to be fetched from file(range must be 50-500)"),
 })
 
 

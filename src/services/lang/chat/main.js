@@ -241,7 +241,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                 let pineConeData = [];
                 try {
                     // get file data using the global variables for configration of file data.
-                    pineConeData = await queryPinecone(searchQuery || "", (((typeof numOfDocuments == "number") && numOfDocuments > 0) ? numOfDocuments : 30), {
+                    pineConeData = await queryPinecone(searchQuery || "", (((typeof numOfDocuments == "number") && numOfDocuments > 50) ? numOfDocuments : 50), {
                         indexName: fileDataVector,
                         namespace: fileDataNamespace || "",
                         embeddingModel: textAda002
@@ -1333,8 +1333,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                             ${state?.knowledge?.vectorData || "No Available"}  
                             <KnowledgeChunksEnd>
                              -- here is chat history of the user that you can use to get the data from there and use that data in your response (if relevent)
-                            <UserPreviousChatContext>              
-                             ${processedChatHistory || ""} <UserPreviousChatContextEnd>
+                            <UserPreviousChatContext> ${processedChatHistory || ""} <UserPreviousChatContextEnd>
                             🧠 Treat this knowledge as:
                             - **The foundational intelligence base** — it is distilled from a larger dataset and already filtered to be highly relevant
                             - A **construction kit** — every formula and framework is a tool you can use, combine, or evolve
