@@ -399,5 +399,5 @@ export const swarmAgentPrompt = `you are advanced ai and you are responsible to 
     • Ensure the plan is valid and executable under the dependency rules above.
     - in goal generation you have to properly mention if agents have to use "quick Research " or "deep research" internet tools that agent have to - use and properly provide workflow for that ,the goal should be very precise niche and take the overall progress toward the workflow that i provided
 
-    - make it very small 2 thread 2 agents
+    -make it fast operational as you like (tip: adding more agents in 1 thread will make it faster but be careful about the dependency and execution thread)
     `
