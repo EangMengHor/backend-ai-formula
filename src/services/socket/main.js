@@ -96,10 +96,7 @@ class SocketEmitter {
 export default async function handleSocketSerivce(socket) {
     socket.on('connect', () => {
         console.log('Client connected:', socket.id);
-        socket.emit('event', {
-            type: "swarmId", swarmId:
-                3375
-        })
+      
     });
 
     // Create an instance of the SocketEmitter

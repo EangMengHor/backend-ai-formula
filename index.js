@@ -38,6 +38,11 @@ app.use((_, res, next) => {
     res.setHeader('ngrok-skip-browser-warning', 'true');
     next();
   });
+
+
+app.get('/', (req, res) => {
+    res.send('Welcome to the API!');
+    });
 // Health-check route to verify server status
 app.get('/health', (_, res) => {
   res.status(200).send('OK');
