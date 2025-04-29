@@ -419,7 +419,7 @@ function chunkArray(arr, chunkSize) {
 }
 
 
-function graphToStructuredTextByParent({ nodes, relationships }, parentInfo = null) {
+export default function graphToStructuredTextByParent({ nodes, relationships }, parentInfo = null) {
     if (!Array.isArray(nodes) || !Array.isArray(relationships)) return '';
 
     // Build internalId -> node object map
@@ -603,66 +603,66 @@ export async function getKnowledge(question, context) {
         const workflowPlanner = await llm4.withStructuredOutput(PlannerOutputSchema).invoke([
             new AIMessage(`Your job is to select the most relevant internal node IDs (formulas, frameworks, models) required to execute a high-precision workflow for another agent.
 
-Use any tools you want:
+                Use any tools you want:
 
-deep research
+                deep research
 
-quick research
+                quick research
 
-vector database where needed
+                vector database where needed
 
-You must:
+                You must:
 
-Deeply understand the user's question
+                Deeply understand the user's question
 
-Select the minimum and most critical set of node IDs from the knowledge graph that fully support the required solution
+                Select the minimum and most critical set of node IDs from the knowledge graph that fully support the required solution
 
-Choose only the most relevant nodes — avoid overload or irrelevant selections
+                Choose only the most relevant nodes — avoid overload or irrelevant selections
 
-⚠️ You do NOT apply any logic or knowledge yourself.
-⚠️ You do NOT generate any plan or reasoning steps.
-⚠️ You only return the filtered list of IDs — nothing else.
+                ⚠️ You do NOT apply any logic or knowledge yourself.
+                ⚠️ You do NOT generate any plan or reasoning steps.
+                ⚠️ You only return the filtered list of IDs — nothing else.
 
-Each node ID refers to an internal framework or formula from the knowledge graph.
+                Each node ID refers to an internal framework or formula from the knowledge graph.
 
-Input:
-You will receive:
+                Input:
+                You will receive:
 
-A user question
+                A user question
 
-A list of nodes (name, description, ID) representing available tools
+                A list of nodes (name, description, ID) representing available tools
 
-Output Format (Strict):
-Return ONLY this JSON:
-{
-  "ids": ["id_1", "id_2", "id_3"]
-}
-Rules:
-Do NOT explain or include anything else beyond the required ids array
+                Output Format (Strict):
+                Return ONLY this JSON:
+                {
+                "ids": ["id_1", "id_2", "id_3"]
+                }
+                Rules:
+                Do NOT explain or include anything else beyond the required ids array
 
-Only select the most relevant IDs — avoid listing everything
+                Only select the most relevant IDs — avoid listing everything
 
-You are a selector, not an extractor — use judgment and intelligence
+                You are a selector, not an extractor — use judgment and intelligence
 
-Return 10 to 200 node IDs — not more, not less
+                Return 10 to 200 node IDs — not more, not less
 
-You must include node IDs for every formula, framework, workflow source, and input data that is truly necessary
+                You must include node IDs for every formula, framework, workflow source, and input data that is truly necessary
 
-Use the knowledge graph deeply and meaningfully — surface-level selection is not acceptable
+                Use the knowledge graph deeply and meaningfully — surface-level selection is not acceptable
 
-Do NOT give dummy IDs — every ID must map to real and necessary logic from the graph
+                Do NOT give dummy IDs — every ID must map to real and necessary logic from the graph
 
-You will be given full descriptions of nodes, frameworks, and formulas — use them precisely
+                You will be given full descriptions of nodes, frameworks, and formulas — use them precisely
 
-Relevance, precision, and intelligent filtering are required
+                Relevance, precision, and intelligent filtering are required
 
-This is a mission-critical operation — output must be fully dependable
+                This is a mission-critical operation — output must be fully dependable
 
-Field "ids" is the only important output — if a framework is referenced but not included in ids, the next agent will fail
+                Field "ids" is the only important output — if a framework is referenced but not included in ids, the next agent will fail
 
-Current Date: ${currDateInStr()}
+                Current Date: ${currDateInStr()}
 
-`),
+            `),
             new HumanMessage(`
                 user's question:<userQuery> ${query}<UserQuery>.   
                 our nodes and frameworks and formulas :<relStart> ${textualGraph} <relEnd>
@@ -671,9 +671,8 @@ Current Date: ${currDateInStr()}
                - only give choose most relevent frameworks and formulas and give the ids of those only. 
                - the ids should be in the range of 10-160 ids.
                - never deny to answer  and your job for whatever input comes
-        `)
+            `)
         ])
-        // ... existing code before this block ...
 
         const allSelectedIds = workflowPlanner.ids ? workflowPlanner.ids.map(id => id.toString()) : [];
         const allSelectedIdsSet = new Set(allSelectedIds); // Use a Set for efficient lookup
@@ -681,7 +680,7 @@ Current Date: ${currDateInStr()}
         // Map to store filtered graph data grouped by the original parent ID
         const parentToFilteredGraph = new Map();
 
-        subgraphs.forEach((subgraphData, index) => {
+        subgraphs.forEach(async (subgraphData, index) => {
             // Ensure subgraphData and its nested structure are valid
             if (!subgraphData || !subgraphData[0] || !subgraphData[0][0]) {
                 console.warn(`Subgraph at index ${index} has unexpected structure.`);
@@ -700,11 +699,14 @@ Current Date: ${currDateInStr()}
             console.log("parentInfo", parentInfo, "parentId", parentId, "index", index)
             if (!parentInfo) {
                 console.warn(`Could not find parentInfo for parentId: ${parentId} at index ${index}.`);
+                const data = await getNodeDetailsById(parentId)
+                console.log(data,"is file data here 123")
                 parentInfo = {
-                    name: "Unknown",
-                    description: "No description available",
+                    name: data.properties.name || "Unknown",
+                    description: data.properties.description || "No description available.",
                     id: parentId
                 }
+                console.log("hit ! got data from backup",parentInfo)
             }
 
 
@@ -876,5 +878,35 @@ Current Date: ${currDateInStr()}
    }
 }
 
+export async function getNodeDetailsById(businessId) {
+  const session = getSession();
+  try {
+    const result = await session.run(
+      `
+      MATCH (n { id: $businessId })
+      RETURN
+        id(n)          AS internalId,
+        labels(n)      AS labels,
+        properties(n)  AS properties
+      `,
+      { businessId }
+    );
 
+    if (result.records.length === 0) {
+      return null;
+    }
+
+    const record = result.records[0];
+    return {
+      internalId: record.get('internalId').toInt(),   // convert Neo4j Integer to JS number
+      labels:      record.get('labels'),
+      properties:  record.get('properties')
+    };
+  } catch (err) {
+    console.error('Error fetching node details:', err);
+    throw err;
+  } finally {
+    await session.close();
+  }
+}
 // console.log(await getKnowledge("What’s the smartest move to make in a volatile market right now?"))

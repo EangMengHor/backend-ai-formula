@@ -17,7 +17,7 @@ export function initializeRedis() {
     });
 
     redis.on('error', (err) => {
-        console.error('Redis connection error:', err);
+        console.error('Redis connection error:', err,envVariables.REDIS_CONNECTION_STRING);
     });
 
     return redis;

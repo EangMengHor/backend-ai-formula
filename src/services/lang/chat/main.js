@@ -228,7 +228,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
     );
     const fileData = tool(
         async function ({ searchQuery, numOfDocuments }) {
-           
+
             socket.emitFileData()
             try {
                 // // ditch 2nd call if file data is already called once
@@ -323,7 +323,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
             const endGoal = await llm.stream([
                 {
                     role: "system",
-                    content: endGoalFinderAndPlanner
+                    content: endGoalFinderAndPlanner + "Use the current date if wanted : " + currDateInStr()
                 },
                 {
                     role: "user",
@@ -418,7 +418,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
             const nextStepGoal = await llm.stream([
                 {
                     role: "system",
-                    content: getNextCoTGoal
+                    content: getNextCoTGoal + "Use the current date if wanted : " + currDateInStr()
                 },
                 {
                     role: "user",
@@ -534,7 +534,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
             const cotLLm = await llm.stream([
                 {
                     role: "system",
-                    content: getChainOfThoughtsPrompt
+                    content: getChainOfThoughtsPrompt + "Use the current date if wanted : " + currDateInStr()
                 },
                 {
                     role: "user",
@@ -611,7 +611,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                 messages: [
                     {
                         "role": "system",
-                        "content": toolExecutionAgentPrompt
+                        "content": toolExecutionAgentPrompt + "Use the current date if wanted : " + currDateInStr()
                     },
                     {
                         "role": "user",
@@ -740,7 +740,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                 messages: [
                     {
                         "role": "system",
-                        "content": finalReport
+                        "content": finalReport + "Current Date is : " + currDateInStr()
                     },
                     {
                         "role": "user",
@@ -986,7 +986,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
             const decision = await router.invoke([
                 {
                     role: "system",
-                    content: routerLLMPrompt
+                    content: routerLLMPrompt + "Use the current date if wanted : " + currDateInStr()
                 },
                 {
                     role: "user",
@@ -1124,7 +1124,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                 superiorPersonaCreator = await superiorPersonaCreatorStructureOp.invoke([
                     new SystemMessage(`you are superior persona creator means you will be given user's query and chat history using that chat history and user query you have to generate very PHD level persona for the query. it must be expert. 
                             - to do that 
-                             analyze user's query and for that topic create team of persona or team of experts that can work together to solve the problem.`),
+                             analyze user's query and for that topic create team of persona or team of experts that can work together to solve the problem.`+ "Use the current date if wanted : " + currDateInStr()),
                     new HumanMessage(`here are your inputs : 
                     1. user query : ${state.userPrompt}
                     2. chat history : ${processedChatHistory}
@@ -1466,7 +1466,6 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
             return { swarmResponses: [] };
         }
     }
-
 
     // graph
     const chatWorkflow = new StateGraph(StateAnnotation)

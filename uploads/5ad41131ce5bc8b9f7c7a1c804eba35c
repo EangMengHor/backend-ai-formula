@@ -1,0 +1,1001 @@
+DonorID,BeneficiaryID,DonorName,BeneficiaryName,GiftDate,GiftAmount,GiftType
+D1000,B2000,Nina Müller,Nina Müller,2024-05-16,18852.33,Securities
+D1001,B2001,Fatima Al-Zahra,Nina Müller,2016-04-24,17224.61,Trust Contribution
+D1002,B2002,Ivan Petrov,Liam O'Connor,2023-12-25,5944.66,Trust Contribution
+D1003,B2003,Priya Singh,Nina Müller,2017-06-16,4804.63,Life Insurance
+D1004,B2004,Ivan Petrov,Liam O'Connor,2024-06-29,7841.05,Securities
+D1005,B2005,Ivan Petrov,Yuki Tanaka,2021-08-10,8358.41,Cash
+D1006,B2006,Liam O'Connor,Priya Singh,2016-12-21,4615.51,Cash
+D1007,B2007,Chen Wei,Fatima Al-Zahra,2022-12-05,14852.27,Securities
+D1008,B2008,Ivan Petrov,Diego Fernandez,2022-06-15,9896.23,Life Insurance
+D1009,B2009,Ivan Petrov,Fatima Al-Zahra,2016-05-04,15944.84,Cash
+D1010,B2010,Ivan Petrov,Fatima Al-Zahra,2015-03-14,3553.58,Securities
+D1011,B2011,Maria Garcia,Yuki Tanaka,2016-06-25,15214.24,Life Insurance
+D1012,B2012,Maria Garcia,Nina Müller,2016-09-11,1508.68,Life Insurance
+D1013,B2013,Maria Garcia,Chen Wei,2018-03-30,14014.54,Life Insurance
+D1014,B2014,Nina Müller,Chen Wei,2021-11-05,10044.24,Cash
+D1015,B2015,Ivan Petrov,Nina Müller,2022-05-16,2554.0,Securities
+D1016,B2016,Alex Johnson,Ivan Petrov,2018-03-25,3655.06,Securities
+D1017,B2017,Priya Singh,Alex Johnson,2023-08-05,18608.49,Securities
+D1018,B2018,Alex Johnson,Maria Garcia,2017-08-23,14812.61,Cash
+D1019,B2019,Maria Garcia,Priya Singh,2020-10-16,19135.07,Trust Contribution
+D1020,B2020,Fatima Al-Zahra,Ivan Petrov,2023-07-23,6438.56,Property
+D1021,B2021,Liam O'Connor,Fatima Al-Zahra,2024-10-29,19821.62,Cash
+D1022,B2022,Alex Johnson,Fatima Al-Zahra,2018-05-05,12402.97,Cash
+D1023,B2023,Diego Fernandez,Fatima Al-Zahra,2020-08-03,11535.46,Trust Contribution
+D1024,B2024,Fatima Al-Zahra,Maria Garcia,2023-02-02,6965.75,Cash
+D1025,B2025,Diego Fernandez,Ivan Petrov,2022-12-30,10830.38,Life Insurance
+D1026,B2026,Chen Wei,Fatima Al-Zahra,2022-12-20,4099.35,Securities
+D1027,B2027,Diego Fernandez,Diego Fernandez,2023-11-23,3129.03,Cash
+D1028,B2028,Nina Müller,Yuki Tanaka,2022-05-25,10802.73,Property
+D1029,B2029,Maria Garcia,Nina Müller,2016-04-06,16374.62,Trust Contribution
+D1030,B2030,Liam O'Connor,Fatima Al-Zahra,2016-05-30,15928.83,Cash
+D1031,B2031,Nina Müller,Chen Wei,2024-09-15,7951.48,Property
+D1032,B2032,Priya Singh,Alex Johnson,2018-09-09,4032.46,Life Insurance
+D1033,B2033,Alex Johnson,Nina Müller,2017-12-22,2758.83,Securities
+D1034,B2034,Alex Johnson,Ivan Petrov,2017-03-31,610.34,Life Insurance
+D1035,B2035,Fatima Al-Zahra,Maria Garcia,2015-03-09,5069.15,Life Insurance
+D1036,B2036,Liam O'Connor,Diego Fernandez,2019-04-21,2134.51,Property
+D1037,B2037,Nina Müller,Yuki Tanaka,2023-06-01,532.95,Cash
+D1038,B2038,Maria Garcia,Diego Fernandez,2015-07-05,5950.24,Property
+D1039,B2039,Alex Johnson,Diego Fernandez,2016-09-27,12232.32,Cash
+D1040,B2040,Alex Johnson,Maria Garcia,2024-06-02,5090.97,Trust Contribution
+D1041,B2041,Maria Garcia,Alex Johnson,2022-06-07,13875.95,Life Insurance
+D1042,B2042,Diego Fernandez,Yuki Tanaka,2022-06-25,14898.17,Securities
+D1043,B2043,Chen Wei,Diego Fernandez,2022-10-31,18504.45,Trust Contribution
+D1044,B2044,Chen Wei,Nina Müller,2023-05-23,16229.82,Property
+D1045,B2045,Alex Johnson,Yuki Tanaka,2016-01-07,2000.08,Cash
+D1046,B2046,Diego Fernandez,Chen Wei,2018-06-21,8698.04,Life Insurance
+D1047,B2047,Alex Johnson,Yuki Tanaka,2019-12-01,19686.6,Securities
+D1048,B2048,Priya Singh,Liam O'Connor,2015-05-24,5738.7,Cash
+D1049,B2049,Liam O'Connor,Diego Fernandez,2021-12-10,16241.29,Securities
+D1050,B2050,Nina Müller,Fatima Al-Zahra,2015-09-01,4479.82,Property
+D1051,B2051,Liam O'Connor,Priya Singh,2024-03-28,16820.04,Cash
+D1052,B2052,Alex Johnson,Ivan Petrov,2017-10-24,17818.13,Property
+D1053,B2053,Priya Singh,Diego Fernandez,2018-06-25,11440.24,Trust Contribution
+D1054,B2054,Ivan Petrov,Diego Fernandez,2024-01-18,3870.32,Property
+D1055,B2055,Priya Singh,Fatima Al-Zahra,2015-10-14,19936.79,Property
+D1056,B2056,Liam O'Connor,Liam O'Connor,2022-02-26,17132.06,Securities
+D1057,B2057,Diego Fernandez,Priya Singh,2022-01-08,3867.56,Life Insurance
+D1058,B2058,Yuki Tanaka,Diego Fernandez,2017-12-18,19213.65,Life Insurance
+D1059,B2059,Fatima Al-Zahra,Priya Singh,2021-05-16,16740.24,Property
+D1060,B2060,Priya Singh,Yuki Tanaka,2021-11-11,16066.4,Cash
+D1061,B2061,Liam O'Connor,Priya Singh,2019-08-09,12526.31,Life Insurance
+D1062,B2062,Yuki Tanaka,Ivan Petrov,2017-12-21,18272.3,Securities
+D1063,B2063,Liam O'Connor,Diego Fernandez,2024-07-09,18280.24,Securities
+D1064,B2064,Liam O'Connor,Priya Singh,2020-05-04,835.24,Cash
+D1065,B2065,Fatima Al-Zahra,Alex Johnson,2017-07-20,15390.19,Property
+D1066,B2066,Priya Singh,Ivan Petrov,2016-10-19,19212.07,Trust Contribution
+D1067,B2067,Diego Fernandez,Chen Wei,2024-04-07,17258.57,Property
+D1068,B2068,Chen Wei,Maria Garcia,2018-05-13,4936.61,Trust Contribution
+D1069,B2069,Liam O'Connor,Fatima Al-Zahra,2018-04-01,11941.51,Life Insurance
+D1070,B2070,Ivan Petrov,Yuki Tanaka,2015-01-17,4126.62,Property
+D1071,B2071,Ivan Petrov,Alex Johnson,2015-09-29,13973.04,Trust Contribution
+D1072,B2072,Chen Wei,Maria Garcia,2020-12-30,4610.53,Trust Contribution
+D1073,B2073,Chen Wei,Nina Müller,2023-06-15,3514.18,Cash
+D1074,B2074,Nina Müller,Diego Fernandez,2024-06-17,5227.0,Securities
+D1075,B2075,Maria Garcia,Alex Johnson,2020-04-19,10198.34,Life Insurance
+D1076,B2076,Liam O'Connor,Liam O'Connor,2017-03-16,9316.28,Property
+D1077,B2077,Priya Singh,Maria Garcia,2024-04-11,13435.69,Securities
+D1078,B2078,Maria Garcia,Fatima Al-Zahra,2016-04-20,10995.34,Securities
+D1079,B2079,Ivan Petrov,Alex Johnson,2015-05-23,13086.72,Securities
+D1080,B2080,Maria Garcia,Maria Garcia,2023-07-04,4408.48,Securities
+D1081,B2081,Alex Johnson,Yuki Tanaka,2021-11-04,11784.69,Property
+D1082,B2082,Liam O'Connor,Chen Wei,2022-03-13,5040.99,Life Insurance
+D1083,B2083,Liam O'Connor,Chen Wei,2015-12-23,17394.53,Life Insurance
+D1084,B2084,Nina Müller,Maria Garcia,2015-12-15,10040.71,Cash
+D1085,B2085,Diego Fernandez,Chen Wei,2018-06-27,19924.24,Securities
+D1086,B2086,Diego Fernandez,Alex Johnson,2023-11-21,19493.85,Trust Contribution
+D1087,B2087,Nina Müller,Alex Johnson,2024-07-12,6229.37,Property
+D1088,B2088,Maria Garcia,Maria Garcia,2024-11-07,10651.13,Property
+D1089,B2089,Maria Garcia,Liam O'Connor,2016-12-07,13528.77,Cash
+D1090,B2090,Diego Fernandez,Diego Fernandez,2016-07-13,14546.77,Trust Contribution
+D1091,B2091,Priya Singh,Priya Singh,2021-04-28,12929.96,Securities
+D1092,B2092,Maria Garcia,Ivan Petrov,2022-04-18,11973.9,Trust Contribution
+D1093,B2093,Fatima Al-Zahra,Chen Wei,2015-04-22,1241.73,Securities
+D1094,B2094,Maria Garcia,Diego Fernandez,2017-07-27,8621.74,Trust Contribution
+D1095,B2095,Priya Singh,Chen Wei,2021-03-16,16209.24,Securities
+D1096,B2096,Diego Fernandez,Alex Johnson,2023-05-22,934.35,Securities
+D1097,B2097,Fatima Al-Zahra,Diego Fernandez,2020-04-12,10043.74,Property
+D1098,B2098,Alex Johnson,Priya Singh,2022-12-13,4067.71,Life Insurance
+D1099,B2099,Fatima Al-Zahra,Yuki Tanaka,2020-08-16,17706.89,Trust Contribution
+D1100,B2100,Fatima Al-Zahra,Nina Müller,2022-08-18,4852.98,Trust Contribution
+D1101,B2101,Ivan Petrov,Fatima Al-Zahra,2020-09-26,12345.67,Property
+D1102,B2102,Nina Müller,Maria Garcia,2020-03-11,14844.96,Life Insurance
+D1103,B2103,Ivan Petrov,Chen Wei,2018-11-01,18404.49,Securities
+D1104,B2104,Alex Johnson,Ivan Petrov,2020-12-08,1075.51,Property
+D1105,B2105,Liam O'Connor,Nina Müller,2015-06-03,8058.21,Securities
+D1106,B2106,Chen Wei,Fatima Al-Zahra,2018-04-06,14621.53,Trust Contribution
+D1107,B2107,Chen Wei,Nina Müller,2018-08-21,16354.88,Cash
+D1108,B2108,Alex Johnson,Fatima Al-Zahra,2023-12-10,8985.34,Property
+D1109,B2109,Maria Garcia,Priya Singh,2022-06-24,3910.38,Securities
+D1110,B2110,Fatima Al-Zahra,Ivan Petrov,2018-05-10,10626.95,Securities
+D1111,B2111,Diego Fernandez,Nina Müller,2017-09-10,13550.1,Trust Contribution
+D1112,B2112,Chen Wei,Maria Garcia,2019-04-17,5501.34,Property
+D1113,B2113,Priya Singh,Fatima Al-Zahra,2022-01-09,16815.32,Property
+D1114,B2114,Chen Wei,Yuki Tanaka,2019-04-02,12098.41,Property
+D1115,B2115,Maria Garcia,Yuki Tanaka,2024-04-05,2250.78,Life Insurance
+D1116,B2116,Fatima Al-Zahra,Maria Garcia,2021-08-20,9179.63,Property
+D1117,B2117,Chen Wei,Maria Garcia,2017-04-19,3961.83,Trust Contribution
+D1118,B2118,Nina Müller,Yuki Tanaka,2018-06-03,14807.46,Trust Contribution
+D1119,B2119,Diego Fernandez,Chen Wei,2016-05-05,817.34,Securities
+D1120,B2120,Chen Wei,Alex Johnson,2024-12-08,15570.01,Trust Contribution
+D1121,B2121,Liam O'Connor,Yuki Tanaka,2024-12-14,12511.16,Securities
+D1122,B2122,Maria Garcia,Priya Singh,2019-04-19,8664.76,Securities
+D1123,B2123,Fatima Al-Zahra,Liam O'Connor,2023-02-27,4936.94,Property
+D1124,B2124,Maria Garcia,Alex Johnson,2019-04-29,16182.94,Trust Contribution
+D1125,B2125,Ivan Petrov,Alex Johnson,2022-09-25,714.13,Life Insurance
+D1126,B2126,Liam O'Connor,Yuki Tanaka,2020-01-09,5784.64,Property
+D1127,B2127,Diego Fernandez,Nina Müller,2015-09-27,17666.54,Securities
+D1128,B2128,Nina Müller,Ivan Petrov,2024-12-26,15736.46,Life Insurance
+D1129,B2129,Nina Müller,Nina Müller,2018-08-15,2595.04,Property
+D1130,B2130,Yuki Tanaka,Nina Müller,2018-04-21,17732.32,Securities
+D1131,B2131,Ivan Petrov,Priya Singh,2017-06-09,15075.8,Trust Contribution
+D1132,B2132,Chen Wei,Chen Wei,2017-01-31,4920.15,Securities
+D1133,B2133,Liam O'Connor,Chen Wei,2022-06-18,15436.33,Cash
+D1134,B2134,Yuki Tanaka,Fatima Al-Zahra,2024-08-17,16721.35,Cash
+D1135,B2135,Chen Wei,Maria Garcia,2016-10-16,5373.33,Cash
+D1136,B2136,Yuki Tanaka,Priya Singh,2017-08-13,13208.58,Securities
+D1137,B2137,Ivan Petrov,Liam O'Connor,2023-08-27,2805.78,Cash
+D1138,B2138,Alex Johnson,Yuki Tanaka,2018-08-19,3988.12,Trust Contribution
+D1139,B2139,Chen Wei,Nina Müller,2021-06-19,17382.46,Cash
+D1140,B2140,Yuki Tanaka,Maria Garcia,2020-03-18,19948.06,Securities
+D1141,B2141,Ivan Petrov,Yuki Tanaka,2020-11-14,14530.08,Trust Contribution
+D1142,B2142,Diego Fernandez,Maria Garcia,2022-10-12,1344.39,Cash
+D1143,B2143,Chen Wei,Liam O'Connor,2020-02-23,11996.56,Securities
+D1144,B2144,Liam O'Connor,Alex Johnson,2016-01-05,10934.12,Trust Contribution
+D1145,B2145,Chen Wei,Nina Müller,2024-12-04,19495.67,Securities
+D1146,B2146,Priya Singh,Alex Johnson,2016-02-25,5012.24,Trust Contribution
+D1147,B2147,Priya Singh,Maria Garcia,2023-06-09,9120.66,Life Insurance
+D1148,B2148,Alex Johnson,Diego Fernandez,2018-10-15,6219.57,Securities
+D1149,B2149,Priya Singh,Yuki Tanaka,2022-01-07,5663.05,Life Insurance
+D1150,B2150,Maria Garcia,Diego Fernandez,2023-01-30,1082.83,Life Insurance
+D1151,B2151,Fatima Al-Zahra,Liam O'Connor,2016-07-06,8594.49,Cash
+D1152,B2152,Maria Garcia,Liam O'Connor,2016-01-19,4791.07,Life Insurance
+D1153,B2153,Fatima Al-Zahra,Liam O'Connor,2018-01-27,19449.03,Property
+D1154,B2154,Liam O'Connor,Fatima Al-Zahra,2016-05-31,4279.17,Property
+D1155,B2155,Ivan Petrov,Chen Wei,2020-12-28,2442.84,Property
+D1156,B2156,Chen Wei,Fatima Al-Zahra,2023-01-27,11922.14,Life Insurance
+D1157,B2157,Alex Johnson,Yuki Tanaka,2023-04-03,13908.02,Cash
+D1158,B2158,Liam O'Connor,Maria Garcia,2021-05-31,2718.06,Trust Contribution
+D1159,B2159,Diego Fernandez,Nina Müller,2015-04-20,10603.5,Life Insurance
+D1160,B2160,Chen Wei,Diego Fernandez,2016-08-28,16595.05,Cash
+D1161,B2161,Alex Johnson,Yuki Tanaka,2022-05-25,6660.65,Cash
+D1162,B2162,Maria Garcia,Fatima Al-Zahra,2022-03-11,12130.75,Trust Contribution
+D1163,B2163,Fatima Al-Zahra,Priya Singh,2016-04-22,11309.8,Property
+D1164,B2164,Ivan Petrov,Diego Fernandez,2022-11-02,10465.0,Trust Contribution
+D1165,B2165,Maria Garcia,Maria Garcia,2023-05-01,9653.41,Property
+D1166,B2166,Fatima Al-Zahra,Alex Johnson,2020-06-19,15598.28,Trust Contribution
+D1167,B2167,Yuki Tanaka,Fatima Al-Zahra,2015-12-17,6577.78,Securities
+D1168,B2168,Chen Wei,Maria Garcia,2015-03-16,10584.18,Life Insurance
+D1169,B2169,Priya Singh,Chen Wei,2019-03-25,11780.22,Cash
+D1170,B2170,Liam O'Connor,Chen Wei,2019-10-08,9899.41,Cash
+D1171,B2171,Nina Müller,Liam O'Connor,2020-08-24,14392.83,Life Insurance
+D1172,B2172,Ivan Petrov,Alex Johnson,2018-09-16,5774.22,Life Insurance
+D1173,B2173,Chen Wei,Priya Singh,2017-04-09,5159.62,Trust Contribution
+D1174,B2174,Fatima Al-Zahra,Maria Garcia,2023-10-03,13242.92,Trust Contribution
+D1175,B2175,Diego Fernandez,Yuki Tanaka,2018-02-24,8339.7,Securities
+D1176,B2176,Liam O'Connor,Yuki Tanaka,2022-04-20,8742.12,Securities
+D1177,B2177,Liam O'Connor,Diego Fernandez,2018-01-28,9688.71,Securities
+D1178,B2178,Liam O'Connor,Priya Singh,2015-09-09,9716.93,Cash
+D1179,B2179,Maria Garcia,Alex Johnson,2015-03-29,9738.99,Property
+D1180,B2180,Diego Fernandez,Chen Wei,2015-06-17,4708.63,Life Insurance
+D1181,B2181,Chen Wei,Liam O'Connor,2017-03-27,10976.38,Life Insurance
+D1182,B2182,Chen Wei,Maria Garcia,2023-05-28,11883.73,Trust Contribution
+D1183,B2183,Priya Singh,Maria Garcia,2024-06-19,7357.0,Securities
+D1184,B2184,Yuki Tanaka,Ivan Petrov,2020-11-27,2461.97,Life Insurance
+D1185,B2185,Nina Müller,Liam O'Connor,2021-08-06,6324.3,Securities
+D1186,B2186,Ivan Petrov,Diego Fernandez,2019-02-08,11501.59,Property
+D1187,B2187,Alex Johnson,Nina Müller,2016-02-09,2169.72,Trust Contribution
+D1188,B2188,Liam O'Connor,Maria Garcia,2024-03-10,1263.92,Life Insurance
+D1189,B2189,Chen Wei,Priya Singh,2019-08-27,3497.66,Cash
+D1190,B2190,Fatima Al-Zahra,Ivan Petrov,2016-05-23,18918.23,Cash
+D1191,B2191,Maria Garcia,Fatima Al-Zahra,2022-01-10,16890.02,Life Insurance
+D1192,B2192,Fatima Al-Zahra,Fatima Al-Zahra,2022-04-20,13019.7,Property
+D1193,B2193,Alex Johnson,Alex Johnson,2024-04-28,5249.67,Property
+D1194,B2194,Priya Singh,Nina Müller,2017-01-30,13950.5,Life Insurance
+D1195,B2195,Chen Wei,Ivan Petrov,2016-11-07,4508.29,Trust Contribution
+D1196,B2196,Liam O'Connor,Priya Singh,2018-04-22,18788.68,Property
+D1197,B2197,Alex Johnson,Fatima Al-Zahra,2020-08-17,4946.33,Securities
+D1198,B2198,Ivan Petrov,Liam O'Connor,2018-08-10,11062.75,Property
+D1199,B2199,Yuki Tanaka,Priya Singh,2017-10-28,12426.26,Securities
+D1200,B2200,Liam O'Connor,Ivan Petrov,2020-10-30,11817.59,Securities
+D1201,B2201,Fatima Al-Zahra,Priya Singh,2017-06-12,11216.21,Property
+D1202,B2202,Alex Johnson,Alex Johnson,2022-11-22,7049.03,Trust Contribution
+D1203,B2203,Alex Johnson,Liam O'Connor,2019-11-05,1804.8,Securities
+D1204,B2204,Fatima Al-Zahra,Nina Müller,2018-04-06,10544.25,Life Insurance
+D1205,B2205,Liam O'Connor,Liam O'Connor,2019-11-01,14798.98,Life Insurance
+D1206,B2206,Diego Fernandez,Ivan Petrov,2017-05-16,11297.21,Securities
+D1207,B2207,Yuki Tanaka,Nina Müller,2021-10-01,12613.65,Property
+D1208,B2208,Liam O'Connor,Maria Garcia,2016-12-15,17717.78,Property
+D1209,B2209,Fatima Al-Zahra,Yuki Tanaka,2024-03-20,3479.02,Property
+D1210,B2210,Alex Johnson,Ivan Petrov,2021-01-13,15100.48,Property
+D1211,B2211,Nina Müller,Alex Johnson,2024-05-14,5790.15,Life Insurance
+D1212,B2212,Nina Müller,Priya Singh,2021-04-24,1309.31,Property
+D1213,B2213,Alex Johnson,Chen Wei,2022-03-13,11633.59,Cash
+D1214,B2214,Diego Fernandez,Nina Müller,2022-03-04,2297.79,Trust Contribution
+D1215,B2215,Yuki Tanaka,Alex Johnson,2020-02-02,19687.35,Cash
+D1216,B2216,Fatima Al-Zahra,Priya Singh,2015-02-26,10468.7,Trust Contribution
+D1217,B2217,Nina Müller,Nina Müller,2016-01-04,1527.17,Securities
+D1218,B2218,Maria Garcia,Maria Garcia,2020-08-27,5992.6,Property
+D1219,B2219,Fatima Al-Zahra,Chen Wei,2018-08-23,7436.17,Cash
+D1220,B2220,Chen Wei,Alex Johnson,2017-04-06,7934.98,Cash
+D1221,B2221,Liam O'Connor,Liam O'Connor,2019-09-21,16044.25,Life Insurance
+D1222,B2222,Diego Fernandez,Chen Wei,2018-10-19,19439.35,Securities
+D1223,B2223,Chen Wei,Yuki Tanaka,2021-04-21,17314.74,Securities
+D1224,B2224,Maria Garcia,Fatima Al-Zahra,2022-05-08,13846.13,Life Insurance
+D1225,B2225,Fatima Al-Zahra,Yuki Tanaka,2021-12-24,6597.63,Life Insurance
+D1226,B2226,Priya Singh,Yuki Tanaka,2019-10-26,10433.51,Securities
+D1227,B2227,Nina Müller,Chen Wei,2024-07-11,2146.19,Trust Contribution
+D1228,B2228,Diego Fernandez,Fatima Al-Zahra,2023-10-23,19558.39,Cash
+D1229,B2229,Yuki Tanaka,Nina Müller,2021-09-15,4569.88,Trust Contribution
+D1230,B2230,Chen Wei,Ivan Petrov,2018-11-15,10083.23,Life Insurance
+D1231,B2231,Ivan Petrov,Ivan Petrov,2022-03-31,12590.2,Cash
+D1232,B2232,Alex Johnson,Fatima Al-Zahra,2016-08-28,13501.76,Life Insurance
+D1233,B2233,Maria Garcia,Liam O'Connor,2020-02-28,15904.16,Life Insurance
+D1234,B2234,Alex Johnson,Maria Garcia,2015-11-07,19252.73,Property
+D1235,B2235,Ivan Petrov,Alex Johnson,2024-07-06,954.6,Property
+D1236,B2236,Alex Johnson,Alex Johnson,2020-05-31,13328.09,Property
+D1237,B2237,Liam O'Connor,Yuki Tanaka,2023-07-13,7624.06,Property
+D1238,B2238,Fatima Al-Zahra,Fatima Al-Zahra,2020-02-11,13218.8,Securities
+D1239,B2239,Chen Wei,Chen Wei,2022-08-17,14588.18,Securities
+D1240,B2240,Liam O'Connor,Priya Singh,2021-07-18,8160.03,Securities
+D1241,B2241,Fatima Al-Zahra,Nina Müller,2022-06-20,988.42,Securities
+D1242,B2242,Yuki Tanaka,Fatima Al-Zahra,2020-08-11,12767.48,Cash
+D1243,B2243,Chen Wei,Diego Fernandez,2018-03-06,18164.13,Property
+D1244,B2244,Nina Müller,Fatima Al-Zahra,2019-05-03,15055.27,Cash
+D1245,B2245,Maria Garcia,Yuki Tanaka,2019-01-09,3708.36,Life Insurance
+D1246,B2246,Fatima Al-Zahra,Yuki Tanaka,2024-09-29,2254.76,Life Insurance
+D1247,B2247,Maria Garcia,Yuki Tanaka,2017-01-20,2800.37,Property
+D1248,B2248,Priya Singh,Ivan Petrov,2021-12-15,18141.75,Life Insurance
+D1249,B2249,Chen Wei,Diego Fernandez,2024-04-28,7185.72,Securities
+D1250,B2250,Nina Müller,Yuki Tanaka,2021-12-16,17091.21,Trust Contribution
+D1251,B2251,Liam O'Connor,Chen Wei,2023-10-18,13049.36,Securities
+D1252,B2252,Liam O'Connor,Yuki Tanaka,2022-02-22,8776.45,Securities
+D1253,B2253,Nina Müller,Yuki Tanaka,2023-10-18,14551.74,Cash
+D1254,B2254,Diego Fernandez,Priya Singh,2021-11-09,9110.46,Trust Contribution
+D1255,B2255,Alex Johnson,Alex Johnson,2024-12-18,5156.52,Trust Contribution
+D1256,B2256,Diego Fernandez,Alex Johnson,2015-11-23,13711.74,Trust Contribution
+D1257,B2257,Ivan Petrov,Ivan Petrov,2020-06-13,919.52,Securities
+D1258,B2258,Diego Fernandez,Ivan Petrov,2016-06-06,13683.01,Securities
+D1259,B2259,Liam O'Connor,Alex Johnson,2020-08-05,17707.96,Trust Contribution
+D1260,B2260,Diego Fernandez,Fatima Al-Zahra,2023-10-06,15012.08,Trust Contribution
+D1261,B2261,Liam O'Connor,Priya Singh,2018-09-22,4029.42,Property
+D1262,B2262,Maria Garcia,Maria Garcia,2015-09-14,14394.15,Property
+D1263,B2263,Liam O'Connor,Maria Garcia,2019-01-01,6702.99,Life Insurance
+D1264,B2264,Yuki Tanaka,Alex Johnson,2022-08-26,8594.46,Securities
+D1265,B2265,Yuki Tanaka,Liam O'Connor,2021-12-29,14468.01,Securities
+D1266,B2266,Yuki Tanaka,Liam O'Connor,2023-09-17,15970.01,Life Insurance
+D1267,B2267,Liam O'Connor,Maria Garcia,2022-05-13,8310.91,Trust Contribution
+D1268,B2268,Maria Garcia,Maria Garcia,2022-11-22,17192.54,Cash
+D1269,B2269,Yuki Tanaka,Nina Müller,2024-01-23,4766.23,Trust Contribution
+D1270,B2270,Nina Müller,Priya Singh,2016-01-17,8288.11,Securities
+D1271,B2271,Priya Singh,Fatima Al-Zahra,2015-06-25,13135.28,Securities
+D1272,B2272,Liam O'Connor,Liam O'Connor,2023-10-05,14330.94,Trust Contribution
+D1273,B2273,Fatima Al-Zahra,Diego Fernandez,2021-08-28,10920.2,Cash
+D1274,B2274,Diego Fernandez,Nina Müller,2016-09-09,8867.54,Property
+D1275,B2275,Liam O'Connor,Alex Johnson,2019-02-16,10877.48,Trust Contribution
+D1276,B2276,Priya Singh,Priya Singh,2018-01-18,3521.13,Securities
+D1277,B2277,Liam O'Connor,Yuki Tanaka,2023-06-18,11052.69,Cash
+D1278,B2278,Maria Garcia,Chen Wei,2019-12-15,17507.07,Securities
+D1279,B2279,Maria Garcia,Chen Wei,2017-03-08,1082.86,Trust Contribution
+D1280,B2280,Alex Johnson,Chen Wei,2019-06-02,8255.22,Trust Contribution
+D1281,B2281,Nina Müller,Chen Wei,2015-02-14,11625.21,Life Insurance
+D1282,B2282,Priya Singh,Ivan Petrov,2020-02-09,19720.72,Trust Contribution
+D1283,B2283,Priya Singh,Liam O'Connor,2020-02-04,7890.04,Securities
+D1284,B2284,Ivan Petrov,Ivan Petrov,2017-02-17,13683.81,Cash
+D1285,B2285,Yuki Tanaka,Diego Fernandez,2018-06-16,10371.7,Cash
+D1286,B2286,Chen Wei,Diego Fernandez,2019-04-26,18872.36,Life Insurance
+D1287,B2287,Priya Singh,Alex Johnson,2020-10-22,3541.71,Life Insurance
+D1288,B2288,Ivan Petrov,Diego Fernandez,2018-06-14,16905.74,Trust Contribution
+D1289,B2289,Fatima Al-Zahra,Yuki Tanaka,2015-01-20,1272.66,Life Insurance
+D1290,B2290,Diego Fernandez,Liam O'Connor,2024-06-18,11033.33,Trust Contribution
+D1291,B2291,Nina Müller,Chen Wei,2024-05-11,6643.18,Securities
+D1292,B2292,Alex Johnson,Nina Müller,2018-04-16,13084.86,Cash
+D1293,B2293,Yuki Tanaka,Diego Fernandez,2017-11-18,3265.07,Cash
+D1294,B2294,Chen Wei,Diego Fernandez,2023-04-24,581.46,Securities
+D1295,B2295,Nina Müller,Ivan Petrov,2017-05-06,10164.22,Property
+D1296,B2296,Priya Singh,Alex Johnson,2021-09-20,17227.03,Life Insurance
+D1297,B2297,Chen Wei,Chen Wei,2015-08-23,15701.3,Trust Contribution
+D1298,B2298,Ivan Petrov,Liam O'Connor,2021-08-24,5215.29,Life Insurance
+D1299,B2299,Maria Garcia,Alex Johnson,2016-01-20,1538.64,Trust Contribution
+D1300,B2300,Ivan Petrov,Liam O'Connor,2022-02-15,555.1,Life Insurance
+D1301,B2301,Priya Singh,Nina Müller,2020-12-08,17680.01,Cash
+D1302,B2302,Fatima Al-Zahra,Liam O'Connor,2020-11-27,17800.05,Life Insurance
+D1303,B2303,Diego Fernandez,Nina Müller,2017-10-18,8670.58,Securities
+D1304,B2304,Chen Wei,Diego Fernandez,2024-08-08,5179.99,Cash
+D1305,B2305,Maria Garcia,Liam O'Connor,2021-06-15,5748.18,Trust Contribution
+D1306,B2306,Chen Wei,Chen Wei,2024-08-07,9179.49,Cash
+D1307,B2307,Yuki Tanaka,Maria Garcia,2016-02-22,18420.89,Securities
+D1308,B2308,Alex Johnson,Liam O'Connor,2017-05-28,15766.56,Life Insurance
+D1309,B2309,Maria Garcia,Yuki Tanaka,2019-11-18,15866.99,Cash
+D1310,B2310,Priya Singh,Ivan Petrov,2020-10-16,6906.03,Securities
+D1311,B2311,Chen Wei,Maria Garcia,2018-09-14,3662.93,Property
+D1312,B2312,Maria Garcia,Ivan Petrov,2016-05-02,5986.52,Securities
+D1313,B2313,Alex Johnson,Ivan Petrov,2020-12-06,13636.91,Securities
+D1314,B2314,Alex Johnson,Yuki Tanaka,2023-08-25,9175.07,Securities
+D1315,B2315,Chen Wei,Maria Garcia,2024-03-14,19514.39,Trust Contribution
+D1316,B2316,Yuki Tanaka,Fatima Al-Zahra,2016-10-20,8125.8,Trust Contribution
+D1317,B2317,Diego Fernandez,Diego Fernandez,2022-05-09,5958.43,Securities
+D1318,B2318,Yuki Tanaka,Ivan Petrov,2023-04-05,15714.68,Property
+D1319,B2319,Ivan Petrov,Yuki Tanaka,2022-02-17,12193.75,Property
+D1320,B2320,Fatima Al-Zahra,Ivan Petrov,2018-05-25,5513.97,Cash
+D1321,B2321,Liam O'Connor,Fatima Al-Zahra,2024-07-15,9094.94,Life Insurance
+D1322,B2322,Fatima Al-Zahra,Alex Johnson,2019-07-14,5678.78,Life Insurance
+D1323,B2323,Fatima Al-Zahra,Fatima Al-Zahra,2016-11-04,18467.42,Trust Contribution
+D1324,B2324,Diego Fernandez,Alex Johnson,2019-01-30,11385.01,Trust Contribution
+D1325,B2325,Nina Müller,Yuki Tanaka,2021-10-14,12468.68,Cash
+D1326,B2326,Liam O'Connor,Fatima Al-Zahra,2021-07-24,13123.35,Life Insurance
+D1327,B2327,Yuki Tanaka,Liam O'Connor,2022-08-16,14056.79,Trust Contribution
+D1328,B2328,Fatima Al-Zahra,Fatima Al-Zahra,2019-07-08,6321.76,Property
+D1329,B2329,Yuki Tanaka,Chen Wei,2023-05-27,3936.38,Trust Contribution
+D1330,B2330,Fatima Al-Zahra,Fatima Al-Zahra,2015-11-26,14232.59,Property
+D1331,B2331,Alex Johnson,Priya Singh,2016-07-20,13992.48,Securities
+D1332,B2332,Ivan Petrov,Ivan Petrov,2016-01-10,10484.54,Property
+D1333,B2333,Fatima Al-Zahra,Ivan Petrov,2020-11-10,17867.76,Cash
+D1334,B2334,Chen Wei,Chen Wei,2020-01-31,5746.23,Cash
+D1335,B2335,Chen Wei,Nina Müller,2023-09-26,5564.08,Property
+D1336,B2336,Diego Fernandez,Nina Müller,2023-09-02,2313.62,Securities
+D1337,B2337,Yuki Tanaka,Liam O'Connor,2019-01-05,12445.63,Trust Contribution
+D1338,B2338,Fatima Al-Zahra,Chen Wei,2024-01-01,17302.97,Trust Contribution
+D1339,B2339,Diego Fernandez,Ivan Petrov,2022-03-13,6150.1,Property
+D1340,B2340,Ivan Petrov,Nina Müller,2020-06-29,14295.87,Trust Contribution
+D1341,B2341,Yuki Tanaka,Chen Wei,2019-12-17,12920.83,Property
+D1342,B2342,Diego Fernandez,Maria Garcia,2017-02-19,16829.26,Property
+D1343,B2343,Alex Johnson,Liam O'Connor,2024-08-29,17685.99,Cash
+D1344,B2344,Fatima Al-Zahra,Ivan Petrov,2022-07-16,14833.93,Property
+D1345,B2345,Fatima Al-Zahra,Nina Müller,2019-09-07,6063.56,Securities
+D1346,B2346,Priya Singh,Yuki Tanaka,2022-09-12,3603.48,Securities
+D1347,B2347,Liam O'Connor,Yuki Tanaka,2015-10-13,4256.31,Trust Contribution
+D1348,B2348,Priya Singh,Fatima Al-Zahra,2020-07-14,11457.61,Cash
+D1349,B2349,Nina Müller,Fatima Al-Zahra,2018-08-08,10682.3,Property
+D1350,B2350,Maria Garcia,Priya Singh,2018-09-29,11569.98,Life Insurance
+D1351,B2351,Alex Johnson,Yuki Tanaka,2016-10-26,9646.97,Trust Contribution
+D1352,B2352,Maria Garcia,Chen Wei,2023-07-28,5979.15,Life Insurance
+D1353,B2353,Fatima Al-Zahra,Nina Müller,2020-11-04,13785.49,Cash
+D1354,B2354,Priya Singh,Maria Garcia,2017-01-09,10250.92,Trust Contribution
+D1355,B2355,Priya Singh,Liam O'Connor,2020-06-26,5760.01,Trust Contribution
+D1356,B2356,Alex Johnson,Diego Fernandez,2019-06-08,7809.62,Property
+D1357,B2357,Chen Wei,Nina Müller,2019-11-03,1512.68,Life Insurance
+D1358,B2358,Ivan Petrov,Alex Johnson,2023-03-22,6696.85,Cash
+D1359,B2359,Liam O'Connor,Yuki Tanaka,2019-04-20,16122.23,Cash
+D1360,B2360,Alex Johnson,Priya Singh,2015-10-14,17833.1,Securities
+D1361,B2361,Maria Garcia,Chen Wei,2015-12-31,15567.38,Property
+D1362,B2362,Nina Müller,Maria Garcia,2023-03-28,4514.99,Securities
+D1363,B2363,Priya Singh,Priya Singh,2019-08-06,18101.96,Trust Contribution
+D1364,B2364,Maria Garcia,Maria Garcia,2018-12-22,867.86,Securities
+D1365,B2365,Ivan Petrov,Ivan Petrov,2024-06-24,7592.97,Trust Contribution
+D1366,B2366,Maria Garcia,Diego Fernandez,2024-11-29,13813.74,Trust Contribution
+D1367,B2367,Nina Müller,Fatima Al-Zahra,2023-12-22,15937.52,Securities
+D1368,B2368,Alex Johnson,Diego Fernandez,2021-06-21,11741.52,Property
+D1369,B2369,Chen Wei,Nina Müller,2020-04-13,7440.84,Trust Contribution
+D1370,B2370,Diego Fernandez,Fatima Al-Zahra,2024-11-18,19024.3,Securities
+D1371,B2371,Alex Johnson,Nina Müller,2015-04-09,3590.68,Cash
+D1372,B2372,Ivan Petrov,Alex Johnson,2021-10-23,19160.46,Cash
+D1373,B2373,Ivan Petrov,Diego Fernandez,2018-05-29,10539.93,Life Insurance
+D1374,B2374,Diego Fernandez,Priya Singh,2017-04-30,13630.59,Cash
+D1375,B2375,Liam O'Connor,Priya Singh,2018-02-24,14806.07,Cash
+D1376,B2376,Chen Wei,Chen Wei,2018-05-14,14362.34,Securities
+D1377,B2377,Fatima Al-Zahra,Alex Johnson,2015-02-22,17834.49,Securities
+D1378,B2378,Liam O'Connor,Alex Johnson,2022-05-27,3450.08,Securities
+D1379,B2379,Ivan Petrov,Chen Wei,2022-12-24,3833.85,Life Insurance
+D1380,B2380,Ivan Petrov,Ivan Petrov,2020-01-29,18463.89,Trust Contribution
+D1381,B2381,Priya Singh,Ivan Petrov,2017-08-23,16729.19,Trust Contribution
+D1382,B2382,Yuki Tanaka,Alex Johnson,2023-05-10,3730.9,Securities
+D1383,B2383,Chen Wei,Maria Garcia,2019-09-19,13711.4,Property
+D1384,B2384,Nina Müller,Ivan Petrov,2022-02-22,1621.55,Cash
+D1385,B2385,Alex Johnson,Maria Garcia,2022-11-20,9294.66,Securities
+D1386,B2386,Priya Singh,Yuki Tanaka,2022-12-25,9580.39,Life Insurance
+D1387,B2387,Fatima Al-Zahra,Chen Wei,2020-01-17,12394.12,Securities
+D1388,B2388,Ivan Petrov,Fatima Al-Zahra,2015-12-15,5693.91,Cash
+D1389,B2389,Fatima Al-Zahra,Ivan Petrov,2023-11-22,3729.2,Trust Contribution
+D1390,B2390,Diego Fernandez,Alex Johnson,2022-06-09,14552.74,Securities
+D1391,B2391,Fatima Al-Zahra,Fatima Al-Zahra,2020-09-06,14337.07,Property
+D1392,B2392,Priya Singh,Nina Müller,2018-07-09,16193.22,Trust Contribution
+D1393,B2393,Chen Wei,Alex Johnson,2016-02-15,14363.61,Trust Contribution
+D1394,B2394,Nina Müller,Maria Garcia,2016-11-21,5062.85,Trust Contribution
+D1395,B2395,Priya Singh,Yuki Tanaka,2018-11-26,16213.97,Securities
+D1396,B2396,Diego Fernandez,Diego Fernandez,2018-01-25,7681.82,Cash
+D1397,B2397,Chen Wei,Diego Fernandez,2017-12-10,15408.61,Cash
+D1398,B2398,Priya Singh,Nina Müller,2015-11-02,10801.63,Cash
+D1399,B2399,Ivan Petrov,Diego Fernandez,2020-10-27,4164.33,Trust Contribution
+D1400,B2400,Yuki Tanaka,Priya Singh,2019-01-18,3812.09,Trust Contribution
+D1401,B2401,Maria Garcia,Maria Garcia,2024-04-21,10766.13,Securities
+D1402,B2402,Maria Garcia,Maria Garcia,2015-12-15,14794.62,Cash
+D1403,B2403,Chen Wei,Diego Fernandez,2019-11-27,2726.94,Trust Contribution
+D1404,B2404,Ivan Petrov,Yuki Tanaka,2018-10-09,2109.47,Trust Contribution
+D1405,B2405,Liam O'Connor,Fatima Al-Zahra,2021-12-08,3226.18,Property
+D1406,B2406,Priya Singh,Ivan Petrov,2023-03-03,17765.23,Property
+D1407,B2407,Alex Johnson,Alex Johnson,2018-04-02,9952.18,Property
+D1408,B2408,Chen Wei,Liam O'Connor,2016-08-15,12809.78,Property
+D1409,B2409,Nina Müller,Alex Johnson,2018-12-03,4610.24,Trust Contribution
+D1410,B2410,Fatima Al-Zahra,Yuki Tanaka,2024-03-21,19420.5,Property
+D1411,B2411,Diego Fernandez,Liam O'Connor,2024-02-16,17613.44,Trust Contribution
+D1412,B2412,Maria Garcia,Alex Johnson,2017-07-20,14014.79,Securities
+D1413,B2413,Ivan Petrov,Yuki Tanaka,2015-07-14,1176.66,Cash
+D1414,B2414,Yuki Tanaka,Chen Wei,2019-02-15,2993.99,Property
+D1415,B2415,Priya Singh,Fatima Al-Zahra,2021-10-05,4506.97,Securities
+D1416,B2416,Alex Johnson,Ivan Petrov,2016-06-07,4718.43,Trust Contribution
+D1417,B2417,Fatima Al-Zahra,Fatima Al-Zahra,2021-06-07,7599.03,Trust Contribution
+D1418,B2418,Fatima Al-Zahra,Liam O'Connor,2021-05-08,4213.95,Cash
+D1419,B2419,Yuki Tanaka,Maria Garcia,2024-08-25,3361.5,Property
+D1420,B2420,Priya Singh,Liam O'Connor,2016-12-06,6966.33,Securities
+D1421,B2421,Maria Garcia,Nina Müller,2019-03-09,8793.29,Cash
+D1422,B2422,Fatima Al-Zahra,Fatima Al-Zahra,2024-12-30,2783.06,Cash
+D1423,B2423,Maria Garcia,Yuki Tanaka,2015-08-29,19898.7,Cash
+D1424,B2424,Liam O'Connor,Priya Singh,2022-06-22,4310.79,Securities
+D1425,B2425,Yuki Tanaka,Alex Johnson,2022-10-05,14014.95,Securities
+D1426,B2426,Nina Müller,Chen Wei,2021-11-15,16113.15,Securities
+D1427,B2427,Maria Garcia,Liam O'Connor,2023-04-24,17073.42,Life Insurance
+D1428,B2428,Ivan Petrov,Nina Müller,2015-09-24,14578.34,Property
+D1429,B2429,Ivan Petrov,Yuki Tanaka,2015-04-26,12182.68,Trust Contribution
+D1430,B2430,Fatima Al-Zahra,Priya Singh,2018-09-21,6381.99,Trust Contribution
+D1431,B2431,Ivan Petrov,Ivan Petrov,2021-01-04,18123.73,Life Insurance
+D1432,B2432,Liam O'Connor,Yuki Tanaka,2017-04-12,18340.32,Property
+D1433,B2433,Yuki Tanaka,Fatima Al-Zahra,2022-08-12,18674.97,Trust Contribution
+D1434,B2434,Liam O'Connor,Ivan Petrov,2018-08-20,1365.96,Property
+D1435,B2435,Ivan Petrov,Nina Müller,2019-02-03,2889.39,Life Insurance
+D1436,B2436,Diego Fernandez,Priya Singh,2015-03-01,18057.45,Cash
+D1437,B2437,Alex Johnson,Diego Fernandez,2021-08-08,10133.09,Cash
+D1438,B2438,Ivan Petrov,Alex Johnson,2016-02-08,8247.94,Securities
+D1439,B2439,Nina Müller,Diego Fernandez,2017-05-08,4055.95,Life Insurance
+D1440,B2440,Fatima Al-Zahra,Chen Wei,2017-12-08,18670.08,Life Insurance
+D1441,B2441,Priya Singh,Diego Fernandez,2015-06-03,15795.79,Cash
+D1442,B2442,Maria Garcia,Maria Garcia,2015-01-22,7100.39,Property
+D1443,B2443,Ivan Petrov,Priya Singh,2018-05-30,15814.92,Cash
+D1444,B2444,Ivan Petrov,Alex Johnson,2015-02-16,19696.43,Securities
+D1445,B2445,Ivan Petrov,Fatima Al-Zahra,2024-06-25,1879.65,Cash
+D1446,B2446,Diego Fernandez,Diego Fernandez,2016-10-31,16229.26,Securities
+D1447,B2447,Nina Müller,Maria Garcia,2018-04-20,12450.93,Trust Contribution
+D1448,B2448,Yuki Tanaka,Priya Singh,2017-01-03,9085.42,Trust Contribution
+D1449,B2449,Nina Müller,Chen Wei,2019-02-07,5006.76,Cash
+D1450,B2450,Priya Singh,Chen Wei,2017-04-01,2592.4,Life Insurance
+D1451,B2451,Maria Garcia,Maria Garcia,2018-09-12,10926.3,Cash
+D1452,B2452,Ivan Petrov,Ivan Petrov,2015-05-15,6595.23,Cash
+D1453,B2453,Alex Johnson,Ivan Petrov,2019-08-12,6051.45,Securities
+D1454,B2454,Yuki Tanaka,Yuki Tanaka,2022-07-15,13868.95,Trust Contribution
+D1455,B2455,Alex Johnson,Liam O'Connor,2019-07-11,7579.92,Cash
+D1456,B2456,Diego Fernandez,Chen Wei,2016-09-21,6608.08,Property
+D1457,B2457,Maria Garcia,Yuki Tanaka,2023-07-28,7290.91,Life Insurance
+D1458,B2458,Nina Müller,Nina Müller,2021-08-15,9130.71,Cash
+D1459,B2459,Liam O'Connor,Diego Fernandez,2020-04-29,19868.74,Life Insurance
+D1460,B2460,Nina Müller,Nina Müller,2023-05-02,5198.08,Securities
+D1461,B2461,Priya Singh,Yuki Tanaka,2017-08-10,3181.22,Life Insurance
+D1462,B2462,Fatima Al-Zahra,Alex Johnson,2022-10-06,4219.82,Cash
+D1463,B2463,Nina Müller,Maria Garcia,2022-10-26,713.4,Cash
+D1464,B2464,Nina Müller,Fatima Al-Zahra,2015-10-07,15344.21,Life Insurance
+D1465,B2465,Yuki Tanaka,Maria Garcia,2019-09-23,4785.99,Trust Contribution
+D1466,B2466,Diego Fernandez,Chen Wei,2022-10-07,15531.53,Property
+D1467,B2467,Priya Singh,Yuki Tanaka,2016-12-05,9098.09,Securities
+D1468,B2468,Priya Singh,Chen Wei,2017-03-27,15604.9,Securities
+D1469,B2469,Priya Singh,Alex Johnson,2020-01-21,13172.32,Life Insurance
+D1470,B2470,Yuki Tanaka,Yuki Tanaka,2023-01-01,6057.82,Trust Contribution
+D1471,B2471,Ivan Petrov,Nina Müller,2023-10-17,6454.58,Property
+D1472,B2472,Priya Singh,Nina Müller,2017-02-03,8897.2,Securities
+D1473,B2473,Alex Johnson,Maria Garcia,2016-12-14,2136.09,Trust Contribution
+D1474,B2474,Diego Fernandez,Fatima Al-Zahra,2016-05-28,18511.08,Life Insurance
+D1475,B2475,Nina Müller,Alex Johnson,2020-05-23,16908.21,Property
+D1476,B2476,Fatima Al-Zahra,Priya Singh,2021-12-01,1574.52,Trust Contribution
+D1477,B2477,Fatima Al-Zahra,Liam O'Connor,2018-07-03,7388.42,Life Insurance
+D1478,B2478,Ivan Petrov,Diego Fernandez,2020-03-11,7438.99,Cash
+D1479,B2479,Fatima Al-Zahra,Diego Fernandez,2023-02-16,2803.05,Property
+D1480,B2480,Chen Wei,Diego Fernandez,2017-10-15,11488.65,Securities
+D1481,B2481,Maria Garcia,Yuki Tanaka,2023-10-08,6003.67,Securities
+D1482,B2482,Chen Wei,Alex Johnson,2021-12-20,2750.79,Securities
+D1483,B2483,Priya Singh,Liam O'Connor,2015-04-25,4115.29,Securities
+D1484,B2484,Nina Müller,Liam O'Connor,2024-02-20,7952.73,Cash
+D1485,B2485,Priya Singh,Fatima Al-Zahra,2017-12-04,11639.83,Property
+D1486,B2486,Yuki Tanaka,Chen Wei,2019-04-04,2383.53,Trust Contribution
+D1487,B2487,Fatima Al-Zahra,Diego Fernandez,2017-07-28,3935.12,Property
+D1488,B2488,Maria Garcia,Diego Fernandez,2021-06-18,4253.97,Cash
+D1489,B2489,Nina Müller,Ivan Petrov,2024-04-09,18225.17,Securities
+D1490,B2490,Yuki Tanaka,Priya Singh,2023-10-13,16770.71,Securities
+D1491,B2491,Fatima Al-Zahra,Ivan Petrov,2019-05-09,964.4,Property
+D1492,B2492,Yuki Tanaka,Priya Singh,2019-10-28,1957.78,Cash
+D1493,B2493,Nina Müller,Nina Müller,2024-03-07,5535.73,Life Insurance
+D1494,B2494,Fatima Al-Zahra,Alex Johnson,2023-03-25,9246.34,Property
+D1495,B2495,Fatima Al-Zahra,Diego Fernandez,2018-03-07,14035.95,Securities
+D1496,B2496,Ivan Petrov,Fatima Al-Zahra,2020-03-22,19102.45,Life Insurance
+D1497,B2497,Maria Garcia,Fatima Al-Zahra,2022-08-26,18997.35,Cash
+D1498,B2498,Liam O'Connor,Priya Singh,2024-08-18,15006.03,Life Insurance
+D1499,B2499,Yuki Tanaka,Alex Johnson,2015-07-27,16514.07,Property
+D1500,B2500,Nina Müller,Diego Fernandez,2015-08-09,2469.77,Securities
+D1501,B2501,Maria Garcia,Chen Wei,2020-02-27,7182.31,Trust Contribution
+D1502,B2502,Alex Johnson,Priya Singh,2018-05-24,5158.85,Securities
+D1503,B2503,Fatima Al-Zahra,Alex Johnson,2023-10-09,15562.72,Cash
+D1504,B2504,Alex Johnson,Priya Singh,2020-05-20,3981.75,Life Insurance
+D1505,B2505,Liam O'Connor,Alex Johnson,2020-08-24,1834.73,Property
+D1506,B2506,Maria Garcia,Yuki Tanaka,2019-08-19,5001.01,Cash
+D1507,B2507,Maria Garcia,Maria Garcia,2016-12-25,2320.47,Trust Contribution
+D1508,B2508,Nina Müller,Ivan Petrov,2018-05-13,7460.61,Life Insurance
+D1509,B2509,Ivan Petrov,Fatima Al-Zahra,2023-03-24,1008.87,Life Insurance
+D1510,B2510,Fatima Al-Zahra,Diego Fernandez,2017-08-11,13311.61,Trust Contribution
+D1511,B2511,Chen Wei,Alex Johnson,2015-05-20,1230.35,Cash
+D1512,B2512,Fatima Al-Zahra,Alex Johnson,2018-06-29,4629.81,Trust Contribution
+D1513,B2513,Liam O'Connor,Priya Singh,2018-06-24,4896.92,Cash
+D1514,B2514,Alex Johnson,Nina Müller,2019-05-10,7551.76,Cash
+D1515,B2515,Nina Müller,Maria Garcia,2024-09-04,1269.01,Property
+D1516,B2516,Liam O'Connor,Maria Garcia,2018-02-09,16662.87,Trust Contribution
+D1517,B2517,Liam O'Connor,Diego Fernandez,2023-07-29,15760.19,Property
+D1518,B2518,Fatima Al-Zahra,Chen Wei,2015-10-25,11004.37,Trust Contribution
+D1519,B2519,Diego Fernandez,Alex Johnson,2017-07-03,12854.09,Trust Contribution
+D1520,B2520,Alex Johnson,Yuki Tanaka,2022-08-07,7985.25,Trust Contribution
+D1521,B2521,Priya Singh,Priya Singh,2024-04-03,13360.03,Life Insurance
+D1522,B2522,Alex Johnson,Liam O'Connor,2017-06-13,7351.0,Life Insurance
+D1523,B2523,Nina Müller,Fatima Al-Zahra,2023-05-29,8801.5,Cash
+D1524,B2524,Chen Wei,Diego Fernandez,2020-05-03,590.09,Trust Contribution
+D1525,B2525,Fatima Al-Zahra,Fatima Al-Zahra,2021-03-02,18361.14,Trust Contribution
+D1526,B2526,Priya Singh,Chen Wei,2018-08-21,18024.21,Property
+D1527,B2527,Nina Müller,Priya Singh,2021-07-19,6579.8,Cash
+D1528,B2528,Chen Wei,Alex Johnson,2019-07-15,8138.65,Life Insurance
+D1529,B2529,Ivan Petrov,Ivan Petrov,2020-01-24,6930.23,Securities
+D1530,B2530,Maria Garcia,Maria Garcia,2017-01-21,10664.76,Life Insurance
+D1531,B2531,Diego Fernandez,Nina Müller,2021-08-15,14958.39,Securities
+D1532,B2532,Diego Fernandez,Liam O'Connor,2020-07-08,16034.22,Life Insurance
+D1533,B2533,Chen Wei,Yuki Tanaka,2017-11-04,14544.43,Property
+D1534,B2534,Chen Wei,Alex Johnson,2017-02-27,15577.61,Securities
+D1535,B2535,Chen Wei,Chen Wei,2018-05-25,7028.51,Property
+D1536,B2536,Priya Singh,Alex Johnson,2020-05-25,19164.56,Property
+D1537,B2537,Nina Müller,Liam O'Connor,2018-07-23,6680.27,Property
+D1538,B2538,Priya Singh,Nina Müller,2019-03-21,19829.87,Trust Contribution
+D1539,B2539,Diego Fernandez,Priya Singh,2023-01-06,1530.15,Trust Contribution
+D1540,B2540,Liam O'Connor,Liam O'Connor,2018-11-25,14881.0,Trust Contribution
+D1541,B2541,Maria Garcia,Maria Garcia,2022-05-15,10376.88,Trust Contribution
+D1542,B2542,Diego Fernandez,Ivan Petrov,2020-05-11,12818.57,Securities
+D1543,B2543,Liam O'Connor,Alex Johnson,2017-12-05,18984.48,Cash
+D1544,B2544,Yuki Tanaka,Liam O'Connor,2022-01-19,8997.34,Life Insurance
+D1545,B2545,Chen Wei,Maria Garcia,2024-12-22,3697.76,Securities
+D1546,B2546,Liam O'Connor,Yuki Tanaka,2016-09-08,11059.66,Trust Contribution
+D1547,B2547,Chen Wei,Ivan Petrov,2019-07-10,9951.54,Life Insurance
+D1548,B2548,Diego Fernandez,Nina Müller,2023-04-30,10690.69,Securities
+D1549,B2549,Fatima Al-Zahra,Diego Fernandez,2020-03-15,10696.01,Securities
+D1550,B2550,Nina Müller,Diego Fernandez,2018-12-01,18768.39,Life Insurance
+D1551,B2551,Fatima Al-Zahra,Liam O'Connor,2016-06-18,5348.93,Life Insurance
+D1552,B2552,Priya Singh,Chen Wei,2016-12-13,16360.23,Cash
+D1553,B2553,Priya Singh,Diego Fernandez,2023-06-20,10767.72,Property
+D1554,B2554,Yuki Tanaka,Yuki Tanaka,2020-07-26,4357.64,Securities
+D1555,B2555,Yuki Tanaka,Priya Singh,2023-03-20,6634.28,Securities
+D1556,B2556,Maria Garcia,Chen Wei,2021-03-19,7986.64,Property
+D1557,B2557,Ivan Petrov,Nina Müller,2020-01-07,17193.03,Life Insurance
+D1558,B2558,Diego Fernandez,Liam O'Connor,2019-10-28,14754.79,Cash
+D1559,B2559,Diego Fernandez,Priya Singh,2020-07-01,16761.53,Life Insurance
+D1560,B2560,Ivan Petrov,Alex Johnson,2020-02-11,12270.48,Property
+D1561,B2561,Priya Singh,Yuki Tanaka,2018-07-13,8158.91,Life Insurance
+D1562,B2562,Yuki Tanaka,Liam O'Connor,2015-09-21,9177.69,Property
+D1563,B2563,Fatima Al-Zahra,Nina Müller,2024-06-17,16607.17,Securities
+D1564,B2564,Diego Fernandez,Liam O'Connor,2022-11-23,10947.36,Cash
+D1565,B2565,Chen Wei,Maria Garcia,2024-11-30,6227.8,Property
+D1566,B2566,Maria Garcia,Liam O'Connor,2017-03-19,2997.58,Securities
+D1567,B2567,Fatima Al-Zahra,Diego Fernandez,2023-06-20,4792.22,Securities
+D1568,B2568,Ivan Petrov,Chen Wei,2024-09-19,9280.5,Trust Contribution
+D1569,B2569,Fatima Al-Zahra,Yuki Tanaka,2023-05-01,7927.7,Life Insurance
+D1570,B2570,Priya Singh,Ivan Petrov,2021-11-15,6499.84,Cash
+D1571,B2571,Alex Johnson,Liam O'Connor,2018-06-17,12383.03,Securities
+D1572,B2572,Diego Fernandez,Alex Johnson,2023-05-13,16053.32,Trust Contribution
+D1573,B2573,Fatima Al-Zahra,Maria Garcia,2016-08-07,10081.83,Life Insurance
+D1574,B2574,Maria Garcia,Priya Singh,2020-03-17,11532.97,Securities
+D1575,B2575,Priya Singh,Yuki Tanaka,2020-02-16,2529.73,Trust Contribution
+D1576,B2576,Priya Singh,Nina Müller,2020-10-08,8849.0,Property
+D1577,B2577,Liam O'Connor,Diego Fernandez,2021-08-01,7895.06,Property
+D1578,B2578,Alex Johnson,Ivan Petrov,2017-07-05,11808.47,Securities
+D1579,B2579,Yuki Tanaka,Liam O'Connor,2022-01-01,18320.46,Trust Contribution
+D1580,B2580,Maria Garcia,Maria Garcia,2017-07-14,9590.59,Life Insurance
+D1581,B2581,Yuki Tanaka,Alex Johnson,2022-08-20,11685.93,Trust Contribution
+D1582,B2582,Nina Müller,Alex Johnson,2022-03-10,4454.42,Securities
+D1583,B2583,Ivan Petrov,Ivan Petrov,2015-11-11,884.44,Securities
+D1584,B2584,Alex Johnson,Alex Johnson,2015-05-29,6867.15,Securities
+D1585,B2585,Liam O'Connor,Priya Singh,2016-12-09,13538.26,Trust Contribution
+D1586,B2586,Yuki Tanaka,Fatima Al-Zahra,2015-02-21,4479.22,Cash
+D1587,B2587,Alex Johnson,Alex Johnson,2022-03-29,17239.22,Property
+D1588,B2588,Chen Wei,Diego Fernandez,2017-01-23,9972.37,Property
+D1589,B2589,Priya Singh,Liam O'Connor,2015-01-29,8918.33,Property
+D1590,B2590,Maria Garcia,Ivan Petrov,2022-07-31,5623.11,Property
+D1591,B2591,Liam O'Connor,Ivan Petrov,2022-04-16,10394.91,Securities
+D1592,B2592,Diego Fernandez,Liam O'Connor,2018-02-28,13618.74,Cash
+D1593,B2593,Ivan Petrov,Maria Garcia,2020-09-12,2110.21,Trust Contribution
+D1594,B2594,Maria Garcia,Nina Müller,2022-03-17,2242.29,Life Insurance
+D1595,B2595,Ivan Petrov,Yuki Tanaka,2018-04-24,17277.77,Trust Contribution
+D1596,B2596,Nina Müller,Chen Wei,2023-03-10,13397.76,Property
+D1597,B2597,Yuki Tanaka,Maria Garcia,2024-05-02,13212.05,Securities
+D1598,B2598,Chen Wei,Priya Singh,2020-05-01,8484.91,Property
+D1599,B2599,Liam O'Connor,Diego Fernandez,2015-07-03,9784.72,Life Insurance
+D1600,B2600,Ivan Petrov,Diego Fernandez,2022-01-20,3003.2,Trust Contribution
+D1601,B2601,Priya Singh,Chen Wei,2018-10-03,14601.85,Property
+D1602,B2602,Nina Müller,Alex Johnson,2020-03-23,7419.73,Securities
+D1603,B2603,Ivan Petrov,Fatima Al-Zahra,2017-06-01,900.05,Securities
+D1604,B2604,Priya Singh,Fatima Al-Zahra,2024-11-04,14445.43,Securities
+D1605,B2605,Chen Wei,Fatima Al-Zahra,2019-07-05,19994.86,Securities
+D1606,B2606,Chen Wei,Liam O'Connor,2020-05-28,7087.36,Life Insurance
+D1607,B2607,Nina Müller,Alex Johnson,2024-07-03,17642.09,Life Insurance
+D1608,B2608,Liam O'Connor,Chen Wei,2021-08-08,1257.27,Cash
+D1609,B2609,Liam O'Connor,Fatima Al-Zahra,2021-01-04,16935.04,Cash
+D1610,B2610,Alex Johnson,Priya Singh,2015-08-22,7134.97,Life Insurance
+D1611,B2611,Yuki Tanaka,Fatima Al-Zahra,2015-03-23,2620.57,Life Insurance
+D1612,B2612,Chen Wei,Ivan Petrov,2022-04-18,3889.35,Trust Contribution
+D1613,B2613,Priya Singh,Chen Wei,2020-03-18,922.98,Trust Contribution
+D1614,B2614,Ivan Petrov,Maria Garcia,2015-02-15,9429.88,Trust Contribution
+D1615,B2615,Ivan Petrov,Fatima Al-Zahra,2023-02-22,6105.43,Property
+D1616,B2616,Fatima Al-Zahra,Alex Johnson,2022-03-30,18382.5,Cash
+D1617,B2617,Alex Johnson,Liam O'Connor,2017-08-28,10887.14,Trust Contribution
+D1618,B2618,Yuki Tanaka,Chen Wei,2024-09-07,1289.17,Securities
+D1619,B2619,Nina Müller,Liam O'Connor,2023-01-20,15276.36,Life Insurance
+D1620,B2620,Priya Singh,Fatima Al-Zahra,2023-08-06,14905.48,Property
+D1621,B2621,Ivan Petrov,Priya Singh,2018-08-25,5991.57,Securities
+D1622,B2622,Yuki Tanaka,Chen Wei,2016-09-13,14603.69,Property
+D1623,B2623,Nina Müller,Nina Müller,2017-07-16,16117.7,Cash
+D1624,B2624,Diego Fernandez,Maria Garcia,2017-08-14,19124.83,Property
+D1625,B2625,Yuki Tanaka,Ivan Petrov,2023-01-26,8589.01,Securities
+D1626,B2626,Liam O'Connor,Liam O'Connor,2019-02-25,9511.23,Property
+D1627,B2627,Yuki Tanaka,Fatima Al-Zahra,2015-02-02,17270.67,Trust Contribution
+D1628,B2628,Priya Singh,Nina Müller,2017-02-03,3097.76,Trust Contribution
+D1629,B2629,Priya Singh,Fatima Al-Zahra,2016-02-05,10578.45,Cash
+D1630,B2630,Yuki Tanaka,Maria Garcia,2023-12-15,6743.3,Cash
+D1631,B2631,Alex Johnson,Chen Wei,2022-02-26,9286.96,Property
+D1632,B2632,Liam O'Connor,Fatima Al-Zahra,2015-10-26,13303.26,Life Insurance
+D1633,B2633,Maria Garcia,Alex Johnson,2019-04-15,8909.68,Securities
+D1634,B2634,Maria Garcia,Liam O'Connor,2017-08-19,7865.46,Property
+D1635,B2635,Maria Garcia,Fatima Al-Zahra,2018-03-11,16897.58,Cash
+D1636,B2636,Fatima Al-Zahra,Chen Wei,2024-12-20,17341.25,Life Insurance
+D1637,B2637,Priya Singh,Ivan Petrov,2017-01-10,14784.93,Cash
+D1638,B2638,Priya Singh,Nina Müller,2017-04-17,9228.05,Property
+D1639,B2639,Priya Singh,Liam O'Connor,2017-05-31,10959.69,Property
+D1640,B2640,Fatima Al-Zahra,Nina Müller,2015-12-20,11163.27,Securities
+D1641,B2641,Fatima Al-Zahra,Fatima Al-Zahra,2019-02-21,13630.3,Cash
+D1642,B2642,Liam O'Connor,Chen Wei,2018-03-20,2948.78,Cash
+D1643,B2643,Fatima Al-Zahra,Nina Müller,2019-05-31,6231.91,Property
+D1644,B2644,Ivan Petrov,Nina Müller,2017-02-10,17815.14,Property
+D1645,B2645,Diego Fernandez,Diego Fernandez,2017-06-23,4795.11,Property
+D1646,B2646,Yuki Tanaka,Alex Johnson,2015-11-25,13970.53,Securities
+D1647,B2647,Diego Fernandez,Liam O'Connor,2015-05-11,6045.61,Securities
+D1648,B2648,Ivan Petrov,Yuki Tanaka,2024-03-16,1576.63,Property
+D1649,B2649,Nina Müller,Diego Fernandez,2024-11-18,14624.34,Property
+D1650,B2650,Diego Fernandez,Liam O'Connor,2022-08-07,17163.27,Securities
+D1651,B2651,Fatima Al-Zahra,Priya Singh,2016-09-18,2339.74,Trust Contribution
+D1652,B2652,Ivan Petrov,Chen Wei,2022-09-25,11234.85,Securities
+D1653,B2653,Maria Garcia,Ivan Petrov,2019-02-19,5189.71,Securities
+D1654,B2654,Ivan Petrov,Fatima Al-Zahra,2021-02-07,5825.36,Cash
+D1655,B2655,Alex Johnson,Chen Wei,2017-04-23,2382.09,Life Insurance
+D1656,B2656,Chen Wei,Liam O'Connor,2023-04-23,13429.23,Cash
+D1657,B2657,Ivan Petrov,Alex Johnson,2022-03-08,19934.85,Property
+D1658,B2658,Fatima Al-Zahra,Maria Garcia,2018-12-18,11218.28,Property
+D1659,B2659,Yuki Tanaka,Liam O'Connor,2017-12-28,17468.33,Property
+D1660,B2660,Alex Johnson,Yuki Tanaka,2019-02-20,8278.71,Cash
+D1661,B2661,Yuki Tanaka,Fatima Al-Zahra,2015-05-31,3222.08,Life Insurance
+D1662,B2662,Yuki Tanaka,Chen Wei,2015-02-25,9650.55,Securities
+D1663,B2663,Alex Johnson,Ivan Petrov,2022-04-07,6636.84,Securities
+D1664,B2664,Yuki Tanaka,Nina Müller,2017-07-24,9806.36,Life Insurance
+D1665,B2665,Priya Singh,Alex Johnson,2019-08-28,10619.75,Securities
+D1666,B2666,Priya Singh,Maria Garcia,2023-01-03,2413.08,Life Insurance
+D1667,B2667,Diego Fernandez,Diego Fernandez,2017-04-03,13647.36,Cash
+D1668,B2668,Alex Johnson,Chen Wei,2022-03-05,7419.72,Trust Contribution
+D1669,B2669,Alex Johnson,Fatima Al-Zahra,2023-10-03,6651.04,Securities
+D1670,B2670,Chen Wei,Ivan Petrov,2021-05-17,9694.79,Property
+D1671,B2671,Fatima Al-Zahra,Fatima Al-Zahra,2015-11-20,9975.38,Trust Contribution
+D1672,B2672,Fatima Al-Zahra,Fatima Al-Zahra,2021-02-22,6049.71,Securities
+D1673,B2673,Nina Müller,Ivan Petrov,2018-10-10,17270.33,Cash
+D1674,B2674,Liam O'Connor,Alex Johnson,2015-08-26,8801.83,Trust Contribution
+D1675,B2675,Diego Fernandez,Liam O'Connor,2021-08-16,5559.25,Life Insurance
+D1676,B2676,Chen Wei,Priya Singh,2019-10-27,1989.99,Trust Contribution
+D1677,B2677,Nina Müller,Chen Wei,2020-08-09,10115.18,Life Insurance
+D1678,B2678,Alex Johnson,Alex Johnson,2021-06-29,5315.11,Life Insurance
+D1679,B2679,Liam O'Connor,Alex Johnson,2024-07-20,9300.68,Property
+D1680,B2680,Maria Garcia,Diego Fernandez,2020-05-10,7191.0,Life Insurance
+D1681,B2681,Ivan Petrov,Ivan Petrov,2017-06-11,8581.1,Securities
+D1682,B2682,Priya Singh,Alex Johnson,2020-05-20,15933.0,Property
+D1683,B2683,Priya Singh,Liam O'Connor,2023-11-20,9674.54,Property
+D1684,B2684,Ivan Petrov,Ivan Petrov,2023-07-06,882.16,Property
+D1685,B2685,Alex Johnson,Chen Wei,2024-04-21,16755.3,Securities
+D1686,B2686,Liam O'Connor,Alex Johnson,2017-09-10,12585.27,Life Insurance
+D1687,B2687,Ivan Petrov,Maria Garcia,2023-04-03,9509.18,Property
+D1688,B2688,Liam O'Connor,Nina Müller,2018-09-27,16130.63,Life Insurance
+D1689,B2689,Fatima Al-Zahra,Diego Fernandez,2019-05-20,3047.07,Cash
+D1690,B2690,Nina Müller,Nina Müller,2024-05-12,1586.37,Securities
+D1691,B2691,Diego Fernandez,Chen Wei,2024-07-01,13197.79,Securities
+D1692,B2692,Diego Fernandez,Yuki Tanaka,2017-03-09,5328.59,Cash
+D1693,B2693,Alex Johnson,Maria Garcia,2016-11-26,1884.04,Securities
+D1694,B2694,Ivan Petrov,Priya Singh,2017-04-13,16434.32,Trust Contribution
+D1695,B2695,Fatima Al-Zahra,Maria Garcia,2020-03-26,3388.91,Securities
+D1696,B2696,Priya Singh,Fatima Al-Zahra,2019-03-03,18059.9,Trust Contribution
+D1697,B2697,Fatima Al-Zahra,Maria Garcia,2015-09-27,1564.47,Property
+D1698,B2698,Priya Singh,Liam O'Connor,2022-12-27,5342.74,Life Insurance
+D1699,B2699,Liam O'Connor,Nina Müller,2016-01-13,8927.06,Property
+D1700,B2700,Chen Wei,Diego Fernandez,2018-09-11,10994.0,Cash
+D1701,B2701,Fatima Al-Zahra,Priya Singh,2020-04-15,17204.05,Life Insurance
+D1702,B2702,Fatima Al-Zahra,Nina Müller,2021-08-15,16633.04,Trust Contribution
+D1703,B2703,Fatima Al-Zahra,Priya Singh,2019-10-17,508.42,Life Insurance
+D1704,B2704,Liam O'Connor,Priya Singh,2020-05-05,15216.4,Securities
+D1705,B2705,Yuki Tanaka,Alex Johnson,2016-07-24,9389.33,Securities
+D1706,B2706,Ivan Petrov,Nina Müller,2023-10-31,8223.14,Life Insurance
+D1707,B2707,Alex Johnson,Yuki Tanaka,2018-12-28,6237.53,Cash
+D1708,B2708,Nina Müller,Diego Fernandez,2020-06-17,17119.94,Life Insurance
+D1709,B2709,Priya Singh,Chen Wei,2022-04-04,17972.82,Life Insurance
+D1710,B2710,Fatima Al-Zahra,Maria Garcia,2017-04-02,1351.77,Life Insurance
+D1711,B2711,Chen Wei,Chen Wei,2018-11-03,14936.17,Cash
+D1712,B2712,Alex Johnson,Ivan Petrov,2015-09-28,11244.26,Trust Contribution
+D1713,B2713,Maria Garcia,Yuki Tanaka,2020-04-14,8315.35,Cash
+D1714,B2714,Nina Müller,Liam O'Connor,2017-10-12,12752.11,Life Insurance
+D1715,B2715,Alex Johnson,Diego Fernandez,2023-03-16,11031.57,Life Insurance
+D1716,B2716,Fatima Al-Zahra,Ivan Petrov,2015-08-12,19701.88,Trust Contribution
+D1717,B2717,Yuki Tanaka,Chen Wei,2024-08-06,3195.65,Property
+D1718,B2718,Ivan Petrov,Diego Fernandez,2017-03-18,19424.98,Cash
+D1719,B2719,Priya Singh,Priya Singh,2020-08-19,19459.04,Property
+D1720,B2720,Yuki Tanaka,Yuki Tanaka,2021-07-09,18322.66,Property
+D1721,B2721,Diego Fernandez,Diego Fernandez,2022-03-08,5507.69,Securities
+D1722,B2722,Yuki Tanaka,Yuki Tanaka,2023-04-02,18579.5,Life Insurance
+D1723,B2723,Chen Wei,Liam O'Connor,2020-05-12,11460.91,Property
+D1724,B2724,Yuki Tanaka,Liam O'Connor,2016-09-04,15269.88,Cash
+D1725,B2725,Maria Garcia,Liam O'Connor,2020-02-09,11689.11,Life Insurance
+D1726,B2726,Yuki Tanaka,Nina Müller,2018-01-30,15483.29,Property
+D1727,B2727,Ivan Petrov,Nina Müller,2015-02-09,2377.47,Property
+D1728,B2728,Yuki Tanaka,Alex Johnson,2020-09-02,12466.53,Property
+D1729,B2729,Priya Singh,Yuki Tanaka,2020-03-07,9665.82,Securities
+D1730,B2730,Priya Singh,Maria Garcia,2023-04-15,5726.32,Life Insurance
+D1731,B2731,Liam O'Connor,Liam O'Connor,2015-01-12,3633.55,Property
+D1732,B2732,Priya Singh,Ivan Petrov,2021-04-20,2789.58,Securities
+D1733,B2733,Yuki Tanaka,Priya Singh,2022-11-07,1910.79,Property
+D1734,B2734,Diego Fernandez,Chen Wei,2020-08-03,14738.68,Securities
+D1735,B2735,Chen Wei,Fatima Al-Zahra,2024-06-14,11728.98,Cash
+D1736,B2736,Diego Fernandez,Chen Wei,2024-01-24,3200.47,Cash
+D1737,B2737,Maria Garcia,Maria Garcia,2021-01-12,11265.31,Property
+D1738,B2738,Ivan Petrov,Chen Wei,2022-04-17,3114.77,Cash
+D1739,B2739,Chen Wei,Maria Garcia,2018-10-03,3194.8,Life Insurance
+D1740,B2740,Liam O'Connor,Diego Fernandez,2019-09-06,9855.62,Cash
+D1741,B2741,Fatima Al-Zahra,Liam O'Connor,2021-06-14,11820.12,Cash
+D1742,B2742,Liam O'Connor,Nina Müller,2015-10-17,8461.72,Trust Contribution
+D1743,B2743,Nina Müller,Chen Wei,2021-04-06,17557.44,Cash
+D1744,B2744,Fatima Al-Zahra,Maria Garcia,2019-04-07,5701.63,Property
+D1745,B2745,Diego Fernandez,Maria Garcia,2015-04-02,1775.08,Property
+D1746,B2746,Ivan Petrov,Priya Singh,2016-07-16,11986.59,Cash
+D1747,B2747,Yuki Tanaka,Diego Fernandez,2023-07-04,7485.93,Life Insurance
+D1748,B2748,Priya Singh,Priya Singh,2022-09-24,7344.12,Trust Contribution
+D1749,B2749,Yuki Tanaka,Chen Wei,2016-01-30,18573.25,Securities
+D1750,B2750,Ivan Petrov,Yuki Tanaka,2018-06-12,2900.25,Cash
+D1751,B2751,Alex Johnson,Alex Johnson,2019-06-28,17398.81,Cash
+D1752,B2752,Diego Fernandez,Nina Müller,2021-02-09,8347.58,Cash
+D1753,B2753,Alex Johnson,Fatima Al-Zahra,2018-10-07,14259.91,Life Insurance
+D1754,B2754,Yuki Tanaka,Yuki Tanaka,2015-06-03,9676.23,Trust Contribution
+D1755,B2755,Priya Singh,Liam O'Connor,2021-08-14,12512.35,Securities
+D1756,B2756,Maria Garcia,Chen Wei,2020-07-20,6019.67,Trust Contribution
+D1757,B2757,Chen Wei,Yuki Tanaka,2023-06-10,1210.38,Property
+D1758,B2758,Chen Wei,Priya Singh,2019-09-18,13276.2,Trust Contribution
+D1759,B2759,Liam O'Connor,Yuki Tanaka,2018-12-05,11296.96,Trust Contribution
+D1760,B2760,Diego Fernandez,Fatima Al-Zahra,2021-12-27,14497.04,Life Insurance
+D1761,B2761,Nina Müller,Liam O'Connor,2023-12-30,4678.31,Property
+D1762,B2762,Chen Wei,Yuki Tanaka,2022-09-19,12501.77,Cash
+D1763,B2763,Yuki Tanaka,Alex Johnson,2016-11-12,12725.67,Securities
+D1764,B2764,Liam O'Connor,Liam O'Connor,2022-01-29,4755.58,Securities
+D1765,B2765,Alex Johnson,Priya Singh,2019-06-29,2229.25,Life Insurance
+D1766,B2766,Nina Müller,Nina Müller,2020-11-16,12350.37,Cash
+D1767,B2767,Nina Müller,Yuki Tanaka,2022-03-14,6304.26,Life Insurance
+D1768,B2768,Fatima Al-Zahra,Alex Johnson,2022-01-25,731.18,Property
+D1769,B2769,Fatima Al-Zahra,Alex Johnson,2021-01-24,14106.2,Life Insurance
+D1770,B2770,Nina Müller,Maria Garcia,2016-07-23,19629.09,Securities
+D1771,B2771,Priya Singh,Fatima Al-Zahra,2016-06-25,1085.14,Cash
+D1772,B2772,Alex Johnson,Chen Wei,2015-04-09,19730.4,Cash
+D1773,B2773,Ivan Petrov,Yuki Tanaka,2024-05-04,14910.17,Trust Contribution
+D1774,B2774,Ivan Petrov,Maria Garcia,2022-10-28,11406.9,Cash
+D1775,B2775,Nina Müller,Maria Garcia,2019-01-21,3229.99,Trust Contribution
+D1776,B2776,Alex Johnson,Priya Singh,2017-06-25,18074.46,Life Insurance
+D1777,B2777,Ivan Petrov,Chen Wei,2017-05-14,2572.32,Trust Contribution
+D1778,B2778,Chen Wei,Maria Garcia,2015-03-30,18622.51,Property
+D1779,B2779,Priya Singh,Alex Johnson,2021-10-21,17939.52,Life Insurance
+D1780,B2780,Liam O'Connor,Diego Fernandez,2024-10-29,11634.35,Cash
+D1781,B2781,Ivan Petrov,Chen Wei,2017-05-13,7060.99,Cash
+D1782,B2782,Alex Johnson,Priya Singh,2016-11-18,13701.38,Property
+D1783,B2783,Chen Wei,Priya Singh,2021-05-07,11141.78,Life Insurance
+D1784,B2784,Priya Singh,Yuki Tanaka,2020-10-22,972.87,Life Insurance
+D1785,B2785,Liam O'Connor,Ivan Petrov,2023-05-28,12908.6,Trust Contribution
+D1786,B2786,Ivan Petrov,Diego Fernandez,2024-06-25,8081.89,Life Insurance
+D1787,B2787,Liam O'Connor,Chen Wei,2015-03-02,10648.42,Life Insurance
+D1788,B2788,Priya Singh,Chen Wei,2024-11-11,9317.29,Life Insurance
+D1789,B2789,Nina Müller,Yuki Tanaka,2022-09-20,17633.74,Life Insurance
+D1790,B2790,Chen Wei,Diego Fernandez,2019-07-30,8020.27,Life Insurance
+D1791,B2791,Priya Singh,Fatima Al-Zahra,2015-03-18,12940.67,Life Insurance
+D1792,B2792,Yuki Tanaka,Diego Fernandez,2021-12-02,1527.32,Property
+D1793,B2793,Liam O'Connor,Fatima Al-Zahra,2024-01-31,6935.39,Trust Contribution
+D1794,B2794,Nina Müller,Maria Garcia,2015-02-09,4698.55,Cash
+D1795,B2795,Priya Singh,Nina Müller,2015-01-22,11950.18,Trust Contribution
+D1796,B2796,Liam O'Connor,Maria Garcia,2015-06-05,9011.78,Life Insurance
+D1797,B2797,Liam O'Connor,Yuki Tanaka,2016-01-23,14473.63,Trust Contribution
+D1798,B2798,Liam O'Connor,Priya Singh,2018-02-14,2338.1,Property
+D1799,B2799,Diego Fernandez,Priya Singh,2023-02-26,3595.1,Trust Contribution
+D1800,B2800,Nina Müller,Maria Garcia,2017-07-22,10379.09,Trust Contribution
+D1801,B2801,Priya Singh,Fatima Al-Zahra,2015-01-20,17531.7,Property
+D1802,B2802,Fatima Al-Zahra,Diego Fernandez,2015-08-04,19879.0,Securities
+D1803,B2803,Ivan Petrov,Maria Garcia,2024-09-04,17979.29,Life Insurance
+D1804,B2804,Ivan Petrov,Priya Singh,2024-05-14,13323.56,Life Insurance
+D1805,B2805,Diego Fernandez,Yuki Tanaka,2024-10-20,14929.41,Life Insurance
+D1806,B2806,Nina Müller,Diego Fernandez,2020-02-22,4105.19,Cash
+D1807,B2807,Alex Johnson,Diego Fernandez,2018-05-10,1622.1,Cash
+D1808,B2808,Fatima Al-Zahra,Nina Müller,2020-03-07,6798.15,Trust Contribution
+D1809,B2809,Priya Singh,Chen Wei,2024-02-16,8364.89,Cash
+D1810,B2810,Liam O'Connor,Fatima Al-Zahra,2017-05-10,5068.1,Property
+D1811,B2811,Chen Wei,Chen Wei,2018-09-02,4116.62,Securities
+D1812,B2812,Liam O'Connor,Yuki Tanaka,2016-09-04,9118.06,Property
+D1813,B2813,Priya Singh,Priya Singh,2016-04-24,10620.12,Securities
+D1814,B2814,Alex Johnson,Maria Garcia,2017-08-25,18429.69,Securities
+D1815,B2815,Maria Garcia,Nina Müller,2021-05-04,6653.93,Trust Contribution
+D1816,B2816,Fatima Al-Zahra,Nina Müller,2018-05-23,4167.5,Cash
+D1817,B2817,Fatima Al-Zahra,Nina Müller,2019-12-03,11088.85,Cash
+D1818,B2818,Priya Singh,Nina Müller,2020-12-07,3620.04,Property
+D1819,B2819,Ivan Petrov,Nina Müller,2022-07-24,7448.91,Life Insurance
+D1820,B2820,Nina Müller,Diego Fernandez,2023-11-03,6389.68,Securities
+D1821,B2821,Nina Müller,Ivan Petrov,2024-02-29,4564.19,Property
+D1822,B2822,Priya Singh,Ivan Petrov,2017-01-18,15867.6,Property
+D1823,B2823,Ivan Petrov,Maria Garcia,2015-11-22,1776.92,Property
+D1824,B2824,Alex Johnson,Priya Singh,2022-04-19,10927.0,Securities
+D1825,B2825,Priya Singh,Liam O'Connor,2023-08-06,18619.93,Securities
+D1826,B2826,Chen Wei,Yuki Tanaka,2016-02-14,15421.23,Property
+D1827,B2827,Chen Wei,Fatima Al-Zahra,2024-09-04,6995.43,Property
+D1828,B2828,Alex Johnson,Priya Singh,2021-05-25,1295.74,Life Insurance
+D1829,B2829,Yuki Tanaka,Nina Müller,2020-04-06,18129.9,Trust Contribution
+D1830,B2830,Alex Johnson,Ivan Petrov,2023-03-02,19954.8,Cash
+D1831,B2831,Nina Müller,Diego Fernandez,2016-09-25,10991.5,Cash
+D1832,B2832,Nina Müller,Maria Garcia,2024-04-15,5868.35,Life Insurance
+D1833,B2833,Ivan Petrov,Liam O'Connor,2023-11-11,1465.99,Cash
+D1834,B2834,Liam O'Connor,Liam O'Connor,2018-09-29,7254.67,Cash
+D1835,B2835,Chen Wei,Ivan Petrov,2024-10-23,16225.71,Cash
+D1836,B2836,Ivan Petrov,Priya Singh,2024-03-04,16711.47,Cash
+D1837,B2837,Priya Singh,Alex Johnson,2017-04-23,6737.55,Trust Contribution
+D1838,B2838,Priya Singh,Alex Johnson,2024-05-23,8632.9,Property
+D1839,B2839,Nina Müller,Alex Johnson,2024-03-03,7288.09,Property
+D1840,B2840,Alex Johnson,Liam O'Connor,2024-11-10,18698.89,Life Insurance
+D1841,B2841,Nina Müller,Alex Johnson,2017-05-09,19473.28,Life Insurance
+D1842,B2842,Priya Singh,Ivan Petrov,2018-03-03,17329.05,Cash
+D1843,B2843,Alex Johnson,Chen Wei,2020-01-03,2611.07,Trust Contribution
+D1844,B2844,Maria Garcia,Liam O'Connor,2021-01-24,4498.98,Life Insurance
+D1845,B2845,Priya Singh,Nina Müller,2024-11-22,3256.93,Trust Contribution
+D1846,B2846,Yuki Tanaka,Maria Garcia,2023-05-09,1654.62,Property
+D1847,B2847,Liam O'Connor,Maria Garcia,2023-04-18,9111.01,Securities
+D1848,B2848,Nina Müller,Diego Fernandez,2019-05-24,7120.99,Life Insurance
+D1849,B2849,Maria Garcia,Alex Johnson,2015-07-29,18587.98,Property
+D1850,B2850,Ivan Petrov,Priya Singh,2024-01-20,11541.96,Property
+D1851,B2851,Diego Fernandez,Diego Fernandez,2021-03-23,13743.11,Securities
+D1852,B2852,Nina Müller,Alex Johnson,2017-01-10,14082.74,Property
+D1853,B2853,Yuki Tanaka,Chen Wei,2021-07-09,8500.32,Cash
+D1854,B2854,Priya Singh,Diego Fernandez,2023-07-14,15572.75,Life Insurance
+D1855,B2855,Alex Johnson,Alex Johnson,2018-09-23,11655.31,Property
+D1856,B2856,Nina Müller,Liam O'Connor,2016-10-30,4596.1,Securities
+D1857,B2857,Fatima Al-Zahra,Maria Garcia,2020-02-09,572.1,Property
+D1858,B2858,Ivan Petrov,Ivan Petrov,2020-09-13,19722.11,Trust Contribution
+D1859,B2859,Alex Johnson,Chen Wei,2021-03-31,9788.88,Cash
+D1860,B2860,Liam O'Connor,Fatima Al-Zahra,2024-08-31,750.72,Trust Contribution
+D1861,B2861,Nina Müller,Alex Johnson,2018-10-30,16737.74,Trust Contribution
+D1862,B2862,Alex Johnson,Diego Fernandez,2018-06-07,8209.8,Life Insurance
+D1863,B2863,Priya Singh,Ivan Petrov,2016-07-24,17517.84,Property
+D1864,B2864,Fatima Al-Zahra,Yuki Tanaka,2024-01-30,7842.35,Life Insurance
+D1865,B2865,Chen Wei,Yuki Tanaka,2016-01-01,7983.16,Trust Contribution
+D1866,B2866,Liam O'Connor,Priya Singh,2023-05-09,15094.72,Trust Contribution
+D1867,B2867,Fatima Al-Zahra,Yuki Tanaka,2022-03-22,8693.34,Cash
+D1868,B2868,Nina Müller,Nina Müller,2016-01-19,4604.27,Trust Contribution
+D1869,B2869,Yuki Tanaka,Maria Garcia,2017-11-15,11428.87,Cash
+D1870,B2870,Nina Müller,Ivan Petrov,2022-07-24,5371.88,Life Insurance
+D1871,B2871,Nina Müller,Priya Singh,2021-04-19,19562.75,Life Insurance
+D1872,B2872,Chen Wei,Yuki Tanaka,2017-12-30,8663.78,Securities
+D1873,B2873,Chen Wei,Maria Garcia,2023-03-30,5673.2,Securities
+D1874,B2874,Nina Müller,Liam O'Connor,2016-12-21,9525.54,Property
+D1875,B2875,Fatima Al-Zahra,Nina Müller,2022-02-02,12268.8,Property
+D1876,B2876,Priya Singh,Chen Wei,2015-05-22,15051.6,Property
+D1877,B2877,Priya Singh,Ivan Petrov,2018-11-02,4601.23,Trust Contribution
+D1878,B2878,Chen Wei,Maria Garcia,2021-11-21,6603.77,Property
+D1879,B2879,Ivan Petrov,Yuki Tanaka,2017-05-19,17160.98,Securities
+D1880,B2880,Ivan Petrov,Liam O'Connor,2020-07-21,1542.64,Cash
+D1881,B2881,Fatima Al-Zahra,Fatima Al-Zahra,2020-07-30,3079.4,Life Insurance
+D1882,B2882,Yuki Tanaka,Fatima Al-Zahra,2018-02-12,18764.37,Trust Contribution
+D1883,B2883,Ivan Petrov,Alex Johnson,2021-01-30,13689.74,Cash
+D1884,B2884,Ivan Petrov,Ivan Petrov,2021-08-29,3941.11,Securities
+D1885,B2885,Ivan Petrov,Ivan Petrov,2023-01-02,7516.72,Life Insurance
+D1886,B2886,Nina Müller,Chen Wei,2021-10-29,14191.81,Property
+D1887,B2887,Maria Garcia,Maria Garcia,2024-04-23,8129.03,Securities
+D1888,B2888,Nina Müller,Ivan Petrov,2020-10-01,7094.38,Property
+D1889,B2889,Ivan Petrov,Maria Garcia,2022-09-04,7701.97,Property
+D1890,B2890,Priya Singh,Diego Fernandez,2017-02-08,13142.98,Trust Contribution
+D1891,B2891,Alex Johnson,Nina Müller,2020-01-31,4536.11,Trust Contribution
+D1892,B2892,Maria Garcia,Ivan Petrov,2021-08-19,7195.66,Cash
+D1893,B2893,Liam O'Connor,Alex Johnson,2021-06-06,10052.51,Life Insurance
+D1894,B2894,Ivan Petrov,Fatima Al-Zahra,2024-02-15,5617.82,Cash
+D1895,B2895,Maria Garcia,Fatima Al-Zahra,2022-05-08,2418.46,Life Insurance
+D1896,B2896,Priya Singh,Maria Garcia,2018-08-07,15966.23,Cash
+D1897,B2897,Priya Singh,Liam O'Connor,2016-12-18,16992.32,Trust Contribution
+D1898,B2898,Diego Fernandez,Maria Garcia,2021-07-10,7455.27,Cash
+D1899,B2899,Priya Singh,Fatima Al-Zahra,2019-05-23,19977.07,Property
+D1900,B2900,Fatima Al-Zahra,Nina Müller,2017-09-27,7503.63,Life Insurance
+D1901,B2901,Ivan Petrov,Priya Singh,2016-04-05,11860.7,Trust Contribution
+D1902,B2902,Priya Singh,Nina Müller,2020-04-18,1898.24,Property
+D1903,B2903,Alex Johnson,Ivan Petrov,2015-05-28,10489.53,Life Insurance
+D1904,B2904,Maria Garcia,Chen Wei,2016-10-21,8752.89,Cash
+D1905,B2905,Yuki Tanaka,Liam O'Connor,2021-08-22,2249.48,Property
+D1906,B2906,Yuki Tanaka,Priya Singh,2024-03-16,9581.8,Cash
+D1907,B2907,Ivan Petrov,Fatima Al-Zahra,2022-09-10,17570.6,Property
+D1908,B2908,Chen Wei,Nina Müller,2024-09-15,4450.81,Securities
+D1909,B2909,Maria Garcia,Fatima Al-Zahra,2017-05-23,12085.14,Securities
+D1910,B2910,Priya Singh,Liam O'Connor,2019-03-02,9733.53,Cash
+D1911,B2911,Liam O'Connor,Ivan Petrov,2022-05-23,16548.27,Trust Contribution
+D1912,B2912,Nina Müller,Ivan Petrov,2020-09-13,1023.9,Trust Contribution
+D1913,B2913,Priya Singh,Diego Fernandez,2016-01-19,10079.42,Property
+D1914,B2914,Priya Singh,Liam O'Connor,2017-03-04,7239.41,Trust Contribution
+D1915,B2915,Maria Garcia,Fatima Al-Zahra,2020-03-20,19620.98,Property
+D1916,B2916,Alex Johnson,Priya Singh,2019-05-31,5271.72,Cash
+D1917,B2917,Fatima Al-Zahra,Chen Wei,2019-11-16,6979.25,Trust Contribution
+D1918,B2918,Diego Fernandez,Priya Singh,2020-09-15,4952.41,Cash
+D1919,B2919,Priya Singh,Chen Wei,2019-05-20,2668.44,Trust Contribution
+D1920,B2920,Yuki Tanaka,Ivan Petrov,2020-11-25,14007.49,Property
+D1921,B2921,Fatima Al-Zahra,Nina Müller,2019-06-04,18606.75,Securities
+D1922,B2922,Priya Singh,Fatima Al-Zahra,2019-09-10,10674.07,Securities
+D1923,B2923,Chen Wei,Chen Wei,2016-11-03,16284.12,Trust Contribution
+D1924,B2924,Alex Johnson,Diego Fernandez,2024-05-14,11776.65,Securities
+D1925,B2925,Priya Singh,Alex Johnson,2019-11-11,18305.24,Cash
+D1926,B2926,Nina Müller,Nina Müller,2020-06-18,9862.05,Life Insurance
+D1927,B2927,Chen Wei,Alex Johnson,2022-05-28,9282.94,Trust Contribution
+D1928,B2928,Diego Fernandez,Chen Wei,2019-02-10,14514.35,Property
+D1929,B2929,Yuki Tanaka,Yuki Tanaka,2018-08-21,19403.45,Property
+D1930,B2930,Fatima Al-Zahra,Chen Wei,2024-12-27,15870.64,Property
+D1931,B2931,Priya Singh,Nina Müller,2019-10-13,17387.68,Securities
+D1932,B2932,Diego Fernandez,Alex Johnson,2017-05-25,17878.63,Trust Contribution
+D1933,B2933,Yuki Tanaka,Yuki Tanaka,2021-01-09,1545.44,Trust Contribution
+D1934,B2934,Fatima Al-Zahra,Nina Müller,2020-09-30,10760.36,Property
+D1935,B2935,Alex Johnson,Chen Wei,2019-09-10,13294.99,Cash
+D1936,B2936,Maria Garcia,Priya Singh,2015-01-04,9093.61,Life Insurance
+D1937,B2937,Alex Johnson,Ivan Petrov,2021-11-20,9777.47,Cash
+D1938,B2938,Liam O'Connor,Priya Singh,2023-06-30,3545.15,Life Insurance
+D1939,B2939,Liam O'Connor,Maria Garcia,2023-09-24,13838.41,Trust Contribution
+D1940,B2940,Ivan Petrov,Maria Garcia,2018-11-27,4873.36,Life Insurance
+D1941,B2941,Yuki Tanaka,Liam O'Connor,2022-08-04,8431.37,Trust Contribution
+D1942,B2942,Priya Singh,Maria Garcia,2024-12-30,7014.96,Property
+D1943,B2943,Maria Garcia,Nina Müller,2022-12-06,11873.7,Cash
+D1944,B2944,Alex Johnson,Liam O'Connor,2020-11-27,5287.28,Life Insurance
+D1945,B2945,Priya Singh,Nina Müller,2024-01-05,1085.68,Securities
+D1946,B2946,Liam O'Connor,Ivan Petrov,2016-01-28,7489.17,Property
+D1947,B2947,Diego Fernandez,Diego Fernandez,2021-12-30,11857.82,Securities
+D1948,B2948,Fatima Al-Zahra,Priya Singh,2021-08-26,19205.76,Property
+D1949,B2949,Ivan Petrov,Priya Singh,2016-11-29,9248.09,Property
+D1950,B2950,Diego Fernandez,Liam O'Connor,2019-08-11,17490.98,Trust Contribution
+D1951,B2951,Ivan Petrov,Nina Müller,2023-11-02,18791.9,Trust Contribution
+D1952,B2952,Ivan Petrov,Chen Wei,2019-06-04,14398.48,Life Insurance
+D1953,B2953,Diego Fernandez,Maria Garcia,2016-05-13,8397.65,Trust Contribution
+D1954,B2954,Chen Wei,Yuki Tanaka,2021-09-11,12321.34,Property
+D1955,B2955,Alex Johnson,Yuki Tanaka,2015-04-18,15814.64,Life Insurance
+D1956,B2956,Fatima Al-Zahra,Ivan Petrov,2020-01-29,19342.92,Life Insurance
+D1957,B2957,Yuki Tanaka,Fatima Al-Zahra,2016-01-15,4458.86,Cash
+D1958,B2958,Yuki Tanaka,Chen Wei,2016-05-29,5402.38,Property
+D1959,B2959,Nina Müller,Fatima Al-Zahra,2024-01-03,4773.08,Life Insurance
+D1960,B2960,Diego Fernandez,Fatima Al-Zahra,2017-12-29,2325.14,Cash
+D1961,B2961,Yuki Tanaka,Maria Garcia,2018-01-20,12066.01,Life Insurance
+D1962,B2962,Alex Johnson,Maria Garcia,2021-02-15,18041.36,Cash
+D1963,B2963,Diego Fernandez,Ivan Petrov,2019-11-14,12950.07,Securities
+D1964,B2964,Priya Singh,Alex Johnson,2021-09-06,4503.27,Property
+D1965,B2965,Priya Singh,Priya Singh,2023-08-24,9249.34,Life Insurance
+D1966,B2966,Diego Fernandez,Nina Müller,2018-08-24,5140.14,Securities
+D1967,B2967,Chen Wei,Chen Wei,2021-01-10,7180.96,Life Insurance
+D1968,B2968,Yuki Tanaka,Fatima Al-Zahra,2020-05-12,900.02,Trust Contribution
+D1969,B2969,Chen Wei,Nina Müller,2018-03-14,4885.1,Securities
+D1970,B2970,Priya Singh,Fatima Al-Zahra,2016-02-14,15069.08,Cash
+D1971,B2971,Chen Wei,Diego Fernandez,2016-01-14,4678.2,Cash
+D1972,B2972,Diego Fernandez,Yuki Tanaka,2022-05-08,10242.41,Property
+D1973,B2973,Yuki Tanaka,Alex Johnson,2018-11-04,15531.3,Property
+D1974,B2974,Priya Singh,Maria Garcia,2018-04-04,2366.52,Cash
+D1975,B2975,Ivan Petrov,Priya Singh,2022-09-25,14740.38,Property
+D1976,B2976,Fatima Al-Zahra,Liam O'Connor,2019-02-23,19183.22,Trust Contribution
+D1977,B2977,Fatima Al-Zahra,Nina Müller,2018-02-04,8861.17,Securities
+D1978,B2978,Ivan Petrov,Liam O'Connor,2020-06-03,15745.28,Trust Contribution
+D1979,B2979,Diego Fernandez,Fatima Al-Zahra,2020-01-11,1170.81,Property
+D1980,B2980,Ivan Petrov,Ivan Petrov,2020-02-18,16633.64,Trust Contribution
+D1981,B2981,Nina Müller,Priya Singh,2021-03-14,6635.78,Cash
+D1982,B2982,Yuki Tanaka,Chen Wei,2017-02-14,13391.02,Securities
+D1983,B2983,Nina Müller,Maria Garcia,2023-09-20,13500.54,Securities
+D1984,B2984,Liam O'Connor,Alex Johnson,2017-12-17,3179.98,Securities
+D1985,B2985,Ivan Petrov,Priya Singh,2015-02-23,7077.42,Securities
+D1986,B2986,Liam O'Connor,Fatima Al-Zahra,2017-03-16,2740.64,Life Insurance
+D1987,B2987,Yuki Tanaka,Yuki Tanaka,2017-05-16,2865.95,Trust Contribution
+D1988,B2988,Diego Fernandez,Yuki Tanaka,2020-01-04,13160.25,Life Insurance
+D1989,B2989,Liam O'Connor,Priya Singh,2017-06-25,3091.17,Securities
+D1990,B2990,Priya Singh,Yuki Tanaka,2016-12-11,17141.4,Securities
+D1991,B2991,Chen Wei,Chen Wei,2018-06-19,15341.64,Cash
+D1992,B2992,Chen Wei,Alex Johnson,2017-01-17,11433.77,Life Insurance
+D1993,B2993,Yuki Tanaka,Priya Singh,2018-04-28,12292.55,Securities
+D1994,B2994,Yuki Tanaka,Chen Wei,2020-09-10,11559.38,Life Insurance
+D1995,B2995,Priya Singh,Maria Garcia,2016-12-05,17891.5,Property
+D1996,B2996,Chen Wei,Maria Garcia,2023-06-24,11367.74,Cash
+D1997,B2997,Chen Wei,Ivan Petrov,2019-12-03,15205.15,Trust Contribution
+D1998,B2998,Priya Singh,Ivan Petrov,2019-07-10,16018.32,Cash
+D1999,B2999,Alex Johnson,Fatima Al-Zahra,2023-06-09,18001.33,Property

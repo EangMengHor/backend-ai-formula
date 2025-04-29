@@ -72,6 +72,21 @@ export const eachSwarmElement = z.object({
   });
   
 
+//   family office dashboard 
+export const eachAgentElement = z.object({
+    id: z.number().describe("id of the agent"),
+    goal: z.string().describe("goal of the agent ,should be broken down task from user prompt"),
+    fileDataRequired:z.string().describe("properly describe what type of data required from cluster data. so agent knows what file data to access, if fila data is not required then give empty string , '' "),
+    inputAgent: z
+      .array(z.number().describe("this should be ids of the agent"))
+      .describe("this field defines from which agent it will take input from. for first executionThread it will be empty array"),
+    executionThread: z.number().describe("in your response this is thread number for this agent to execute. this must be well thoughted number because all the input agents should already executed in previous execution Thread."),
+  });
+  
+  export const agentSelectorSchema = z.object({
+    agents: z.array(eachAgentElement).describe("provide list of agent that you want to select from the given input personas to complete user's action"),
+  });
+
   export const metaDataItem = z.object({
     category:z.string().describe("this is the category of the item that you are searching for"),
     metaData:z.string().describe("this is the list of meta data that you want to search in vector base"),

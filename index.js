@@ -6,6 +6,10 @@ import cors from 'cors';
 import { getSupabaseClient } from './src/db/connectdb.db.js';
 import { initializeRedis } from './src/db/redis.js';
 import { testConnection } from './src/db/neo4j.db.js';
+import { familyOfficeRoutes } from './src/services/rest/routes/familyOffice.routes.js';
+import { core } from './src/services/rest/routes/core.routes.js';
+import { testFileConnection } from './src/db/neo4jFileUploadInstance.db.js';
+import cookieParser from 'cookie-parser';
 
 // Initialize Express application
 const app = express();
@@ -19,11 +23,34 @@ app.use(
     credentials: true,
   })
 );
+app.use(cors())
+app.use(cookieParser());
 
+app.use(express.urlencoded({
+    extended: true,
+    limit: '50mb' // Increased payload size limit
+}))
+
+app.use(express.json({
+    limit: '50mb' // Increased payload size limit
+}));
+app.use((_, res, next) => {
+    res.setHeader('ngrok-skip-browser-warning', 'true');
+    next();
+  });
 // Health-check route to verify server status
-app.get('/health', (req, res) => {
+app.get('/health', (_, res) => {
   res.status(200).send('OK');
 });
+
+// core modules routes
+app.use('/api/core',core)
+
+
+// family office router
+app.use('/api/familyOffice',familyOfficeRoutes);
+
+
 
 // Initialize Supabase client (database connection)
 getSupabaseClient();
@@ -31,6 +58,8 @@ getSupabaseClient();
 initializeRedis();
 // neo4j
 testConnection();
+// neo4j for files
+testFileConnection();
 // Create an HTTP server using Express
 const server = http.createServer(app);
 

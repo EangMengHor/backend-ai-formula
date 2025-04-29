@@ -53,26 +53,30 @@ async function validateAndCreate(sessionId, userQuery, knowledgeGraph, chatConte
 
 // Main --------------------------------------------------------
 export async function knowledgeModule(sessionId, userQuery, chatContext) {
-    console.log("receiving this ", userQuery, "user query", chatContext);
+    console.log("knowledgeModule invoked with:", { sessionId, userQuery, chatContext });
+
     try {
         const redisData = await getRedisData(`KnowledgeGraph-${sessionId}`);
-        console.log({ status: "info", message: "Checking Redis for knowledge graph...", data: redisData });
+        console.log("Redis Data:", redisData);
+
         if (redisData?.knowledgeGraphStr) {
-            console.log({ status: "success", message: "Knowledge graph found in Redis", data: redisData });
+            console.log("Knowledge graph found in Redis:", redisData);
             return await validateAndCreate(sessionId, userQuery, redisData, chatContext);
         }
 
-        console.log({ status: "info", message: "Knowledge graph not found in Redis. Checking database..." });
+        console.log("Knowledge graph not found in Redis. Checking database...");
         const dbKnowledgeGraph = await getSessionIdKnowledgeGraph(sessionId);
+        console.log("Database Knowledge Graph:", dbKnowledgeGraph);
+
         if (dbKnowledgeGraph?.knowledgeGraphStr) {
-            console.log({ status: "success", message: "Knowledge graph found in database", data: dbKnowledgeGraph });
+            console.log("Knowledge graph found in database:", dbKnowledgeGraph);
             return await validateAndCreate(sessionId, userQuery, dbKnowledgeGraph.knowledgeGraphStr, chatContext);
         }
 
-        console.log({ status: "info", message: "Knowledge graph not found in Redis or database. Creating a new one..." });
+        console.log("Knowledge graph not found in Redis or database. Creating a new one...");
         return await createAndStoreKnowledgeGraph(sessionId, userQuery, chatContext);
     } catch (error) {
-        console.error({ status: "error", message: "Error in knowledge module", error });
+        console.error("Error in knowledgeModule:", error);
         throw new Error(`Knowledge module error in knowledgeModule: ${error.message}`);
     }
 }

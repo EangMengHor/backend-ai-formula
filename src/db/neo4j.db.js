@@ -16,7 +16,7 @@ export function getSession(database = null) {
 export async function testConnection() {
     const session = getSession();
     try {
-        const result = await session.run('RETURN "Neo4j connection successful" AS message');
+        const result = await session.run('RETURN "Neo4j connection successful 12" AS message');
         console.log(result.records[0].get('message'));
     } catch (error) {
         console.error('Error connecting to Neo4j:', error);
