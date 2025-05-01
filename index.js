@@ -70,16 +70,26 @@ const server = http.createServer(app);
 
 // Initialize Socket.IO server with CORS configuration
 const io = new SocketIOServer(server, {
-  transports: ['websocket','polling'], // no polling
+  // ------------- transport -----------------
+  transports: ['polling', 'websocket'],   // keep polling for CSR handshake
+
+  // ------------- CORS ----------------------
   cors: { origin: true, credentials: true },
+
+  // ------------- CSR -----------------------
   connectionStateRecovery: {
-    // Enable reconnection with a 1-hour timeout
-    maxDisconnectionDuration: 60 * 60 * 1000,
-    skipMiddlewares: true, // Skip middleware during recovery
+    maxDisconnectionDuration: 60 * 60 * 1_000,  // 1 h buffer window
+    skipMiddlewares: false,                     // re-run auth on resume
   },
-  pingInterval: 5000,  // ping every 5 seconds
-  pingTimeout: 10000,   // drop after 10 s of no-pong
+
+  // ------------- heartbeat -----------------
+  pingInterval: 5_000,   // send ping every 5 s
+  pingTimeout: 10_000,   // tear down after 10 s of silence
+  // ------------- Socket.IO v3 compatibility -----------------
   allowEIO3: true, // Allow compatibility with older Socket.IO clients
+
+  maxHttpBufferSize: 1e7, // 10 MB — default is 1 MB
+
 });
 
 // Handle Socket.IO connections

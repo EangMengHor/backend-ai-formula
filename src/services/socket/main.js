@@ -83,12 +83,12 @@ class SocketEmitter {
         this.socket.emit('event', { type: "swarmId", swarmId: id })
     }
 
-    emit(key,value){
+    emit(key, value) {
         this.socket.emit(key, value)
     }
 
     // acknowledge
-    
+
 
 }
 
@@ -96,7 +96,7 @@ class SocketEmitter {
 export default async function handleSocketSerivce(socket) {
     socket.on('connect', () => {
         console.log('Client connected:', socket.id);
-      
+
     });
 
     // Create an instance of the SocketEmitter
@@ -104,13 +104,19 @@ export default async function handleSocketSerivce(socket) {
 
     socket.on('chat', async function ({ prompt, sessionId, mode, isSwarm, swarmIds, isAutoSwarm }) {
 
-        const validate = chatSchema.parse({ prompt, sessionId })
-        if (validate.error) {
-            socket.emit('error', { message: validate.error.details[0].message });
-            return;
+        try {
+            const validate = chatSchema.parse({ prompt, sessionId })
+            if (validate.error) {
+                socket.emit('error', { message: validate.error.details[0].message });
+                return;
+            }
+            console.log("prompt", prompt, sessionId, mode, isSwarm, swarmIds, isAutoSwarm);
+            await chat(prompt, sessionId, mode, isSwarm, swarmIds, isAutoSwarm, socketEmitter)
+        } catch (error) {
+            console.error("Error in chat handler:", error);
+            socket.emit('error', { message: error.message, isBreakage: true });
+
         }
-        console.log("prompt", prompt, sessionId, mode, isSwarm, swarmIds, isAutoSwarm);
-        await chat(prompt, sessionId, mode, isSwarm, swarmIds, isAutoSwarm, socketEmitter)
- 
+
     })
 } 
