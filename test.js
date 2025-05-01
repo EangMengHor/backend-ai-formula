@@ -3,7 +3,7 @@
 
 import countTokens, { trimMessages } from "./src/chatHistoryTokenLimiter.js";
 import { fileDataVector, newVector, textAda002, textLarge3 } from "./src/constants.js";
-import { getSession } from "./src/db/neo4j.db.js";
+import { getSession, testConnection } from "./src/db/neo4j.db.js";
 import { setRedisData,initializeRedis, getRedisData } from "./src/db/redis.js";
 import { createSessionKnowledgeGraph } from "./src/db/services/knowledgeModule/createSessionKnowledgeGraph.js";
 import { getAllPersonas } from "./src/db/services/getAllPersonas.js";
@@ -3124,7 +3124,18 @@ const rels = [
 
 
 // console.log(await familyOfficeDashboardAiModule(42,"7682be6c-7663-4768-a5bc-ec862f5defeb",9,"b639697d-cb59-4c13-8e07-fdc1a62eb559"))
-console.log(await storeAgenticSimulation(8,"sdfsdfsdf"))
+// console.log(await storeAgenticSimulation(8,"sdfsdfsdf"))
+console.log(await testConnection(),"1")
+console.log(await testConnection(),"12")
+console.log(await testConnection(),"13")
+console.log(await testConnection(),"14")
+console.log(await testConnection(),"15")
+console.log(await testConnection(),"16")
+console.log(await testConnection(),"17")
+console.log(await testConnection(),"18")
+console.log(await testConnection(),"19")
+console.log(await testConnection(),"120")
+console.log(await testConnection(),"1434")
 
 
 
