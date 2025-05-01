@@ -506,7 +506,7 @@ export async function familyOfficeFinalReportGeneration(workflow, agenticSimulat
                     - if you feel response will be to large then go ahead with whatever length you are comfortable with but it must be large and in depth and superior in quality
                     , not at all less then that. it must be large and in markdown format like ## Heading 1, ### Heading 2, #### Heading 3, - bullet points, - lists, - tables etc. or any other format that you think is best for the report generation.
                     `)
-            ]
+        ]
         })
         console.log("finalReport", finalReport)
         return finalReport.messages.map(i => {

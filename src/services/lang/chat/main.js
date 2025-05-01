@@ -56,7 +56,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
     console.log("processed chat history", processedChatHistory)
     // fila vector database details
     let isFileData = false;
-    let fileDataNamespace = ""
+        let fileDataNamespace = ""
     // flag to stop infinity fila data call
     let isFileDataCalled = false;
     let fileDataContent = null;

@@ -70,15 +70,15 @@ const server = http.createServer(app);
 
 // Initialize Socket.IO server with CORS configuration
 const io = new SocketIOServer(server, {
-  transports: ['websocket'], // no polling
+  transports: ['websocket','polling'], // no polling
   cors: { origin: true, credentials: true },
   connectionStateRecovery: {
     // Enable reconnection with a 1-hour timeout
     maxDisconnectionDuration: 60 * 60 * 1000,
     skipMiddlewares: true, // Skip middleware during recovery
   },
-  pingInterval: 5000,  // ping every 10 seconds
-  pingTimeout: 30000,   // if no pong in 20s, mark as disconnected
+  pingInterval: 5000,  // ping every 5 seconds
+  pingTimeout: 10000,   // drop after 10 s of no-pong
   allowEIO3: true, // Allow compatibility with older Socket.IO clients
 });
 
