@@ -18,7 +18,13 @@ const PORT = parseInt(process.env.PORT, 10) || 8080;
 // Middleware: Enable CORS for all origins and HTTP methods
 app.use(
     cors({
-        origin: ['http://localhost:5173', 'https://ai.jamesscott.tech', 'https://tech.arxsociety.ai'],
+        origin: [
+            'http://localhost:5173',
+            'https://ai.jamesscott.tech',
+            'https://tech.arxsociety.ai',
+            'https://backend.jamesscott.tech',
+            'https://family-office-dashboard-tqzuh.ondigitalocean.app'
+        ],
         methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
         credentials: true,
     })
@@ -26,7 +32,13 @@ app.use(
 
 // Explicitly set CORS headers for all routes
 app.use((req, res, next) => {
-    const allowedOrigins = ['http://localhost:5173', 'https://ai.jamesscott.tech', 'https://tech.arxsociety.ai'];
+    const allowedOrigins = [
+        'http://localhost:5173',
+        'https://ai.jamesscott.tech',
+        'https://tech.arxsociety.ai',
+        'https://backend.jamesscott.tech',
+        'https://family-office-dashboard-tqzuh.ondigitalocean.app'
+    ];
     const origin = req.headers.origin;
     if (allowedOrigins.includes(origin)) {
         res.setHeader('Access-Control-Allow-Origin', origin);
@@ -102,7 +114,13 @@ const io = new SocketIOServer(server, {
 
     // ------------- CORS ----------------------
     cors: {
-        origin: ['http://localhost:5173', 'https://ai.jamesscott.tech', 'https://tech.arxsociety.ai'],
+        origin: [
+            'http://localhost:5173',
+            'https://ai.jamesscott.tech',
+            'https://tech.arxsociety.ai',
+            'https://backend.jamesscott.tech',
+            'https://family-office-dashboard-tqzuh.ondigitalocean.app'
+        ],
         credentials: true,
         methods: ['GET', 'POST', 'OPTIONS'],
         allowedHeaders: ['Content-Type', 'Authorization'],
