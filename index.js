@@ -18,11 +18,25 @@ const PORT = parseInt(process.env.PORT, 10) || 8080;
 // Middleware: Enable CORS for all origins and HTTP methods
 app.use(
     cors({
-        origin:['http://localhost:5173', 'https://ai.jamesscott.tech','https://tech.arxsociety.ai'],
-        methods: ['GET', 'POST', 'PUT', 'DELETE'],
+        origin: ['http://localhost:5173', 'https://ai.jamesscott.tech', 'https://tech.arxsociety.ai'],
+        methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
         credentials: true,
     })
 );
+
+// Explicitly set CORS headers for all routes
+app.use((req, res, next) => {
+    const allowedOrigins = ['http://localhost:5173', 'https://ai.jamesscott.tech', 'https://tech.arxsociety.ai'];
+    const origin = req.headers.origin;
+    if (allowedOrigins.includes(origin)) {
+        res.setHeader('Access-Control-Allow-Origin', origin);
+    }
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+    next();
+});
+
 app.use(cookieParser());
 
 app.use(express.urlencoded({
@@ -88,7 +102,7 @@ const io = new SocketIOServer(server, {
 
     // ------------- CORS ----------------------
     cors: {
-        origin: ['http://localhost:5173', 'https://ai.jamesscott.tech'],
+        origin: ['http://localhost:5173', 'https://ai.jamesscott.tech', 'https://tech.arxsociety.ai'],
         credentials: true,
         methods: ['GET', 'POST', 'OPTIONS'],
         allowedHeaders: ['Content-Type', 'Authorization'],
