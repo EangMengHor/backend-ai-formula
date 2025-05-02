@@ -6,7 +6,7 @@ export async function generateFileKnowledgeSession(req, res) {
         const { sessionId } = req.query;
         console.log("Session ID:", sessionId);
         const session = getFileSession();
-        
+
         // Check if the session node already exists
         const checkResult = await session.run(
             `
@@ -15,7 +15,7 @@ export async function generateFileKnowledgeSession(req, res) {
             `,
             { sessionId }
         );
-        
+
         if (checkResult.records.length > 0) {
             // Session already exists
             const existingSessionNode = checkResult.records[0].get('s').properties;
@@ -25,7 +25,7 @@ export async function generateFileKnowledgeSession(req, res) {
                 data: existingSessionNode
             });
         }
-        
+
         // Create a new session node if it doesn't exist
         const session1 = getFileSession();
         const createResult = await session1.run(

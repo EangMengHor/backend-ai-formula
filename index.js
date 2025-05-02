@@ -18,7 +18,7 @@ const PORT = parseInt(process.env.PORT, 10) || 8080;
 // Middleware: Enable CORS for all origins and HTTP methods
 app.use(
     cors({
-        origin:['http://localhost:5173', 'https://ai.jamesscott.tech'],
+        origin:['http://localhost:5173', 'https://ai.jamesscott.tech','https://tech.arxsociety.ai'],
         methods: ['GET', 'POST', 'PUT', 'DELETE'],
         credentials: true,
     })
@@ -63,6 +63,7 @@ app.use('/api/core', core)
 app.use('/api/familyOffice', familyOfficeRoutes);
 
 app.get('/test-cors', (req, res) => {
+    console.log(req.headers)
     res.setHeader('Access-Control-Allow-Origin', req.headers.origin);
     res.setHeader('Access-Control-Allow-Credentials', 'true');
     res.json({ message: 'CORS working' });
