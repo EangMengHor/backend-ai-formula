@@ -8,7 +8,6 @@ const SUPABASE_KEY = envVariables.SUPABASE_ANON_KEY;
 let supabaseClient = null
 
 export async function getSupabaseClient() {
-    console.log(supabaseClient)
     if (supabaseClient) {
         return supabaseClient
     }

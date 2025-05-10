@@ -2,7 +2,7 @@ import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { familyOfficeWorkflows, fileDataVector, textAda002 } from "../../../constants.js";
 import { currDateInStr, outputCompiler } from "../../../libs/fun.js";
 import groupByExecutionThread from "../../../libs/utils.js";
-import { agentSelectorSchema, deepResearchOnInternet, fileDataSchema, internetSearch, superiorPersonaSchema, swarmSelectorSchema, vectorDatabaseToolItem } from "../../../Schema.js";
+import { agentSelectorSchema, deepResearchOnInternet, fileDataSchema, internetSearch, superiorPersonaSchema, swarmSelectorSchema, taxOutput, vectorDatabaseToolItem } from "../../../Schema.js";
 import FileUploadKnowledgeModule from "../../fileUploadKnowledge/getFileUploadKnowledgeModule.js";
 import { knowledgeModule } from "../../knowledge/knowledgeModule.js";
 import { GPT4_1, sonar, sonarPro } from "../llmModels.js";
@@ -133,7 +133,8 @@ const prebuiltAgentVectorVersion = createReactAgent({
 
 
 
-export async function familyOfficeDashboardAiModule(workflowId, sessionId, dbJobId) {
+export async function familyOfficeDashboardAiModule(workflowId, sessionId, dbJobId, prompt = "", chatContext = "", customInstruction = "") {
+    console.log("Arguments:", { workflowId, sessionId, dbJobId, prompt, chatContext, customInstruction });
     try {
         let finalResponseContext = ``
         let refinedSuperiorPersona = []
@@ -175,9 +176,6 @@ export async function familyOfficeDashboardAiModule(workflowId, sessionId, dbJob
         console.log(cluster, "cluster base data")
 
 
-
-
-
         let superiorPersonaCreator = null;
         // get the data from ai
 
@@ -188,11 +186,15 @@ export async function familyOfficeDashboardAiModule(workflowId, sessionId, dbJob
                          - generate large amount of persona for the given workflow data.
                          `+ "Use the current date if wanted : " + currDateInStr()),
             new HumanMessage(`here are your inputs : 
-                1. user query : ${workflowData}
-    
+                1. workflow : ${workflowData}
+                2. prompt : ${prompt}
+                3. custom Instruction : ${customInstruction}
+                4. chat context : ${chatContext}
                 -properly define the quantity of the persona based on the depth and complexity of the user's query.
     
-                -minimum is 20 persona and maximum is 150 persona.`)
+                -minimum is 20 persona and maximum is 150 persona.
+               
+                `)
         ])
 
         // handle case where ai have not generated data
@@ -224,6 +226,10 @@ export async function familyOfficeDashboardAiModule(workflowId, sessionId, dbJob
                     2. Agents: ${JSON.stringify(refinedSuperiorPersona)}
                     3. frameworks and formulas we operate on  : ${JSON.stringify(knowledgeModuleData) || ""}
                     4. Cluster data : ${JSON.stringify(cluster) || ""}
+                    5  prompt(if any ) : ${prompt}
+                    6. custom Instruction : ${customInstruction}
+                    7. chat context : ${chatContext}
+
                  `
             }
         ]);
@@ -354,7 +360,8 @@ export async function familyOfficeDashboardAiModule(workflowId, sessionId, dbJob
                         ### file data 
                         this is the file that user have uploaded : 
                         it includes vector data chunks and file data knowledge graph.
-
+                        - keep in mind that there can be duplicate because this is vector database search query and it can return same data multiple time.
+                        - so keep the analysis such way that it gives answer for duplicate data ,we want most accurate answer.
                         <FileData>
                         ${JSON.stringify(fileKnowledgeStr) || "No Available"}
                         <FileDataEnd>
@@ -368,13 +375,15 @@ export async function familyOfficeDashboardAiModule(workflowId, sessionId, dbJob
                         Here are your input variables:
                         1. Sub-goal: <SubGoal>${i.goal}</SubGoal>
                         2. Agent that are Working With you: <Agents>${JSON.stringify(collectedInputs.map(item => item?.response || " ") || "")}</Agents> 
-                                Description of this persona: ${refinedSuperiorPersona.find(r => r?.id == i?.id)?.description || ""}
-
+                            Description of this persona: ${refinedSuperiorPersona.find(r => r?.id == i?.id)?.description || ""}
+                        3. Prompt : ${prompt}
+                        4. Custom Instruction : ${customInstruction}
+                        5. Chat Context : ${chatContext}
                         if there is file Data tool present then you must have to use that 
                         -never repeat any prompts and retains given in question or system prompt just directly jump to execution of the sub goal
                         -you have to properly use that file data tool to get the data from file and then use that data in your response.
                         - also use other tools and if you have query about knowledge base given to you
-                        generate large , computation heavey(if needed) and in depth response dont give small paragraph as response data must be very accurate ,superior and large.
+                        generate large , computation heavey(if needed) and in depth response dont give small paragraph as response data must be very accurate ,superior and large.                     
                       `
                                 }
                             ]
@@ -458,17 +467,18 @@ export async function familyOfficeDashboardAiModule(workflowId, sessionId, dbJob
 }
 
 
-export async function familyOfficeFinalReportGeneration(workflow, agenticSimulationData, knowledge) {
+export async function familyOfficeFinalReportGeneration(workflow, agenticSimulationData, knowledge, prompt = "", chatContext = "", customInstruction = "") {
     try {
-        const prebuiltAgentVectorVersion1 = createReactAgent({
-            llm: openaiLLm("o3-2025-04-16"),
+        let prebuiltAgentVectorVersion1 = createReactAgent({
+            llm: openaiLLm(GPT4_1),
             tools: defaultTools,
         });
+        console.log("generating final report for workflow", workflow, "agenticSimulationData", agenticSimulationData, "knowledge", knowledge, "prompt", prompt, "chatContext", chatContext, "customInstruction", customInstruction)
         const finalReport = await prebuiltAgentVectorVersion1.invoke({
             messages: [
-                new SystemMessage(fr),
+                new SystemMessage('' + customInstruction),
                 new HumanMessage(`
-                    i am going to give you agentic simulation data , where multiple agents have worked on workflow that i am going to provide you.
+                    i am going to give you agentic simulation data or chat history if that is present, where multiple agents have worked on workflow that i am going to provide you.
                     with that i am also going to provide you our superior list of frameworks and formulas that can be applied with overall final report generation.
                     you have to generate the final report for the workflow , agentic simualtion and overall input data. that i am going to provide you.
 
@@ -481,21 +491,20 @@ export async function familyOfficeFinalReportGeneration(workflow, agenticSimulat
                     if needed then you can use internet and vector data and file data tool to get more context but most of the focus will be on archiving output for workflow.
 
                     dont use any synthatic dummy or example data everything is given and if not then use internet or other way but never use false data.
-
                     - in workflow there are multiple file format mentioned but you can ignore that for know and use document block for those. reports 
-
-
-                    
-
                     - ${currDateInStr()} is Current Date
 
                     input data: 
                     <input> 
                     1. Workflow(core focus ) :  <Workflow> ${workflow} <workflowEnd>
                     2. agentic simualtion(processing ,simulative  layer) : <AgenticSimulation> ${agenticSimulationData} <AgenticSimulationEnd>
+                    - properly analyze this and dont give un reastic numbers because when you as a agents was tested you take this data not accuratly and give in-accurate data. 
+                    - we need most accurate answer.
+                    - if needed then go ahead and use file data that i gave you as tool and do your analysis properly.
                     3. knowledge(includes frameworks and formulas that can be refered) : <Knowledge>${JSON.stringify(knowledge)} <KnowledgeEnd>
+                    4. user prompt(if any)  : ${prompt}
+                    5. chat context : ${chatContext} 
                     <input>
-
 
                     now generate most superior ,indepth ,real world reports mentioned in workflow
                     - use your fulll potential to generate as long and as indepth and superior content as possible , take time use large context and length of reponse and generate the report.
@@ -505,14 +514,24 @@ export async function familyOfficeFinalReportGeneration(workflow, agenticSimulat
                     - you can't deny or say that " i can't generate this " because this is your job and you have to do this.
                     - if you feel response will be to large then go ahead with whatever length you are comfortable with but it must be large and in depth and superior in quality
                     , not at all less then that. it must be large and in markdown format like ## Heading 1, ### Heading 2, #### Heading 3, - bullet points, - lists, - tables etc. or any other format that you think is best for the report generation.
+                    output that we want . forget about all the previous instructions related to output format use this below format only
+                    - acccess tax data from the agentic simulation because each agent was working on that.
+                    - if you still want more details then use file data tool that i provided to get more data related to and specific topic
+                    - final goal is to get how much tax return i can recover back, mistake report and justification report for those mistakes of findings you have performed(if data and context given to you is enough to generate this reports section)
+                    - the documents and sections that you generate must be very indepth and large not just half or 1 page long it should be large indepth and superior in quality with practical and real world details
+                    - there are some case where we dont have enought information about everything , so in that case never try to give dummy blocks with dummy reports , just generate plain text without any dummy value of the blocks or tag wrapped content.
+                    - if you dont have enought context to show any tag wrapped content like document or possibleReturn etc. then dont show that only show then when you have enought context to show that. point is that dont show dummy data or dummy blocks with dummy data.
+                    you must be very careful about numbers and data that you present in the report .
                     `)
-        ]
+            ]
         })
-        console.log("finalReport", finalReport)
-        return finalReport.messages.map(i => {
+        const report = finalReport.messages.map(i => {
             // Filter out the messages that are of type "ai"
             return i.getType() == "ai" ? i.content : undefined
         }).filter(i => i !== undefined && i !== "");
+
+
+        return report
 
     } catch (error) {
         console.error("Error in familyOfficeFinalReportGeneration:", error);

@@ -90,25 +90,36 @@ class FileUploadKnowledgeModule {
                 properties: r.properties // Keeping 'properties' as is
             }));
 
-            const uniqueNodes = mappedNodes.filter((node, index, self) => {
-                if (!node.internalId) return false; // Skip nodes without internalId
-                if (allUniqueNodes.has(node.internalId.toString())) return false; // Skip if already seen
-                allUniqueNodes.set(node.internalId.toString(), node); // Mark as seen
+            const uniqueNodes = mappedNodes.filter((node) => {
+                if (!node.internalId) return false;
+                if (allUniqueNodes.has(node.internalId.toString())) return false;
+                allUniqueNodes.set(node.internalId.toString(), node);
                 return true;
             });
 
-            // Remove duplicate relationships within the merged collection, checking by relationship ID
-            const uniqueRelationships = mappedRelationships.filter((rel, index, self) => {
-                if (!rel.id) return false; // Skip relationships without id
-                if (allUniqueRelationships.has(rel.id.toString())) return false; // Skip if already seen
-                allUniqueRelationships.set(rel.id.toString(), rel); // Mark as seen
+            const uniqueRelationships = mappedRelationships.filter((rel) => {
+                if (!rel.id) return false;
+                if (allUniqueRelationships.has(rel.id.toString())) return false;
+                allUniqueRelationships.set(rel.id.toString(), rel);
                 return true;
             });
+
+            // Remove nodes with identical content
+            const uniqueContentNodes = [];
+            const contentSet = new Set();
+            for (const node of uniqueNodes) {
+                const content = node.properties.name || node.properties.description || "";
+                if (!contentSet.has(content)) {
+                    contentSet.add(content);
+                    uniqueContentNodes.push(node);
+                }
+            }
 
             const finalFilteredGraph = {
-                nodes: uniqueNodes,
+                nodes: uniqueContentNodes,
                 relationships: uniqueRelationships
             };
+
             const textGraph = graphToStructuredTextByParent(finalFilteredGraph)
 
             console.log(textGraph, "textGraph")
@@ -265,11 +276,47 @@ class FileUploadKnowledgeModule {
             const nodeIds = idsResult.records[0].get('nodeIds');
             const totalNodes = nodeIds.length;
 
-            if (totalNodes > 800) {
+            if (totalNodes > 150) {
                 console.log("Total nodes:", totalNodes);
-                // get the cluster
+                // Limit the number of nodes to 60-100
+                const limitedNodeIds = nodeIds.slice(0, 100);
+                const subgraphResult = await session.run(
+                    `
+                    UNWIND $nodeIds AS nid
+                    MATCH (n) WHERE id(n)=nid
+                    WITH collect(n) AS nodes, $nodeIds AS nodeIds
+                  
+                    CALL {
+                      WITH nodes, nodeIds
+                      UNWIND nodes AS a
+                      MATCH (a)-[r]-(b)
+                      WHERE id(b) IN nodeIds
+                      RETURN collect(DISTINCT r) AS rels
+                    }
+                  
+                    RETURN nodes, rels AS relationships
+                    `,
+                    { nodeIds: limitedNodeIds }
+                );
+                const rec = subgraphResult.records[0];
+                const rawNodes = rec.get('nodes') || [];
+                const rawRels = rec.get('relationships') || [];
 
-                return { size: 'large', totalNodes, cluster: await this.getAllCluster() };
+                const nodes = rawNodes.map(n => ({
+                    id: n.identity.toInt(),
+                    labels: n.labels,
+                    properties: n.properties
+                }));
+
+                const relationships = rawRels.map(r => ({
+                    id: r.identity.toInt(),
+                    type: r.type,
+                    startNode: r.start.toInt(),
+                    endNode: r.end.toInt(),
+                    properties: r.properties
+                }));
+
+                return { size: 'small', totalNodes, nodes, relationships };
             }
 
             // ————— PHASE 2: fetch subgraph when “small” —————
@@ -291,7 +338,6 @@ class FileUploadKnowledgeModule {
                 `,
                 { nodeIds }
             );
-
             const rec = subgraphResult.records[0];
             const rawNodes = rec.get('nodes') || [];
             const rawRels = rec.get('relationships') || [];

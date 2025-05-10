@@ -19,11 +19,8 @@ export async function familyOfficeDashboard(req, res) {
 
         const { sessionId, userId, workflowId } = req.body;
         const files = req.files || [];
-        console.log("Extracted sessionId:", sessionId);
-        console.log("Extracted userId:", userId);
-        console.log("Extracted workflowId:", workflowId);
-        console.log("Files Array:", files);
-
+        const prompt = req.body?.prompt ? req.body?.prompt : "";
+   
         if (!sessionId || !userId || !workflowId) {
             console.error("Missing required fields: sessionId, userId, or workflowId");
             return res.status(400).json({
@@ -32,13 +29,7 @@ export async function familyOfficeDashboard(req, res) {
             });
         }
 
-        if (!files || files.length === 0) {
-            console.error("No files provided in the request");
-            return res.status(400).json({
-                status: 400,
-                message: "No files provided.",
-            });
-        }
+
         const data = await storeNewJob(sessionId, workflowId, userId);
         const jobId = data.data.id;
         if (data && jobId) {
@@ -50,6 +41,28 @@ export async function familyOfficeDashboard(req, res) {
                     "Job stored successfully",
                 )
             )
+        }
+
+        if (!files || files.length === 0) {
+            console.error("No files provided in the request");
+            const familyOfficeAgenticSimulationResults = await familyOfficeDashboardAiModule(workflowId, sessionId, jobId, prompt)
+
+            const finalReport = await familyOfficeFinalReportGeneration
+                (
+                    familyOfficeWorkflows.find(i => i.id == Number(workflowId)),
+                    familyOfficeAgenticSimulationResults.finalResponseContextAn,
+                    JSON.stringify(familyOfficeAgenticSimulationResults.knowledge),
+                    prompt
+                )
+
+            console.log("Final Report Generation Results:", finalReport);
+            await updateJobLoader(jobId, 4);
+            await storeAgenticSimulation(jobId, familyOfficeAgenticSimulationResults.swarmResponses.join(" "), finalReport[0] || "not available");
+
+            return res.status(400).json({
+                status: 400,
+                message: "No files provided.",
+            });
         }
 
 
@@ -89,11 +102,9 @@ export async function familyOfficeDashboard(req, res) {
         // update user loader that file upload and vectorization is done
         await updateJobLoader(jobId, 1);
 
-
-
         // start agentic simulation 
 
-        const familyOfficeAgenticSimulationResults = await familyOfficeDashboardAiModule(workflowId, sessionId, jobId)
+        const familyOfficeAgenticSimulationResults = await familyOfficeDashboardAiModule(workflowId, sessionId, jobId, prompt)
         console.log(familyOfficeAgenticSimulationResults);
 
         await updateJobLoader(jobId, 3);
@@ -104,23 +115,20 @@ export async function familyOfficeDashboard(req, res) {
             (
                 familyOfficeWorkflows.find(i => i.id == Number(workflowId)),
                 familyOfficeAgenticSimulationResults.finalResponseContextAn,
-                JSON.stringify(familyOfficeAgenticSimulationResults.knowledge)
+                JSON.stringify(familyOfficeAgenticSimulationResults.knowledge),
+                prompt,
+                workflowId == 83
             )
 
         console.log("Final Report Generation Results:", finalReport);
         await updateJobLoader(jobId, 4);
         await storeAgenticSimulation(jobId, familyOfficeAgenticSimulationResults.swarmResponses.join(" "), finalReport[0] || "not available");
-        
+
         console.log("Final Report stored successfully.");
-
-
 
     } catch (error) {
         console.error("Error occurred:", error.message);
         console.error("Error Stack:", error.stack);
-        res.status(500).json({
-            status: 500,
-            message: "An error occurred while processing the request.",
-        });
+    
     }
 }

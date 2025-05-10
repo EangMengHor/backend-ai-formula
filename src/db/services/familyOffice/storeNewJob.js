@@ -1,12 +1,12 @@
 import { getFamilyOfficeSupabaseClient } from "../../connectFamiltOffice.db.js";
 
-export async function storeNewJob(sessionId,workflowId,userId){
-    if(!sessionId || !workflowId || !userId){
+export async function storeNewJob(sessionId, workflowId, userId) {
+    if (!sessionId || !workflowId || !userId) {
         throw new Error("sessionId, workflowId and userId are required.");
     }
     try {
         const supabaseClient = await getFamilyOfficeSupabaseClient();
-        if(!supabaseClient){
+        if (!supabaseClient) {
             console.error("Supabase client initialization failed. Please check your connection settings.");
             throw new Error("Supabase client is not initialized.");
         }
@@ -20,8 +20,8 @@ export async function storeNewJob(sessionId,workflowId,userId){
             })
             .select('id') // Select the 'id' field of the inserted row
             .single(); // Ensure only a single row is returned
-            console.log("Data from supabase",data)
-        if(!data || data.error) {
+        console.log("Data from supabase", data)
+        if (!data || data.error) {
             throw error;
         }
         return data

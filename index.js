@@ -10,6 +10,7 @@ import { familyOfficeRoutes } from './src/services/rest/routes/familyOffice.rout
 import { core } from './src/services/rest/routes/core.routes.js';
 import { testFileConnection } from './src/db/neo4jFileUploadInstance.db.js';
 import cookieParser from 'cookie-parser';
+import { workflowDashboardRouter } from './src/services/rest/routes/workflowDashboard.js';
 
 // Initialize Express application
 const app = express();
@@ -23,7 +24,8 @@ app.use(
             'https://ai.jamesscott.tech',
             'https://tech.arxsociety.ai',
             'https://backend.jamesscott.tech',
-            'https://family-office-dashboard-tqzuh.ondigitalocean.app'
+            'https://family-office-dashboard-tqzuh.ondigitalocean.app',
+            'http://localhost:3000'
         ],
         methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
         credentials: true,
@@ -69,8 +71,8 @@ app.options('/socket.io/*', (req, res) => {
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
     res.setHeader('Access-Control-Allow-Credentials', 'true');
     res.status(204).end();
-  });
-  
+});
+
 
 app.get('/', (req, res) => {
     res.send('Welcome to the API!');
@@ -88,12 +90,15 @@ app.use('/api/core', core)
 // family office router
 app.use('/api/familyOffice', familyOfficeRoutes);
 
+
+app.use('/api/workflowDashboard',workflowDashboardRouter)
+
 app.get('/test-cors', (req, res) => {
     console.log(req.headers)
     res.setHeader('Access-Control-Allow-Origin', req.headers.origin);
     res.setHeader('Access-Control-Allow-Credentials', 'true');
     res.json({ message: 'CORS working' });
-  });
+});
 
 // Initialize Supabase client (database connection)
 getSupabaseClient();
@@ -135,7 +140,7 @@ const io = new SocketIOServer(server, {
     pingInterval: 5_000,   // send ping every 5 s
     pingTimeout: 10_000,   // tear down after 10 s of silence
     // ------------- Socket.IO v3 compatibility -----------------
-    allowEIO3: true, // Allow compatibility with older Socket.IO clients
+    allowEIO3: false, // Allow compatibility with older Socket.IO clients
 
     maxHttpBufferSize: 1e7, // 10 MB — default is 1 MB
 

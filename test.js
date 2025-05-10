@@ -31,6 +31,22 @@ import FileUploadKnowledgeModule from "./src/services/fileUploadKnowledge/getFil
 import { updateJobLoader } from "./src/db/services/familyOffice/updateJobLoader.js";
 import { familyOfficeDashboardAiModule } from "./src/services/lang/chat/familyOfficeAgenticAutomationModule.js";
 import { storeAgenticSimulation } from "./src/db/services/familyOffice/storeAgenticSimulation.js";
+import { testDatabase } from "./src/db/services/familyOffice/test.js";
+import { getSupabaseClient } from "./src/db/connectdb.db.js";
+import { storeChat } from "./src/db/services/storeChats.js";
+
+
+// console.log(await testDatabase("sdflujksdfjlsdkfjlsdkf"))
+// async function a(){
+//     const numOfDocuments = 250
+//     const pineConeData = await queryPinecone("New York residency status, income sourcing, state/local tax payment, address history, city/Yonkers/MCTMT fields, dual residency, migration, payment vouchers, estimated tax payments, domicile, statutory residency, NY IT-201, IT-2105, IT-201-V, TR-579-IT, audit triggers, address change, allocation errors, nonresident/part-year transition, out-of-state withholding, anomalies, prior year comparison, state sourcing optimization, multi-year residency/sourcing tracking, PTET or other state workarounds." || "", (((typeof numOfDocuments == "number") && numOfDocuments > 50) ? numOfDocuments : 50), {
+//         indexName: "ai-formula-session-001",
+//         namespace: "d239b9d1-4355-42a5-b92a-94608d03f222" || "",
+//         embeddingModel: textAda002
+//     });
+//     console.log("Pinecone data:", pineConeData);
+// }
+// console.log(await a())
 // // const data = initializeRedis()
 // // // // takes encoding to count tokens for the model
 // // // const enc = encoding_for_model("gpt-4o");
@@ -3123,23 +3139,6 @@ const rels = [
 
 
 
-// console.log(await familyOfficeDashboardAiModule(42,"7682be6c-7663-4768-a5bc-ec862f5defeb",9,"b639697d-cb59-4c13-8e07-fdc1a62eb559"))
-// console.log(await storeAgenticSimulation(8,"sdfsdfsdf"))
-console.log(await testConnection(),"1")
-console.log(await testConnection(),"12")
-console.log(await testConnection(),"13")
-console.log(await testConnection(),"14")
-console.log(await testConnection(),"15")
-console.log(await testConnection(),"16")
-console.log(await testConnection(),"17")
-console.log(await testConnection(),"18")
-console.log(await testConnection(),"19")
-console.log(await testConnection(),"120")
-console.log(await testConnection(),"1434")
-
-
-
-
 
 // 1️⃣ Create the driver instance (adjust URI, user, pass as needed)
 
@@ -3234,3 +3233,2710 @@ console.log(await testConnection(),"1434")
 //   }
 // })();
 
+// async function createNodes(data) {
+//     const session = getSession();
+//     const uniqueNodes = new Map();
+
+//     // Filter out duplicate nodes based on their IDs
+//     for (const node of data.nodes) {
+//         const uniqueKey = `${node.id}:${node.label}`;
+//         if (node.id && node.label && !uniqueNodes.has(uniqueKey)) {
+//             uniqueNodes.set(uniqueKey, node);
+//         }
+//     }
+
+//     try {
+//         for (const node of uniqueNodes.values()) {
+//             if (!node.properties || !node.label || !node.id) {
+//                 continue; // Skip if properties, id, or labels are not defined
+//             }
+//             const props = Object.entries(node.properties)
+//                 .map(([key, value]) => `${key}: "${value}"`)
+//                 .join(", ");
+//             const query = `
+//                 MERGE (n:${node.label} {id: "${node.id}"})
+//                 ON CREATE SET n += { ${props} }
+//                 ON MATCH SET n += { ${props} }
+//             `;
+//             await session.run(query);
+//         }
+//     } finally {
+//         session.close(); // Ensure the session is closed
+//     }
+// }
+// // Create relationships
+// async function createRelationships(data) {
+//     const session = getSession();
+//     for (const rel of data.relationships) {
+//         // For simplicity assuming no relationship properties.
+//         const query = `MATCH (a {id: "${rel.from}"}), (b {id: "${rel.to}"})
+//                    MERGE (a)-[:${rel.type}]->(b)`;
+//         await session.run(query);
+//     }
+// }
+
+// console.log("Creating nodes and relationships...")
+// const data ={
+//     "nodes": [
+//       {
+//         "id": "d_Domain1",
+//         "label": "Domain",
+//         "properties": {
+//           "name": "Domain 1",
+//           "description": "This domain focuses on subject area 1."
+//         }
+//       },
+//       {
+//         "id": "d_Domain2",
+//         "label": "Domain",
+//         "properties": {
+//           "name": "Domain 2",
+//           "description": "This domain focuses on subject area 2."
+//         }
+//       },
+//       {
+//         "id": "d_Domain3",
+//         "label": "Domain",
+//         "properties": {
+//           "name": "Domain 3",
+//           "description": "This domain focuses on subject area 3."
+//         }
+//       },
+//       {
+//         "id": "d_Domain4",
+//         "label": "Domain",
+//         "properties": {
+//           "name": "Domain 4",
+//           "description": "This domain focuses on subject area 4."
+//         }
+//       },
+//       {
+//         "id": "d_Domain5",
+//         "label": "Domain",
+//         "properties": {
+//           "name": "Domain 5",
+//           "description": "This domain focuses on subject area 5."
+//         }
+//       },
+//       {
+//         "id": "d_Domain6",
+//         "label": "Domain",
+//         "properties": {
+//           "name": "Domain 6",
+//           "description": "This domain focuses on subject area 6."
+//         }
+//       },
+//       {
+//         "id": "d_Domain7",
+//         "label": "Domain",
+//         "properties": {
+//           "name": "Domain 7",
+//           "description": "This domain focuses on subject area 7."
+//         }
+//       },
+//       {
+//         "id": "d_Domain8",
+//         "label": "Domain",
+//         "properties": {
+//           "name": "Domain 8",
+//           "description": "This domain focuses on subject area 8."
+//         }
+//       },
+//       {
+//         "id": "d_Domain9",
+//         "label": "Domain",
+//         "properties": {
+//           "name": "Domain 9",
+//           "description": "This domain focuses on subject area 9."
+//         }
+//       },
+//       {
+//         "id": "d_Domain10",
+//         "label": "Domain",
+//         "properties": {
+//           "name": "Domain 10",
+//           "description": "This domain focuses on subject area 10."
+//         }
+//       },
+//       {
+//         "id": "f_Framework1",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 1",
+//           "description": "Framework 1 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework2",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 2",
+//           "description": "Framework 2 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework3",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 3",
+//           "description": "Framework 3 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework4",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 4",
+//           "description": "Framework 4 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework5",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 5",
+//           "description": "Framework 5 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework6",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 6",
+//           "description": "Framework 6 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework7",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 7",
+//           "description": "Framework 7 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework8",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 8",
+//           "description": "Framework 8 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework9",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 9",
+//           "description": "Framework 9 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework10",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 10",
+//           "description": "Framework 10 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework11",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 11",
+//           "description": "Framework 11 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework12",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 12",
+//           "description": "Framework 12 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework13",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 13",
+//           "description": "Framework 13 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework14",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 14",
+//           "description": "Framework 14 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework15",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 15",
+//           "description": "Framework 15 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework16",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 16",
+//           "description": "Framework 16 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework17",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 17",
+//           "description": "Framework 17 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework18",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 18",
+//           "description": "Framework 18 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework19",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 19",
+//           "description": "Framework 19 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework20",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 20",
+//           "description": "Framework 20 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework21",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 21",
+//           "description": "Framework 21 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework22",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 22",
+//           "description": "Framework 22 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework23",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 23",
+//           "description": "Framework 23 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework24",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 24",
+//           "description": "Framework 24 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework25",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 25",
+//           "description": "Framework 25 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework26",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 26",
+//           "description": "Framework 26 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework27",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 27",
+//           "description": "Framework 27 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework28",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 28",
+//           "description": "Framework 28 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework29",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 29",
+//           "description": "Framework 29 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework30",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 30",
+//           "description": "Framework 30 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework31",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 31",
+//           "description": "Framework 31 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework32",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 32",
+//           "description": "Framework 32 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework33",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 33",
+//           "description": "Framework 33 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework34",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 34",
+//           "description": "Framework 34 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework35",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 35",
+//           "description": "Framework 35 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework36",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 36",
+//           "description": "Framework 36 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework37",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 37",
+//           "description": "Framework 37 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework38",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 38",
+//           "description": "Framework 38 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework39",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 39",
+//           "description": "Framework 39 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework40",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 40",
+//           "description": "Framework 40 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework41",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 41",
+//           "description": "Framework 41 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework42",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 42",
+//           "description": "Framework 42 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework43",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 43",
+//           "description": "Framework 43 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework44",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 44",
+//           "description": "Framework 44 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework45",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 45",
+//           "description": "Framework 45 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework46",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 46",
+//           "description": "Framework 46 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework47",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 47",
+//           "description": "Framework 47 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework48",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 48",
+//           "description": "Framework 48 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework49",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 49",
+//           "description": "Framework 49 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "f_Framework50",
+//         "label": "Framework",
+//         "properties": {
+//           "name": "Framework 50",
+//           "description": "Framework 50 provides functionality relevant to multiple domains."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula1",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 1",
+//           "description": "Formula 1 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula2",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 2",
+//           "description": "Formula 2 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula3",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 3",
+//           "description": "Formula 3 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula4",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 4",
+//           "description": "Formula 4 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula5",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 5",
+//           "description": "Formula 5 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula6",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 6",
+//           "description": "Formula 6 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula7",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 7",
+//           "description": "Formula 7 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula8",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 8",
+//           "description": "Formula 8 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula9",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 9",
+//           "description": "Formula 9 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula10",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 10",
+//           "description": "Formula 10 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula11",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 11",
+//           "description": "Formula 11 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula12",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 12",
+//           "description": "Formula 12 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula13",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 13",
+//           "description": "Formula 13 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula14",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 14",
+//           "description": "Formula 14 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula15",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 15",
+//           "description": "Formula 15 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula16",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 16",
+//           "description": "Formula 16 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula17",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 17",
+//           "description": "Formula 17 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula18",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 18",
+//           "description": "Formula 18 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula19",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 19",
+//           "description": "Formula 19 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula20",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 20",
+//           "description": "Formula 20 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula21",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 21",
+//           "description": "Formula 21 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula22",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 22",
+//           "description": "Formula 22 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula23",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 23",
+//           "description": "Formula 23 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula24",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 24",
+//           "description": "Formula 24 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula25",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 25",
+//           "description": "Formula 25 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula26",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 26",
+//           "description": "Formula 26 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula27",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 27",
+//           "description": "Formula 27 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula28",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 28",
+//           "description": "Formula 28 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula29",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 29",
+//           "description": "Formula 29 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula30",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 30",
+//           "description": "Formula 30 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula31",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 31",
+//           "description": "Formula 31 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula32",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 32",
+//           "description": "Formula 32 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula33",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 33",
+//           "description": "Formula 33 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula34",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 34",
+//           "description": "Formula 34 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula35",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 35",
+//           "description": "Formula 35 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula36",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 36",
+//           "description": "Formula 36 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula37",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 37",
+//           "description": "Formula 37 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula38",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 38",
+//           "description": "Formula 38 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula39",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 39",
+//           "description": "Formula 39 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula40",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 40",
+//           "description": "Formula 40 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula41",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 41",
+//           "description": "Formula 41 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula42",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 42",
+//           "description": "Formula 42 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula43",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 43",
+//           "description": "Formula 43 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula44",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 44",
+//           "description": "Formula 44 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula45",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 45",
+//           "description": "Formula 45 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula46",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 46",
+//           "description": "Formula 46 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula47",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 47",
+//           "description": "Formula 47 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula48",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 48",
+//           "description": "Formula 48 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula49",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 49",
+//           "description": "Formula 49 applies to various frameworks for computation."
+//         }
+//       },
+//       {
+//         "id": "fm_Formula50",
+//         "label": "Formula",
+//         "properties": {
+//           "name": "Formula 50",
+//           "description": "Formula 50 applies to various frameworks for computation."
+//         }
+//       }
+//     ],
+//     "relationships": [
+//       {
+//         "from": "f_Framework1",
+//         "to": "d_Domain2",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework1",
+//         "to": "d_Domain3",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework2",
+//         "to": "d_Domain3",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework2",
+//         "to": "d_Domain4",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework2",
+//         "to": "f_Framework1",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework3",
+//         "to": "d_Domain4",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework3",
+//         "to": "d_Domain5",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework3",
+//         "to": "f_Framework1",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework3",
+//         "to": "f_Framework2",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework4",
+//         "to": "d_Domain5",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework4",
+//         "to": "d_Domain6",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework4",
+//         "to": "f_Framework1",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework4",
+//         "to": "f_Framework2",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework4",
+//         "to": "f_Framework3",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework5",
+//         "to": "d_Domain6",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework5",
+//         "to": "d_Domain7",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework5",
+//         "to": "f_Framework2",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework5",
+//         "to": "f_Framework3",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework5",
+//         "to": "f_Framework4",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework6",
+//         "to": "d_Domain7",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework6",
+//         "to": "d_Domain8",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework6",
+//         "to": "f_Framework3",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework6",
+//         "to": "f_Framework4",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework6",
+//         "to": "f_Framework5",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework7",
+//         "to": "d_Domain8",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework7",
+//         "to": "d_Domain9",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework7",
+//         "to": "f_Framework4",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework7",
+//         "to": "f_Framework5",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework7",
+//         "to": "f_Framework6",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework8",
+//         "to": "d_Domain9",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework8",
+//         "to": "d_Domain10",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework8",
+//         "to": "f_Framework5",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework8",
+//         "to": "f_Framework6",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework8",
+//         "to": "f_Framework7",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework9",
+//         "to": "d_Domain10",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework9",
+//         "to": "d_Domain1",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework9",
+//         "to": "f_Framework6",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework9",
+//         "to": "f_Framework7",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework9",
+//         "to": "f_Framework8",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework10",
+//         "to": "d_Domain1",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework10",
+//         "to": "d_Domain2",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework10",
+//         "to": "f_Framework7",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework10",
+//         "to": "f_Framework8",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework10",
+//         "to": "f_Framework9",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework11",
+//         "to": "d_Domain2",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework11",
+//         "to": "d_Domain3",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework11",
+//         "to": "f_Framework8",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework11",
+//         "to": "f_Framework9",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework11",
+//         "to": "f_Framework10",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework12",
+//         "to": "d_Domain3",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework12",
+//         "to": "d_Domain4",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework12",
+//         "to": "f_Framework9",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework12",
+//         "to": "f_Framework10",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework12",
+//         "to": "f_Framework11",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework13",
+//         "to": "d_Domain4",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework13",
+//         "to": "d_Domain5",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework13",
+//         "to": "f_Framework10",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework13",
+//         "to": "f_Framework11",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework13",
+//         "to": "f_Framework12",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework14",
+//         "to": "d_Domain5",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework14",
+//         "to": "d_Domain6",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework14",
+//         "to": "f_Framework11",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework14",
+//         "to": "f_Framework12",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework14",
+//         "to": "f_Framework13",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework15",
+//         "to": "d_Domain6",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework15",
+//         "to": "d_Domain7",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework15",
+//         "to": "f_Framework12",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework15",
+//         "to": "f_Framework13",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework15",
+//         "to": "f_Framework14",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework16",
+//         "to": "d_Domain7",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework16",
+//         "to": "d_Domain8",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework16",
+//         "to": "f_Framework13",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework16",
+//         "to": "f_Framework14",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework16",
+//         "to": "f_Framework15",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework17",
+//         "to": "d_Domain8",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework17",
+//         "to": "d_Domain9",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework17",
+//         "to": "f_Framework14",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework17",
+//         "to": "f_Framework15",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework17",
+//         "to": "f_Framework16",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework18",
+//         "to": "d_Domain9",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework18",
+//         "to": "d_Domain10",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework18",
+//         "to": "f_Framework15",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework18",
+//         "to": "f_Framework16",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework18",
+//         "to": "f_Framework17",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework19",
+//         "to": "d_Domain10",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework19",
+//         "to": "d_Domain1",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework19",
+//         "to": "f_Framework16",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework19",
+//         "to": "f_Framework17",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework19",
+//         "to": "f_Framework18",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework20",
+//         "to": "d_Domain1",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework20",
+//         "to": "d_Domain2",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework20",
+//         "to": "f_Framework17",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework20",
+//         "to": "f_Framework18",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework20",
+//         "to": "f_Framework19",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework21",
+//         "to": "d_Domain2",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework21",
+//         "to": "d_Domain3",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework21",
+//         "to": "f_Framework18",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework21",
+//         "to": "f_Framework19",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework21",
+//         "to": "f_Framework20",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework22",
+//         "to": "d_Domain3",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework22",
+//         "to": "d_Domain4",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework22",
+//         "to": "f_Framework19",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework22",
+//         "to": "f_Framework20",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework22",
+//         "to": "f_Framework21",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework23",
+//         "to": "d_Domain4",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework23",
+//         "to": "d_Domain5",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework23",
+//         "to": "f_Framework20",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework23",
+//         "to": "f_Framework21",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework23",
+//         "to": "f_Framework22",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework24",
+//         "to": "d_Domain5",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework24",
+//         "to": "d_Domain6",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework24",
+//         "to": "f_Framework21",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework24",
+//         "to": "f_Framework22",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework24",
+//         "to": "f_Framework23",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework25",
+//         "to": "d_Domain6",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework25",
+//         "to": "d_Domain7",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework25",
+//         "to": "f_Framework22",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework25",
+//         "to": "f_Framework23",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework25",
+//         "to": "f_Framework24",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework26",
+//         "to": "d_Domain7",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework26",
+//         "to": "d_Domain8",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework26",
+//         "to": "f_Framework23",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework26",
+//         "to": "f_Framework24",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework26",
+//         "to": "f_Framework25",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework27",
+//         "to": "d_Domain8",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework27",
+//         "to": "d_Domain9",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework27",
+//         "to": "f_Framework24",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework27",
+//         "to": "f_Framework25",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework27",
+//         "to": "f_Framework26",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework28",
+//         "to": "d_Domain9",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework28",
+//         "to": "d_Domain10",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework28",
+//         "to": "f_Framework25",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework28",
+//         "to": "f_Framework26",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework28",
+//         "to": "f_Framework27",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework29",
+//         "to": "d_Domain10",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework29",
+//         "to": "d_Domain1",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework29",
+//         "to": "f_Framework26",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework29",
+//         "to": "f_Framework27",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework29",
+//         "to": "f_Framework28",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework30",
+//         "to": "d_Domain1",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework30",
+//         "to": "d_Domain2",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework30",
+//         "to": "f_Framework27",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework30",
+//         "to": "f_Framework28",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework30",
+//         "to": "f_Framework29",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework31",
+//         "to": "d_Domain2",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework31",
+//         "to": "d_Domain3",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework31",
+//         "to": "f_Framework28",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework31",
+//         "to": "f_Framework29",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework31",
+//         "to": "f_Framework30",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework32",
+//         "to": "d_Domain3",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework32",
+//         "to": "d_Domain4",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework32",
+//         "to": "f_Framework29",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework32",
+//         "to": "f_Framework30",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework32",
+//         "to": "f_Framework31",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework33",
+//         "to": "d_Domain4",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework33",
+//         "to": "d_Domain5",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework33",
+//         "to": "f_Framework30",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework33",
+//         "to": "f_Framework31",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework33",
+//         "to": "f_Framework32",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework34",
+//         "to": "d_Domain5",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework34",
+//         "to": "d_Domain6",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework34",
+//         "to": "f_Framework31",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework34",
+//         "to": "f_Framework32",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework34",
+//         "to": "f_Framework33",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework35",
+//         "to": "d_Domain6",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework35",
+//         "to": "d_Domain7",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework35",
+//         "to": "f_Framework32",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework35",
+//         "to": "f_Framework33",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework35",
+//         "to": "f_Framework34",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework36",
+//         "to": "d_Domain7",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework36",
+//         "to": "d_Domain8",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework36",
+//         "to": "f_Framework33",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework36",
+//         "to": "f_Framework34",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework36",
+//         "to": "f_Framework35",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework37",
+//         "to": "d_Domain8",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework37",
+//         "to": "d_Domain9",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework37",
+//         "to": "f_Framework34",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework37",
+//         "to": "f_Framework35",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework37",
+//         "to": "f_Framework36",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework38",
+//         "to": "d_Domain9",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework38",
+//         "to": "d_Domain10",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework38",
+//         "to": "f_Framework35",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework38",
+//         "to": "f_Framework36",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework38",
+//         "to": "f_Framework37",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework39",
+//         "to": "d_Domain10",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework39",
+//         "to": "d_Domain1",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework39",
+//         "to": "f_Framework36",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework39",
+//         "to": "f_Framework37",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework39",
+//         "to": "f_Framework38",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework40",
+//         "to": "d_Domain1",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework40",
+//         "to": "d_Domain2",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework40",
+//         "to": "f_Framework37",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework40",
+//         "to": "f_Framework38",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework40",
+//         "to": "f_Framework39",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework41",
+//         "to": "d_Domain2",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework41",
+//         "to": "d_Domain3",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework41",
+//         "to": "f_Framework38",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework41",
+//         "to": "f_Framework39",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework41",
+//         "to": "f_Framework40",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework42",
+//         "to": "d_Domain3",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework42",
+//         "to": "d_Domain4",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework42",
+//         "to": "f_Framework39",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework42",
+//         "to": "f_Framework40",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework42",
+//         "to": "f_Framework41",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework43",
+//         "to": "d_Domain4",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework43",
+//         "to": "d_Domain5",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework43",
+//         "to": "f_Framework40",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework43",
+//         "to": "f_Framework41",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework43",
+//         "to": "f_Framework42",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework44",
+//         "to": "d_Domain5",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework44",
+//         "to": "d_Domain6",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework44",
+//         "to": "f_Framework41",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework44",
+//         "to": "f_Framework42",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework44",
+//         "to": "f_Framework43",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework45",
+//         "to": "d_Domain6",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework45",
+//         "to": "d_Domain7",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework45",
+//         "to": "f_Framework42",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework45",
+//         "to": "f_Framework43",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework45",
+//         "to": "f_Framework44",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework46",
+//         "to": "d_Domain7",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework46",
+//         "to": "d_Domain8",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework46",
+//         "to": "f_Framework43",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework46",
+//         "to": "f_Framework44",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework46",
+//         "to": "f_Framework45",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework47",
+//         "to": "d_Domain8",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework47",
+//         "to": "d_Domain9",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework47",
+//         "to": "f_Framework44",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework47",
+//         "to": "f_Framework45",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework47",
+//         "to": "f_Framework46",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework48",
+//         "to": "d_Domain9",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework48",
+//         "to": "d_Domain10",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework48",
+//         "to": "f_Framework45",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework48",
+//         "to": "f_Framework46",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework48",
+//         "to": "f_Framework47",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework49",
+//         "to": "d_Domain10",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework49",
+//         "to": "d_Domain1",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework49",
+//         "to": "f_Framework46",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework49",
+//         "to": "f_Framework47",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework49",
+//         "to": "f_Framework48",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework50",
+//         "to": "d_Domain1",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework50",
+//         "to": "d_Domain2",
+//         "type": "PART_OF"
+//       },
+//       {
+//         "from": "f_Framework50",
+//         "to": "f_Framework47",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework50",
+//         "to": "f_Framework48",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "f_Framework50",
+//         "to": "f_Framework49",
+//         "type": "USES"
+//       },
+//       {
+//         "from": "fm_Formula1",
+//         "to": "f_Framework2",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula1",
+//         "to": "f_Framework9",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula2",
+//         "to": "f_Framework3",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula2",
+//         "to": "f_Framework10",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula3",
+//         "to": "f_Framework4",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula3",
+//         "to": "f_Framework11",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula4",
+//         "to": "f_Framework5",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula4",
+//         "to": "f_Framework12",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula5",
+//         "to": "f_Framework6",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula5",
+//         "to": "f_Framework13",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula6",
+//         "to": "f_Framework7",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula6",
+//         "to": "f_Framework14",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula7",
+//         "to": "f_Framework8",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula7",
+//         "to": "f_Framework15",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula8",
+//         "to": "f_Framework9",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula8",
+//         "to": "f_Framework16",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula9",
+//         "to": "f_Framework10",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula9",
+//         "to": "f_Framework17",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula10",
+//         "to": "f_Framework11",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula10",
+//         "to": "f_Framework18",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula11",
+//         "to": "f_Framework12",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula11",
+//         "to": "f_Framework19",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula12",
+//         "to": "f_Framework13",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula12",
+//         "to": "f_Framework20",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula13",
+//         "to": "f_Framework14",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula13",
+//         "to": "f_Framework21",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula14",
+//         "to": "f_Framework15",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula14",
+//         "to": "f_Framework22",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula15",
+//         "to": "f_Framework16",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula15",
+//         "to": "f_Framework23",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula16",
+//         "to": "f_Framework17",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula16",
+//         "to": "f_Framework24",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula17",
+//         "to": "f_Framework18",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula17",
+//         "to": "f_Framework25",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula18",
+//         "to": "f_Framework19",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula18",
+//         "to": "f_Framework26",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula19",
+//         "to": "f_Framework20",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula19",
+//         "to": "f_Framework27",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula20",
+//         "to": "f_Framework21",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula20",
+//         "to": "f_Framework28",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula21",
+//         "to": "f_Framework22",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula21",
+//         "to": "f_Framework29",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula22",
+//         "to": "f_Framework23",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula22",
+//         "to": "f_Framework30",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula23",
+//         "to": "f_Framework24",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula23",
+//         "to": "f_Framework31",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula24",
+//         "to": "f_Framework25",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula24",
+//         "to": "f_Framework32",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula25",
+//         "to": "f_Framework26",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula25",
+//         "to": "f_Framework33",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula26",
+//         "to": "f_Framework27",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula26",
+//         "to": "f_Framework34",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula27",
+//         "to": "f_Framework28",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula27",
+//         "to": "f_Framework35",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula28",
+//         "to": "f_Framework29",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula28",
+//         "to": "f_Framework36",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula29",
+//         "to": "f_Framework30",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula29",
+//         "to": "f_Framework37",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula30",
+//         "to": "f_Framework31",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula30",
+//         "to": "f_Framework38",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula31",
+//         "to": "f_Framework32",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula31",
+//         "to": "f_Framework39",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula32",
+//         "to": "f_Framework33",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula32",
+//         "to": "f_Framework40",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula33",
+//         "to": "f_Framework34",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula33",
+//         "to": "f_Framework41",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula34",
+//         "to": "f_Framework35",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula34",
+//         "to": "f_Framework42",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula35",
+//         "to": "f_Framework36",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula35",
+//         "to": "f_Framework43",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula36",
+//         "to": "f_Framework37",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula36",
+//         "to": "f_Framework44",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula37",
+//         "to": "f_Framework38",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula37",
+//         "to": "f_Framework45",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula38",
+//         "to": "f_Framework39",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula38",
+//         "to": "f_Framework46",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula39",
+//         "to": "f_Framework40",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula39",
+//         "to": "f_Framework47",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula40",
+//         "to": "f_Framework41",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula40",
+//         "to": "f_Framework48",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula41",
+//         "to": "f_Framework42",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula41",
+//         "to": "f_Framework49",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula42",
+//         "to": "f_Framework43",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula42",
+//         "to": "f_Framework50",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula43",
+//         "to": "f_Framework44",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula43",
+//         "to": "f_Framework1",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula44",
+//         "to": "f_Framework45",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula44",
+//         "to": "f_Framework2",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula45",
+//         "to": "f_Framework46",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula45",
+//         "to": "f_Framework3",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula46",
+//         "to": "f_Framework47",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula46",
+//         "to": "f_Framework4",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula47",
+//         "to": "f_Framework48",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula47",
+//         "to": "f_Framework5",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula48",
+//         "to": "f_Framework49",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula48",
+//         "to": "f_Framework6",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula49",
+//         "to": "f_Framework50",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula49",
+//         "to": "f_Framework7",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula50",
+//         "to": "f_Framework1",
+//         "type": "APPLIES_TO"
+//       },
+//       {
+//         "from": "fm_Formula50",
+//         "to": "f_Framework8",
+//         "type": "APPLIES_TO"
+//       }
+//     ]
+//   }
+  
+// // console.log(await createNodes(data))
+
+// //   console.log("Creating relationships...")
+// //   console.log(await createRelationships(data))
+// //     console.log("Done!")
+
+// export const TABLES = {
+//     aiResponsePoll: "airesponsepoll",
+//     chatSessions: "chat_sessions",
+//     interactionLogs: "interactionlogs",
+//     knowledgeProcess: "knowledge-process",   
+//     knowledgeNamespaces: "knowledgegenamespaces",
+//     persona: "persona",
+//     realtimeProcessingPoll: "realtimeprocessingpoll",
+//     redditUsers: "redditusers",
+//     superiorPersona: "superior-persona",
+//     uploadedFiles: "uploadedfiles",
+//     users: "users",
+//   };
+//   const supabaseClient = await getSupabaseClient();
+  
+//   console.log(supabaseClient)
+
+// export async function verifyTableAccess(tableName, filter = {}, limit = 1) {
+//     const supabaseClient = await getSupabaseClient();
+//     try {
+//         let query = supabaseClient.from(tableName).select('*').limit(limit);
+        
+//         // Apply filters if provided
+//         for (const key in filter) {
+//             query = query.eq(key, filter[key]);
+//         }
+
+//         const { data, error } = await query;
+
+//         if (error) throw error;
+//         console.log(`Table ${tableName} access verified successfully.`, data);
+//         return data?.length ? data : [];
+//     } catch (err) {
+//         console.error(`Error verifying table ${tableName}:`, err.message);
+//         throw err;
+//     }
+// }
+
+// console.log("Verifying table access...")
+// // map through all tables in TABLES and call verifyTableAccess for each one
+// const tableNames = Object.values(TABLES);
+// const tableAccessPromises = tableNames.map(async (tableName) => {
+//     return await verifyTableAccess(tableName);
+// });
+// const tableAccessResults = await Promise.all(tableAccessPromises);
+// console.log("Table access results:", tableAccessResults);
+
+// console.log(await storeChat("6518ae99-9c93-41a7-a674-fbb214b71771",{
+//     role: "user",
+//     content: "Hello, how are you?"
+// }))

@@ -293,7 +293,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
     const tools = isFileData ? [...defaultTools, fileData] : defaultTools;
 
     let llmWithTools = null;
-    let llmWithToolsVectorVersion = openaiLLm(GPT4_1).bindTools([vectorData, ...tools]);
+    let llmWithToolsVectorVersion = openaiLLm("o3-2025-04-16").bindTools([vectorData, ...tools]);
     if (isFileData) {
         console.log("agent with file data tool initialized ")
         llmWithTools = openaiLLm(GPT4_1).bindTools(tools);

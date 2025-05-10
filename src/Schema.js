@@ -130,3 +130,13 @@ export const eachAgentElement = z.object({
       id:z.number().describe("id of the persona"),
     }))
   })
+
+
+//   tax project
+export const taxOutput = z.object({
+    taxRefundFindingNumber: z.number().describe("this is the number of tax refund finding that you have to find from the given data.it should be accurate number of refund that user can get refund"),
+    taxRefundFindingAmound:z.enum(["thousands", "millions", "billions"]).describe("this is the amount of tax refund finding that you have to find from the given data.it should be accurate amount of refund that user can get refund"),
+    quickMistakeFinding:z.string().describe("the goal of this field is to provide summurized paragraph on the mistakes on tax and how we came up with the number shown in taxRefundFindingNumber and taxRefundFindingAmound. it should include proper data from provided file documents and it should be accurate and precise paragraph data."),
+    mistakeFindingReport:z.string().describe("this is the report of the mistakes that you have to find from the given data.it should be accurate indepth and large data it should include all the mistakes in tax document that is provied"),
+    mistakeJustificationReport:z.string().describe("this is the report that provides ground to the mistakes finding , this report should include all the justification of the mistakes that you have to find from the given data.it should be accurate indepth and large data it should include all the mistakes in tax document that is provied")
+})
