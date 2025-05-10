@@ -111,25 +111,7 @@ ${taxDocument}
 
 export async function workflowDashboard(req, res) {
     let jobId;
-    // Clean up any leftover files in the uploads directory
-    const uploadsDir = path.join(process.cwd(), "uploads");
-    fs.readdir(uploadsDir, (err, files) => {
-        if (err) {
-            console.error("Error reading uploads directory:", err);
-            return;
-        }
-        files.forEach((file) => {
-            console.log("Cleaning up leftover file:", file);
-            const filePath = path.join(uploadsDir, file);
-            fs.unlink(filePath, (err) => {
-                if (err) {
-                    console.error("Error deleting file:", filePath, err);
-                } else {
-                    console.log("Deleted leftover file:", filePath);
-                }
-            });
-        });
-    });
+   
 
     try {
         const { sessionId, userId, workflowId, prompt } = req.body;

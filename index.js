@@ -91,7 +91,7 @@ app.use('/api/core', core)
 app.use('/api/familyOffice', familyOfficeRoutes);
 
 
-app.use('/api/workflowDashboard',workflowDashboardRouter)
+app.use('/api/workflowDashboard', workflowDashboardRouter)
 
 app.get('/test-cors', (req, res) => {
     console.log(req.headers)
