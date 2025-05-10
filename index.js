@@ -27,7 +27,7 @@ app.use(
             'https://backend.jamesscott.tech',
             'https://family-office-dashboard-tqzuh.ondigitalocean.app',
             'http://localhost:3000',
-             envVariables.TAX_PROJECT_URL
+            "https://tax-project-react-8abt4.ondigitalocean.app"
         ],
         methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
         credentials: true,
