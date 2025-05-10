@@ -27,6 +27,7 @@ const requiredEnvVariables = [
     "FAMILT_OFFICE_SUPABASE_ANON_KEY",
     "REDIS_CONNECTION_STRING",
     "N8N_SERVER_URL",
+    "TAX_PROJECT_URL"
 ];
 
 requiredEnvVariables.forEach((key) => {
@@ -62,7 +63,9 @@ const envVariables = {
     // redis
     REDIS_CONNECTION_STRING: process.env.REDIS_CONNECTION_STRING,
     // n8n
-    N8N_SERVER_URL: process.env.N8N_SERVER_URL
+    N8N_SERVER_URL: process.env.N8N_SERVER_URL,
+    // tax project
+    TAX_PROJECT_URL: process.env.TAX_PROJECT_URL,
 };
 
 export default envVariables;

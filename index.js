@@ -11,6 +11,7 @@ import { core } from './src/services/rest/routes/core.routes.js';
 import { testFileConnection } from './src/db/neo4jFileUploadInstance.db.js';
 import cookieParser from 'cookie-parser';
 import { workflowDashboardRouter } from './src/services/rest/routes/workflowDashboard.js';
+import envVariables from './src/envConfig.js';
 
 // Initialize Express application
 const app = express();
@@ -25,7 +26,8 @@ app.use(
             'https://tech.arxsociety.ai',
             'https://backend.jamesscott.tech',
             'https://family-office-dashboard-tqzuh.ondigitalocean.app',
-            'http://localhost:3000'
+            'http://localhost:3000',
+             envVariables.TAX_PROJECT_URL
         ],
         methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
         credentials: true,
