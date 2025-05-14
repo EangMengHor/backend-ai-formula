@@ -206,7 +206,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
         async function ({ searchQuery }) {
             socket.emitSearch();
 
-            const perplexityLLM = await perplexityLLm(sonarPro).invoke([
+            const perplexityLLM = await perplexityLLm(deepResearchModel).invoke([
                 new SystemMessage("You are a helpful assistant. provide quick and accurate information from scientific data, academic research papers from trusted sources"),
                 new HumanMessage(`Here is the search query: ${searchQuery} |  current Date is(use if needed and dont provide past response if not mentioned) : ${currDateInStr()}`)
             ]);
@@ -226,19 +226,13 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
             schema: deepResearchOnInternet
         }
     );
+
     const fileData = tool(
         async function ({ searchQuery, numOfDocuments }) {
 
             socket.emitFileData()
             try {
-                // // ditch 2nd call if file data is already called once
-                // if (isFileDataCalled && !isSwarm) {
-                //     return {
-                //         fileData: `this is only data that we have in this file there is no data left ,dont call this file data tool again , nothing here now! Data: ` + fileDataContent
-                //     };
-                // }
 
-                // variable that will hold all the vector data of the file
                 let pineConeData = [];
                 try {
                     // get file data using the global variables for configration of file data.
@@ -857,7 +851,6 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                         - keep in mind that you dont have to summurize it but use that data as processed data and create final report on user question.
                         - you have to apply that knowledge
                         ${state?.finalResponseContextAn || "not available"}
-
                         `) : (`
                         
                     <ChainOfThoughts> ${JSON.stringify(state.chainOfThoughts) || ""} <ChainOfThoughtsEnd>  
@@ -873,7 +866,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
 
                     ${state?.userQueryRouterDecision == "oneShot" && `
                     You have access to a File Data Tool. You MUST call this at least once to extract additional knowledge.
-                    Do not exceed 2 calls. Use the retrieved content in your response.
+                    Do not exceed from 5 calls. Use the retrieved content in your response.
                     `}
 
                     ${state?.responseMode == "quick" && `

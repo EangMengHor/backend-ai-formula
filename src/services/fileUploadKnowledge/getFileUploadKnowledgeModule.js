@@ -20,7 +20,7 @@ class FileUploadKnowledgeModule {
         if (!this.workflow) {
             throw new Error(`Workflow with ID ${workflowId} not found`);
         }
-        this.blueprint = null; // Initialize blueprint to null
+        this.blueprint = null; // Initialize blueprint to null  
         this.cache = new Map(); // Initialize a cache for storing query results
     }
 

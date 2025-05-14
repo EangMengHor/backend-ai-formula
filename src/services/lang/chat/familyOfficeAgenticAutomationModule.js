@@ -14,6 +14,48 @@ import { tool } from "@langchain/core/tools";
 import { createReactAgent } from "@langchain/langgraph/prebuilt";
 import { getKnowledge } from "../../knowledge/getKnowledgeModule.js";
 import { updateJobLoader } from "../../../db/services/familyOffice/updateJobLoader.js";
+import { getPageWiseData } from "../../../db/services/familyOffice/getPageWiseData.js";
+import { getPartOfDocById } from "../../../db/services/familyOffice/getPartOfDocById.js";
+import pLimit from "p-limit";
+
+async function fileDataPart(query, sessionId) {
+    try {
+        const filesUploadedData = await getPageWiseData(sessionId)
+        if (!filesUploadedData || filesUploadedData.length === 0) {
+            console.log("No data found for session ID:", sessionId);
+            return [];
+        }
+
+        const vectorEmbedding = await queryPinecone(query, 10, {
+            indexName: "ai-formula-session-001",
+            namespace: "T-" + sessionId,
+            embeddingModel: textAda002
+        });
+
+        const partFinderIdsList = vectorEmbedding.map(item => item.metadata?.partFinderIds).flat();
+        const partFinderIds = [...new Set(partFinderIdsList)];
+        console.log(partFinderIds, "part finder ids");
+
+        const limit = pLimit(20);
+
+        const filteredPageData = await Promise.all(
+            partFinderIds.map((id) => limit(() => getPartOfDocById(id)))
+        );
+
+
+        console.log(JSON.stringify(filteredPageData, null, 2), "filtered page data");
+        console.log(JSON.stringify(filesUploadedData,null,2), "files uploaded data");
+        console.log("length",filteredPageData.length ,"s",filesUploadedData.length)
+
+        return {
+            pages: filteredPageData,
+            files: filesUploadedData.map((file) => file.coreKnowledge)
+        }
+    } catch (error) {
+        console.error("Error in fileDataPart:", error);
+        return [];
+    }
+}
 
 // tools
 const vectorData = tool(
@@ -79,40 +121,8 @@ const deepResearch = tool(
 const fileData = tool(
     async function ({ searchQuery, numOfDocuments }) {
         try {
-
-            let pineConeData = [];
-            try {
-                // get file data using the global variables for configration of file data.
-                pineConeData = await queryPinecone(searchQuery || "", (((typeof numOfDocuments == "number") && numOfDocuments > 50) ? numOfDocuments : 50), {
-                    indexName: fileDataVector,
-                    namespace: sessionId || "",
-                    embeddingModel: textAda002
-                });
-                console.log(pineConeData.length, "pinecone data")
-                // check if data is there or not
-                if (!pineConeData || pineConeData.length == 0) {
-                    return {
-                        res: "No data found in the file for the given query. ignore this tool and move forward with the process"
-                    }
-                }
-
-            } catch (error) {
-                return {
-                    res: "Error occurred while getting file data ,ignore this and move forward with the process",
-                }
-            }
-
-            // merge all the embedded data into one string 
-            const fileDataMerged = pineConeData.map(item => {
-                return item.pageContent
-            }).join('<CHUNK>');
-            console.log(fileDataMerged, "file data merged")
-
-            const res = `This is the file that user have uploaded and this is the data that we have extracted from the file(YOU CAN CALL THIS TOOL AGAIN IF YOU WANT FURTHER DETAILS USING THIS DATA): ${fileDataMerged}`;
-
-            return {
-                uploadedFileContext: res,
-            };
+            const filedata = await fileDataPart(searchQuery, this.sessionId);
+            return filedata;
         } catch (error) {
             return "error occurred while getting file data"
         }
@@ -130,7 +140,6 @@ const prebuiltAgentVectorVersion = createReactAgent({
     llm: openaiLLm(GPT4_1),
     tools: defaultTools,
 });
-
 
 
 export async function familyOfficeDashboardAiModule(workflowId, sessionId, dbJobId, prompt = "", chatContext = "", customInstruction = "") {
@@ -167,15 +176,17 @@ export async function familyOfficeDashboardAiModule(workflowId, sessionId, dbJob
         }
 
         console.log(knowledgeModuleData, "knowledge base data")
-        // file data 
+        // // file data 
         const fileDataInstance = new FileUploadKnowledgeModule(sessionId, workflowId)
-        // initialize file data module
-        await fileDataInstance.init()
+        // // initialize file data module
+        // await fileDataInstance.init()
         // get all cluster`
-        const cluster = await fileDataInstance.getAllCluster();
+        // const cluster = await fileDataInstance.getAllCluster();
+        // console.log(cluster, "cluster base data")
+
+        // get file data
+        const cluster = await fileDataPart("some 1040 data", sessionId);
         console.log(cluster, "cluster base data")
-
-
         let superiorPersonaCreator = null;
         // get the data from ai
 
@@ -254,9 +265,13 @@ export async function familyOfficeDashboardAiModule(workflowId, sessionId, dbJob
                 thread.items.map(async (i) => {
                     try {
                         // get file data for this agents
-                        const fileKnowledgeStr = await fileDataInstance.fileKnowledge(i.fileDataRequired || "get me large data from file")
-                        console.log(fileKnowledgeStr, "file data 234234")
+                        // const fileKnowledgeStr = await fileDataInstance.fileKnowledge(i.fileDataRequired || "get me large data from file")
+                        // console.log(fileKnowledgeStr, "file data 234234")
 
+                        console.log("new file module", i.fileDataRequired)
+
+                        const fileKnowledgeStr = await fileDataPart(i.fileDataRequired || "get me large data from file", sessionId)
+                        console.log(fileKnowledgeStr, "file data 234234")
                         // find input variables
                         const agentIds = new Set(i.inputAgent.map(Number));
 
@@ -473,11 +488,15 @@ export async function familyOfficeFinalReportGeneration(workflow, agenticSimulat
             llm: openaiLLm(GPT4_1),
             tools: defaultTools,
         });
+
+
         console.log("generating final report for workflow", workflow, "agenticSimulationData", agenticSimulationData, "knowledge", knowledge, "prompt", prompt, "chatContext", chatContext, "customInstruction", customInstruction)
         const finalReport = await prebuiltAgentVectorVersion1.invoke({
             messages: [
-                new SystemMessage('' + customInstruction),
+                new SystemMessage('analyze the file by calling file tool if wanted,and before stating anything you must cross verify that in internet to give most accurate information!' + customInstruction),
                 new HumanMessage(`
+
+                    
                     i am going to give you agentic simulation data or chat history if that is present, where multiple agents have worked on workflow that i am going to provide you.
                     with that i am also going to provide you our superior list of frameworks and formulas that can be applied with overall final report generation.
                     you have to generate the final report for the workflow , agentic simualtion and overall input data. that i am going to provide you.

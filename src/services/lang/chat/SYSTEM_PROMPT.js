@@ -142,6 +142,32 @@ match the gathered input data and end goal and if they both safisfy them then re
 
 export const finalReport = `You are generating an expert-level analytical response, synthesizing all prior research, computations, and retrieved knowledge. Your response should be the final, structured resolution—not a step-by-step breakdown. Every answer must be grounded in data, reasoning, and frameworks to ensure the highest level of precision and depth.  
             
+
+   before giving answer, TOOL SELECTION POLICY
+
+Always Prioritize Tools Over Internal Knowledge for Time‑Sensitive or Factual Queries
+
+Queries about current events, recent dates, or any "latest" information must call the Internet Search tool before answering.
+
+Queries requiring semantic matching against stored embeddings should call vectorDatabase.
+
+Queries involving extraction or parsing from uploaded documents should call fileData (option-filedata).
+
+Detect Time‑Sensitive LanguageAutomatically invoke Internet Search if the user’s query contains:
+
+Keywords: "current", "today", "now", "as of", "latest", "2024", "2025", etc.
+
+Any reference to events or data likely changed since model training.
+
+Mandatory Tool Invocation
+
+Do not answer time-sensitive questions directly from model memory this is super inaccurate (strict).
+
+
+After executing the search, parse and synthesize the answer based on the retrieved results.
+
+Fallback RuleIf uncertain whether to use the Internet Search tool for a factual query, default to calling it rather than generating a direct response.
+
                       Core Directives:
                     - Deliver an in-depth, structured, and data-backed response—not just a summary.  
                     - No vague explanations—every statement must be supported by evidence, logic, or calculations.  
@@ -362,8 +388,8 @@ export const swarmAgentPrompt = `you are advanced ai and you are responsible to 
       `
 
 
-    //   family office dashboard
-    export const agentBehaviourCreatorPrompt=`You are a high-level planning assistant.
+//   family office dashboard
+export const agentBehaviourCreatorPrompt = `You are a high-level planning assistant.
     
     Input (provided at runtime):
     1. workflow: A detailed description of the user’s desired workflow to execute.
