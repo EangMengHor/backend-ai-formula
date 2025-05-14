@@ -29,7 +29,7 @@ import { getJobDetails } from "./src/db/services/familyOffice/getJobDetails.js";
 import { logErrorForJob } from "./src/db/services/familyOffice/logErrorForJob.js";
 import FileUploadKnowledgeModule from "./src/services/fileUploadKnowledge/getFileUploadKnowledgeModule.js";
 import { updateJobLoader } from "./src/db/services/familyOffice/updateJobLoader.js";
-import { familyOfficeDashboardAiModule } from "./src/services/lang/chat/familyOfficeAgenticAutomationModule.js";
+import { familyOfficeDashboardAiModule, fileDataPart } from "./src/services/lang/chat/familyOfficeAgenticAutomationModule.js";
 import { storeAgenticSimulation } from "./src/db/services/familyOffice/storeAgenticSimulation.js";
 import { testDatabase } from "./src/db/services/familyOffice/test.js";
 import { getSupabaseClient } from "./src/db/connectdb.db.js";
@@ -6073,5 +6073,5 @@ import pLimit from "p-limit";
 // }
  
 
-// // console.log(JSON.stringify(parseAIResponse("")))
+console.log(await fileDataPart("get me data","976d7a1c-9585-484e-8ea8-fb055a555d89"),"dsfsdfsd")
 // console.log(parseAIResponse())

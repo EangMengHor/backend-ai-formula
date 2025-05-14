@@ -7,7 +7,7 @@ import { getChatData } from "../../../../db/services/getChatData.js";
 import { trimMessages } from "../../../../chatHistoryTokenLimiter.js";
 import { familyOfficeWorkflows, taxDocument, taxprompt } from "../../../../constants.js";
 import { logErrorForJob } from "../../../../db/services/familyOffice/logErrorForJob.js";
-import { familyOfficeDashboardAiModule, familyOfficeFinalReportGeneration } from "../../../lang/chat/familyOfficeAgenticAutomationModule.js";
+import { familyOfficeDashboardAiModule, familyOfficeFinalReportGeneration, fileDataPart } from "../../../lang/chat/familyOfficeAgenticAutomationModule.js";
 import { updateJobLoader } from "../../../../db/services/familyOffice/updateJobLoader.js";
 
 import axios from "axios";
@@ -111,100 +111,93 @@ export async function workflowDashboard(req, res) {
         //     await updateJobLoader(jobId, 1);
         // }
 
-        // if (!files || files.length === 0) {
+        if (!files || files.length === 0) {
 
-        //     await updateJobLoader(jobId, 1);
-
-
-        //     let fileContext = "nothing here right now";
-        //     try {
-        //         const fileDataInstance = new FileUploadKnowledgeModule(sessionId, workflowId)
-        //         // initialize file data module
-        //         await fileDataInstance.init()
-        //         // get all cluster`
-        //         const cluster = await fileDataInstance.getAllCluster();
-
-        //         const findingArea = await getFileDataClusterAgent(JSON.stringify(cluster.data), JSON.stringify(trimMessages), prompt)
-
-        //         console.log(findingArea, "is finding area!!!")
+            await updateJobLoader(jobId, 1);
 
 
-        //         const fileKnowledgeStr = await fileDataInstance.fileKnowledge(findingArea || "get me large data from file")
-        //         fileContext = fileKnowledgeStr
-        //     } catch (error) {
-        //         console.error("no file is uploaded")
-        //     }
+            let fileContext = "nothing here right now";
+            try {
 
-        //     await updateJobLoader(jobId, 3)
-        //     console.log("No files provided. Using chat history as context.");
-        //     const chatHistory = await getChatData(sessionId);
-        //     console.log("Chat History:", chatHistory);
+                fileContext = await fileDataPart("filedata", sessionId);
+            } catch (error) {
+                console.error("no file is uploaded")
+            }
 
-        //     const refinedChatHistory = chatHistory.map((chat) => ({
-        //         type: chat.message.role,
-        //         content: chat.message.content,
-        //     }));
+            await updateJobLoader(jobId, 3)
+            console.log("No files provided. Using chat history as context.");
+            const chatHistory = await getChatData(sessionId);
+            console.log("Chat History:", chatHistory);
 
-        //     const trimmedChat = await trimMessages(refinedChatHistory, 100000);
-        //     console.log("Trimmed Chat:", trimmedChat);
-        //     console.log("inside knowledge");
-        //     // const knowledge = await getKnowledge(prompt, JSON.stringify(trimmedChat));
-        //     // Generate final report
-        //     console.log("generating final report...");
-        //     const workflow = familyOfficeWorkflows.find((i) => i.id == Number(workflowId));
-        //     const context = `
-        //         <QuestionCurrent>${prompt}</QuestionCurrentEnd>
-        //         <context>${JSON.stringify(trimmedChat)}</context>
-        //         ### file data
-        //         This is the file that the user has uploaded:
-        //         It includes vector data chunks and file data knowledge graph.
-        //         <FileData>
-        //         ${JSON.stringify(fileContext) || "No Available"}
-        //         <FileDataEnd>
-        //     `;
+            const refinedChatHistory = chatHistory.map((chat) => ({
+                type: chat.message.role,
+                content: chat.message.content,
+            }));
 
-        //     const finalReport = await familyOfficeFinalReportGeneration(
-        //         workflow,
-        //         "this is currently not available, directly answer this.",
-        //         // JSON.stringify(knowledge),
-        //         "this is currently not available, directly answer this.",
-        //         context,
-        //         taxprompt
-        //     );
+            const trimmedChat = await trimMessages(refinedChatHistory, 100000);
+            console.log("Trimmed Chat:", trimmedChat);
+            console.log("inside knowledge");
+            // const knowledge = await getKnowledge(prompt, JSON.stringify(trimmedChat));
+            // Generate final report
+            console.log("generating final report...");
+            const workflow = familyOfficeWorkflows.find((i) => i.id == Number(workflowId));
+            const context = `
+                <QuestionCurrent>${prompt}</QuestionCurrentEnd>
+                <context>${JSON.stringify(trimmedChat)}</context>
+                ### file data
+                This is the file that the user has uploaded:
+                It includes vector data chunks and file data knowledge graph.
+                <FileData>
+                ${JSON.stringify(fileContext) || "No Available"}
+                <FileDataEnd>
+            `;
+            const fileData = await fileDataPart("get me all the files    ", sessionId);
+            const finalReport = await familyOfficeFinalReportGeneration(
+                workflow,
+                `this is file data that we have ${JSON.stringify(fileData)}`,
+                // JSON.stringify(knowledge),
+                "this is currently not available, directly answer this.",
+                context,
+                taxprompt
+            );
 
-        //     console.log("Final Report:", finalReport);
-        //     await updateJobLoader(jobId, 4);
-        //     await storeAgenticSimulation(jobId, "No swarm responses", finalReport[0] || "not available");
-        //     console.log("Final Report stored successfully.");
-        //     return;
-        // }
+            console.log("Final Report:", finalReport);
+            await updateJobLoader(jobId, 4);
+            await storeAgenticSimulation(jobId, "No swarm responses", finalReport[0] || "not available");
+            console.log("Final Report stored successfully.");
+            return;
+        }
+
+        if (files.length > 0) {
 
 
-        const limit = pLimit(10);
+            const limit = pLimit(10);
 
-         await Promise.all(
-            files.map((file) =>
-                limit(async () => {
-                    const form = new FormData();
-                    form.append('data0', fs.createReadStream(file.path), file.originalname);
-                    form.append('sessionId', sessionId);
+            await Promise.all(
+                files.map((file) =>
+                    limit(async () => {
+                        const form = new FormData();
+                        form.append('data0', fs.createReadStream(file.path), file.originalname);
+                        form.append('sessionId', sessionId);
 
-                    try {
-                        const response = await axios.post(`${envVariables.N8N_SERVER_URL}/tax-file-upload`, form, {
-                            headers: {
-                                ...form.getHeaders(),
-                            },
-                            timeout: 1000 * 60 * 40, // 15 minutes timeout
-                        });
-                        console.log(`File ${file.originalname} uploaded successfully:`, response.data);
-                        return response.data;
-                    } catch (error) {
-                        console.error(`Error uploading file ${file.originalname}:`, error.message);
-                        throw error;
-                    }
-                })
-            )
-        );
+                        try {
+                            const response = await axios.post(`${envVariables.N8N_SERVER_URL}/tax-file-upload`, form, {
+                                headers: {
+                                    ...form.getHeaders(),
+                                },
+                                timeout: 1000 * 60 * 40, // 15 minutes timeout
+                            });
+                            console.log(`File ${file.originalname} uploaded successfully:`, response.data);
+                            return response.data;
+                        } catch (error) {
+                            console.error(`Error uploading file ${file.originalname}:`, error.message);
+                            throw error;
+                        }
+                    })
+                )
+            );
+
+        }
 
         const chatHistory = await getChatData(sessionId);
         console.log("Chat History:", chatHistory);
@@ -244,7 +237,10 @@ export async function workflowDashboard(req, res) {
         await updateJobLoader(jobId, 4);
         await storeAgenticSimulation(jobId, agenticSimulationResult.swarmResponses.join(" "), finalReport[0] || "not available");
         console.log("Final Report stored successfully.");
-
+        await storeChat(sessionId, {
+            role: "ai",
+            content: finalReport[0] || "not available"
+        });
     } catch (error) {
         // TODO: create function that helps client poller to identify error
 
