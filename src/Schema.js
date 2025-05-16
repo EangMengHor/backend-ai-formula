@@ -140,3 +140,8 @@ export const taxOutput = z.object({
     mistakeFindingReport:z.string().describe("this is the report of the mistakes that you have to find from the given data.it should be accurate indepth and large data it should include all the mistakes in tax document that is provied"),
     mistakeJustificationReport:z.string().describe("this is the report that provides ground to the mistakes finding , this report should include all the justification of the mistakes that you have to find from the given data.it should be accurate indepth and large data it should include all the mistakes in tax document that is provied")
 })
+
+
+export const workflow = z.object({
+    decision:z.enum(["agentic","direct"]).describe("analyze user's query and decide if this query is followup question or can be tackled with direct response , and if not and we need heavy process to answer accuractly then select agentic")
+})

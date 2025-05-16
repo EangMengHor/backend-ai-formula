@@ -26,7 +26,7 @@ export async function fileDataPart(query, sessionId) {
             return [];
         }
 
-        const vectorEmbedding = await queryPinecone(query, 50, {
+        const vectorEmbedding = await queryPinecone(query, 250, {
             indexName: "ai-formula-session-001",
             namespace: "T-" + sessionId,
             embeddingModel: textAda002
@@ -43,14 +43,25 @@ export async function fileDataPart(query, sessionId) {
         );
 
 
-        console.log(JSON.stringify(filteredPageData, null, 2), "filtered page data");
+        // console.log(JSON.stringify(filteredPageData, null, 2), "filtered page data");
         console.log(JSON.stringify(filesUploadedData, null, 2), "files uploaded data");
         console.log("length", filteredPageData.length, "s", filesUploadedData.length)
 
-        return {
-            pages: filteredPageData,
-            files: filesUploadedData.map((file) => file.coreKnowledge)
-        }
+        // return {
+        //     pages: filteredPageData,
+        //     files: filesUploadedData.map((file) => file.coreKnowledge)
+        // }
+        
+        return `
+        Below Are the tax return documents that are uploaded : <TaxReturnDocument>
+         ${JSON.stringify(filesUploadedData.map((file) => file.coreKnowledge))}
+        </TaxReturnDocument>
+
+        Below is indepth deep analysis of the document with each page:
+        <PageWiseData> 
+        ${JSON.stringify(filteredPageData)}
+        </PageWiseData>
+        `
     } catch (error) {
         console.error("Error in fileDataPart:", error);
         return [];

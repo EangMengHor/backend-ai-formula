@@ -37,6 +37,7 @@ import { storeChat } from "./src/db/services/storeChats.js";
 import { getPageWiseData } from "./src/db/services/familyOffice/getPageWiseData.js";
 import { getPartOfDocById } from "./src/db/services/familyOffice/getPartOfDocById.js";
 import pLimit from "p-limit";
+import fs from 'fs';
 
 
 // console.log(await testDatabase("sdflujksdfjlsdkfjlsdkf"))
@@ -6073,5 +6074,6 @@ import pLimit from "p-limit";
 // }
  
 
-console.log(await fileDataPart("get me data","976d7a1c-9585-484e-8ea8-fb055a555d89"),"dsfsdfsd")
-// console.log(parseAIResponse())
+const output = await fileDataPart("get me data", "3b401ee0-bf90-4cf8-8058-f482569a72ae");
+fs.writeFileSync('output.txt', JSON.stringify(output, null, 2), 'utf-8');
+console.log("Output written to file: output.txt");
