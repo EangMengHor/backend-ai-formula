@@ -17,3 +17,73 @@ export default function groupByExecutionThread(agents) {
 }
 
 
+export function isVerboseRequest(userMessage) {
+    const lowerCaseMessage = userMessage.toLowerCase();
+    const verbosityKeywords = [
+        "verbose",
+        "detailed",
+        "thorough",
+        "in-depth",
+        "indepth",
+        "explain",
+        "pdf",
+        "report",
+        "comprehensive",
+        "elaborate",
+        "full explanation",
+        "step by step",
+        "step-by-step",
+        "long answer",
+        "extensive",
+        "complete",
+        "all details",
+        "summary",
+        "summarize",
+        "analysis",
+        "analytical",
+        "whitepaper",
+        "documentation",
+        "doc",
+        "case study",
+        "case-study",
+        "overview",
+        "background",
+        "deep dive",
+        "deep-dive",
+        "breakdown"
+    ];
+
+    return verbosityKeywords.some(keyword => lowerCaseMessage.includes(keyword));
+}
+
+export function isHelloMessage(userMessage) {
+    const lowerCaseMessage = userMessage.toLowerCase().trim();
+    const helloKeywords = [
+        "hello",
+        "hi",
+        "hey",
+        "greetings",
+        "howdy",
+        "salutations",
+        "what's up",
+        "sup",
+        "yo",
+        "good morning",
+        "good afternoon",
+        "good evening",
+        "hiya",
+        "heya",
+        "hey there",
+        "hello there",
+        "hi there",
+        "hey!",
+        "hi!",
+        "hello!",
+        "morning",
+        "evening",
+        "afternoon"
+    ];
+
+    // Check for exact match instead of substring inclusion
+    return helloKeywords.includes(lowerCaseMessage);
+}

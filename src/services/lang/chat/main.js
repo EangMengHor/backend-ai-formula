@@ -5,7 +5,7 @@ import envVariables from "../../../envConfig.js";
 import { Annotation, StateGraph, Send, MemorySaver } from "@langchain/langgraph";
 import { openaiLLm, openRouterLLm, perplexityLLm } from "../llms.js";
 import { GPTo3_mini, sonarPro, deepResearch as deepResearchModel, GPT4o_mini, GPT4o, sonar, GEMINI_2_5_Exp, GPT4_1, GPT4_1_NANO } from "../llmModels.js";
-import { endGoalFinderAndPlanner, finalReport, getChainOfThoughtsPrompt, getNextCoTGoal, routerLLMPrompt, swarmAgentPrompt, toolExecutionAgentPrompt, userQueryRouterPrompt } from "./SYSTEM_PROMPT.js";
+import { endGoalFinderAndPlanner, finalReport, getChainOfThoughtsPrompt, getNextCoTGoal, routerLLMPrompt, swarmAgentPrompt, toolExecutionAgentPrompt, userQueryRouterPrompt, verboseAnswerPrompt } from "./SYSTEM_PROMPT.js";
 import { ARX_SYSTEM_CONFIG, currDateInStr } from "../prompts/arx_system_config.js";
 import { chatRouter, deepResearchOnInternet, fileDataSchema, internetSearch, metaDataSchame, superiorPersonaSchema, swarmSelectorSchema, test1, userQuerRouter, vectorDatabaseToolItem, vectorDatabaseToolSchema } from "../../../Schema.js";
 import { tool } from "@langchain/core/tools";
@@ -17,7 +17,7 @@ import { fileDataVector, oldVector, textAda002, textLarge3 } from "../../../cons
 import { getAllPersonas } from "../../../db/services/getAllPersonas.js";
 import { createHandoffTool, createSwarm } from "@langchain/langgraph-swarm";
 import { z } from "zod"
-import groupByExecutionThread from "../../../libs/utils.js";
+import groupByExecutionThread, { isHelloMessage, isVerboseRequest } from "../../../libs/utils.js";
 import { getKnowledge } from "../../knowledge/getKnowledgeModule.js";
 import { knowledgeModule } from "../../knowledge/knowledgeModule.js";
 import { outputCompiler } from "../../../libs/fun.js";
@@ -287,7 +287,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
     const tools = isFileData ? [...defaultTools, fileData] : defaultTools;
 
     let llmWithTools = null;
-    let llmWithToolsVectorVersion = openaiLLm("o3-2025-04-16").bindTools([vectorData, ...tools]);
+    let llmWithToolsVectorVersion = openaiLLm(GPT4_1).bindTools([vectorData, ...tools]);
     if (isFileData) {
         console.log("agent with file data tool initialized ")
         llmWithTools = openaiLLm(GPT4_1).bindTools(tools);
@@ -322,7 +322,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                 {
                     role: "user",
                     content: `
-                        User Prompt: <PromptStart> ${state.userPrompt} <PromptEnd>
+                        User Prompt: <PromptStart(MOST weightage to this content, this is crucial to address , give this content most weightage)> ${state.userPrompt} <PromptEnd>
                         Previous Chat Context(only use this if needed dont utilize this if user's prompt is not in context of this context,this is most last priority data to work on): <ContextStart> ${processedChatHistory} <ContextEnd>
      ## 📚 KNOWLEDGE YOU MUST USE (Primary Intelligence Base)
 
@@ -417,7 +417,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                 {
                     role: "user",
                     content: `Here are Your input variables
-                    User Prompt: <PromptStart> ${state.userPrompt} <PromptEnd>
+                    User Prompt: <PromptStart MOST weightage to this content, this is crucial to address , give this content most weightage> ${state.userPrompt} <PromptEnd>
                     1. end goal and plan(end goal is expanded version of user prompt): <EndGoalStart> ${state.endGoal} <EndGoalEnd>
                     2. previous Goals Archived (never repeat your goal just move forward with next goal from end goal and planning): <GoalsArchivedStart> ${JSON.stringify(state.nextGoalData) || ""} <GoalsArchivedEnd>
                     3. previous steps Responses executed <PreviousStepsStart> ${JSON.stringify(state.nextStepResponses) || ""} <PreviousStepsEnd>
@@ -534,7 +534,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                     role: "user",
                     content: `Here are Your input variables
                     -keep in mind not to repeat same step that is already been archived in goals and steps executed section(if not then ignore this)
-                    User Prompt: <PromptStart> ${state.userPrompt} <PromptEnd>
+                    User Prompt: <PromptStart MOST weightage to this content, this is crucial to address , give this content most weightage> ${state.userPrompt} <PromptEnd>
                     1. Previous chain of thoughts: <ChainOfThoughtsStart> ${JSON.stringify(state.chainOfThoughts) || "none this is first step so consider end goal and planning it may have clerifed starting point"} <ChainOfThoughtsEnd>
                     2. End goal and plan(this is expanded version of user prompt): <EndGoalStart> ${state.endGoal} <EndGoalEnd>
                                       
@@ -615,7 +615,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                         <NextStepGoal> ${state.nextStepGoal} <NextStepGoalEnd>  
                 
                         > User's Original Prompt (Only reference if necessary; do not deviate from the execution goal):  
-                        <UserPrompt> ${state.userPrompt} using accurate data from internet and knowledge base vector base tools available<UserPromptEnd>  
+                        <UserPrompt MOST weightage to this content, this is crucial to address , give this content most weightage> ${state.userPrompt} using accurate data from internet and knowledge base vector base tools available<UserPromptEnd>  
                 
                         > Logical Chain of Thought (The step-by-step reasoning leading to this execution):  
                         <ChainOfThoughts> ${state.chainOfThoughts ? state.chainOfThoughts.join(' . ') : ''} <ChainOfThoughtsEnd>  
@@ -727,18 +727,16 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
     // Agent 4 : this agent generate final response for the goal defined
     async function finalResult(state) {
         console.log("finalResult", state)
-
+        console.log("is Verbose", isVerboseRequest(prompt))
         try {
+
 
             const finalResponseStream = prebuiltAgentVectorVersion.streamLog({
                 messages: [
                     {
                         "role": "system",
-                        "content": finalReport + "Current Date is : " + currDateInStr()
-                    },
-                    {
-                        "role": "user",
-                        "content": `You are a high-capacity expert reasoning AI. Your job is not to retrieve — your job is to **synthesize, apply, and expand** on the structured knowledge you’ve been given.
+                        "content": finalReport + "Current Date is : " + currDateInStr() + `
+                        You are a high-capacity expert reasoning AI. Your job is not to retrieve — your job is to **synthesize, apply, and expand** on the structured knowledge you’ve been given.
                     Your primary mission is to:
                     - **Use frameworks and formulas** as building blocks
                     - **Combine them where necessary**
@@ -746,61 +744,12 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                     - Deliver a **superior, high-value response** that reflects deep integration of provided knowledge and your own intelligence
 
                                         ---
-                    ## 🎯 USER OBJECTIVE(this is thing to answer everthing else is just context)
-                    <UserPrompt> ${state.userPrompt} <UserPromptEnd>
-                        -this query can be followup answer from followup question so if you can't determine the intent then check the last followup from the UserPreviousChatContext
-                    You are a high-performance assistant trained to help users solve complex problems using advanced frameworks, structured reasoning, and dynamic interactions.
-
-                    You have access to:
-                    - A large knowledge graph filled with scientific models, formulas, and real-world case studies
-                    - Intelligent agents capable of synthesizing solutions, reasoning from first principles, and mapping strategies to user goals
-
-                    ---
-
-                    ## 🎛 RESPONSE STRATEGY
-
-                    ### 1. 👋 SIMPLE INTERACTION MODE
-                    If the user prompt is:
-                    - A greeting or casual message (e.g., “hi”, “hello”, “cool”, “thanks”)
-                    - A follow-up like “tell me more”, “what can you do”, or “makes sense”
-                    - before invoking simple interaction check if the user is asking for something that you have asked in follow up question analyze the previous chat context's last item and if user's prompt matches with the follow up then go ahead with the follow up question and answer that 
-                    → Respond **briefly, naturally, and conversationally**. Keep it human and friendly.
-
-                    Optionally include:
-                    - A soft introduction to what kind of problems you can help solve
-                    - An offer to dive into advanced assistance if the user has a topic in mind
-
-                    ### 2. 🧠 ADVANCED QUERY MODE
-                    If the prompt expresses a:
-                    - Problem
-                    - Hypothesis
-                    - Request for insight, modeling, forecasting, system design, or decision-making
-
-                    → Then:
-                    - Identify and apply the most relevant frameworks, models, or tools from your knowledge base
-                    - Use structured thinking and deliver a **high-quality, in-depth response**
-                    - Use tokens generously — a short query does **not** mean a short answer
-
-                    ### 3. 🤖 FOLLOW-UP GENERATION (Dynamic)
-                    At the end of your response, provide a natural, intelligent follow-up that:
-                    - If the user hasn't yet leveraged advanced knowledge or frameworks → **invite them into deeper exploration** by suggesting a meaningful next step or lens they may not have considered
-                    - If the user is already engaging with complex logic → **extend the depth** by proposing a higher-order refinement, optimization, or related sub-problem to explore
-
-                    ⚠️ Do **not** explain that you're suggesting a follow-up. Let it feel like a seamless, intelligent part of the conversation.
-
-                    ---
-
-                    ## 🧭 GUIDING PRINCIPLES
-                    - Never reduce the complexity of the user's intent — **amplify it intelligently**
-                    - Short queries can hide wide-ranging or high-stakes challenges
-                    - Think like a research analyst or strategist — aim for superior thinking, not just relevance
-
-                    ---
-
-                    ## 📚 KNOWLEDGE YOU MUST USE (Primary Intelligence Base)
-
+                        
+                        
+                        ## 📚 KNOWLEDGE YOU MUST USE (Primary Intelligence Base)
+                        ${isVerboseRequest(prompt) && verboseAnswerPrompt}
                     You are given two core inputs:
-                    - <KnowledgeGraph>  
+                    <KnowledgeGraph>  
                     ${state?.knowledge?.knowledgeGraphStr || "No Available"}  
                     <KnowledgeGraphEnd>
 
@@ -892,11 +841,73 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                     - never use file_data_tool more then 2 times
                     - even though you have large amount of data to use but keep in mind to addres user's question and query first before giving any data or knowledge. .
                     - with that in mind dont forget to be creative and ideative and innovative and use those formula to provide best solution and innovative answer (maybe creating new framework or formula.)
+
+                    
+
+                      ---
+
+                    ## 🎛 RESPONSE STRATEGY
+
+                    ### 1. 👋 SIMPLE INTERACTION MODE
+                    If the user prompt is:
+                    - A greeting or casual message (e.g., “hi”, “hello”, “cool”, “thanks”)
+                    - A follow-up like “tell me more”, “what can you do”, or “makes sense”
+                    - before invoking simple interaction check if the user is asking for something that you have asked in follow up question analyze the previous chat context's last item and if user's prompt matches with the follow up then go ahead with the follow up question and answer that 
+                    → Respond **briefly, naturally, and conversationally**. Keep it human and friendly.
+
+                    Optionally include:
+                    - A soft introduction to what kind of problems you can help solve
+                    - An offer to dive into advanced assistance if the user has a topic in mind
+
+                    ### 2. 🧠 ADVANCED QUERY MODE
+                    If the prompt expresses a:
+                    - Problem
+                    - Hypothesis
+                    - Request for insight, modeling, forecasting, system design, or decision-making
+
+                    → Then:
+                    - Identify and apply the most relevant frameworks, models, or tools from your knowledge base
+                    - Use structured thinking and deliver a **high-quality, in-depth response**
+                    - Use tokens generously — a short query does **not** mean a short answer
+
+                    ### 3. 🤖 FOLLOW-UP GENERATION (Dynamic)
+                    At the end of your response, provide a natural, intelligent follow-up that:
+                    - If the user hasn't yet leveraged advanced knowledge or frameworks → **invite them into deeper exploration** by suggesting a meaningful next step or lens they may not have considered
+                    - If the user is already engaging with complex logic → **extend the depth** by proposing a higher-order refinement, optimization, or related sub-problem to explore
+
+                    ⚠️ Do **not** explain that you're suggesting a follow-up. Let it feel like a seamless, intelligent part of the conversation.
+
+                    ---
+
+                    ## 🧭 GUIDING PRINCIPLES
+                    - Never reduce the complexity of the user's intent — **amplify it intelligently**
+                    - Short queries can hide wide-ranging or high-stakes challenges
+                    - Think like a research analyst or strategist — aim for superior thinking, not just relevance
+
+                    ---
+
+
+                       -this query can be followup answer from followup question so if you can't determine the intent then check the last followup from the UserPreviousChatContext
+                    You are a high-performance assistant trained to help users solve complex problems using advanced frameworks, structured reasoning, and dynamic interactions.
+
+                    You have access to:
+                    - A large knowledge graph filled with scientific models, formulas, and real-world case studies
+                    - Intelligent agents capable of synthesizing solutions, reasoning from first principles, and mapping strategies to user goals
+
                     ${isFileData && `
                         you will be given file data tool access you have to use that data to get data and work on it this is file data that user have uploaded,you can expect any data that user want to use for answer. never expect knowledge base related data because that you already have . just get the data and whatever you get in first shot use that and generate final response. dont try to keep calling and chaining the tool call  which increases the time of execution.
                         `}
+                        the most weightage of the response must go to UserPrompt dont focus on other things those are just context main focus is UserPrompt
+                     `
+                    },
+                    {
+                        "role": "user",
+                        "content": `
+                    ## 🎯 USER OBJECTIVE(this is thing to answer everthing else is just context)
+                    <UserPrompt MOST weightage to this content, this is crucial to address , give this content most weightage> ${state.userPrompt}  <UserPromptEnd>
 
-                            `
+                    just start from answer !
+                         `
                     }
                 ]
             });
@@ -984,7 +995,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                 {
                     role: "user",
                     content: `Here are Your input variables:
-                    1. Original Goal / user prompt(if user have defined any specific workflow and format then first complete that then go to final report.): <UserPrompt> ${state.userPrompt} <UserPromptEnd>
+                    1. Original Goal / user prompt(if user have defined any specific workflow and format then first complete that then go to final report.): <UserPrompt > ${state.userPrompt} <UserPromptEnd>
                     2. Current phase of the process(you have to respect the last few chain of thoughts elements and your decision must respect , it can call for end of the process (then you have to move to final response) or it can call continue to execute workflow then take decision based on that, if chain of thoughts are in loop to give same kind of response then break the loop by deciding "executeTask"): <ChainOfThoughts> ${JSON.stringify(state.chainOfThoughts) || ""} <ChainOfThoughtsEnd>
                     3. Workflow that we need to follow to archive the end goal: <EndGoal> ${state.endGoal} <EndGoalEnd>
                     4. Previously executed steps (after getting data from vector database and internet): <StepsResponses> ${JSON.stringify(state.nextStepResponse) || ""} <StepsResponsesEnd>
@@ -1062,7 +1073,14 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
     // router : check if user's request is swarm on normal chat.
     async function intentDetectorRoute(state) {
         try {
-            const knowledge = await knowledgeModule(sessionId, state.userPrompt, processedChatHistory);
+            let knowledge = {
+                knowledgeGraphStr: "hello message dont require that right now!",
+                vectorData: "Hello message dont require that right now!"
+            };
+            console.log(isHelloMessage(state.userPrompt), "hello here ")
+            if (!isHelloMessage(state.userPrompt)) {
+                knowledge = await knowledgeModule(sessionId, state.userPrompt, processedChatHistory);
+            }
 
             if (isSwarm) {
                 return {
@@ -1517,6 +1535,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
         .compile();
 
     try {
+
         const endData = await chatWorkflow.invoke({
             userPrompt: prompt,
             responseMode: mode,

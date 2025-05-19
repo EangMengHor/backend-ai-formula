@@ -19,72 +19,72 @@ const PORT = parseInt(process.env.PORT, 10) || 8080;
 
 // Define allowed origins in a single variable
 const ALLOWED_ORIGINS = [
-  "http://localhost:5173",
-  "https://ai.jamesscott.tech",
-  "https://tech.arxsociety.ai",
-  "https://backend.jamesscott.tech",
-  "https://family-office-dashboard-tqzuh.ondigitalocean.app",
-  "http://localhost:3000",
-  "https://tax-project-react-8abt4.ondigitalocean.app",
+    "http://localhost:5173",
+    "https://ai.jamesscott.tech",
+    "https://tech.arxsociety.ai",
+    "https://backend.jamesscott.tech",
+    "https://family-office-dashboard-tqzuh.ondigitalocean.app",
+    "http://localhost:3000",
+    "https://tax-project-react-8abt4.ondigitalocean.app",
 ];
 
 // Middleware: Enable CORS for all origins and HTTP methods
 app.use(
-  cors({
-    origin: ALLOWED_ORIGINS,
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    credentials: true,
-  })
+    cors({
+        origin: ALLOWED_ORIGINS,
+        methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        credentials: true,
+    })
 );
 
 // Explicitly set CORS headers for all routes
 app.use((req, res, next) => {
-  const origin = req.headers.origin;
-  if (ALLOWED_ORIGINS.includes(origin)) {
-    res.setHeader("Access-Control-Allow-Origin", origin);
-  }
-  res.setHeader(
-    "Access-Control-Allow-Methods",
-    "GET, POST, PUT, DELETE, OPTIONS"
-  );
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-  res.setHeader("Access-Control-Allow-Credentials", "true");
-  next();
+    const origin = req.headers.origin;
+    if (ALLOWED_ORIGINS.includes(origin)) {
+        res.setHeader("Access-Control-Allow-Origin", origin);
+    }
+    res.setHeader(
+        "Access-Control-Allow-Methods",
+        "GET, POST, PUT, DELETE, OPTIONS"
+    );
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+    res.setHeader("Access-Control-Allow-Credentials", "true");
+    next();
 });
 
 app.use(cookieParser());
 
 app.use(
-  express.urlencoded({
-    extended: true,
-    limit: "50mb", // Increased payload size limit
-  })
+    express.urlencoded({
+        extended: true,
+        limit: "50mb", // Increased payload size limit
+    })
 );
 
 app.use(
-  express.json({
-    limit: "50mb", // Increased payload size limit
-  })
+    express.json({
+        limit: "50mb", // Increased payload size limit
+    })
 );
 app.use((_, res, next) => {
-  res.setHeader("ngrok-skip-browser-warning", "true");
-  next();
+    res.setHeader("ngrok-skip-browser-warning", "true");
+    next();
 });
 app.options("/socket.io/*", (req, res) => {
-  res.setHeader("Access-Control-Allow-Origin", req.headers.origin);
-  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-  res.setHeader("Access-Control-Allow-Credentials", "true");
-  res.status(204).end();
+    res.setHeader("Access-Control-Allow-Origin", req.headers.origin);
+    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+    res.setHeader("Access-Control-Allow-Credentials", "true");
+    res.status(204).end();
 });
 
 app.get("/", (req, res) => {
-  res.send("Welcome to the API!");
+    res.send("Welcome to the API!");
 });
 
 // Health-check route to verify server status
 app.get("/health", (_, res) => {
-  res.status(200).send("OK");
+    res.status(200).send("OK");
 });
 
 // core modules routes
@@ -96,10 +96,10 @@ app.use("/api/familyOffice", familyOfficeRoutes);
 app.use("/api/workflowDashboard", workflowDashboardRouter);
 
 app.get("/test-cors", (req, res) => {
-  console.log(req.headers);
-  res.setHeader("Access-Control-Allow-Origin", req.headers.origin);
-  res.setHeader("Access-Control-Allow-Credentials", "true");
-  res.json({ message: "CORS working" });
+    console.log(req.headers);
+    res.setHeader("Access-Control-Allow-Origin", req.headers.origin);
+    res.setHeader("Access-Control-Allow-Credentials", "true");
+    res.json({ message: "CORS working" });
 });
 
 // Initialize Supabase client (database connection)
@@ -116,41 +116,41 @@ server.keepAliveTimeout = 65000; // 65 seconds
 server.headersTimeout = 66000; // 66 seconds
 // Initialize Socket.IO server with CORS configuration
 const io = new SocketIOServer(server, {
-  // ------------- transport -----------------
-  transports: ["polling", "websocket"], // keep polling for CSR handshake
+    // ------------- transport -----------------
+    transports: ["polling", "websocket"], // keep polling for CSR handshake
 
-  // ------------- CORS ----------------------
-  cors: {
-    origin: ALLOWED_ORIGINS,
-    credentials: true,
-    methods: ["GET", "POST", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-  },
-  // ------------- CSR -----------------------
-  connectionStateRecovery: {
-    maxDisconnectionDuration: 60 * 60 * 1_000, // 1 h buffer window
-    skipMiddlewares: false, // re-run auth on resume
-  },
+    // ------------- CORS ----------------------
+    cors: {
+        origin: ALLOWED_ORIGINS,
+        credentials: true,
+        methods: ["GET", "POST", "OPTIONS"],
+        allowedHeaders: ["Content-Type", "Authorization"],
+    },
+    // ------------- CSR -----------------------
+    connectionStateRecovery: {
+        maxDisconnectionDuration: 60 * 60 * 1_000, // 1 h buffer window
+        skipMiddlewares: false, // re-run auth on resume
+    },
 
-  // ------------- heartbeat -----------------
-  pingInterval: 5_000, // send ping every 5 s
-  pingTimeout: 10_000, // tear down after 10 s of silence
-  // ------------- Socket.IO v3 compatibility -----------------
-  allowEIO3: false, // Allow compatibility with older Socket.IO clients
+    // ------------- heartbeat -----------------
+    pingInterval: 5_000, // send ping every 5 s
+    pingTimeout: 10_000, // tear down after 10 s of silence
+    // ------------- Socket.IO v3 compatibility -----------------
+    allowEIO3: false, // Allow compatibility with older Socket.IO clients
 
-  maxHttpBufferSize: 1e7, // 10 MB — default is 1 MB
+    maxHttpBufferSize: 1e7, // 10 MB — default is 1 MB
 });
 
 // Handle Socket.IO connections
 io.on("connection", (socket) => {
-  console.log(
-    `[socket] connected: ${socket.id}, recovered: ${socket.recovered}`
-  );
+    console.log(
+        `[socket] connected: ${socket.id}, recovered: ${socket.recovered}`
+    );
 
-  handleSocketService(socket); // Delegate socket handling to a separate service
+    handleSocketService(socket); // Delegate socket handling to a separate service
 });
 
 // Start the server and listen on the specified port
 server.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+    console.log(`Server running on http://localhost:${PORT}`);
 });
