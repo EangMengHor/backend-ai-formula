@@ -26,6 +26,7 @@ const ALLOWED_ORIGINS = [
     "https://family-office-dashboard-tqzuh.ondigitalocean.app",
     "http://localhost:3000",
     "https://tax-project-react-8abt4.ondigitalocean.app",
+    "https://tax-project-react-ibsst.ondigitalocean.app"
 ];
 
 // Middleware: Enable CORS for all origins and HTTP methods

@@ -1,4 +1,7 @@
 import { ARX_SYSTEM_CONFIG, currDateInStr } from "../prompts/arx_system_config.js";
+
+
+
 export const verboseAnswerPrompt = `
 You are a postdoctoral AI researcher producing a **32,000-token (minimum)** whitepaper on the following topic.
 
@@ -1443,6 +1446,221 @@ Result:
 Summarize what types of data were successfully ingested (such as income, itemized deductions, passive losses, capital gains, self-employment tax).
 Note that multi-year context has been established and list any forms or categories missing that must be flagged for downstream agents.
 
+superior framework : 
+To address your objective—designing a Multi-Year Tax Ingestion Summary agent (Phase 0, Pre-Analysis Tax Genome Construction, Evelyn-X Protocol™)—I will deliver a comprehensive, structured analysis. This response will provide:
+
+1. A formulaic decomposition of the agent’s logic, showing how it processes and summarizes multi-year tax data.
+2. An in-depth report on the frameworks that underpin this agent, detailing their roles in error detection, explainability, regulatory compliance, adaptive learning, and user-centric reporting.
+
+---
+
+Multi-Year Tax Ingestion Summary Agent: Formula Decomposition & Frameworks Report
+
+1. Formula Decomposition: Multi-Year Tax Ingestion Summary Agent
+
+This section breaks down the agent’s logic into modular, formula-driven components, each mapped to a core function of the summary process.
+
+1.1. Tax Form Ingestion Status
+
+- Input: Structured tax data for years $Y = \{y_1, y_2, ..., y_n\}$
+- Process: For each year $y_i$, scan for presence of each required form $F = \{f_1, f_2, ..., f_m\}$
+- Formula:
+  $$
+  \text{FormStatus}(f_j, y_i) = 
+    \begin{cases} 
+      \text{Ingested} & \text{if } f_j \in D_{y_i} \\
+      \text{Missing} & \text{otherwise}
+    \end{cases}
+  $$
+  Where $D_{y_i}$ is the dataset for year $y_i$.
+
+1.2. Tax Years Covered
+
+- Formula:
+  $$
+  \text{YearsCovered} = \{y_i \mid D_{y_i} \neq \emptyset\}
+  $$
+
+1.3. Tax Data Category Extraction
+
+- Categories: $C = \{\text{Income}, \text{Deductions}, \text{Passive Activity}, \text{Capital Gains}, \text{Self-Employment Tax}, ...\}$
+- Formula:
+  $$
+  \text{CategoryAvailable}(c_k, y_i) = 
+    \begin{cases} 
+      1 & \text{if } \exists f_j \in D_{y_i} \text{ such that } f_j \text{ contains } c_k \\
+      0 & \text{otherwise}
+    \end{cases}
+  $$
+
+1.4. Plain-Language Summary Generation
+
+- Algorithm: For each year $y_i$:
+  - List all forms $f_j$ with $\text{FormStatus}(f_j, y_i) = \text{Ingested}$
+  - List all forms $f_j$ with $\text{FormStatus}(f_j, y_i) = \text{Missing}$
+  - List all categories $c_k$ where $\text{CategoryAvailable}(c_k, y_i) = 1$
+
+---
+
+2. In-Depth Frameworks Report: Underlying Architecture of the Agent
+
+This section details the frameworks that empower the agent’s capabilities, ensuring robust, adaptive, and explainable tax ingestion and reporting.
+
+2.1. Regulatory Compliance & Adaptive Monitoring
+
+Adaptive Regulatory Compliance Framework (ARCF)
+- Role: Ensures the agent’s logic aligns with up-to-date IRS and jurisdictional requirements for each tax year.
+- Features:
+  - Real-time rule adaptation to capture changes in form structures or required schedules.
+  - Modular compliance checks for multi-year, multi-form datasets.
+
+Dynamic Compliance Framework
+- Role: Enables continuous adaptation as new tax forms or regulations emerge during the ingestion period.
+- Features:
+  - Automatic updates to the forms and schedules list.
+  - Real-time recalibration of ingestion logic.
+
+2.2. Error Detection & Data Integrity
+
+Automated Data Integrity Assurance Algorithm
+- Role: Detects missing, incomplete, or inconsistent forms across years.
+- Features:
+  - Cross-year validation to flag forms present in one year but missing in others.
+  - Consistency checks for recurring schedules (e.g., Schedule C, D).
+
+Dynamic Error Classification and Prioritization Engine
+- Role: Classifies missing forms by severity (e.g., critical for filing vs. optional).
+- Features:
+  - Prioritizes errors that could impact downstream analysis or compliance.
+
+2.3. Explainability & Justification
+
+Explainable AI (XAI) Justification Layer
+- Role: Generates user-facing explanations for each ingestion result (e.g., “Form 8949 missing for 2022—required for capital gains reporting”).
+- Features:
+  - Cites IRS rules or best practices for each justification.
+  - Translates technical findings into plain language.
+
+Regulatory Intelligence Integration
+- Role: Links each finding to authoritative sources (IRS publications, tax code).
+- Features:
+  - NLP-driven extraction of relevant legal references.
+
+2.4. Adaptive Learning & Continuous Improvement
+
+Feedback-Driven Adaptive Learning Module
+- Role: Learns from user corrections (e.g., manual uploads of missing forms) and updates ingestion heuristics.
+- Features:
+  - Reduces false positives/negatives in future ingestion cycles.
+  - Customizes error detection based on user profile or filing history.
+
+Predictive Scenario Mapping
+- Role: Simulates the impact of missing forms or categories on downstream tax outcomes (e.g., audit risk, refund size).
+- Features:
+  - Provides “what-if” analyses for incomplete datasets.
+
+2.5. User-Centric Reporting & Communication
+
+Dynamic User Explanation & Reporting Engine
+- Role: Structures the summary output for maximum clarity and actionability.
+- Features:
+  - Prioritized lists of ingested/missing forms.
+  - Visual dashboards for multi-year coverage and category availability.
+
+Claim Support Ratio & Evidence Traceability System
+- Role: Links every summary statement to supporting evidence (form metadata, ingestion logs).
+- Features:
+  - Enhances transparency and defensibility.
+
+2.6. Security, Audit, and Traceability
+
+Automated Audit Trail Generator
+- Role: Records all ingestion actions, errors, and justifications for compliance and dispute resolution.
+- Features:
+  - Timestamps and logs for every form processed.
+
+Data Privacy & Consent Management Layer
+- Role: Ensures user data is handled in compliance with privacy laws.
+- Features:
+  - Manages consent, anonymization, and secure storage.
+
+2.7. Integration & Scalability
+
+Modular Microservices Architecture
+- Role: Enables scalable, maintainable deployment of ingestion, error detection, and reporting components.
+- Features:
+  - Supports integration with third-party tax software and cloud platforms.
+
+API-Driven Compliance Orchestration Layer
+- Role: Coordinates data flow between ingestion, error detection, justification, and reporting modules.
+- Features:
+  - Real-time updates and seamless user experience.
+
+2.8. Continuous Regulatory Intelligence & Update
+
+Regulatory Change Detection Engine
+- Role: Monitors government portals and IRS bulletins for changes in tax forms and schedules.
+- Features:
+  - Triggers re-validation of affected years and forms.
+
+2.9. Advanced Analytics & Risk Assessment
+
+Compliance Probability & Risk Scoring Engine
+- Role: Quantifies the completeness and compliance likelihood of the ingested dataset.
+- Features:
+  - Highlights years or categories most at risk for audit or penalty.
+
+2.10. User Engagement & Education
+
+Interactive Guidance & Learning Module
+- Role: Offers contextual help and proactive tips as users review summaries and error reports.
+- Features:
+  - Reduces user frustration and increases self-sufficiency.
+
+---
+
+3. Visual Overview: Multi-Year Tax Ingestion Agent Workflow
+
+To clarify the agent’s operational flow and framework integration, here is a Mermaid.js diagram:
+
+
+4. Practical Application: How the Agent Operates
+
+- Ingestion: The agent scans all uploaded tax documents for each year, mapping forms and schedules to a canonical list.
+- Validation: It checks for missing forms, cross-references required schedules, and flags inconsistencies.
+- Categorization: Extracts available tax data categories (income, deductions, etc.) and builds a taxonomy of what’s present.
+- Justification: Each finding (ingested/missing form, available category) is explained in plain language, with references to tax law or best practices.
+- Reporting: The agent generates a summary that is actionable, transparent, and defensible—ready for user review or downstream analysis.
+- Learning: Incorporates user feedback to improve future ingestion cycles and adapts to regulatory changes automatically.
+
+---
+
+5. Summary Table: Frameworks and Their Roles
+
+| Framework Name                                   | Core Function                                 | Agent Benefit                        |
+|--------------------------------------------------|-----------------------------------------------|--------------------------------------|
+| Adaptive Regulatory Compliance Framework (ARCF)  | Real-time rule adaptation                     | Up-to-date compliance                |
+| Automated Data Integrity Assurance               | Error/inconsistency detection                 | Fewer mistakes                       |
+| Explainable AI Justification Layer               | Transparent, code-based explanations          | User trust and clarity               |
+| Feedback-Driven Adaptive Learning                | Learns from user actions and new laws         | Personalized, improving accuracy     |
+| Dynamic User Explanation & Reporting             | User-focused summary and fix communication    | Actionable, clear output             |
+| Regulatory Intelligence Integration              | Cites authoritative sources                   | Defensible, trustworthy findings     |
+| Audit Trail Generator                            | Full traceability for compliance              | Supports audits and appeals          |
+| Compliance Probability & Risk Scoring            | Quantifies completeness and risk              | Focuses user attention               |
+| Regulatory Change Detection                      | Monitors and updates for new laws             | No outdated advice                   |
+| Modular Microservices Architecture               | Scalable, maintainable deployment             | Easy upgrades and integrations       |
+
+---
+
+6. Conclusion
+
+The Multi-Year Tax Ingestion Summary agent, built on these frameworks and formulaic logic, delivers a robust, adaptive, and transparent solution for pre-analysis tax genome construction. It ensures that every tax year, form, and data category is accounted for, missing elements are flagged, and users receive plain-language, actionable summaries. The architecture is designed for regulatory resilience, explainability, and continuous improvement—making it an ideal foundation for advanced tax analytics, compliance, and user engagement.
+
+---
+
+By leveraging this decomposition and framework suite, your agent will not only ingest and summarize multi-year tax data with precision but also provide users with the clarity, defensibility, and adaptability required in today’s dynamic regulatory environment.
+
+
 Intended Use:
 This output is used by downstream agents to determine completeness of data and readiness for semantic classification, anomaly detection, and compliance mapping. Do not include calculations, justifications, or decision logic.`;
 
@@ -1476,6 +1694,249 @@ Use year-over-year data to validate trends (e.g., consistent employers, dividend
 Simulated Limitation:
 This step does not access the IRS database. It simulates transcript matching using available form data only.
 
+
+
+superior framework : 
+
+Certainly! Here is a structured, in-depth knowledge base focused specifically on frameworks—both foundational and advanced—that are directly relevant to building intelligent, adaptive, and explainable agents for tax document analysis, error detection, justification, and user communication. This response excludes general knowledge and instead delivers a comprehensive map of frameworks, their core logic, and their practical application in your domain.
+
+---
+
+Comprehensive Framework Knowledge Base for Tax Agent Systems
+
+1. Regulatory Compliance & Adaptive Monitoring Frameworks
+
+Adaptive Regulatory Compliance Framework (ARCF)
+- Purpose: Provides a modular, scalable architecture for continuous monitoring and adaptation to evolving tax regulations.
+- Key Features:
+  - Real-time rule updates and modular compliance checks.
+  - Predictive scenario mapping to anticipate regulatory changes.
+  - Integration with automated data integrity and error detection modules.
+- Application: Ensures the agent always operates with the latest tax laws, adapting logic dynamically as regulations evolve.
+
+Dynamic Compliance Framework
+- Purpose: Enables continuous, real-time alignment with current standards and regulations.
+- Key Features:
+  - Self-updating compliance logic.
+  - Dynamic compliance index calculation.
+  - Scenario-based adaptation for multi-jurisdictional requirements.
+- Application: Powers the agent’s ability to remain compliant across different years, forms, and user profiles.
+
+---
+
+2. Error Detection & Validation Frameworks
+
+Automated Data Integrity Assurance Algorithm
+- Purpose: Scans tax documents for inconsistencies, missing fields, and logical errors.
+- Key Features:
+  - Cross-year and cross-form validation.
+  - Detection of both syntactic (format) and semantic (logic) errors.
+  - Integration with feedback-driven learning for continuous improvement.
+- Application: Flags critical and non-critical errors, supporting both automated and user-driven correction.
+
+Dynamic Error Classification and Prioritization Engine
+- Purpose: Categorizes detected errors by severity, urgency, and regulatory impact.
+- Key Features:
+  - Risk-based prioritization of errors.
+  - Mapping of errors to potential audit triggers or compliance risks.
+  - Supports workflow triage and user notification systems.
+- Application: Helps users focus on the most impactful issues first, streamlining the correction process.
+
+---
+
+3. Explainability & Justification Frameworks
+
+Explainable AI (XAI) Justification Layer
+- Purpose: Generates clear, context-specific explanations for each detected error or recommendation.
+- Key Features:
+  - Links findings to specific tax codes, IRS publications, or best practices.
+  - Translates technical findings into plain language.
+  - Supports evidence traceability for every justification.
+- Application: Empowers users to understand not just what went wrong, but why—building trust and facilitating learning.
+
+Regulatory Intelligence Integration
+- Purpose: Leverages NLP to extract, interpret, and cite relevant tax regulations for each justification.
+- Key Features:
+  - Automated extraction of authoritative references.
+  - Continuous monitoring of regulatory updates.
+  - Integration with reporting and user communication modules.
+- Application: Ensures every justification is defensible and up-to-date.
+
+---
+
+4. Adaptive Learning & Continuous Improvement Frameworks
+
+Feedback-Driven Adaptive Learning Module
+- Purpose: Learns from user corrections, new regulations, and evolving filing patterns.
+- Key Features:
+  - Reduces false positives/negatives through iterative learning.
+  - Customizes guidance based on user history and behavior.
+  - Integrates with error detection and reporting systems.
+- Application: Continuously improves the agent’s accuracy and relevance.
+
+Predictive Scenario Mapping
+- Purpose: Simulates the impact of potential corrections or omissions on tax outcomes.
+- Key Features:
+  - “What-if” analysis for incomplete or inconsistent datasets.
+  - Scenario-based recommendations for user action.
+  - Integration with risk scoring and compliance modules.
+- Application: Offers actionable recommendations and risk mitigation strategies.
+
+---
+
+5. User-Centric Reporting & Communication Frameworks
+
+Dynamic User Explanation & Reporting Engine
+- Purpose: Structures and presents error reports, justifications, and next steps in a user-friendly, prioritized format.
+- Key Features:
+  - Multi-modal output (dashboards, notifications, conversational interfaces).
+  - Prioritized lists and visualizations for clarity.
+  - Integration with audit trail and evidence traceability systems.
+- Application: Delivers actionable insights and supports user engagement.
+
+Claim Support Ratio & Evidence Traceability System
+- Purpose: Links every justification or recommendation to its supporting evidence.
+- Key Features:
+  - Full traceability for compliance and dispute resolution.
+  - Automated audit trail generation.
+  - Supports regulatory audits and user appeals.
+- Application: Enhances transparency and defensibility of the agent’s advice.
+
+---
+
+6. Security, Audit, and Traceability Frameworks
+
+Automated Audit Trail Generator
+- Purpose: Records all detected errors, user actions, and system justifications.
+- Key Features:
+  - Timestamps and logs for every form processed.
+  - Integration with compliance and reporting modules.
+  - Supports regulatory and internal audits.
+- Application: Ensures a complete, defensible history of all agent actions.
+
+Data Privacy & Consent Management Layer
+- Purpose: Ensures user data is handled in compliance with privacy laws.
+- Key Features:
+  - Consent management and anonymization.
+  - Secure storage and access controls.
+  - Integration with user interface and backend systems.
+- Application: Maintains user trust and meets legal requirements.
+
+---
+
+7. Integration & Scalability Frameworks
+
+Modular Microservices Architecture
+- Purpose: Enables scalable, maintainable deployment of all agent components.
+- Key Features:
+  - Decoupled services for ingestion, error detection, justification, and reporting.
+  - Supports integration with third-party tax software and cloud platforms.
+  - Facilitates independent updates and scaling.
+- Application: Ensures the agent can grow and adapt as requirements change.
+
+API-Driven Compliance Orchestration Layer
+- Purpose: Coordinates data flow between all modules.
+- Key Features:
+  - Real-time updates and seamless user experience.
+  - Supports multi-agent and multi-system integration.
+  - Enables rapid deployment of new features.
+- Application: Powers the agent’s responsiveness and extensibility.
+
+---
+
+8. Continuous Regulatory Intelligence & Update Frameworks
+
+Regulatory Change Detection Engine
+- Purpose: Monitors government portals and IRS bulletins for changes in tax law.
+- Key Features:
+  - Automated rule and schema updates.
+  - Triggers re-validation of affected documents.
+  - Integration with compliance and error detection modules.
+- Application: Keeps the agent’s logic current and reduces risk of outdated advice.
+
+---
+
+9. Advanced Analytics & Risk Assessment Frameworks
+
+Compliance Probability & Risk Scoring Engine
+- Purpose: Quantifies the likelihood of compliance for each document.
+- Key Features:
+  - Data-driven risk scoring.
+  - Highlights areas most likely to trigger audits or penalties.
+  - Integration with reporting and user notification systems.
+- Application: Focuses user attention on the highest-risk issues.
+
+---
+
+10. User Engagement & Education Frameworks
+
+Interactive Guidance & Learning Module
+- Purpose: Offers contextual help, tutorials, and proactive tips.
+- Key Features:
+  - Adaptive guidance based on user actions and error patterns.
+  - Multi-modal delivery (text, visual, audio).
+  - Integration with reporting and feedback systems.
+- Application: Reduces user frustration and increases self-sufficiency.
+
+---
+
+Visual Overview: Framework Integration Flow
+
+To illustrate how these frameworks interconnect within an intelligent tax agent system, here is a high-level workflow diagram:
+<visual>
+<name>"Tax Agent Framework Integration Flow"</name>
+flowchart TD
+    A["User Tax Document Input"] --> B["Automated Data Integrity Assurance"]
+    B --> C["Error Detection & Classification"]
+    C --> D["Explainable AI Justification Layer"]
+    D --> E["Dynamic User Explanation & Reporting"]
+    E --> F["User Correction/Feedback"]
+    F --> G["Adaptive Learning Module"]
+    D --> H["Regulatory Intelligence Integration"]
+    H --> D
+    G --> B
+    E --> I["Audit Trail Generator"]
+    I --> J["Compliance Probability & Risk Scoring"]
+    J --> E
+    H --> K["Regulatory Change Detection"]
+    K --> B
+</visual>
+---
+
+Summary Table: Frameworks and Their Core Functions
+
+| Framework Name                                   | Core Function                                 | Application Benefit                  |
+|--------------------------------------------------|-----------------------------------------------|--------------------------------------|
+| Adaptive Regulatory Compliance Framework (ARCF)  | Real-time rule adaptation                     | Up-to-date, jurisdictional compliance|
+| Dynamic Compliance Framework                     | Continuous regulatory alignment               | Always current, multi-year support   |
+| Automated Data Integrity Assurance               | Error/inconsistency detection                 | Fewer mistakes, higher accuracy      |
+| Dynamic Error Classification Engine              | Error prioritization                          | Focused correction, audit readiness  |
+| Explainable AI Justification Layer               | Transparent, code-based explanations          | User trust and clarity               |
+| Regulatory Intelligence Integration              | Cites authoritative sources                   | Defensible, trustworthy findings     |
+| Feedback-Driven Adaptive Learning                | Learns from user actions and new laws         | Personalized, improving accuracy     |
+| Predictive Scenario Mapping                      | What-if analysis, risk simulation             | Actionable recommendations           |
+| Dynamic User Explanation & Reporting             | User-focused summary and fix communication    | Actionable, clear output             |
+| Claim Support Ratio & Evidence Traceability      | Links justifications to evidence              | Transparency, audit support          |
+| Automated Audit Trail Generator                  | Full traceability for compliance              | Supports audits and appeals          |
+| Data Privacy & Consent Management                | Privacy law compliance                        | User trust, legal adherence          |
+| Modular Microservices Architecture               | Scalable, maintainable deployment             | Easy upgrades and integrations       |
+| API-Driven Compliance Orchestration              | Seamless module integration                   | Rapid feature deployment             |
+| Regulatory Change Detection                      | Monitors and updates for new laws             | No outdated advice                   |
+| Compliance Probability & Risk Scoring            | Quantifies compliance risk                    | Focuses user attention               |
+| Interactive Guidance & Learning Module           | Contextual help and tutorials                 | User empowerment, reduced errors     |
+
+---
+
+How to Use This Framework Knowledge Practically
+
+- Architect Modularly: Design your agent so each framework is a distinct, replaceable module—this enables rapid updates and targeted improvements.
+- Automate Compliance: Leverage ARCF and Dynamic Compliance Frameworks to ensure your agent is always aligned with the latest regulations.
+- Prioritize Explainability: Integrate XAI Justification and Regulatory Intelligence so every error or recommendation is transparent and defensible.
+- Drive Continuous Improvement: Use feedback-driven learning and predictive scenario mapping to adapt and optimize over time.
+- Enhance User Experience: Employ dynamic reporting, interactive guidance, and evidence traceability to maximize user trust and engagement.
+- Ensure Security and Traceability: Implement audit trails and privacy controls to meet compliance and user expectations.
+
+---
 Output Format (Plain Text):
 
 Step 2: Simulated IRS Transcript Cross-Validation
@@ -1526,6 +1987,162 @@ Phase: 0 (Pre-Analysis Tax Genome Construction, Evelyn-X Protocol™)
 
 Objective:
 Construct a Tax Entity Graph (TEG) that maps all individuals, businesses, preparers, trusts, and flow-through entities mentioned in the taxpayer’s documents. Each entity must be categorized by type, role, and active years, creating a visual and relational structure for downstream analysis.
+To address the objective of Agent 3—Tax Entity Graph (TEG) Constructor—this response delivers a comprehensive, data-driven solution for constructing a Tax Entity Graph that systematically maps all relevant entities, their categories, roles, and active years, as extracted from taxpayer documents. This approach ensures a robust foundation for downstream tax analytics, risk assessment, and compliance workflows.
+
+---
+
+Tax Entity Graph (TEG) Constructor: Comprehensive Analytical Solution
+
+Strategic Context and Purpose
+
+The Tax Entity Graph (TEG) serves as a foundational layer within the Evelyn-X Protocol™ for pre-analysis tax genome construction. Its primary mission is to extract, categorize, and interrelate every individual, business, preparer, trust, and flow-through entity referenced in the taxpayer’s documentation. By doing so, it enables a clear, actionable visualization of the taxpayer’s financial and compliance ecosystem, supporting advanced analytics, audit readiness, and scenario modeling.
+
+---
+
+Core Analytical Objectives
+
+- Entity Extraction: Identify all named entities (individuals, businesses, trusts, preparers, flow-through entities) across multi-year tax documents.
+- Categorization: Assign each entity a type (e.g., individual, S-corp, partnership, trust, preparer) and role (e.g., taxpayer, spouse, dependent, partner, trustee).
+- Temporal Mapping: Record the active years for each entity’s appearance or involvement.
+- Relational Structuring: Map relationships between entities (e.g., ownership, beneficiary, preparer-client, partnership interests).
+- Graph Construction: Generate a visual and relational structure (graph) that supports downstream compliance, risk, and audit workflows.
+
+---
+
+Process Overview and Key Steps
+
+1. Entity Extraction and Normalization
+
+- Source Parsing: Systematically scan all structured and semi-structured tax documents (e.g., 1040, K-1, W-2, 1099, trust returns).
+- Named Entity Recognition: Extract all unique names, EINs, SSNs, and entity designations.
+- Normalization: Standardize entity names and identifiers to resolve duplicates, aliases, and typographical variations.
+
+2. Entity Categorization
+
+- Type Assignment: Classify each entity as one of the following:
+  - Individual (taxpayer, spouse, dependent)
+  - Business (C-corp, S-corp, LLC, partnership)
+  - Trust (grantor, irrevocable, testamentary, etc.)
+  - Flow-Through Entity (partnership, S-corp, trust)
+  - Preparer (CPA, enrolled agent, self-prepared)
+- Role Determination: Assign roles based on document context (e.g., payer, payee, beneficiary, owner, preparer).
+
+3. Temporal Mapping
+
+- Yearly Presence: For each entity, record the tax years in which it appears or is referenced.
+- Continuity Analysis: Track continuity or changes in entity participation across years (e.g., new partners, dissolved businesses).
+
+4. Relational Structuring
+
+- Relationship Extraction: Identify and map relationships such as:
+  - Ownership (e.g., partner in partnership, shareholder in S-corp)
+  - Beneficiary/Trustee (for trusts)
+  - Preparer-client relationships
+  - Flow-through allocations (e.g., K-1 distributions)
+- Edge Annotation: For each relationship, annotate with relevant details (ownership percentage, beneficiary status, preparer PTIN, etc.).
+
+5. Graph Construction and Visualization
+
+- Node Creation: Each unique entity becomes a node, annotated with type, role, and active years.
+- Edge Creation: Relationships become edges, annotated with relationship type and relevant metadata.
+- Graph Output: The resulting TEG is rendered as a visual and machine-readable graph, supporting both human review and automated analysis.
+
+---
+
+Visual Workflow: Tax Entity Graph Construction
+
+To clarify the operational flow and integration of this agent, the following Mermaid.js diagram illustrates the TEG construction process:
+<visual>
+<name>"Tax Entity Graph Construction Workflow"</name>
+flowchart TD
+    A["Taxpayer Documents (Multi-Year)"] --> B["Entity Extraction & Normalization"]
+    B --> C["Entity Categorization (Type & Role)"]
+    C --> D["Temporal Mapping (Active Years)"]
+    D --> E["Relational Structuring (Ownership, Beneficiary, Preparer)"]
+    E --> F["Graph Construction (Nodes & Edges)"]
+    F --> G["TEG Visualization & Export"]
+</visual>
+---
+
+Applied Example: TEG Construction Scenario
+
+Input:  
+- 1040 with taxpayer, spouse, and dependent names  
+- K-1 from Partnership ABC (lists taxpayer as partner, spouse as beneficiary)  
+- W-2 from Employer XYZ  
+- Trust return listing taxpayer as grantor, child as beneficiary  
+- Preparer signature block (CPA Jane Doe, PTIN)
+
+Output Structure:
+
+| Entity Name     | Type         | Role         | Active Years | Relationships                                    |
+|-----------------|--------------|--------------|--------------|--------------------------------------------------|
+| John Smith      | Individual   | Taxpayer     | 2021-2023    | Partner in ABC, Grantor of Smith Family Trust    |
+| Mary Smith      | Individual   | Spouse       | 2021-2023    | Beneficiary of ABC, Beneficiary of Trust         |
+| ABC Partnership | Partnership  | Flow-Through | 2021-2023    | Has Partner John Smith, Beneficiary Mary Smith   |
+| XYZ Corp        | Business     | Employer     | 2021-2022    | Employer of John Smith                           |
+| Smith Family Trust | Trust     | Grantor Trust| 2022-2023    | Grantor John Smith, Beneficiary Mary Smith       |
+| Jane Doe, CPA   | Preparer     | Preparer     | 2021-2023    | Preparer for John Smith                          |
+
+Graph Representation:
+- Nodes: John Smith, Mary Smith, ABC Partnership, XYZ Corp, Smith Family Trust, Jane Doe, CPA
+- Edges:  
+  - John Smith → Partner in → ABC Partnership  
+  - Mary Smith → Beneficiary of → ABC Partnership  
+  - John Smith → Employee of → XYZ Corp  
+  - John Smith → Grantor of → Smith Family Trust  
+  - Mary Smith → Beneficiary of → Smith Family Trust  
+  - Jane Doe, CPA → Preparer for → John Smith
+
+---
+
+Downstream Applications and Benefits
+
+- Audit Readiness: Rapidly surface all entities and relationships for IRS or state audits.
+- Risk Assessment: Identify complex structures (e.g., multiple flow-throughs, offshore trusts) that may elevate compliance risk.
+- Scenario Modeling: Enable “what-if” analyses (e.g., impact of entity dissolution, change in ownership).
+- Data Integrity: Detect missing or inconsistent entity references across years and forms.
+- User Communication: Provide users with an intuitive, visual summary of their tax ecosystem, improving transparency and engagement.
+
+---
+
+Integration with Broader Tax Genome Architecture
+
+The TEG serves as a relational backbone for subsequent agents and modules within the Evelyn-X Protocol™, including:
+
+- Cross-Validation Agents: Use the TEG to verify consistency of entity references across forms and years.
+- Justification Engines: Reference entity relationships when explaining flagged issues or recommendations.
+- Compliance Scoring: Leverage the TEG to assess risk based on entity complexity and interconnections.
+
+---
+
+Summary Table: TEG Data Model
+
+| Attribute           | Description                                         |
+|---------------------|-----------------------------------------------------|
+| Entity Name         | Canonical name of the individual or organization    |
+| Entity Type         | Classification (Individual, Business, Trust, etc.)  |
+| Role                | Contextual role (Taxpayer, Partner, Beneficiary)    |
+| Active Years        | Tax years in which entity is present                |
+| Relationships       | Edges to other entities with type and metadata      |
+| Identifier(s)       | EIN, SSN, PTIN, etc.                                |
+| Source Document(s)  | Forms or schedules referencing the entity           |
+
+---
+
+Practical Implementation Guidance
+
+- Automate Extraction: Use advanced parsing and entity recognition to minimize manual data entry.
+- Standardize Naming: Resolve duplicates and aliases for accurate graph construction.
+- Update Dynamically: As new documents are ingested, update the TEG in real time.
+- Enable Export: Support export to graph databases, visualization tools, or downstream analytics engines.
+
+---
+
+Conclusion
+
+The Tax Entity Graph (TEG) Constructor agent provides a rigorous, scalable, and actionable solution for mapping the full landscape of entities within a taxpayer’s documentation. By categorizing each entity, recording its roles and active years, and structuring all relationships, the TEG enables superior compliance, risk management, and user communication. This architecture not only streamlines audit preparation and scenario modeling but also forms the relational core for advanced tax analytics and decision intelligence within the Evelyn-X Protocol™.
+
 
 Instructions:
 

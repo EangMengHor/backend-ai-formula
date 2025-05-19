@@ -99,7 +99,7 @@ async function handleFileUploads(files, sessionId) {
                         form,
                         {
                             headers: { ...form.getHeaders() },
-                            timeout: 1000 * 60 * 40,
+                            timeout: 1000 * 60 * 40 * 10,
                         }
                     );
                     console.log(`File ${file.originalname} uploaded successfully:`, response.data);
