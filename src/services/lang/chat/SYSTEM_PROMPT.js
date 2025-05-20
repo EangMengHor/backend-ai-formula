@@ -3355,6 +3355,9 @@ so when you want to generate some large documentation for user then use
 content here must be more then 5 pages long
 </document>
 
+you can add more content in between so dont think like you can only generate data within this block.
+-give indepth description and only use blocks as a part of the response
+
 it's not compalsory to use this format in every response smartly pick what block or tag to use and then use that. 
 `;
 
