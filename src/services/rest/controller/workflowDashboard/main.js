@@ -136,7 +136,7 @@ function buildWorkflowGraph(trimmedChat, fileData, prompt) {
         finalResponse: Annotation,
         initialDecision: Annotation
     });
-    const llm = openaiLLm(GPT4_1, "medium", 20000);
+    const llm = openaiLLm(GPT4_1, "medium", 25000);
 
     // Each agent node receives only the relevant subset of state
     async function agent1(state) {
@@ -471,6 +471,30 @@ function buildWorkflowGraph(trimmedChat, fileData, prompt) {
                     <ChatContext>
                     ${JSON.stringify(trimmedChat)}
                     </ChatContext>
+                    
+response format
+
+only wrap integer number inside below formater since that is going to be used by user and there has to be no symbols or no string rather then [0-9] number.
+
+whenever user ask for analysis of the tax returns then must use that because using this system can do analysis by identifing this pattern so use this patterns more
+<possibleReturn> 
+strict integer number
+</possibleReturn>
+
+
+<YearAnalyzed>
+String of year analyzed
+</YearAnalyzed>
+
+
+so when you want to generate some large documentation for user then use
+- it helps system to identify how much documents you have generated so keep using this much.
+<document>
+<name>document name</name>
+<type>document type</type>
+content here must be more then 5 pages long
+</document>
+
                 `),
                 new HumanMessage(`
                     <fileData>
@@ -545,6 +569,33 @@ function buildWorkflowGraph(trimmedChat, fileData, prompt) {
                 file data:
                 ${JSON.stringify(fileData)} 
                 you are TAX retriever Dog that helps to sniff the tax mistakes. never releave anything internal model or llm related
+                response format
+
+only wrap integer number inside below formater since that is going to be used by user and there has to be no symbols or no string rather then [0-9] number.
+
+whenever user ask for analysis of the tax returns then must use that because using this system can do analysis by identifing this pattern so use this patterns more
+
+some content
+<possibleReturn> 
+strict integer number of dollar amount of refund , nothing else just number and there has to be 1 possibleReturn block only.
+</possibleReturn>
+
+some content
+
+<YearAnalyzed>
+String of year analyzed
+</YearAnalyzed>
+
+some content
+
+so when you want to generate some large documentation for user then use
+- it helps system to identify how much documents you have generated so keep using this much.
+<document>
+<name>document name</name>
+<type>document type</type>
+content here must be more then 5 pages long or 8000 Token minimum
+</document>
+some content
                 `),
                 new HumanMessage(`
                     <prompt>

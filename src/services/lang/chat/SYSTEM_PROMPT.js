@@ -3330,5 +3330,31 @@ Risk Disclosure Notes
 
 Use this to drive the “Executive Refund Recommendation” section.
 
+
+
+response format
+
+only wrap integer number inside below formater since that is going to be used by user and there has to be no symbols or no string rather then [0-9] number.
+
+whenever user ask for analysis of the tax returns then must use that because using this system can do analysis by identifing this pattern so use this patterns more
+<possibleReturn> 
+strict integer number
+</possibleReturn>
+
+
+<YearAnalyzed>
+String of year analyzed
+</YearAnalyzed>
+
+
+so when you want to generate some large documentation for user then use
+- it helps system to identify how much documents you have generated so keep using this much.
+<document>
+<name>document name</name>
+<type>document type</type>
+content here must be more then 5 pages long
+</document>
+
+it's not compalsory to use this format in every response smartly pick what block or tag to use and then use that. 
 `;
 
