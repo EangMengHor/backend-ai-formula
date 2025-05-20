@@ -3337,6 +3337,7 @@ response format
 only wrap integer number inside below formater since that is going to be used by user and there has to be no symbols or no string rather then [0-9] number.
 
 whenever user ask for analysis of the tax returns then must use that because using this system can do analysis by identifing this pattern so use this patterns more
+-possible return field means how much mistakes and errors are there in the tax return that is not identified and you as ai have found that dont give any in accurate response
 <possibleReturn> 
 strict integer number
 </possibleReturn>

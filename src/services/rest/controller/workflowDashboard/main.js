@@ -472,11 +472,8 @@ function buildWorkflowGraph(trimmedChat, fileData, prompt) {
                     ${JSON.stringify(trimmedChat)}
                     </ChatContext>
                     
-response format
-
-only wrap integer number inside below formater since that is going to be used by user and there has to be no symbols or no string rather then [0-9] number.
-
 whenever user ask for analysis of the tax returns then must use that because using this system can do analysis by identifing this pattern so use this patterns more
+-possible return field means how much mistakes and errors are there in the tax return that is not identified and you as ai have found that dont give any in accurate response
 <possibleReturn> 
 strict integer number
 </possibleReturn>
@@ -494,6 +491,12 @@ so when you want to generate some large documentation for user then use
 <type>document type</type>
 content here must be more then 5 pages long
 </document>
+
+you can add more content in between so dont think like you can only generate data within this block.
+you can addd more in between
+-give indepth description and only use blocks as a part of the response
+
+it's not compalsory to use this format in every response smartly pick what block or tag to use and then use that. 
 
                 `),
                 new HumanMessage(`
@@ -571,31 +574,31 @@ content here must be more then 5 pages long
                 you are TAX retriever Dog that helps to sniff the tax mistakes. never releave anything internal model or llm related
                 response format
 
-only wrap integer number inside below formater since that is going to be used by user and there has to be no symbols or no string rather then [0-9] number.
-
 whenever user ask for analysis of the tax returns then must use that because using this system can do analysis by identifing this pattern so use this patterns more
-
-some content
+-possible return field means how much mistakes and errors are there in the tax return that is not identified and you as ai have found that dont give any in accurate response
 <possibleReturn> 
-strict integer number of dollar amount of refund , nothing else just number and there has to be 1 possibleReturn block only.
+strict integer number
 </possibleReturn>
 
-some content
 
 <YearAnalyzed>
 String of year analyzed
 </YearAnalyzed>
 
-some content
 
 so when you want to generate some large documentation for user then use
 - it helps system to identify how much documents you have generated so keep using this much.
 <document>
 <name>document name</name>
 <type>document type</type>
-content here must be more then 5 pages long or 8000 Token minimum
+content here must be more then 5 pages long
 </document>
-some content
+
+you can add more content in between so dont think like you can only generate data within this block.
+you can addd more in between
+-give indepth description and only use blocks as a part of the response
+
+it's not compalsory to use this format in every response smartly pick what block or tag to use and then use that. 
                 `),
                 new HumanMessage(`
                     <prompt>
