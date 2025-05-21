@@ -13,6 +13,7 @@ import cookieParser from "cookie-parser";
 import { workflowDashboardRouter } from "./src/services/rest/routes/workflowDashboard.js";
 import envVariables from "./src/envConfig.js";
 import { personalKnowledgeRoute } from "./src/services/rest/routes/personalKnowledge.route.js";
+import { personalProfileRouter } from "./src/services/rest/routes/personalProfile.route.js";
 
 // Initialize Express application
 const app = express();
@@ -91,6 +92,9 @@ app.get("/health", (_, res) => {
 
 // personal knowledge
 app.use("/api/personalKnowledge", personalKnowledgeRoute)
+
+// personal profile
+app.use("/api/personalProfile", personalProfileRouter)
 
 // core modules routes
 app.use("/api/core", core);

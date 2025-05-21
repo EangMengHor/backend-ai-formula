@@ -1,7 +1,7 @@
 import { getSupabaseClient } from "../../connectdb.db.js";
 import { personalProfile, user } from "../../tables.js";
 
-export async function getUserPersonalProfile(userId) {
+export async function getUserPersonalProfileDb(userId) {
     try {
         const supabase = await getSupabaseClient();
         const { data, error } = await supabase
