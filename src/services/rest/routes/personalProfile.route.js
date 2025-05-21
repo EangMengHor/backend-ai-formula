@@ -1,5 +1,7 @@
 import { Router } from "express";
 import { getUserPersonalProfile } from "../controller/personalProfile/getUserPersonalProfile.js";
+import { getUserPersonalProfileStatus } from "../controller/personalProfile/getUserPersonalProfileStatus.js";
+import { createUserPersonalProfileController } from "../controller/personalProfile/createUserPersonalProfile.js";
 
 const personalProfileRouter = Router();
 
