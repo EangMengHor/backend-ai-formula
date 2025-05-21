@@ -12,6 +12,7 @@ import { testFileConnection } from "./src/db/neo4jFileUploadInstance.db.js";
 import cookieParser from "cookie-parser";
 import { workflowDashboardRouter } from "./src/services/rest/routes/workflowDashboard.js";
 import envVariables from "./src/envConfig.js";
+import { personalKnowledgeRoutes } from './src/services/rest/routes/personalKnowledge.routes.js';
 
 // Initialize Express application
 const app = express();
@@ -95,6 +96,8 @@ app.use("/api/core", core);
 app.use("/api/familyOffice", familyOfficeRoutes);
 
 app.use("/api/workflowDashboard", workflowDashboardRouter);
+
+app.use("/api/personalKnowledge", personalKnowledgeRoutes);
 
 app.get("/test-cors", (req, res) => {
     console.log(req.headers);
