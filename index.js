@@ -1,19 +1,20 @@
-import { Server as SocketIOServer } from 'socket.io';
-import express from 'express';
-import http from 'http';
-import handleSocketService from './src/services/socket/main.js';
-import cors from 'cors';
-import { getSupabaseClient } from './src/db/connectdb.db.js';
-import { initializeRedis } from './src/db/redis.js';
-import { testConnection } from './src/db/neo4j.db.js';
-import { familyOfficeRoutes } from './src/services/rest/routes/familyOffice.routes.js';
-import { core } from './src/services/rest/routes/core.routes.js';
-import { testFileConnection } from './src/db/neo4jFileUploadInstance.db.js';
-import cookieParser from 'cookie-parser';
-import { workflowDashboardRouter } from './src/services/rest/routes/workflowDashboard.js';
-import envVariables from './src/envConfig.js';
-import { personalKnowledgeRoute } from './src/services/rest/routes/personalKnowledge.route.js';
-import { personalProfileRouter } from './src/services/rest/routes/personalProfile.route.js';
+import { Server as SocketIOServer } from "socket.io";
+import express from "express";
+import http from "http";
+import handleSocketService from "./src/services/socket/main.js";
+import cors from "cors";
+import { getSupabaseClient } from "./src/db/connectdb.db.js";
+import { initializeRedis } from "./src/db/redis.js";
+import { testConnection } from "./src/db/neo4j.db.js";
+import { familyOfficeRoutes } from "./src/services/rest/routes/familyOffice.routes.js";
+import { core } from "./src/services/rest/routes/core.routes.js";
+import { testFileConnection } from "./src/db/neo4jFileUploadInstance.db.js";
+import cookieParser from "cookie-parser";
+import { workflowDashboardRouter } from "./src/services/rest/routes/workflowDashboard.js";
+import envVariables from "./src/envConfig.js";
+import { personalKnowledgeRoute } from "./src/services/rest/routes/personalKnowledge.route.js";
+import { personalProfileRouter } from "./src/services/rest/routes/personalProfile.route.js";
+
 
 // Initialize Express application
 const app = express();
@@ -91,6 +92,9 @@ app.get('/health', (_, res) => {
 });
 
 // personal knowledge
+
+// personal profile
+app.use("/api/personalProfile", personalProfileRouter)
 
 // core modules routes
 app.use('/api/core', core);
