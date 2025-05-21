@@ -38,8 +38,12 @@ import { getPageWiseData } from "./src/db/services/familyOffice/getPageWiseData.
 import { getPartOfDocById } from "./src/db/services/familyOffice/getPartOfDocById.js";
 import pLimit from "p-limit";
 import fs from 'fs';
+import path from 'path';
 import { getUserPersonaKnowledgeStatusDb } from "./src/db/services/personalKnowledge/getUserPersonalKnowledgeStatus.db.js";
 import { toggleUserPersonalKnowledgeStatusDb } from "./src/db/services/personalKnowledge/toggleUserPersonalKnowledgeStatus.db.js";
+import { getIsUserPersonalProfileComplete } from "./src/db/services/personalProfile/getIsUserPersonalProfileComplete.js";
+import { getUserIdFromSessionId } from "./src/db/services/getUserIdFromSessionId.js";
+import { getUserPersonalProfile } from "./src/db/services/personalProfile/getUserPersonalProfile.js";
 
 
 // console.log(await testDatabase("sdflujksdfjlsdkfjlsdkf"))
@@ -6074,7 +6078,7 @@ import { toggleUserPersonalKnowledgeStatusDb } from "./src/db/services/personalK
 //   // Filter out empty normal content
 //   return result.filter((item) => !(item.type === 'normal' && item.content === ''));
 // }
- 
+
 
 // const output = await fileDataPart("get me data", "3b401ee0-bf90-4cf8-8058-f482569a72ae");
 // fs.writeFileSync('output.txt', JSON.stringify(output, null, 2), 'utf-8');
@@ -6085,3 +6089,55 @@ import { toggleUserPersonalKnowledgeStatusDb } from "./src/db/services/personalK
 
 // console.log(await toggleUserPersonalKnowledgeStatusDb("a35e3fd3-7c71-4bcb-9ca1-4fb6bf5756e1", true))
 
+// import { fileURLToPath } from 'url';
+// import { dirname } from 'path';
+
+// const supbaseDataFile = await getSupabaseClient();
+
+// //donwload file
+
+// const { data, error } = await supbaseDataFile
+//     .storage
+//     .from("arx-society-file-queue")
+//     .download("user1/OmniSynth-Comprehensive-Whitepaper-on-Unified-Intelligence-Synthesis-Architecture-and-Strategic-Impact.pdf");
+
+// if (error) {
+//     console.error("Error downloading file:", error);
+//     process.exit(1);
+// }
+
+// // store file in local directory
+
+// const __filename = fileURLToPath(import.meta.url);
+// const __dirname = dirname(__filename);
+
+// const filePath = path.join(__dirname, "downloaded_file.pdf");
+// const writeStream = fs.createWriteStream(filePath);
+// data.pipe(writeStream);
+// writeStream.on("finish", () => {
+//     console.log("File downloaded successfully!");
+// });
+// writeStream.on("error", (err) => {
+//     console.error("Error writing file:", err);
+// });
+// writeStream.on("close", () => {
+//     console.log("File stream closed.");
+// });
+
+
+// console.log(await getIsUserPersonalProfileComplete("53a57dca-83d9-4395-b041-d5ce480da73c"))
+// console.log(await getUserIdFromSessionId("55086be5-f04d-4e12-ab2f-322aeb3f365c"))
+const sessionId = "476a52a7-9ab5-4cdb-980d-b926c31dbae3"
+const userId = await getUserIdFromSessionId(sessionId);
+console.log(userId, "user id")
+
+const isUserPersonalProfileCompleted = await getIsUserPersonalProfileComplete(userId);
+console.log(isUserPersonalProfileCompleted, "is user personal profile completed")
+
+if (!isUserPersonalProfileCompleted) {
+    console.log("User personal profile is not completed");
+}
+else {
+    const personalProfile = await getUserPersonalProfile(userId);
+    console.log(personalProfile, "personal profile")
+}

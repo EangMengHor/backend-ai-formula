@@ -9,4 +9,9 @@ export const personasTableName = 'persona'
 // agentic Simualtion
 export const interactionLogs = 'interactionLogs'
 
-export const user= "users"
+export const user = "users"
+
+export const chatSession  ="chat_sessions"
+
+
+export const personalProfile = "personalprofile"
