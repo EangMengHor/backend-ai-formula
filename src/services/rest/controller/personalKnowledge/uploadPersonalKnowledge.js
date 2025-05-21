@@ -1,4 +1,4 @@
-import { uploadPersonalKnowledgeFile } from '../../../../db/services/personalKnowledge/uploadPersonalKnowledgeFile.js';
+import { uploadPersonalKnowledgeFile } from '../../../../db/services/personalKnowledge/uploadPersonalKnowledgeFile.db.js';
 import { apiResponse } from '../../response/apiResponse.response.js';
 import { apiError } from '../../response/apiError.response.js';
 

@@ -1,4 +1,4 @@
-import { getUserHasPersonalKnowledge } from '../../../../db/services/personalKnowledge/getUserHasPersonalKnowledge.js';
+import { getUserHasPersonalKnowledge } from '../../../../db/services/personalKnowledge/getUserHasPersonalKnowledge.db.js';
 import { apiResponse } from '../../response/apiResponse.response.js';
 import { apiError } from '../../response/apiError.response.js';
 
