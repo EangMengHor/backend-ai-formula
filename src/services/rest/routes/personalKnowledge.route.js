@@ -9,5 +9,4 @@ personalKnowledgeRoute.route("/getUserPersonalKnowledgeStatus").post(getUserPers
 
 personalKnowledgeRoute.route("/toggleUserPersonalKnowledgeStatus").post(toggleUserPersonalKnowledgeStatus)
 
-
 export { personalKnowledgeRoute };
