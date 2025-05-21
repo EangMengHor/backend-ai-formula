@@ -26,6 +26,8 @@ import { getAllSuperiorPersona } from "../../../db/services/getAllSuperiorPerson
 import { fetchUrlsMetadata } from "../../../getMetadataOfUrl.js";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { agentDecisionError, agentGenerationError, chainOfThoughtsError, errorPlaceholder, finalReportGenerationError, goalExecutionError, goalGenerationError, knowledgeError, nextGoalGenerationError, noPersonaInsideSuperiorPersonaError, noSuperiorPersonaError } from "../../../content/error.js";
+import { getUserIdFromSessionId } from "../../../db/services/getUserIdFromSessionId.js";
+import { getIsUserPersonalProfileComplete } from "../../../db/services/personalProfile/getIsUserPersonalProfileComplete.js";
 // import { query } from "../conrad2.js";
 
 const workflowExecution = {
@@ -72,8 +74,16 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
             await storeChat(sessionId, {
                 type: "human",
                 content: prompt || "Nothing Here!"
-            })
+            }),
         ]);
+
+        // check if user have complete personal profile or not
+
+        const userId = await getUserIdFromSessionId(sessionId);
+        console.log(userId, "user id")
+
+        const isUserPersonalProfileCompleted = await getIsUserPersonalProfileComplete(userId);
+        console.log(isUserPersonalProfileCompleted, "is user personal profile completed")
 
         // if  files are there then trigger the flag so agents can access or use the file data tool
         if (fileData) {

@@ -8,3 +8,10 @@ export const personasTableName = 'persona'
 export const personalKnowledgeFiles = 'personalknowledgefiles'
 // agentic Simualtion
 export const interactionLogs = 'interactionLogs'
+
+export const user = "users"
+
+export const chatSession  ="chat_sessions"
+
+
+export const personalProfile = "personalprofile"
