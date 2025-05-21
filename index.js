@@ -12,6 +12,7 @@ import { testFileConnection } from "./src/db/neo4jFileUploadInstance.db.js";
 import cookieParser from "cookie-parser";
 import { workflowDashboardRouter } from "./src/services/rest/routes/workflowDashboard.js";
 import envVariables from "./src/envConfig.js";
+import { personalKnowledgeRoute } from "./src/services/rest/routes/personalKnowledge.route.js";
 
 // Initialize Express application
 const app = express();
@@ -87,6 +88,9 @@ app.get("/", (req, res) => {
 app.get("/health", (_, res) => {
     res.status(200).send("OK");
 });
+
+// personal knowledge
+app.use("/api/personalKnowledge", personalKnowledgeRoute)
 
 // core modules routes
 app.use("/api/core", core);
