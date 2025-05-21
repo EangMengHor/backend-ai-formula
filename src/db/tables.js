@@ -5,7 +5,7 @@ export const SessionKnowledgeGraphTable = 'sessionKnowledgeGraph'
 // knowledge base tablex
 export const superiorPersonaTableName = 'superior-persona'
 export const personasTableName = 'persona'
-
+export const personalKnowledgeFiles = 'personalknowledgefiles'
 // agentic Simualtion
 export const interactionLogs = 'interactionLogs'
 
