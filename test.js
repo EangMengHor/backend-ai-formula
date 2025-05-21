@@ -38,6 +38,8 @@ import { getPageWiseData } from "./src/db/services/familyOffice/getPageWiseData.
 import { getPartOfDocById } from "./src/db/services/familyOffice/getPartOfDocById.js";
 import pLimit from "p-limit";
 import fs from 'fs';
+import { getUserPersonaKnowledgeStatusDb } from "./src/db/services/personalKnowledge/getUserPersonalKnowledgeStatus.db.js";
+import { toggleUserPersonalKnowledgeStatusDb } from "./src/db/services/personalKnowledge/toggleUserPersonalKnowledgeStatus.db.js";
 
 
 // console.log(await testDatabase("sdflujksdfjlsdkfjlsdkf"))
@@ -6074,6 +6076,12 @@ import fs from 'fs';
 // }
  
 
-const output = await fileDataPart("get me data", "3b401ee0-bf90-4cf8-8058-f482569a72ae");
-fs.writeFileSync('output.txt', JSON.stringify(output, null, 2), 'utf-8');
-console.log("Output written to file: output.txt");
+// const output = await fileDataPart("get me data", "3b401ee0-bf90-4cf8-8058-f482569a72ae");
+// fs.writeFileSync('output.txt', JSON.stringify(output, null, 2), 'utf-8');
+// console.log("Output written to file: output.txt");
+
+
+// console.log(await getUserPersonaKnowledgeStatusDb("a35e3fd3-7c71-4bcb-9ca1-4fb6bf5756e1"))
+
+// console.log(await toggleUserPersonalKnowledgeStatusDb("a35e3fd3-7c71-4bcb-9ca1-4fb6bf5756e1", true))
+
