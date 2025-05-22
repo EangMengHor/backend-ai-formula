@@ -91,11 +91,6 @@ app.get('/health', (_, res) => {
 	res.status(200).send('OK');
 });
 
-// personal knowledge
-
-// personal profile
-app.use("/api/personalProfile", personalProfileRouter)
-
 // core modules routes
 app.use('/api/core', core);
 
