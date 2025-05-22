@@ -1,18 +1,17 @@
 // embedding models
 
-export const textAda002 = 'text-embedding-ada-002'
-export const textLarge3 = 'text-embedding-3-large'
+export const textAda002 = "text-embedding-ada-002";
+export const textLarge3 = "text-embedding-3-large";
 
 // vector dbs
-export const oldVector = "ai-formulas-001"
-export const newVector = "newvector1"
-export const fileDataVector = "ai-formula-session-001"
+export const oldVector = "ai-formulas-001";
+export const newVector = "newvector1";
+export const fileDataVector = "ai-formula-session-001";
 
 // redis database folder
-export const REDIS_FOLDER = 'backend'
+export const REDIS_FOLDER = "backend";
 
-
-export const tax=`  
+export const tax = `  
 workflow is here : before jumping to that please consider this points:
 1. when you complete analyzing and done generating report you have to give follow ups on tax amendment document generation and revised tax filling document generation.
 
@@ -1348,14 +1347,14 @@ can directly deploy each module independently or in a logical sequence to implem
 comprehensive tax analysis. The forward-looking integration of OmniSynth and God 
 Particle engines throughout means the plan will self-update and improve – an intelligent 
 tax companion for the UHNWI that not only fixes the past and optimizes the present, but 
-continuously adapts to future changes for persistent tax efficiency and compliance . `
+continuously adapts to future changes for persistent tax efficiency and compliance . `;
 
 // family office workflows
 
 export const familyOfficeWorkflows = [
-    {
-        id: 1,
-        workflow: `Entity Transaction Reconciliation Workflow 
+  {
+    id: 1,
+    workflow: `Entity Transaction Reconciliation Workflow 
 ● Job Description: Precisely reconcile transactions across LLCs, trusts, and foundations. 
 ● Workflow: 
 1. Pull real-time transactions from accounting APIs [example Plaid, Yodlee, 
@@ -1367,11 +1366,11 @@ QuickBooks, Xero].
 ● APIs: Plaid, Yodlee, QuickBooks, Xero 
 ● Inputs: Bank transactions, GL data, entity records 
 ● Granular Outputs: Transaction matching details (CSV), discrepancy resolution reports 
-(PDF), audit-ready reconciliation logs `
-    },
-    {
-        id: 2,
-        workflow: `GL Journal Entry Generator Workflow 
+(PDF), audit-ready reconciliation logs `,
+  },
+  {
+    id: 2,
+    workflow: `GL Journal Entry Generator Workflow 
 ● Job Description: Automate the creation and posting of accurate journal entries. 
 ● Workflow: 
 1. Receive reconciled transaction details. 
@@ -1382,11 +1381,11 @@ QuickBooks, Xero].
 ● APIs: QuickBooks, Xero, Oracle NetSuite 
 ● Inputs: Detailed transaction metadata, account classifications 
 ● Granular Outputs: Automated journal entries (JSON/XLSX), confirmation receipts, 
-archived entry logs `
-    },
-    {
-        id:3,
-        workflow:` Real-Time Cash Flow Monitoring Workflow 
+archived entry logs `,
+  },
+  {
+    id: 3,
+    workflow: ` Real-Time Cash Flow Monitoring Workflow 
 ● Job Description: Provide continuous tracking and analysis of liquidity. 
 ● Workflow: 
 1. Extract daily balances from multiple banks. 
@@ -1396,11 +1395,11 @@ archived entry logs `
 ● APIs: Plaid, MX, Wells Fargo Treasury, Bill.com 
 ● Inputs: Daily banking transactions, real-time balances 
 ● Granular Outputs: Live liquidity dashboards (HTML/PNG), detailed daily cash 
-summaries (CSV), liquidity alerts and notifications`
-    },
-    {
-        id: 4,
-        workflow:`Multi-Entity Cash Flow Forecaster Workflow 
+summaries (CSV), liquidity alerts and notifications`,
+  },
+  {
+    id: 4,
+    workflow: `Multi-Entity Cash Flow Forecaster Workflow 
 ● Job Description: Project detailed cash flows under diverse scenarios. 
 ● Workflow: 
 1. Compile historical cash flow data. 
@@ -1411,11 +1410,11 @@ summaries (CSV), liquidity alerts and notifications`
 ● APIs: QuickBooks, Excel, SAP Treasury 
 ● Inputs: Historical cash flow, scheduled financial obligations 
 ● Granular Outputs: Interactive cash flow forecasting models (HTML), scenario-specific 
-risk assessments (XLSX/PDF)`
-    },
-    {
-        id: 5,
-        workflow:`Budget vs Actual Variance Workflow 
+risk assessments (XLSX/PDF)`,
+  },
+  {
+    id: 5,
+    workflow: `Budget vs Actual Variance Workflow 
 ● Job Description: Identify, analyze, and manage deviations from budgets. 
 ● Workflow: 
 1. Import budget and actual spending data. 
@@ -1426,11 +1425,11 @@ risk assessments (XLSX/PDF)`
 ● APIs: Oracle NetSuite, QuickBooks, Excel 
 ● Inputs: Budget data, actual expenditures 
 ● Granular Outputs: Comprehensive variance analysis reports (PDF), budget anomaly 
-logs with corrective actions (CSV) `
-    },
-    {
-        id: 6,
-        workflow:`Asset Allocation Snapshot Workflow 
+logs with corrective actions (CSV) `,
+  },
+  {
+    id: 6,
+    workflow: `Asset Allocation Snapshot Workflow 
 ● Job Description: Real-time portfolio asset allocation analysis. 
 ● Workflow: 
 1. Retrieve investment holdings. 
@@ -1440,11 +1439,11 @@ logs with corrective actions (CSV) `
 ● APIs: Addepar, Morningstar, Black Diamond 
 ● Inputs: Investment portfolios, asset classification guidelines 
 ● Granular Outputs: Detailed asset allocation charts, comprehensive allocation 
-breakdown reports (HTML/PDF)`
-    },
-    {
-        id: 7,
-        workflow:` IPS Compliance Checker Workflow 
+breakdown reports (HTML/PDF)`,
+  },
+  {
+    id: 7,
+    workflow: ` IPS Compliance Checker Workflow 
 ● Job Description: Continuously validate portfolio compliance with Investment Policy 
 Statements. 
 ● Workflow: 
@@ -1455,11 +1454,11 @@ Statements.
 ● APIs: Google Drive, Notion, Addepar 
 ● Inputs: Portfolio holdings, IPS documents 
 ● Granular Outputs: Compliance analysis reports (PDF), real-time drift notifications 
-(CSV)`
-    },
-    {
-        id: 8,
-        workflow:` Rebalancing Trade Generator Workflow 
+(CSV)`,
+  },
+  {
+    id: 8,
+    workflow: ` Rebalancing Trade Generator Workflow 
 ● Job Description: Generate optimal trades to maintain portfolio targets. 
 ● Workflow: 
 1. Analyze current allocations vs. IPS targets. 
@@ -1469,11 +1468,11 @@ Statements.
 ● APIs: Schwab, Interactive Brokers, Morningstar 
 ● Inputs: Current portfolio allocations, rebalancing criteria 
 ● Granular Outputs: Recommended trade instructions, comprehensive rebalancing 
-summary reports (PDF/CSV) `
-    },
-    {
-        id: 9,
-        workflow:`Public Equity Performance Tracker Workflow 
+summary reports (PDF/CSV) `,
+  },
+  {
+    id: 9,
+    workflow: `Public Equity Performance Tracker Workflow 
 ● Job Description: Monitor and report equity performance against market benchmarks. 
 ● Workflow: 
 1. Extract historical market and portfolio data. 
@@ -1483,11 +1482,11 @@ summary reports (PDF/CSV) `
 ● APIs: Bloomberg, Morningstar, Yahoo Finance 
 ● Inputs: Equity historical data, benchmark indices 
 ● Granular Outputs: Performance tracking dashboards (HTML), monthly alpha/beta 
-analytical summaries (PDF)`
-    },
-    {
-        id:10,
-        workflow:`Alternative Investment Timeline Tracker 
+analytical summaries (PDF)`,
+  },
+  {
+    id: 10,
+    workflow: `Alternative Investment Timeline Tracker 
 ● Job Description: Track and manage liquidity and timelines for alternative investments. 
 ● Workflow: 
 1. Aggregate investment documents and timelines. 
@@ -1497,11 +1496,11 @@ analytical summaries (PDF)`
 ● APIs: iCapital, Carta, Dropbox 
 ● Inputs: Investment documentation, capital call and distribution schedules 
 ● Granular Outputs: Investment liquidity timeline reports (PDF), detailed capital call 
-calendars and alerts (ICS/CSV)`
-    },
-    {
-        id: 11,
-        workflow:` Investment Memo Generator Workflow 
+calendars and alerts (ICS/CSV)`,
+  },
+  {
+    id: 11,
+    workflow: ` Investment Memo Generator Workflow 
 ● Job Description: Automatically draft comprehensive investment memos for new 
 opportunities. 
 ● Workflow: 
@@ -1513,11 +1512,11 @@ opportunities.
 ● APIs: Google Docs, OpenAI GPT, Crunchbase 
 ● Inputs: Detailed opportunity data, market and competitor intelligence, financial forecasts 
 ● Granular Outputs: Detailed investment memo documents (DOCX/PDF), internal review 
-collaboration links`
-    },
-    {
-        id:12,
-        workflow:`ESG Score Aggregator Workflow 
+collaboration links`,
+  },
+  {
+    id: 12,
+    workflow: `ESG Score Aggregator Workflow 
 ● Job Description: Compile and track ESG metrics across the investment portfolio. 
 ● Workflow: 
 1. Retrieve ESG scores from multiple providers. 
@@ -1527,11 +1526,11 @@ collaboration links`
 ● APIs: MSCI ESG, Sustainalytics, Arabesque S-Ray 
 ● Inputs: ESG data per asset, investment portfolio details 
 ● Granular Outputs: Unified ESG dashboards, ESG alignment and performance reports 
-(PDF/HTML) `
-    },
-    {
-        id:13,
-        workflow:`Deal Terms Extractor Workflow 
+(PDF/HTML) `,
+  },
+  {
+    id: 13,
+    workflow: `Deal Terms Extractor Workflow 
 ● Job Description: Extract critical terms from investment documents for easy analysis. 
 ● Workflow: 
 1. Automatically scan and parse investment documents. 
@@ -1541,11 +1540,11 @@ collaboration links`
 ● APIs: Dropbox, DocuSign, NLP processing APIs 
 ● Inputs: Investment documents, term sheets, agreements 
 ● Granular Outputs: Structured term extraction sheets (CSV/PDF), comprehensive risk 
-summaries`
-    },
-    {
-        id:14,
-        workflow:`Historical Deal Comparator Workflow 
+summaries`,
+  },
+  {
+    id: 14,
+    workflow: `Historical Deal Comparator Workflow 
 ● Job Description: Compare new investment opportunities with historical benchmarks. 
 ● Workflow: 
 1. Input structured data of new investment opportunities. 
@@ -1555,11 +1554,11 @@ summaries`
 ● APIs: Internal deal databases, Google Sheets, PitchBook 
 ● Inputs: Current and historical deal data 
 ● Granular Outputs: Deal comparison analysis, historical benchmarking tables 
-(PDF/XLSX)`
-    },
-    {
-        id: 15,
-        workflow:` Liquidity Stress Test Workflow 
+(PDF/XLSX)`,
+  },
+  {
+    id: 15,
+    workflow: ` Liquidity Stress Test Workflow 
 ● Job Description: Analyze liquidity positions under hypothetical market stress scenarios. 
 ● Workflow: 
 1. Simulate predefined market stress scenarios. 
@@ -1569,11 +1568,11 @@ summaries`
 ● APIs: Bloomberg Terminal, Morningstar Risk, iCapital 
 ● Inputs: Portfolio composition data, predefined market scenarios 
 ● Granular Outputs: Scenario-based liquidity stress reports, detailed risk analysis tables 
-(PDF/CSV)`
-    },
-    {
-        id:16,
-        workflow:`Business Entity Registry Workflow 
+(PDF/CSV)`,
+  },
+  {
+    id: 16,
+    workflow: `Business Entity Registry Workflow 
 ● Job Description: Manage comprehensive records of all business entities ensuring 
 compliance. 
 ● Workflow: 
@@ -1584,11 +1583,11 @@ compliance.
 ● APIs: State business registries, IRS EIN verification 
 ● Inputs: Entity formation and compliance documents 
 ● Granular Outputs: Detailed entity compliance registries, proactive compliance alerts 
-(CSV/PDF)`
-    },
-    {
-        id:17,
-        workflow:`Board Meeting Pack Generator Workflow 
+(CSV/PDF)`,
+  },
+  {
+    id: 17,
+    workflow: `Board Meeting Pack Generator Workflow 
 ● Job Description: Automate creation of detailed board meeting materials. 
 ● Workflow: 
 1. Aggregate operational and financial KPIs. 
@@ -1597,11 +1596,11 @@ compliance.
 ● Standard: QuickBooks, Salesforce 
 ● APIs: QuickBooks, Gusto, Salesforce, Google Slides 
 ● Inputs: Current financials, operational metrics, executive summaries 
-● Granular Outputs: Complete board meeting presentations, KPI digests (PDF/PPTX) `
-    },
-    {
-        id:18,
-        workflow:`Cap Table Monitor Workflow 
+● Granular Outputs: Complete board meeting presentations, KPI digests (PDF/PPTX) `,
+  },
+  {
+    id: 18,
+    workflow: `Cap Table Monitor Workflow 
 ● Job Description: Maintain updated capitalization tables and track equity dilution. 
 ● Workflow: 
 1. Integrate equity transaction data. 
@@ -1610,11 +1609,11 @@ compliance.
 ● Standard: Carta, Pulley 
 ● APIs: Carta, Pulley, Shareworks 
 ● Inputs: Equity issuance data, conversion events, option exercises 
-● Granular Outputs: Real-time cap table views, dilution analysis models (XLSX/HTML) `
-    },
-    {
-        id:19,
-        workflow:` Intercompany Agreement Tracker Workflow 
+● Granular Outputs: Real-time cap table views, dilution analysis models (XLSX/HTML) `,
+  },
+  {
+    id: 19,
+    workflow: ` Intercompany Agreement Tracker Workflow 
 ● Job Description: Ensure accuracy and compliance of intercompany agreements. 
 ● Workflow: 
 1. Digitize and analyze intercompany contracts. 
@@ -1624,11 +1623,11 @@ compliance.
 ● APIs: Ironclad, Dropbox, DocuSign 
 ● Inputs: Contractual agreements, terms and conditions 
 ● Granular Outputs: Contract performance tracking, renewal alerts, compliance 
-summaries (CSV/PDF) `
-    },
-    {
-        id:20,
-        workflow:`Business Continuity Planner Workflow 
+summaries (CSV/PDF) `,
+  },
+  {
+    id: 20,
+    workflow: `Business Continuity Planner Workflow 
 ● Job Description: Develop and maintain thorough business continuity strategies. 
 ● Workflow: 
 1. Analyze critical business operations and dependencies. 
@@ -1638,11 +1637,11 @@ summaries (CSV/PDF) `
 ● APIs: Gusto, Microsoft 365, Box 
 ● Inputs: Operational risk assessments, critical function data 
 ● Granular Outputs: Detailed business continuity strategies, crisis management 
-checklists (PDF/CSV)`
-    },
-    {
-        id:21,
-        workflow:`Executive KPI Dashboard Workflow 
+checklists (PDF/CSV)`,
+  },
+  {
+    id: 21,
+    workflow: `Executive KPI Dashboard Workflow 
 ● Job Description: Aggregate and visualize critical executive KPIs. 
 ● Workflow: 
 1. Collect real-time operational and financial KPIs. 
@@ -1651,11 +1650,11 @@ checklists (PDF/CSV)`
 ● Standard: Tableau, Salesforce 
 ● APIs: Salesforce, NetSuite, Tableau, Excel 
 ● Inputs: Real-time KPI metrics, executive performance targets 
-● Granular Outputs: Executive dashboards (HTML), periodic KPI summary reports (PDF) `
-    },
-    {
-        id:22,
-        workflow:`Payroll & HR Audit Workflow 
+● Granular Outputs: Executive dashboards (HTML), periodic KPI summary reports (PDF) `,
+  },
+  {
+    id: 22,
+    workflow: `Payroll & HR Audit Workflow 
 ● Job Description: Audit payroll accuracy, compensation compliance, and benefits. 
 ● Workflow: 
 1. Collect payroll and benefits data. 
@@ -1665,11 +1664,11 @@ checklists (PDF/CSV)`
 ● APIs: ADP, Gusto, Rippling 
 ● Inputs: Payroll details, compensation policies, employee records 
 ● Granular Outputs: Payroll audit findings, discrepancy logs, compliance suggestions 
-(CSV/PDF) `
-    },
-    {
-        id:23,
-        workflow:`Staff Directory & Roles Workflow 
+(CSV/PDF) `,
+  },
+  {
+    id: 23,
+    workflow: `Staff Directory & Roles Workflow 
 ● Job Description: Maintain accurate employee records and organizational structure. 
 ● Workflow: 
 1. Synchronize employee data from HR systems. 
@@ -1679,11 +1678,11 @@ checklists (PDF/CSV)`
 ● APIs: Gusto, BambooHR, Microsoft Active Directory 
 ● Inputs: Employee databases, role definitions 
 ● Granular Outputs: Interactive organizational charts, detailed staff directories 
-(HTML/CSV)`
-    },
-    {
-        id:24,
-        workflow:` Vendor Management & Onboarding Workflow 
+(HTML/CSV)`,
+  },
+  {
+    id: 24,
+    workflow: ` Vendor Management & Onboarding Workflow 
 ● Job Description: Automate and track vendor onboarding and compliance. 
 ● Workflow: 
 1. Collect and validate vendor documentation. 
@@ -1693,11 +1692,11 @@ checklists (PDF/CSV)`
 ● APIs: DocuSign, Ironclad, Bill.com 
 ● Inputs: Vendor contracts, compliance documents, approval workflows 
 ● Granular Outputs: Vendor onboarding reports, compliance status dashboards 
-(PDF/HTML)`
-    },
-    {
-        id:25,
-        workflow:`Strategic Goal Alignment Workflow 
+(PDF/HTML)`,
+  },
+  {
+    id: 25,
+    workflow: `Strategic Goal Alignment Workflow 
 ● Job Description: Ensure daily activities align with strategic business objectives. 
 ● Workflow: 
 1. Track departmental progress towards strategic goals. 
@@ -1706,11 +1705,11 @@ checklists (PDF/CSV)`
 ● Standard: Asana, Monday.com 
 ● APIs: Asana, Monday.com, Lattice 
 ● Inputs: Defined strategic goals, progress tracking data 
-● Granular Outputs: Strategic alignment dashboards, goal tracking reports (PDF/HTML)`
-    },
-    {
-        id:26,
-        workflow:` Intercompany Loan Tracker Workflow 
+● Granular Outputs: Strategic alignment dashboards, goal tracking reports (PDF/HTML)`,
+  },
+  {
+    id: 26,
+    workflow: ` Intercompany Loan Tracker Workflow 
 ● Job Description: Manage and monitor intercompany loans and repayments. 
 ● Workflow: 
 1. Capture intercompany loan transactions. 
@@ -1720,11 +1719,11 @@ checklists (PDF/CSV)`
 ● APIs: QuickBooks, Oracle, Banking APIs 
 ● Inputs: Loan agreements, repayment schedules 
 ● Granular Outputs: Detailed loan ledgers, payment compliance reports, alerts 
-(XLSX/PDF) `
-    },
-    {
-        id:27,
-        workflow:`Regulatory Change Monitor Workflow 
+(XLSX/PDF) `,
+  },
+  {
+    id: 27,
+    workflow: `Regulatory Change Monitor Workflow 
 ● Job Description: Identify and report regulatory changes affecting the family office. 
 ● Workflow: 
 1. Monitor regulatory updates. 
@@ -1733,11 +1732,11 @@ checklists (PDF/CSV)`
 ● Standard: Thomson Reuters, LexisNexis 
 ● APIs: Thomson Reuters, LexisNexis 
 ● Inputs: Regulatory updates, legal analyses 
-● Granular Outputs: Regulatory impact assessments, compliance alerts (PDF/HTML)`
-    },
-    {
-        id:28,
-        workflow:` Filing Deadline Tracker Workflow 
+● Granular Outputs: Regulatory impact assessments, compliance alerts (PDF/HTML)`,
+  },
+  {
+    id: 28,
+    workflow: ` Filing Deadline Tracker Workflow 
 ● Job Description: Track and manage compliance filing deadlines. 
 ● Workflow: 
 1. Aggregate filing schedules. 
@@ -1746,11 +1745,11 @@ checklists (PDF/CSV)`
 ● Standard: IRS, FinCEN 
 ● APIs: IRS e-Services, FinCEN, state portals 
 ● Inputs: Regulatory filing requirements, compliance calendar 
-● Granular Outputs: Deadline reminders, filing compliance status reports (iCal/PDF)`
-    },
-    {
-        id:29,
-        workflow:`KYC/AML Verification Workflow 
+● Granular Outputs: Deadline reminders, filing compliance status reports (iCal/PDF)`,
+  },
+  {
+    id: 29,
+    workflow: `KYC/AML Verification Workflow 
 ● Job Description: Perform comprehensive identity verification and AML compliance 
 checks. 
 ● Workflow: 
@@ -1760,11 +1759,11 @@ checks.
 ● Standard: ComplyAdvantage, Trulioo 
 ● APIs: LexisNexis, ComplyAdvantage, Trulioo, OFAC 
 ● Inputs: Identification documents, AML watchlists 
-● Granular Outputs: Verification reports, watchlist hits and risk summaries (PDF/CSV) `
-    },
-    {
-        id:30,
-        workflow:`AML Transaction Monitor Workflow 
+● Granular Outputs: Verification reports, watchlist hits and risk summaries (PDF/CSV) `,
+  },
+  {
+    id: 30,
+    workflow: `AML Transaction Monitor Workflow 
 ● Job Description: Monitor transactions for suspicious AML-related activities. 
 ● Workflow: 
 1. Continuously monitor financial transactions. 
@@ -1773,11 +1772,11 @@ checks.
 ● Standard: Chainalysis, Thomson Reuters 
 ● APIs: Chainalysis, Banking APIs, Addepar 
 ● Inputs: Transaction data, AML guidelines 
-● Granular Outputs: AML alerts, suspicious activity reports (CSV/email notifications)`
-    },
-    {
-        id:31,
-        workflow:` UBO Disclosure Manager Workflow 
+● Granular Outputs: AML alerts, suspicious activity reports (CSV/email notifications)`,
+  },
+  {
+    id: 31,
+    workflow: ` UBO Disclosure Manager Workflow 
 ● Job Description: Track and report beneficial ownership information for regulatory 
 compliance. 
 ● Workflow: 
@@ -1788,11 +1787,11 @@ compliance.
 ● APIs: FinCEN, Legal Entity Management APIs 
 ● Inputs: Ownership records, regulatory thresholds 
 ● Granular Outputs: Beneficial ownership registries, submission confirmations 
-(PDF/CSV) `
-    },
-    {
-        id:32,
-        workflow:` Whistleblower Listener Workflow 
+(PDF/CSV) `,
+  },
+  {
+    id: 32,
+    workflow: ` Whistleblower Listener Workflow 
 ● Job Description: Identify internal misconduct through anonymous communications 
 monitoring. 
 ● Workflow: 
@@ -1802,11 +1801,11 @@ monitoring.
 ● Standard: NAVEX Global, EthicsPoint 
 ● APIs: Slack, Gmail, Microsoft Teams 
 ● Inputs: Communication logs, anonymous reporting tools 
-● Granular Outputs: Risk detection reports, compliance alerts (PDF/HTML) `
-    },
-    {
-        id:33,
-        workflow:`Compliance Policy Tracker Workflow 
+● Granular Outputs: Risk detection reports, compliance alerts (PDF/HTML) `,
+  },
+  {
+    id: 33,
+    workflow: `Compliance Policy Tracker Workflow 
 ● Job Description: Monitor adherence to internal compliance policies. 
 ● Workflow: 
 1. Regularly review employee activities against compliance policies. 
@@ -1816,11 +1815,11 @@ monitoring.
 ● APIs: Gusto, Microsoft 365, BambooHR 
 ● Inputs: Policy documents, employee activity logs 
 ● Granular Outputs: Compliance violation logs, detailed policy adherence reports 
-(CSV/PDF) `
-    },
-    {
-        id:34,
-        workflow:`Cyber Risk & Security Audit Workflow 
+(CSV/PDF) `,
+  },
+  {
+    id: 34,
+    workflow: `Cyber Risk & Security Audit Workflow 
 ● Job Description: Conduct continuous cybersecurity risk assessments. 
 ● Workflow: 
 1. Monitor IT systems for vulnerabilities. 
@@ -1829,11 +1828,11 @@ monitoring.
 ● Standard: CrowdStrike, Okta 
 ● APIs: CrowdStrike Falcon, Okta, Microsoft Defender 
 ● Inputs: Security configurations, vulnerability data 
-● Granular Outputs: Security risk assessment reports, remediation checklists (PDF/CSV)`
-    },
-    {
-        id:35,
-        workflow:` Regulatory Form Preparer Workflow 
+● Granular Outputs: Security risk assessment reports, remediation checklists (PDF/CSV)`,
+  },
+  {
+    id: 35,
+    workflow: ` Regulatory Form Preparer Workflow 
 ● Job Description: Automate preparation and filing of routine regulatory forms. 
 ● Workflow: 
 1. Populate regulatory forms using structured data. 
@@ -1842,11 +1841,11 @@ monitoring.
 ● Standard: IRS, FinCEN 
 ● APIs: IRS e-Services, FinCEN e-Filing, DocuSign 
 ● Inputs: Regulatory filing data, submission guidelines 
-● Granular Outputs: Filled regulatory forms, submission confirmations (PDF/CSV)`
-    },
-    {
-        id:36,
-        workflow:`Cross-Border Compliance Workflow 
+● Granular Outputs: Filled regulatory forms, submission confirmations (PDF/CSV)`,
+  },
+  {
+    id: 36,
+    workflow: `Cross-Border Compliance Workflow 
 ● Job Description: Ensure compliance with international tax reporting and disclosure 
 obligations. 
 ● Workflow: 
@@ -1856,11 +1855,11 @@ obligations.
 ● Standard: FATCA, CRS 
 ● APIs: CRS reporting, FATCA compliance 
 ● Inputs: International banking records, asset details 
-● Granular Outputs: International compliance reports, disclosure summaries (Excel/PDF)`
-    },
-    {
-        id:37,
-        workflow:`Will Registry & Estate Document Centralization Workflow 
+● Granular Outputs: International compliance reports, disclosure summaries (Excel/PDF)`,
+  },
+  {
+    id: 37,
+    workflow: `Will Registry & Estate Document Centralization Workflow 
 ● Job Description: Centralize and manage critical estate documents. 
 ● Workflow: 
 1. Collect and index wills and estate documents. 
@@ -1870,11 +1869,11 @@ obligations.
 ● APIs: Dropbox, DocuSign, iManage 
 ● Inputs: Estate documentation, legal compliance criteria 
 ● Granular Outputs: Centralized estate document registries, compliance status reports 
-(CSV/PDF)`
-    },
-    {
-        id:38,
-        workflow:` Trust Structure & Fiduciary Oversight Mapper Workflow 
+(CSV/PDF)`,
+  },
+  {
+    id: 38,
+    workflow: ` Trust Structure & Fiduciary Oversight Mapper Workflow 
 ● Job Description: Map fiduciary duties and trust structures clearly and comprehensively. 
 ● Workflow: 
 1. Visualize trust hierarchies and fiduciary roles. 
@@ -1883,11 +1882,11 @@ obligations.
 ● Standard: WealthCounsel, TrustDocs 
 ● APIs: TrustDocs, LegalZoom, Visio 
 ● Inputs: Trust documentation, fiduciary activity records 
-● Granular Outputs: Fiduciary responsibility charts, compliance summaries (HTML/PNG) `
-    },
-    {
-        id:39,
-        workflow:` POA and Health Directive Tracker Workflow 
+● Granular Outputs: Fiduciary responsibility charts, compliance summaries (HTML/PNG) `,
+  },
+  {
+    id: 39,
+    workflow: ` POA and Health Directive Tracker Workflow 
 ● Job Description: Manage validity and updates of health directives and powers of 
 attorney. 
 ● Workflow: 
@@ -1897,11 +1896,11 @@ attorney.
 ● Standard: LegalZoom, HelloSign 
 ● APIs: Dropbox, HelloSign, state registries 
 ● Inputs: Directive and POA documents, jurisdictional rules 
-● Granular Outputs: Directive validity reports, update alerts (PDF/CSV)`
-    },
-    {
-        id:40,
-        workflow:`. Estate Tax Forecasting & Simulator Workflow 
+● Granular Outputs: Directive validity reports, update alerts (PDF/CSV)`,
+  },
+  {
+    id: 40,
+    workflow: `. Estate Tax Forecasting & Simulator Workflow 
 ● Job Description: Forecast and simulate estate tax scenarios. 
 ● Workflow: 
 1. Model estate tax exposure under various scenarios. 
@@ -1910,11 +1909,11 @@ attorney.
 ● Standard: WealthPlan, IRS 
 ● APIs: IRS, state revenue departments 
 ● Inputs: Asset valuations, estate structures 
-● Granular Outputs: Estate tax forecasts, detailed scenario analyses (PDF/XLSX)`
-    },
-    {
-        id:41,
-        workflow:`Digital Asset Inventory & Planning Workflow 
+● Granular Outputs: Estate tax forecasts, detailed scenario analyses (PDF/XLSX)`,
+  },
+  {
+    id: 41,
+    workflow: `Digital Asset Inventory & Planning Workflow 
 ● Job Description: Inventory and manage digital assets, including cryptocurrencies and 
 online accounts. 
 ● Workflow: 
@@ -1924,11 +1923,11 @@ online accounts.
 ● Standard: Coinbase, LastPass 
 ● APIs: Coinbase, LastPass, Google 
 ● Inputs: Digital asset details, access credentials 
-● Granular Outputs: Digital asset registries, legacy transfer instructions (CSV/PDF) `
-    },
-    {
-        id:42,
-        workflow:`. Lifetime Gifting & GST Planning Workflow 
+● Granular Outputs: Digital asset registries, legacy transfer instructions (CSV/PDF) `,
+  },
+  {
+    id: 42,
+    workflow: `. Lifetime Gifting & GST Planning Workflow 
 ● Job Description: Strategize lifetime gifting and manage generation-skipping transfer 
 (GST) tax planning. 
 ● Workflow: 
@@ -1938,11 +1937,11 @@ online accounts.
 ● Standard: WealthPlan, IRS 
 ● APIs: IRS guidelines, family financial systems 
 ● Inputs: Gifting records, tax regulations 
-● Granular Outputs: Lifetime gifting analysis, GST optimization plans (PDF/XLSX)`
-    },
-    {
-        id:43,
-        workflow:`Insurance Trust Workflow 
+● Granular Outputs: Lifetime gifting analysis, GST optimization plans (PDF/XLSX)`,
+  },
+  {
+    id: 43,
+    workflow: `Insurance Trust Workflow 
 ● Job Description: Monitor and manage Irrevocable Life Insurance Trusts (ILIT). 
 ● Workflow: 
 1. Track insurance policy statuses and premium schedules. 
@@ -1952,11 +1951,11 @@ online accounts.
 ● APIs: Insurance provider APIs, TrustDocs 
 ● Inputs: Insurance policies, ILIT documentation 
 ● Granular Outputs: Insurance trust management dashboards, compliance alerts 
-(PDF/CSV) `
-    },
-    {
-        id:44,
-        workflow:` Charitable Planning Workflow 
+(PDF/CSV) `,
+  },
+  {
+    id: 44,
+    workflow: ` Charitable Planning Workflow 
 ● Job Description: Develop tax-efficient charitable giving plans. 
 ● Workflow: 
 1. Analyze charitable goals and tax implications. 
@@ -1966,11 +1965,11 @@ online accounts.
 ● APIs: Fidelity Charitable, IRS 
 ● Inputs: Charitable giving objectives, financial data 
 ● Granular Outputs: Charitable planning reports, impact and tax benefit analyses 
-(PDF/HTML)`
-    },
-    {
-        id:45,
-        workflow:`Inheritance Scenario & Succession Planning Workflow 
+(PDF/HTML)`,
+  },
+  {
+    id: 45,
+    workflow: `Inheritance Scenario & Succession Planning Workflow 
 ● Job Description: Model inheritance scenarios and succession planning. 
 ● Workflow: 
 1. Simulate multiple inheritance scenarios. 
@@ -1979,11 +1978,11 @@ online accounts.
 ● Standard: WealthPlan, Gusto 
 ● APIs: Estate planning software, HR management 
 ● Inputs: Asset distributions, succession targets 
-● Granular Outputs: Succession scenario analyses, detailed transition plans (PDF/XLSX)`
-    },
-    {
-        id:46,
-        workflow:` Asset Titling Workflow 
+● Granular Outputs: Succession scenario analyses, detailed transition plans (PDF/XLSX)`,
+  },
+  {
+    id: 46,
+    workflow: ` Asset Titling Workflow 
 ● Job Description: Ensure proper titling of assets for optimal estate management. 
 ● Workflow: 
 1. Audit current asset titles against trust documents. 
@@ -1992,11 +1991,11 @@ online accounts.
 ● Standard: LegalZoom, WealthCounsel 
 ● APIs: Real estate registries, brokerage APIs 
 ● Inputs: Asset ownership documentation 
-● Granular Outputs: Asset titling audit reports, retitling action trackers (PDF/CSV)`
-    },
-    {
-        id:47,
-        workflow:`Spousal Protection Planner Workflow 
+● Granular Outputs: Asset titling audit reports, retitling action trackers (PDF/CSV)`,
+  },
+  {
+    id: 47,
+    workflow: `Spousal Protection Planner Workflow 
 ● Job Description: Develop financial protection strategies for surviving spouses. 
 ● Workflow: 
 1. Assess current financial protections. 
@@ -2005,11 +2004,11 @@ online accounts.
 ● Standard: WealthPlan, TrustDocs 
 ● APIs: Trust documentation, insurance APIs 
 ● Inputs: Financial statements, survivor benefit policies 
-● Granular Outputs: Spousal protection plans, survivorship scenario reports (PDF)`
-    },
-    {
-        id:48,
-        workflow:`Heir Communication Workflow 
+● Granular Outputs: Spousal protection plans, survivorship scenario reports (PDF)`,
+  },
+  {
+    id: 48,
+    workflow: `Heir Communication Workflow 
 ● Job Description: Prepare and distribute clear estate planning communications to heirs. 
 ● Workflow: 
 1. Compile personalized estate details. 
@@ -2019,11 +2018,11 @@ online accounts.
 ● APIs: Gmail, Notion, DocSend 
 ● Inputs: Estate planning documents, heir profiles 
 ● Granular Outputs: Personalized heir briefing packets, engagement tracking reports 
-(PDF/CSV)`
-    },
-    {
-        id:49,
-        workflow:`Fiduciary Oversight Workflow 
+(PDF/CSV)`,
+  },
+  {
+    id: 49,
+    workflow: `Fiduciary Oversight Workflow 
 ● Job Description: Monitor trustee activities for compliance and fiduciary responsibilities. 
 ● Workflow: 
 1. Track trustee actions and compliance. 
@@ -2032,11 +2031,11 @@ online accounts.
 ● Standard: TrustDocs, WealthCounsel 
 ● APIs: Trust accounting, compliance tracking 
 ● Inputs: Trustee activity logs 
-● Granular Outputs: Fiduciary compliance reports, oversight dashboards (PDF/CSV)`
-    },
-    {
-        id:50,
-        workflow:` Estate Document Centralization & Indexing Workflow 
+● Granular Outputs: Fiduciary compliance reports, oversight dashboards (PDF/CSV)`,
+  },
+  {
+    id: 50,
+    workflow: ` Estate Document Centralization & Indexing Workflow 
 ● Job Description: Efficiently centralize and index critical estate planning documents. 
 ● Workflow: 
 1. Aggregate and index all estate documents. 
@@ -2046,11 +2045,11 @@ online accounts.
 ● APIs: Dropbox, Box, OneDrive 
 ● Inputs: Estate documents, compliance criteria 
 ● Granular Outputs: Estate document indexes, completeness and compliance 
-dashboards (HTML/CSV) `
-    },
-    {
-        id:51,
-        workflow:`Business Plan Analysis Workflow 
+dashboards (HTML/CSV) `,
+  },
+  {
+    id: 51,
+    workflow: `Business Plan Analysis Workflow 
 Job Description: 
 Conduct comprehensive evaluations of startup business plans with a focus on financial 
 integrity, market credibility, and investor-readiness clarity. 
@@ -2078,11 +2077,11 @@ toggleable revenue/expense assumptions
 Tags: 
 Investment, Planning, Forecast, Clarity, Market, Financials 
 Top Advisors Referenced: 
-McKinsey & Company, Bain & Company, EY-Parthenon`
-    },
-    {
-        id:52,
-        workflow:`Business Plan Analysis Workflow 
+McKinsey & Company, Bain & Company, EY-Parthenon`,
+  },
+  {
+    id: 52,
+    workflow: `Business Plan Analysis Workflow 
 Job Description: 
 Conduct comprehensive evaluations of startup business plans focusing on clarity, financial 
 soundness, and investor relevance. 
@@ -2099,11 +2098,11 @@ Business plan, financial statements, market research
 Granular Outputs: 
 ● Indexed Document Map (HTML) 
 ● Clarity Scorecard (PDF) 
-● Sensitivity Analysis Sheet (Excel)`
-    },
-    {
-        id:53,
-        workflow:`Pitch Deck Review Workflow 
+● Sensitivity Analysis Sheet (Excel)`,
+  },
+  {
+    id: 53,
+    workflow: `Pitch Deck Review Workflow 
 Job Description: 
 Assess the investor-readiness and storytelling effectiveness of startup pitch decks. 
 Workflow: 
@@ -2117,11 +2116,11 @@ Inputs:
 Pitch deck (PDF/PPT), startup sector tags 
 Granular Outputs: 
 ● Clarity Scorecard (PDF) 
-● Opportunity Gap Analysis (HTML)`
-    },
-    {
-        id:54,
-        workflow:`Financial Model Validation Workflow 
+● Opportunity Gap Analysis (HTML)`,
+  },
+  {
+    id: 54,
+    workflow: `Financial Model Validation Workflow 
 Job Description: 
 Review and test the robustness of startup financial models against assumptions and market 
 norms. 
@@ -2136,11 +2135,11 @@ Inputs:
 Financial model spreadsheet, cap table data 
 Granular Outputs: 
 ● Sensitivity Analysis Sheet (Excel) 
-● Valuation Consistency Score (PDF)`
-    },
-    {
-        id:55,
-        workflow:`Private Placement Memorandum (PPM) Review Workflow 
+● Valuation Consistency Score (PDF)`,
+  },
+  {
+    id: 55,
+    workflow: `Private Placement Memorandum (PPM) Review Workflow 
 Job Description: 
 Verify legal completeness and risk transparency of PPM documents. 
 Workflow: 
@@ -2154,11 +2153,11 @@ Inputs:
 PPM document, investor disclosure framework 
 Granular Outputs: 
 ● Disclosure Checklist (CSV) 
-● Risk Flag Tracker (PDF) `
-    },
-    {
-        id:56,
-        workflow:` Subscription Agreement Compliance Workflow 
+● Risk Flag Tracker (PDF) `,
+  },
+  {
+    id: 56,
+    workflow: ` Subscription Agreement Compliance Workflow 
 Job Description: 
 Ensure completeness and regulatory compliance of investor subscription agreements. 
 Workflow: 
@@ -2172,11 +2171,11 @@ Inputs:
 Subscription agreement, investor ID data 
 Granular Outputs: 
 ● Clause Matrix (Excel) 
-● Compliance Record (PDF) `
-    },
-    {
-        id:57,
-        workflow:`Form S-1 SEC Filing Workflow 
+● Compliance Record (PDF) `,
+  },
+  {
+    id: 57,
+    workflow: `Form S-1 SEC Filing Workflow 
 Job Description: 
 Validate IPO disclosures against SEC public offering requirements. 
 Workflow: 
@@ -2190,11 +2189,11 @@ Inputs:
 Form S-1, company offering narrative 
 Granular Outputs: 
 ● Filing Summary Report (HTML) 
-● Disclosure Gaps Table (CSV)`
-    },
-    {
-        id:58,
-        workflow:`10-K Annual Report Review Workflow 
+● Disclosure Gaps Table (CSV)`,
+  },
+  {
+    id: 58,
+    workflow: `10-K Annual Report Review Workflow 
 Job Description: 
 Analyze annual filings and benchmark financial performance. 
 Workflow: 
@@ -2208,11 +2207,11 @@ Inputs:
 10-K filing, industry comparison data 
 Granular Outputs: 
 ● Annual Tracker (PDF) 
-● Benchmark Report (CSV)`
-    },
-    {
-        id:59,
-        workflow:`10-Q Quarterly Report Workflow 
+● Benchmark Report (CSV)`,
+  },
+  {
+    id: 59,
+    workflow: `10-Q Quarterly Report Workflow 
 Job Description: 
 Compare quarterly actuals to forecast and flag variances. 
 Workflow: 
@@ -2226,11 +2225,11 @@ Inputs:
 10-Q filing, quarterly forecast sheet 
 Granular Outputs: 
 ● Quarterly Delta Report (PDF) 
-● Variance Dashboard (XLSX)`
-    },
-    {
-        id:60,
-        workflow:`8-K Event Filing Workflow 
+● Variance Dashboard (XLSX)`,
+  },
+  {
+    id: 60,
+    workflow: `8-K Event Filing Workflow 
 Job Description: 
 Track and interpret material events reported via Form 8-K. 
 Workflow: 
@@ -2244,11 +2243,11 @@ Inputs:
 8-K filings, financial model data 
 Granular Outputs: 
 ● Material Event Tracker (PDF) 
-● Impact Map (CSV)`
-    },
-    {
-        id:61,
-        workflow:`SEC Comment Letter Response Workflow 
+● Impact Map (CSV)`,
+  },
+  {
+    id: 61,
+    workflow: `SEC Comment Letter Response Workflow 
 Job Description: 
 Analyze and assess responses to SEC comment letters. 
 Workflow: 
@@ -2262,11 +2261,11 @@ Inputs:
 SEC letters and response documents 
 Granular Outputs: 
 ● Comment Summary Log (PDF) 
-● Language Risk Report (CSV)`
-    },
-    {
-        id:62,
-        workflow:`Form D Compliance Workflow 
+● Language Risk Report (CSV)`,
+  },
+  {
+    id: 62,
+    workflow: `Form D Compliance Workflow 
 Job Description: 
 Validate Reg D filings for eligibility and disclosure alignment. 
 Workflow: 
@@ -2280,11 +2279,11 @@ Inputs:
 Form D, investor qualification data 
 Granular Outputs: 
 ● Filing Status Tracker (PDF) 
-● Compliance Summary Table (CSV)`
-    },
-    {
-        id:63,
-        workflow:`Confidential Information Memorandum (CIM) Workflow 
+● Compliance Summary Table (CSV)`,
+  },
+  {
+    id: 63,
+    workflow: `Confidential Information Memorandum (CIM) Workflow 
 Job Description: 
 Extract and organize detailed business insights for investor diligence. 
 Workflow: 
@@ -2299,11 +2298,11 @@ CIM document, financial history, team bios
 Granular Outputs: 
 ● Indexed Document Map (HTML) 
 ● Memo Draft (DOCX) 
-● DD Folder Summary (PDF)`
-    },
-    {
-        id:64,
-        workflow:`Due Diligence Questionnaire (DDQ) Compliance Workflow 
+● DD Folder Summary (PDF)`,
+  },
+  {
+    id: 64,
+    workflow: `Due Diligence Questionnaire (DDQ) Compliance Workflow 
 Job Description: 
 Streamline verification and compliance of DDQ responses. 
 Workflow: 
@@ -2317,11 +2316,11 @@ Inputs:
 DDQ, compliance checklist, KYC inputs 
 Granular Outputs: 
 ● KYC Compliance Record (PDF) 
-● DDQ Risk Summary (CSV)`
-    },
-    {
-        id:65,
-        workflow:`Data Room Integrity Workflow 
+● DDQ Risk Summary (CSV)`,
+  },
+  {
+    id: 65,
+    workflow: `Data Room Integrity Workflow 
 Job Description: 
 Validate and structure deal documents for virtual data rooms (VDR). 
 Workflow: 
@@ -2335,11 +2334,11 @@ Inputs:
 Deal documents, folder structure 
 Granular Outputs: 
 ● Data Room Index (HTML) 
-● Missing Items Report (CSV)`
-    },
-    {
-        id:66,
-        workflow:`Limited Partnership Agreement (LPA) Analysis Workflow 
+● Missing Items Report (CSV)`,
+  },
+  {
+    id: 66,
+    workflow: `Limited Partnership Agreement (LPA) Analysis Workflow 
 Job Description: 
 Deconstruct fund agreements to map rights and economic structures. 
 Workflow: 
@@ -2353,11 +2352,11 @@ Inputs:
 LPA document, entity ownership data 
 Granular Outputs: 
 ● Clause Matrix (Excel) 
-● UBO Disclosure (CSV)`
-    },
-    {
-        id:67,
-        workflow:`Operating Agreement Review Workflow 
+● UBO Disclosure (CSV)`,
+  },
+  {
+    id: 67,
+    workflow: `Operating Agreement Review Workflow 
 Job Description: 
 Analyze LLC governance structures and CTA compliance. 
 Workflow: 
@@ -2371,11 +2370,11 @@ Inputs:
 LLC operating agreement, ownership ledger 
 Granular Outputs: 
 ● Entity Governance Matrix (PDF) 
-● Ownership Ledger (CSV)`
-    },
-    {
-        id:68,
-        workflow:`Shareholders' Agreement Evaluation Workflow 
+● Ownership Ledger (CSV)`,
+  },
+  {
+    id: 68,
+    workflow: `Shareholders' Agreement Evaluation Workflow 
 Job Description: 
 Assess alignment of equity agreements with compliance and investor rights. 
 Workflow: 
@@ -2389,11 +2388,11 @@ Inputs:
 Shareholders’ agreement, internal compliance playbook 
 Granular Outputs: 
 ● Voting Rights Report (PDF) 
-● Clause Summary Table (CSV)`
-    },
-    {
-        id:69,
-        workflow:` Investment Management Agreement (IMA) Workflow 
+● Clause Summary Table (CSV)`,
+  },
+  {
+    id: 69,
+    workflow: ` Investment Management Agreement (IMA) Workflow 
 Job Description: 
 Review IMAs for benchmark fit, performance terms, and IPS alignment. 
 Workflow: 
@@ -2407,11 +2406,11 @@ Inputs:
 IMA document, IPS policy 
 Granular Outputs: 
 ● Fee Structure Summary (PDF) 
-● Compliance Risk Log (CSV) `
-    },
-    {
-        id:70,
-        workflow:`Term Sheet / LOI Deal Workflow 
+● Compliance Risk Log (CSV) `,
+  },
+  {
+    id: 70,
+    workflow: `Term Sheet / LOI Deal Workflow 
 Job Description: 
 Extract and benchmark term sheet details for early-stage deals. 
 Workflow: 
@@ -2426,11 +2425,11 @@ Term sheet / LOI, historical benchmark database
 Granular Outputs: 
 ● Term Sheet Extract (CSV) 
 ● Benchmark Table (XLSX) 
-● Legal Risk Summary (PDF)`
-    },
-    {
-        id:71,
-        workflow:` Purchase Agreement Risk Workflow (SPA/APA) 
+● Legal Risk Summary (PDF)`,
+  },
+  {
+    id: 71,
+    workflow: ` Purchase Agreement Risk Workflow (SPA/APA) 
 Job Description: 
 Review representations and warranties in M&A contracts. 
 Workflow: 
@@ -2444,11 +2443,11 @@ Inputs:
 SPA/APA documents 
 Granular Outputs: 
 ● Contract Clause Matrix (Excel) 
-● Risk Clause Tracker (PDF) `
-    },
-    {
-        id:72,
-        workflow:`Debt Financing Analysis Workflow 
+● Risk Clause Tracker (PDF) `,
+  },
+  {
+    id: 72,
+    workflow: `Debt Financing Analysis Workflow 
 Job Description: 
 Model debt terms and simulate stress scenarios for financing deals. 
 Workflow: 
@@ -2462,11 +2461,11 @@ Inputs:
 Debt agreements, financial projections 
 Granular Outputs: 
 ● Debt Term Summary (PDF) 
-● Stress Test Matrix (CSV)`
-    },
-    {
-        id:73,
-        workflow:`K-1 Tax Workflow 
+● Stress Test Matrix (CSV)`,
+  },
+  {
+    id: 73,
+    workflow: `K-1 Tax Workflow 
 Job Description: 
 Automate extraction and tax prep for partnership Schedule K-1s. 
 Workflow: 
@@ -2480,11 +2479,11 @@ Inputs:
 K-1 forms, partnership agreements 
 Granular Outputs: 
 ● Partner Allocation Ledger (CSV) 
-● Filing Summary Packet (PDF)`
-    },
-    {
-        id:74,
-        workflow:`Form ADV Filing Workflow 
+● Filing Summary Packet (PDF)`,
+  },
+  {
+    id: 74,
+    workflow: `Form ADV Filing Workflow 
 Job Description: 
 Ensure consistency and completeness of RIA registration documents. 
 Workflow: 
@@ -2498,11 +2497,11 @@ Inputs:
 ADV Part I and II, advisory agreements 
 Granular Outputs: 
 ● ADV Filing Compliance Log (PDF) 
-● Advisory Service Matrix (CSV)`
-    },
-    {
-        id:75,
-        workflow:`AML / KYC Compliance Workflow 
+● Advisory Service Matrix (CSV)`,
+  },
+  {
+    id: 75,
+    workflow: `AML / KYC Compliance Workflow 
 Job Description: 
 Run identity and financial crime checks on investor data. 
 Workflow: 
@@ -2516,11 +2515,11 @@ Inputs:
 Investor ID and financial source documentation 
 Granular Outputs: 
 ● KYC Record (PDF) 
-● AML Flag Log (CSV)`
-    },
-    {
-        id:76,
-        workflow:`FATCA/CRS Cross-Border Workflow 
+● AML Flag Log (CSV)`,
+  },
+  {
+    id: 76,
+    workflow: `FATCA/CRS Cross-Border Workflow 
 Job Description: 
 Verify global tax compliance for international investors. 
 Workflow: 
@@ -2534,11 +2533,11 @@ Inputs:
 FATCA/CRS forms, investor asset data 
 Granular Outputs: 
 ● FATCA/CRS Disclosure Packet (PDF) 
-● Cross-Border Risk Assessment (XLSX)`
-    },
-    {
-        id:77,
-        workflow:` Real Estate Agreement Workflow 
+● Cross-Border Risk Assessment (XLSX)`,
+  },
+  {
+    id: 77,
+    workflow: ` Real Estate Agreement Workflow 
 Job Description: 
 Validate property purchase/sale documents and forecast tax impacts. 
 Workflow: 
@@ -2552,11 +2551,11 @@ Inputs:
 Real estate agreements, deed records 
 Granular Outputs: 
 ● Real Estate Compliance Report (PDF) 
-● Term Sheet Summary (CSV)`
-    },
-    {
-        id:78,
-        workflow:`Lease Agreement Risk Workflow 
+● Term Sheet Summary (CSV)`,
+  },
+  {
+    id: 78,
+    workflow: `Lease Agreement Risk Workflow 
 Job Description: 
 Track financial exposure and risk across lease contracts. 
 Workflow: 
@@ -2570,11 +2569,11 @@ Inputs:
 Lease agreements, portfolio schedule 
 Granular Outputs: 
 ● Lease Risk Summary (PDF) 
-● Obligation Tracker (CSV)`
-    },
-    {
-        id:79,
-        workflow:` Insurance Policy Risk Workflow 
+● Obligation Tracker (CSV)`,
+  },
+  {
+    id: 79,
+    workflow: ` Insurance Policy Risk Workflow 
 Job Description: 
 Analyze risk coverage, policy lapses, and premium gaps. 
 Workflow: 
@@ -2588,11 +2587,11 @@ Inputs:
 Insurance contracts, asset inventory 
 Granular Outputs: 
 ● Coverage Summary Report (PDF) 
-● Renewal Checklist (CSV)`
-    },
-    {
-        id:80,
-        workflow:`Patent Analysis Workflow 
+● Renewal Checklist (CSV)`,
+  },
+  {
+    id: 80,
+    workflow: `Patent Analysis Workflow 
 Job Description: 
 Validate patent coverage and assess commercialization strength. 
 Workflow: 
@@ -2606,11 +2605,11 @@ Inputs:
 Patent certificates, filing documents 
 Granular Outputs: 
 ● Patent Ledger (CSV) 
-● IP Strength Summary (PDF)`
-    },
-    {
-        id:81,
-        workflow:`Trademark Validation Workflow 
+● IP Strength Summary (PDF)`,
+  },
+  {
+    id: 81,
+    workflow: `Trademark Validation Workflow 
 Job Description: 
 Assess legal validity and brand protection status of trademarks. 
 Workflow: 
@@ -2624,11 +2623,11 @@ Inputs:
 Trademark registration docs 
 Granular Outputs: 
 ● Trademark Ownership Log (CSV) 
-● Conflict Check Report (PDF)`
-    },
-    {
-        id:82,
-        workflow:`Licensing Agreement Review Workflow 
+● Conflict Check Report (PDF)`,
+  },
+  {
+    id: 82,
+    workflow: `Licensing Agreement Review Workflow 
 Job Description: 
 Evaluate revenue share terms and enforcement clauses in IP licensing deals. 
 Workflow: 
@@ -2642,16 +2641,14 @@ Inputs:
 Licensing agreements, royalty models 
 Granular Outputs: 
 ● Licensing Matrix (Excel) 
-● Risk Clause Report (PDF)`
-    },
-    {
-        id:83,
-        workflow:tax
-        // workflow:"hello"
-
-    }
-]
-
+● Risk Clause Report (PDF)`,
+  },
+  {
+    id: 83,
+    workflow: tax,
+    // workflow:"hello"
+  },
+];
 
 export const taxDocument = `Comprehensive Tax Savings and Refund Opportunities (Form 1040 Analysis)
 1. Head of Household filing status eligibility (IRC §2(b)) - Allows a larger standard deduction and more favorable tax brackets if unmarried (or "considered unmarried") and supporting a qualifying person. Triggered when a single taxpayer pays more than half the cost of keeping up a home for a dependent (e.g. a child or dependent parent) . If a qualifying person exists but the taxpayer filed as Single, an amended return to Head of Household could yield a lower tax liability and refund.
@@ -4155,7 +4152,7 @@ $40k foreign tax paid that mostly went unused as credit carryover. It might be b
 These 100+ points illustrate how a sophisticated AI or tax expert can comb through a Form 1040 and related schedules to identify every deduction, credit, election, or adjustment that could put money back in the taxpayer's pocket - either by reducing past taxes (via amendments) or ensuring future compliance yields refunds. Each item references the relevant code section or IRS authority, describes the trigger conditions, and focuses on high-impact or commonly missed opportunities - from filing status and family credits to niche business and state tax situations. A tax optimization product would incorporate these as rules to automatically flag returns for
 
 potential amendments or claims, maximizing the taxpayer's refunds and minimizing overpaid taxes.
-`
+`;
 
 export const taxprompt = `
           Thought for a couple of seconds
@@ -4245,4 +4242,4 @@ so duplicate values dont hamper the final accuracy of the asnwer
 
 ${taxDocument}
 
-`
+`;

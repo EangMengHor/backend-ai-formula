@@ -11,88 +11,89 @@ export default function groupByExecutionThread(agents) {
 
   return Object.keys(grouped)
     .sort((a, b) => Number(a) - Number(b))
-    .map(thread => ({
-      items: grouped[thread]
+    .map((thread) => ({
+      items: grouped[thread],
     }));
 }
 
-
 export function isVerboseRequest(userMessage) {
-    const lowerCaseMessage = userMessage.toLowerCase();
-    const verbosityKeywords = [
-        "verbose",
-        "detailed",
-        "thorough",
-        "in-depth",
-        "indepth",
-        "explain",
-        "pdf",
-        "report",
-        "comprehensive",
-        "elaborate",
-        "full explanation",
-        "step by step",
-        "step-by-step",
-        "long answer",
-        "extensive",
-        "complete",
-        "all details",
-        "summary",
-        "summarize",
-        "analysis",
-        "analytical",
-        "whitepaper",
-        "documentation",
-        "doc",
-        "case study",
-        "case-study",
-        "overview",
-        "background",
-        "deep dive",
-        "deep-dive",
-        "breakdown"
-    ];
+  const lowerCaseMessage = userMessage.toLowerCase();
+  const verbosityKeywords = [
+    "verbose",
+    "detailed",
+    "thorough",
+    "in-depth",
+    "indepth",
+    "explain",
+    "pdf",
+    "report",
+    "comprehensive",
+    "elaborate",
+    "full explanation",
+    "step by step",
+    "step-by-step",
+    "long answer",
+    "extensive",
+    "complete",
+    "all details",
+    "summary",
+    "summarize",
+    "analysis",
+    "analytical",
+    "whitepaper",
+    "documentation",
+    "doc",
+    "case study",
+    "case-study",
+    "overview",
+    "background",
+    "deep dive",
+    "deep-dive",
+    "breakdown",
+  ];
 
-    return verbosityKeywords.some(keyword => lowerCaseMessage.includes(keyword));
+  return verbosityKeywords.some((keyword) =>
+    lowerCaseMessage.includes(keyword)
+  );
 }
 
 export function isHelloMessage(userMessage) {
-    const lowerCaseMessage = userMessage.toLowerCase().trim();
-    const helloKeywords = [
-        "hello",
-        "hi",
-        "hey",
-        "greetings",
-        "howdy",
-        "salutations",
-        "what's up",
-        "sup",
-        "yo",
-        "good morning",
-        "good afternoon",
-        "good evening",
-        "hiya",
-        "heya",
-        "hey there",
-        "hello there",
-        "hi there",
-        "hey!",
-        "hi!",
-        "hello!",
-        "morning",
-        "evening",
-        "afternoon"
-    ];
+  const lowerCaseMessage = userMessage.toLowerCase().trim();
+  const helloKeywords = [
+    "hello",
+    "hi",
+    "hey",
+    "greetings",
+    "howdy",
+    "salutations",
+    "what's up",
+    "sup",
+    "yo",
+    "good morning",
+    "good afternoon",
+    "good evening",
+    "hiya",
+    "heya",
+    "hey there",
+    "hello there",
+    "hi there",
+    "hey!",
+    "hi!",
+    "hello!",
+    "morning",
+    "evening",
+    "afternoon",
+  ];
 
-    // Check for exact match instead of substring inclusion
-    return helloKeywords.includes(lowerCaseMessage);
+  // Check for exact match instead of substring inclusion
+  return helloKeywords.includes(lowerCaseMessage);
 }
 
 export function generateFullProfileParagraph(rawProfile) {
   if (!rawProfile || typeof rawProfile !== "object") return "";
 
   // Normalize key names from snake_case or lowercase to camelCase
-  const normalizeKeys = obj => {
+  const normalizeKeys = (obj) => {
     const keyMap = {
       fullname: "fullName",
       entityname: "entityName",
@@ -111,7 +112,7 @@ export function generateFullProfileParagraph(rawProfile) {
       taxoptimizationstrategies: "taxOptimizationStrategies",
       crossborderconstraints: "crossBorderConstraints",
       optimizationgoals: "optimizationGoals",
-      constraints: "constraints"
+      constraints: "constraints",
     };
 
     const normalized = {};
@@ -124,37 +125,48 @@ export function generateFullProfileParagraph(rawProfile) {
 
   const profile = normalizeKeys(rawProfile);
 
-  const formatCurrency = num =>
+  const formatCurrency = (num) =>
     typeof num === "number" ? `$${num.toLocaleString("en-US")}` : null;
 
   const preserveAcronyms = new Set([
-    "ESG", "QSBS", "US", "EU", "APAC", "NVDA", "AAPL", "MSFT", "TSLA", "VTI", "SG-US", "UK-US"
+    "ESG",
+    "QSBS",
+    "US",
+    "EU",
+    "APAC",
+    "NVDA",
+    "AAPL",
+    "MSFT",
+    "TSLA",
+    "VTI",
+    "SG-US",
+    "UK-US",
   ]);
 
-  const formatText = str =>
+  const formatText = (str) =>
     preserveAcronyms.has(str.toUpperCase())
       ? str.toUpperCase()
       : str.replace(/([A-Z])/g, " $1").toLowerCase();
 
-  const formatList = list => {
+  const formatList = (list) => {
     if (!list?.length) return "";
-    const readable = list.map(item => formatText(item));
+    const readable = list.map((item) => formatText(item));
     return readable.length > 1
       ? `${readable.slice(0, -1).join(", ")}, and ${readable.slice(-1)}`
       : readable[0];
   };
 
-  const formatAlloc = alloc =>
+  const formatAlloc = (alloc) =>
     Object.entries(alloc)
       .map(([key, val]) => `${formatText(key)} (${val}%)`)
       .join(", ");
 
-  const formatExposure = exposure =>
+  const formatExposure = (exposure) =>
     exposure
-      .map(e => `${e.jurisdiction.toUpperCase()} (${e.exposurePercentage}%)`)
+      .map((e) => `${e.jurisdiction.toUpperCase()} (${e.exposurePercentage}%)`)
       .join(", ");
 
-  const formatLimits = limits =>
+  const formatLimits = (limits) =>
     Object.entries(limits)
       .map(([k, v]) => `${formatText(k.replace(/Pct$/, ""))} (${v}%)`)
       .join(", ");
@@ -179,7 +191,7 @@ export function generateFullProfileParagraph(rawProfile) {
     taxOptimizationStrategies,
     crossBorderConstraints,
     optimizationGoals,
-    constraints
+    constraints,
   } = profile;
 
   let paragraph = "";
@@ -207,13 +219,14 @@ export function generateFullProfileParagraph(rawProfile) {
 
   if (securities?.length) {
     const holdings = securities
-      .map(sec => `${sec.quantity.toLocaleString()} shares of ${sec.ticker}`)
+      .map((sec) => `${sec.quantity.toLocaleString()} shares of ${sec.ticker}`)
       .join(", ");
     paragraph += `The portfolio currently holds ${holdings}.\n`;
   }
 
   if (positionMetrics) {
-    const { unrealizedGains, beta, sharpeRatio, sortinoRatio } = positionMetrics;
+    const { unrealizedGains, beta, sharpeRatio, sortinoRatio } =
+      positionMetrics;
     paragraph += `Position metrics reflect ${formatCurrency(unrealizedGains)}, a beta of ${beta}, a Sharpe ratio of ${sharpeRatio}, and a Sortino ratio of ${sortinoRatio}.\n`;
   }
 
@@ -242,21 +255,25 @@ export function generateFullProfileParagraph(rawProfile) {
     paragraph += `Geographically, the portfolio is exposed to ${formatExposure(jurisdictionalExposure)}.\n`;
 
   if (taxOptimizationStrategies?.length) {
-    const readableStrategies = taxOptimizationStrategies.map(s =>
-      typeof s === "string"
-        ? s === "QSBS"
-          ? "Qualified Small Business Stock (QSBS)"
-          : formatText(s)
-        : null
-    ).filter(Boolean);
+    const readableStrategies = taxOptimizationStrategies
+      .map((s) =>
+        typeof s === "string"
+          ? s === "QSBS"
+            ? "Qualified Small Business Stock (QSBS)"
+            : formatText(s)
+          : null
+      )
+      .filter(Boolean);
     paragraph += `Tax strategies being employed include ${readableStrategies.join(", ").replace(/, ([^,]*)$/, ", and $1")}.\n`;
   }
 
   if (crossBorderConstraints) {
     const treaties = crossBorderConstraints.withholdingTreaties?.join(", ");
     const facts = [];
-    if (crossBorderConstraints.FATCA) facts.push("Foreign Account Tax Compliance Act (FATCA)");
-    if (crossBorderConstraints.CRS) facts.push("Common Reporting Standard (CRS)");
+    if (crossBorderConstraints.FATCA)
+      facts.push("Foreign Account Tax Compliance Act (FATCA)");
+    if (crossBorderConstraints.CRS)
+      facts.push("Common Reporting Standard (CRS)");
     paragraph += `Cross-border constraints include compliance with ${facts.join(" and ")}${treaties ? `, and applicable treaties such as ${treaties}` : ""}.\n`;
   }
 

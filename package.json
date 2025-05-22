@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "test": "node test.js",
-    "start": "node --inspect index.js"
+    "start": "node --inspect index.js",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "author": "",
   "license": "ISC",
@@ -41,7 +43,9 @@
   },
   "devDependencies": {
     "eslint": "^9.23.0",
-    "eslint-plugin-react": "^7.37.4",
-    "globals": "^16.0.0"
+    "eslint-config-prettier": "^10.1.5",
+    "eslint-plugin-prettier": "^5.4.0",
+    "globals": "^16.0.0",
+    "prettier": "^3.5.3"
   }
 }

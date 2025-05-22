@@ -3,7 +3,7 @@ export const suggestNewChat = `Please Create New Chat Thread`;
 // knowledge error (step 1 main)
 export const knowledgeError = `${errorPlaceholder} Error In Gathering Knowledge For This Query. ${suggestNewChat}`;
 
-// end Goal generation 
+// end Goal generation
 export const goalGenerationError = `${errorPlaceholder} Error In Generating Goal For This Query. ${suggestNewChat}`;
 
 // can't generate next step's goal
@@ -23,7 +23,7 @@ export const agentDecisionError = `${errorPlaceholder} Error In Deciding Next St
 
 // swarm
 
-// can't generate agents 
+// can't generate agents
 export const agentGenerationError = `${errorPlaceholder} Error In Generating Agents For This Query. ${suggestNewChat}`;
 
 // no superior persona found
