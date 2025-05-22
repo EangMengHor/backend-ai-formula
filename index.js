@@ -14,6 +14,7 @@ import { workflowDashboardRouter } from "./src/services/rest/routes/workflowDash
 import envVariables from "./src/envConfig.js";
 import { personalKnowledgeRoute } from "./src/services/rest/routes/personalKnowledge.route.js";
 import { personalProfileRouter } from "./src/services/rest/routes/personalProfile.route.js";
+import { userSavedWorkflowRouter } from "./src/services/rest/routes/userSavedWorkflow.route.js";
 
 // Initialize Express application
 const app = express();
@@ -101,6 +102,8 @@ app.use("/api/workflowDashboard", workflowDashboardRouter);
 app.use("/api/personalKnowledge", personalKnowledgeRoute);
 
 app.use("/api/personalProfile", personalProfileRouter);
+
+app.use("/api/userSavedWorkflow", userSavedWorkflowRouter);
 
 app.get("/test-cors", (req, res) => {
   console.log(req.headers);
