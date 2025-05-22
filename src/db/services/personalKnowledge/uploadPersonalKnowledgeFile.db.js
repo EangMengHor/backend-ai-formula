@@ -1,98 +1,98 @@
-import { getSupabaseClient } from '../../connectdb.db.js';
-import axios from 'axios';
+import { getSupabaseClient } from "../../connectdb.db.js";
+import axios from "axios";
 
 const ENQUEUE_API_ROUTE = `${process.env.BULL_MQ_PROJECT_URL}/enqueue-personal-knowledge-job`;
 
 async function enqueuePersonalKnowledgeJob(fileData) {
-	try {
-		const response = await axios.post(ENQUEUE_API_ROUTE, fileData, {
-			headers: {
-				'Content-Type': 'application/json',
-			},
-		});
-		return response.data;
-	} catch (error) {
-		console.error('Error enqueueing job:', error.message);
-		throw new Error('Failed to enqueue job for processing');
-	}
+  try {
+    const response = await axios.post(ENQUEUE_API_ROUTE, fileData, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Error enqueueing job:", error.message);
+    throw new Error("Failed to enqueue job for processing");
+  }
 }
 
 export async function uploadPersonalKnowledgeFile(
-	userId,
-	filePath,
-	bucketName
+  userId,
+  filePath,
+  bucketName
 ) {
-	try {
-		const supabaseClient = await getSupabaseClient();
+  try {
+    const supabaseClient = await getSupabaseClient();
 
-		// Get the public URL for the file from Supabase storage
-		const {
-			data: { publicUrl },
-			error: urlError,
-		} = supabaseClient.storage.from(bucketName).getPublicUrl(filePath);
+    // Get the public URL for the file from Supabase storage
+    const {
+      data: { publicUrl },
+      error: urlError,
+    } = supabaseClient.storage.from(bucketName).getPublicUrl(filePath);
 
-		if (urlError) {
-			console.error('Error getting public URL:', urlError);
-			throw new Error('Failed to get file URL');
-		}
+    if (urlError) {
+      console.error("Error getting public URL:", urlError);
+      throw new Error("Failed to get file URL");
+    }
 
-		// Store file metadata in the database
-		const { data: dbData, error: dbError } = await supabaseClient
-			.from('personalknowledgefiles')
-			.insert({
-				userid: userId,
-				filepath: filePath,
-				bucketname: bucketName,
-				status: 'queued',
-				createdat: new Date().toISOString(),
-			})
-			.select('*')
-			.single();
+    // Store file metadata in the database
+    const { data: dbData, error: dbError } = await supabaseClient
+      .from("personalknowledgefiles")
+      .insert({
+        userid: userId,
+        filepath: filePath,
+        bucketname: bucketName,
+        status: "queued",
+        createdat: new Date().toISOString(),
+      })
+      .select("*")
+      .single();
 
-		if (dbError) {
-			console.error('Error storing file metadata in database:', dbError);
-			throw new Error('Failed to store file metadata');
-		}
+    if (dbError) {
+      console.error("Error storing file metadata in database:", dbError);
+      throw new Error("Failed to store file metadata");
+    }
 
-		// Add the file to the processing queue
-		await enqueuePersonalKnowledgeJob({
-			filepath: filePath,
-			bucketname: bucketName,
-			userid: userId,
-		});
+    // Add the file to the processing queue
+    await enqueuePersonalKnowledgeJob({
+      filepath: filePath,
+      bucketname: bucketName,
+      userid: userId,
+    });
 
-		return {
-			id: dbData.id,
-			filepath: filePath,
-			bucketname: bucketName,
-			userid: userId,
-			publicurl: publicUrl,
-			status: 'queued',
-		};
-	} catch (error) {
-		console.error('Error in uploadPersonalKnowledgeFile:', error);
-		throw error;
-	}
+    return {
+      id: dbData.id,
+      filepath: filePath,
+      bucketname: bucketName,
+      userid: userId,
+      publicurl: publicUrl,
+      status: "queued",
+    };
+  } catch (error) {
+    console.error("Error in uploadPersonalKnowledgeFile:", error);
+    throw error;
+  }
 }
 
 // Helper function to get content type based on file extension
 function getContentType(fileExtension) {
-	const contentTypes = {
-		'.pdf': 'application/pdf',
-		'.doc': 'application/msword',
-		'.docx':
-			'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-		'.xls': 'application/vnd.ms-excel',
-		'.xlsx':
-			'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-		'.jpg': 'image/jpeg',
-		'.jpeg': 'image/jpeg',
-		'.png': 'image/png',
-		'.txt': 'text/plain',
-		'.csv': 'text/csv',
-	};
+  const contentTypes = {
+    ".pdf": "application/pdf",
+    ".doc": "application/msword",
+    ".docx":
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".xls": "application/vnd.ms-excel",
+    ".xlsx":
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".txt": "text/plain",
+    ".csv": "text/csv",
+  };
 
-	return (
-		contentTypes[fileExtension.toLowerCase()] || 'application/octet-stream'
-	);
+  return (
+    contentTypes[fileExtension.toLowerCase()] || "application/octet-stream"
+  );
 }

@@ -30,13 +30,12 @@ export async function queryPinecone(
   const vectorStore = await PineconeStore.fromExistingIndex(embeddings, {
     pineconeIndex,
     maxConcurrency: 5, // Optional: controls batch request concurrency
-    namespace: VDBConfig.namespace // Optional: specify a namespace if needed
+    namespace: VDBConfig.namespace, // Optional: specify a namespace if needed
   });
 
   // Perform similarity search
   const results = await vectorStore.similaritySearch(query, limit, metaData);
-  console.log(results.length)
+  console.log(results.length);
   // Return the documents
   return results;
 }
-

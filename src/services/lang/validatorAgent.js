@@ -5,12 +5,18 @@ import { GPT4_1 } from "./llmModels.js";
 import { openaiLLm } from "./llms.js";
 import { knowledgeGraphValidatorSchema } from "../../Schema.js";
 
-export async function validatorAgent({ userQuery, knowledgeGraph, chatContext }) {
-    try {
-        const llm = openaiLLm(GPT4_1);
-        const structuredOutput = llm.withStructuredOutput(knowledgeGraphValidatorSchema);
-        const validator = await structuredOutput.invoke([
-            new SystemMessage(`Validator Agent
+export async function validatorAgent({
+  userQuery,
+  knowledgeGraph,
+  chatContext,
+}) {
+  try {
+    const llm = openaiLLm(GPT4_1);
+    const structuredOutput = llm.withStructuredOutput(
+      knowledgeGraphValidatorSchema
+    );
+    const validator = await structuredOutput.invoke([
+      new SystemMessage(`Validator Agent
 You are a Validator Agent. You will receive three inputs:
 
 Knowledge Graph (structured or unstructured custom domain data)
@@ -43,18 +49,18 @@ Your role is not to answer the query, but to verify if the system can potentiall
 - if user is going more in depth and knowledge graph is not being liked by user then also change the knowledge graph.
 
                 `),
-            new HumanMessage(`
+      new HumanMessage(`
                         Here are Your inputs:
                         Knowledge Graph: ${JSON.stringify(knowledgeGraph)} || 
                         User Query: ${userQuery} || 
                         Chat Context: ${chatContext} || 
-                    `)
-        ]);
+                    `),
+    ]);
 
-        console.log("Validator Agent Output:", validator);
-        return validator.isValid
-    } catch (error) {
-        console.error("Validator Agent Error:", error.message);
-        throw new Error(`Validator Agent Error: ${error.message}`);
-    }
+    console.log("Validator Agent Output:", validator);
+    return validator.isValid;
+  } catch (error) {
+    console.error("Validator Agent Error:", error.message);
+    throw new Error(`Validator Agent Error: ${error.message}`);
+  }
 }

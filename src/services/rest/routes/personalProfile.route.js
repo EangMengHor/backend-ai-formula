@@ -6,16 +6,16 @@ import { createUserPersonalProfileController } from "../controller/personalProfi
 const personalProfileRouter = Router();
 
 personalProfileRouter
-  .route("/getUserPersonalProfile").post(getUserPersonalProfile);
-
+  .route("/getUserPersonalProfile")
+  .post(getUserPersonalProfile);
 
 personalProfileRouter
-	.route('/getUserPersonalProfileStatus')
-	.post(getUserPersonalProfileStatus);
+  .route("/getUserPersonalProfileStatus")
+  .post(getUserPersonalProfileStatus);
 
 // Route for creating or updating user personal profile
 personalProfileRouter
-	.route('/create')
-	.post(createUserPersonalProfileController);
+  .route("/create")
+  .post(createUserPersonalProfileController);
 
 export { personalProfileRouter };
