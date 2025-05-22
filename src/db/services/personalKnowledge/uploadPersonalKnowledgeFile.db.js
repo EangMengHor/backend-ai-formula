@@ -54,13 +54,13 @@ export async function uploadPersonalKnowledgeFile(
       throw new Error("Failed to store file metadata");
     }
 
-		// Add the file to the processing queue
-		await enqueuePersonalKnowledgeJob({
-			filepath: filePath,
-			bucketname: bucketName,
-			userid: userId,
-            dbId: dbData.id,
-		});
+    // Add the file to the processing queue
+    await enqueuePersonalKnowledgeJob({
+      filepath: filePath,
+      bucketname: bucketName,
+      userid: userId,
+      dbId: dbData.id,
+    });
 
     return {
       id: dbData.id,
