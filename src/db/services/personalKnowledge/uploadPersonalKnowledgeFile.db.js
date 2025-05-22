@@ -59,6 +59,7 @@ export async function uploadPersonalKnowledgeFile(
 			filepath: filePath,
 			bucketname: bucketName,
 			userid: userId,
+            dbId: dbData.id,
 		});
 
 		return {
