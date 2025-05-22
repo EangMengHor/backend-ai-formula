@@ -3,10 +3,10 @@
 
 import countTokens, { trimMessages } from "./src/chatHistoryTokenLimiter.js";
 import {
-  fileDataVector,
-  newVector,
-  textAda002,
-  textLarge3,
+    fileDataVector,
+    newVector,
+    textAda002,
+    textLarge3,
 } from "./src/constants.js";
 import { getSession, testConnection } from "./src/db/neo4j.db.js";
 import { setRedisData, initializeRedis, getRedisData } from "./src/db/redis.js";
@@ -18,10 +18,10 @@ import { getSessionIdKnowledgeGraph } from "./src/db/services/knowledgeModule/ge
 import envVariables from "./src/envConfig.js";
 import { fetchUrlsMetadata } from "./src/getMetadataOfUrl.js";
 import {
-  deepResearch,
-  GPT4_1_NANO,
-  GPT4o,
-  sonar,
+    deepResearch,
+    GPT4_1_NANO,
+    GPT4o,
+    sonar,
 } from "./src/services/lang/llmModels.js";
 import { openaiLLm, perplexityLLm } from "./src/services/lang/llms.js";
 import { validatorAgent } from "./src/services/lang/validatorAgent.js";
@@ -30,8 +30,8 @@ import neo4j from "neo4j-driver";
 import { knowledgeModule } from "./src/services/knowledge/knowledgeModule.js";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import graphToStructuredTextByParent, {
-  getDirectGraphIdUsingVectorGraph,
-  getKnowledge,
+    getDirectGraphIdUsingVectorGraph,
+    getKnowledge,
 } from "./src/services/knowledge/getKnowledgeModule.js";
 import { chat } from "./src/services/lang/chat/main.js";
 import { outputCompiler } from "./src/libs/fun.js";
@@ -43,8 +43,8 @@ import { logErrorForJob } from "./src/db/services/familyOffice/logErrorForJob.js
 import FileUploadKnowledgeModule from "./src/services/fileUploadKnowledge/getFileUploadKnowledgeModule.js";
 import { updateJobLoader } from "./src/db/services/familyOffice/updateJobLoader.js";
 import {
-  familyOfficeDashboardAiModule,
-  fileDataPart,
+    familyOfficeDashboardAiModule,
+    fileDataPart,
 } from "./src/services/lang/chat/familyOfficeAgenticAutomationModule.js";
 import { storeAgenticSimulation } from "./src/db/services/familyOffice/storeAgenticSimulation.js";
 import { testDatabase } from "./src/db/services/familyOffice/test.js";
@@ -56,10 +56,8 @@ import pLimit from "p-limit";
 import fs from "fs";
 import path from "path";
 import { getUserPersonaKnowledgeStatusDb } from "./src/db/services/personalKnowledge/getUserPersonalKnowledgeStatus.db.js";
-import { toggleUserPersonalKnowledgeStatusDb } from "./src/db/services/personalKnowledge/toggleUserPersonalKnowledgeStatus.db.js";
-import { getIsUserPersonalProfileComplete } from "./src/db/services/personalProfile/getIsUserPersonalProfileComplete.js";
-import { getUserIdFromSessionId } from "./src/db/services/getUserIdFromSessionId.js";
-import { getUserPersonalProfile } from "./src/db/services/personalProfile/getUserPersonalProfile.js";
+import { workflowNamer } from "./src/services/lang/workflowNameAgent.js";
+import { getWorkflowById } from "./src/db/services/userSavedWorkflow/getWorkflowById.db.js";
 
 // console.log(await testDatabase("sdflujksdfjlsdkfjlsdkf"))
 // async function a(){
@@ -3119,10 +3117,32 @@ import { getUserPersonalProfile } from "./src/db/services/personalProfile/getUse
 //     properties: r.properties // Keeping 'properties' as is
 // }));
 
-// const fileModule = new FileUploadKnowledgeModule("c314e34c-0ca3-4a25-8ec8-2ba518fff81a",81)
-// await fileModule.init()
-// // console.log(await fileModule.fileKnowledge("analyze and work on use cases of the ai simulation"))
-// // console.log(await fileModule.fileKnowledge("analyze overall ai simulation"))
+
+// console.log(await getWorkflowById(37))
+
+
+// console.log(await workflowNamer([
+//   {
+//     "id": 1,
+//     "name": "Dr. Alice Kim, Cognitive Learning Theorist",
+//     "description": "Provide a foundational definition and theoretical overview of ARCS (Adaptive Regulatory Compliance System), referencing the ARCS Operation Framework and its four phases: Assessment, Refinement, Computation, and Synthesis. Use the Theoretical-to-Practical Mapping framework to clarify how ARCS transitions from theory to operational system."
+//   },
+//   {
+//     "id": 2,
+//     "name": "Dr. Samuel Lee, Motivation Researcher",
+//     "description": "Analyze the psychological and motivational principles underpinning ARCS, focusing on why real-time adaptability and predictive compliance are critical for user engagement and system trust. Leverage insights from the ARCS/ARCF Framework Enhancements."
+//   },
+//   {
+//     "id": 3,
+//     "name": "Prof. Michael Grant, Educational Technology Specialist",
+//     "description": "Explain how ARCS is integrated into digital and AI-driven environments, highlighting its use of distributed computing and real-time adaptation. Reference the ARCS Production Implementation Framework V4.0 and Dynamic Compliance Framework for practical deployment patterns."
+//   },
+//   {
+//     "id": 4,
+//     "name": "Dr. Elena Rodriguez, Assessment Expert",
+//     "description": "Describe the success metrics for ARCS implementation, including innovation preservation, system reliability, and quality outcomes. Use the Success Metrics framework to define how ARCS performance is measured and validated."
+//   }
+// ]))
 
 // console.log(await fileModule.getAllCluster())
 
@@ -6097,20 +6117,20 @@ import { getUserPersonalProfile } from "./src/db/services/personalProfile/getUse
 
 // console.log(await getIsUserPersonalProfileComplete("53a57dca-83d9-4395-b041-d5ce480da73c"))
 // console.log(await getUserIdFromSessionId("55086be5-f04d-4e12-ab2f-322aeb3f365c"))
-const sessionId = "476a52a7-9ab5-4cdb-980d-b926c31dbae3";
-const userId = await getUserIdFromSessionId(sessionId);
-console.log(userId, "user id");
+// const sessionId = "476a52a7-9ab5-4cdb-980d-b926c31dbae3";
+// const userId = await getUserIdFromSessionId(sessionId);
+// console.log(userId, "user id");
 
-const isUserPersonalProfileCompleted =
-  await getIsUserPersonalProfileComplete(userId);
-console.log(
-  isUserPersonalProfileCompleted,
-  "is user personal profile completed"
-);
+// const isUserPersonalProfileCompleted =
+//   await getIsUserPersonalProfileComplete(userId);
+// console.log(
+//   isUserPersonalProfileCompleted,
+//   "is user personal profile completed"
+// );
 
-if (!isUserPersonalProfileCompleted) {
-  console.log("User personal profile is not completed");
-} else {
-  const personalProfile = await getUserPersonalProfile(userId);
-  console.log(personalProfile, "personal profile");
-}
+// if (!isUserPersonalProfileCompleted) {
+//   console.log("User personal profile is not completed");
+// } else {
+//   const personalProfile = await getUserPersonalProfile(userId);
+//   console.log(personalProfile, "personal profile");
+// }

@@ -4,7 +4,7 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "test": "node test.js",
+    "test": "node --inspect test.js",
     "start": "node --inspect index.js",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
