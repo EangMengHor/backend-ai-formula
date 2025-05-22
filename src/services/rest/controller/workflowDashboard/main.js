@@ -547,7 +547,10 @@ it's not compalsory to use this format in every response smartly pick what block
 
     async function fastDecision(state) {
         try {
-
+            const files = state.files || [];
+            if(files.length > 0) {
+                return { initialDecision: "agentic" };
+            }
             const decision = llm.withStructuredOutput(workflow);
             const result = await decision.invoke([
                 new SystemMessage(`

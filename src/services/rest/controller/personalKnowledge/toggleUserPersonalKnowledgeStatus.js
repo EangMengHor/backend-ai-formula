@@ -1,3 +1,4 @@
+import { deleteRedisData } from "../../../../db/redis.js";
 import { toggleUserPersonalKnowledgeStatusDb } from "../../../../db/services/personalKnowledge/toggleUserPersonalKnowledgeStatus.db.js";
 import { apiError } from "../../response/apiError.response.js";
 import { apiResponse } from "../../response/apiResponse.response.js";
@@ -23,7 +24,7 @@ export async function toggleUserPersonalKnowledgeStatus(req, res) {
                 new apiResponse(200, newUserData, "User Personal Knowledge Status Updated Successfully")
             )
         }
-
+        await deleteRedisData(`userPersonalProfile:${userId}`);
         return res.status(400).json(
             new apiError(400, "User Personal Knowledge Status Not Found")
         )

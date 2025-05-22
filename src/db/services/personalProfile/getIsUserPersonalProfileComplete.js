@@ -5,7 +5,7 @@ export async function getIsUserPersonalProfileComplete(userId) {
     const supabase = await getSupabaseClient();
     const { data, error } = await supabase
         .from(user)
-        .select('isPersonalProfileCompleted')
+        .select('*')
         .eq('id', userId)
         .single();
 
@@ -14,5 +14,5 @@ export async function getIsUserPersonalProfileComplete(userId) {
         return false;
     }
 
-    return data.isPersonalProfileCompleted;
+    return data.isPersonalProfileCompleted && data.isPersonalKnowledgeOn;
 }

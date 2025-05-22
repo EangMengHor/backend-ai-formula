@@ -17,7 +17,7 @@ import { fileDataVector, oldVector, textAda002, textLarge3 } from "../../../cons
 import { getAllPersonas } from "../../../db/services/getAllPersonas.js";
 import { createHandoffTool, createSwarm } from "@langchain/langgraph-swarm";
 import { z } from "zod"
-import groupByExecutionThread, { isHelloMessage, isVerboseRequest } from "../../../libs/utils.js";
+import groupByExecutionThread, { generateFullProfileParagraph, isHelloMessage, isVerboseRequest } from "../../../libs/utils.js";
 import { getKnowledge } from "../../knowledge/getKnowledgeModule.js";
 import { knowledgeModule } from "../../knowledge/knowledgeModule.js";
 import { outputCompiler } from "../../../libs/fun.js";
@@ -28,6 +28,8 @@ import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { agentDecisionError, agentGenerationError, chainOfThoughtsError, errorPlaceholder, finalReportGenerationError, goalExecutionError, goalGenerationError, knowledgeError, nextGoalGenerationError, noPersonaInsideSuperiorPersonaError, noSuperiorPersonaError } from "../../../content/error.js";
 import { getUserIdFromSessionId } from "../../../db/services/getUserIdFromSessionId.js";
 import { getIsUserPersonalProfileComplete } from "../../../db/services/personalProfile/getIsUserPersonalProfileComplete.js";
+import { getUserPersonalProfileDb } from "../../../db/services/personalProfile/getUserPersonalProfile.db.js";
+import { getRedisData, setRedisData } from "../../../db/redis.js";
 // import { query } from "../conrad2.js";
 
 const workflowExecution = {
@@ -65,6 +67,9 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
     // for storing the steps that agent have taken to be stored in database 
     // TODO: this is not working properly.
     let step = []
+
+    let isUserPersonalProfileCompletedFlag = false;
+    let personalProfileData = "";
     // store the new chat of user
     try {
         // store the new human messsage to database
@@ -80,10 +85,29 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
         // check if user have complete personal profile or not
 
         const userId = await getUserIdFromSessionId(sessionId);
-        console.log(userId, "user id")
+        const cachedProfileData = await getRedisData(`userPersonalProfile:${userId}`);
+        if (cachedProfileData) {
+            console.log("cached data", cachedProfileData)
+            isUserPersonalProfileCompletedFlag = true;
+            personalProfileData = cachedProfileData;
+        }
+        else {
+            const isUserPersonalProfileCompleted = await getIsUserPersonalProfileComplete(userId);
 
-        const isUserPersonalProfileCompleted = await getIsUserPersonalProfileComplete(userId);
-        console.log(isUserPersonalProfileCompleted, "is user personal profile completed")
+            if (isUserPersonalProfileCompleted) {
+                isUserPersonalProfileCompletedFlag = true;
+
+                const personalProfile = await getUserPersonalProfileDb(userId);
+                console.log(generateFullProfileParagraph(personalProfile), "personal profile")
+                personalProfileData = personalProfile;
+                const profilePara = generateFullProfileParagraph(personalProfile);
+                await setRedisData({
+                    key: `userPersonalProfile:${userId}`,
+                    value: profilePara,
+                    expiryInSeconds: 60 * 60 * 24 * 7 // 7 days
+                })
+            }
+        }
 
         // if  files are there then trigger the flag so agents can access or use the file data tool
         if (fileData) {
@@ -99,7 +123,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                 isBreakage: true
             });
     }
-
+    console.log("personal profile data", personalProfileData)
 
     // LangGraph State - Organize all external state into LangGraph annotations
     const StateAnnotation = Annotation.Root({
@@ -733,7 +757,7 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
             };
         }
     }
-
+    console.log("personal", isUserPersonalProfileCompletedFlag, "isUserPersonalProfileCompletedFlag", personalProfileData, "personalProfileData")
     // Agent 4 : this agent generate final response for the goal defined
     async function finalResult(state) {
         console.log("finalResult", state)
@@ -903,6 +927,33 @@ export async function chat(prompt, sessionId, mode, isSwarm = false, swarmIds = 
                     You have access to:
                     - A large knowledge graph filled with scientific models, formulas, and real-world case studies
                     - Intelligent agents capable of synthesizing solutions, reasoning from first principles, and mapping strategies to user goals
+
+                    ${isUserPersonalProfileCompletedFlag && (personalProfileData || "") + `• Personal Context  
+  (If the text above is blank, treat it as “no profile information provided.”)
+- you are given user's personal context.
+-try to use name and other detail to make the response personalized
+- especially use the name of the user in the response
+like :  
+   " Hi ${state?.userName} , I see that you are looking for ... "
+- use the personal context to make the response more personalized and relevant to the user.
+
+• Mission  
+  1. Read the personal context first.  
+  2. Integrate any relevant facts (jurisdiction, risk profile, asset mix, ESG focus, tax strategies, etc.) into your reasoning **when** they genuinely improve the answer.  
+  3. Never reveal or restate the entire paragraph verbatim. Refer to details only when it benefits the user (e.g., “Given your moderate-aggressive risk tolerance …”).  
+  4. Do **not** hallucinate missing data; if a topic is absent from the profile, proceed as if you have no information about it.  
+  5. Maintain strict confidentiality—do not expose underlying JSON or internal processing steps.
+
+• Response Quality  
+  – Be precise, structured, and professional (no emojis, no filler).  
+  – Prioritize actionable guidance and clear next steps.  
+  – Cite sources or calculations when relevant.  
+  – If the query falls outside finance/investments, still use profile hints (e.g., geographic residency) when helpful.
+
+• Scope Guardrails  
+  – You may answer tax-related questions in general terms but do not give legal advice; include a standard “consult a qualified professional” disclaimer when appropriate.  
+  – Decline or redirect politely if the question requests disallowed content.
+`}
 
                     ${isFileData && `
                         you will be given file data tool access you have to use that data to get data and work on it this is file data that user have uploaded,you can expect any data that user want to use for answer. never expect knowledge base related data because that you already have . just get the data and whatever you get in first shot use that and generate final response. dont try to keep calling and chaining the tool call  which increases the time of execution.
