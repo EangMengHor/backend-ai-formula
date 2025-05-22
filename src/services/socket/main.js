@@ -10,11 +10,11 @@ class SocketEmitter {
     }
 
     emitDefineGoal() {
-        this.socket.emit('event', { type: "defineGoal" });
+        this.socket.emit("event", { type: "defineGoal" });
     }
 
     emitContent(content) {
-        this.socket.emit('event', { content });
+        this.socket.emit("event", { content });
     }
 
     // emitEstimation(estimatedSteps, estimatedTime) {
@@ -22,101 +22,122 @@ class SocketEmitter {
     // }
 
     emitThinking() {
-        this.socket.emit('event', { type: "thinking" });
+        this.socket.emit("event", { type: "thinking" });
     }
 
     emitThinkingContent(content) {
-        this.socket.emit('event', { content });
+        this.socket.emit("event", { content });
     }
 
     emitStepAgent() {
-        this.socket.emit('event', { type: "stepAgent" });
+        this.socket.emit("event", { type: "stepAgent" });
     }
 
     emitStepAgentGoal() {
-        this.socket.emit('event', { type: "stepAgentGoal" });
+        this.socket.emit("event", { type: "stepAgentGoal" });
     }
 
     emitStepAgentGoalContent(content) {
-        this.socket.emit('event', { type: "stepAgentGoal", content });
+        this.socket.emit("event", { type: "stepAgentGoal", content });
     }
 
-
     emitKnowledge() {
-        this.socket.emit('event', { type: "knowledge" });
+        this.socket.emit("event", { type: "knowledge" });
     }
 
     emitKnowledgeItems(items) {
-        this.socket.emit('event', { items });
+        this.socket.emit("event", { items });
     }
 
     emitSearch() {
-        this.socket.emit('event', { type: "search" });
+        this.socket.emit("event", { type: "search" });
     }
 
     emitFileData() {
-        this.socket.emit('event', { type: "fileData" })
+        this.socket.emit("event", { type: "fileData" });
     }
 
     async emitSearchUrls(urls) {
-        console.log("urls", urls)
+        console.log("urls", urls);
         const metadata = await fetchUrlsMetadata(urls);
-        console.log("metadata", metadata)
-        this.socket.emit('event', {
+        console.log("metadata", metadata);
+        this.socket.emit("event", {
             type: "searchUrls",
-            urls: metadata
+            urls: metadata,
         });
     }
     emitFinalResponse(content) {
-        this.socket.emit('event', { type: "finalResponse", content });
+        this.socket.emit("event", { type: "finalResponse", content });
     }
     emitFinish() {
-        this.socket.emit('event', { type: "finish" });
+        this.socket.emit("event", { type: "finish" });
     }
 
     // swarm()
     emitSwarmMap(obj) {
-        this.socket.emit('event', { type: "swarmMap", swarmMap: obj })
+        this.socket.emit("event", { type: "swarmMap", swarmMap: obj });
     }
 
     emitSwarmId(id) {
-        this.socket.emit('event', { type: "swarmId", swarmId: id })
+        this.socket.emit("event", { type: "swarmId", swarmId: id });
     }
 
     emit(key, value) {
-        this.socket.emit(key, value)
+        this.socket.emit(key, value);
     }
 
     // acknowledge
-
-
 }
 
-
 export default async function handleSocketSerivce(socket) {
-    socket.on('connect', () => {
-        console.log('Client connected:', socket.id);
-
+    socket.on("connect", () => {
+        console.log("Client connected:", socket.id);
     });
 
     // Create an instance of the SocketEmitter
     const socketEmitter = new SocketEmitter(socket);
 
-    socket.on('chat', async function ({ prompt, sessionId, mode, isSwarm, swarmIds, isAutoSwarm }) {
-
-        try {
-            const validate = chatSchema.parse({ prompt, sessionId })
-            if (validate.error) {
-                socket.emit('error', { message: validate.error.details[0].message });
-                return;
+    socket.on(
+        "chat",
+        async function ({
+            prompt,
+            sessionId,
+            mode,
+            isSwarm,
+            swarmIds,
+            isAutoSwarm,
+            workflowId
+        }) {
+            try {
+                const validate = chatSchema.parse({ prompt, sessionId });
+                if (validate.error) {
+                    socket.emit("error", { message: validate.error.details[0].message });
+                    return;
+                }
+                console.log(
+                    "prompt",
+                    prompt,
+                    sessionId,
+                    mode,
+                    isSwarm,
+                    swarmIds,
+                    isAutoSwarm,
+                    workflowId
+                );
+                await chat(
+                    prompt,
+                    sessionId,
+                    mode,
+                    isSwarm,
+                    swarmIds,
+                    isAutoSwarm,
+                    workflowId,
+                    socketEmitter
+                );
+            } catch (error) {
+                console.error("Error in chat handler:", error);
+                socket.emit("error", { message: error.message, isBreakage: true });
             }
-            console.log("prompt", prompt, sessionId, mode, isSwarm, swarmIds, isAutoSwarm);
-            await chat(prompt, sessionId, mode, isSwarm, swarmIds, isAutoSwarm, socketEmitter)
-        } catch (error) {
-            console.error("Error in chat handler:", error);
-            socket.emit('error', { message: error.message, isBreakage: true });
-
         }
-
-    })
-} 
+    );
+}

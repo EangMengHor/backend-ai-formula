@@ -1,17 +1,18 @@
 // this table is for chats of the user
-export const chatTableName = 'n8n_chat_histories'
-export const knowledgenamespaces = 'knowledgenamespaces'
-export const SessionKnowledgeGraphTable = 'sessionKnowledgeGraph'
+export const chatTableName = "n8n_chat_histories";
+export const knowledgenamespaces = "knowledgenamespaces";
+export const SessionKnowledgeGraphTable = "sessionKnowledgeGraph";
 // knowledge base tablex
-export const superiorPersonaTableName = 'superior-persona'
-export const personasTableName = 'persona'
-export const personalKnowledgeFiles = 'personalknowledgefiles'
+export const superiorPersonaTableName = "superior-persona";
+export const personasTableName = "persona";
+export const personalKnowledgeFiles = "personalknowledgefiles";
 // agentic Simualtion
-export const interactionLogs = 'interactionLogs'
+export const interactionLogs = "interactionLogs";
 
-export const user = "users"
+export const user = "users";
 
-export const chatSession  ="chat_sessions"
+export const chatSession = "chat_sessions";
 
+export const personalProfile = "personalprofile";
 
-export const personalProfile = "personalprofile"
+export const userSavedWorkflow = "userSavedWorkflow";

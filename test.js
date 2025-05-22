@@ -2,7 +2,12 @@
 // // // this function count and trim  the chat history based on tokens
 
 import countTokens, { trimMessages } from "./src/chatHistoryTokenLimiter.js";
-import { fileDataVector, newVector, textAda002, textLarge3 } from "./src/constants.js";
+import {
+    fileDataVector,
+    newVector,
+    textAda002,
+    textLarge3,
+} from "./src/constants.js";
 import { getSession, testConnection } from "./src/db/neo4j.db.js";
 import { setRedisData, initializeRedis, getRedisData } from "./src/db/redis.js";
 import { createSessionKnowledgeGraph } from "./src/db/services/knowledgeModule/createSessionKnowledgeGraph.js";
@@ -12,14 +17,22 @@ import { getFileOfChat } from "./src/db/services/getFilesOfChat.js";
 import { getSessionIdKnowledgeGraph } from "./src/db/services/knowledgeModule/getSessionIdKnowledgeGraph.js";
 import envVariables from "./src/envConfig.js";
 import { fetchUrlsMetadata } from "./src/getMetadataOfUrl.js";
-import { deepResearch, GPT4_1_NANO, GPT4o, sonar } from "./src/services/lang/llmModels.js";
+import {
+    deepResearch,
+    GPT4_1_NANO,
+    GPT4o,
+    sonar,
+} from "./src/services/lang/llmModels.js";
 import { openaiLLm, perplexityLLm } from "./src/services/lang/llms.js";
 import { validatorAgent } from "./src/services/lang/validatorAgent.js";
 import { queryPinecone } from "./src/services/pineconeStore.js";
-import neo4j from 'neo4j-driver';
+import neo4j from "neo4j-driver";
 import { knowledgeModule } from "./src/services/knowledge/knowledgeModule.js";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
-import graphToStructuredTextByParent, { getDirectGraphIdUsingVectorGraph, getKnowledge } from "./src/services/knowledge/getKnowledgeModule.js";
+import graphToStructuredTextByParent, {
+    getDirectGraphIdUsingVectorGraph,
+    getKnowledge,
+} from "./src/services/knowledge/getKnowledgeModule.js";
 import { chat } from "./src/services/lang/chat/main.js";
 import { outputCompiler } from "./src/libs/fun.js";
 import { superiorPersonaSchema } from "./src/Schema.js";
@@ -29,7 +42,10 @@ import { getJobDetails } from "./src/db/services/familyOffice/getJobDetails.js";
 import { logErrorForJob } from "./src/db/services/familyOffice/logErrorForJob.js";
 import FileUploadKnowledgeModule from "./src/services/fileUploadKnowledge/getFileUploadKnowledgeModule.js";
 import { updateJobLoader } from "./src/db/services/familyOffice/updateJobLoader.js";
-import { familyOfficeDashboardAiModule, fileDataPart } from "./src/services/lang/chat/familyOfficeAgenticAutomationModule.js";
+import {
+    familyOfficeDashboardAiModule,
+    fileDataPart,
+} from "./src/services/lang/chat/familyOfficeAgenticAutomationModule.js";
 import { storeAgenticSimulation } from "./src/db/services/familyOffice/storeAgenticSimulation.js";
 import { testDatabase } from "./src/db/services/familyOffice/test.js";
 import { getSupabaseClient } from "./src/db/connectdb.db.js";
@@ -37,14 +53,11 @@ import { storeChat } from "./src/db/services/storeChats.js";
 import { getPageWiseData } from "./src/db/services/familyOffice/getPageWiseData.js";
 import { getPartOfDocById } from "./src/db/services/familyOffice/getPartOfDocById.js";
 import pLimit from "p-limit";
-import fs from 'fs';
-import path from 'path';
+import fs from "fs";
+import path from "path";
 import { getUserPersonaKnowledgeStatusDb } from "./src/db/services/personalKnowledge/getUserPersonalKnowledgeStatus.db.js";
-import { toggleUserPersonalKnowledgeStatusDb } from "./src/db/services/personalKnowledge/toggleUserPersonalKnowledgeStatus.db.js";
-import { getIsUserPersonalProfileComplete } from "./src/db/services/personalProfile/getIsUserPersonalProfileComplete.js";
-import { getUserIdFromSessionId } from "./src/db/services/getUserIdFromSessionId.js";
-import { getUserPersonalProfile } from "./src/db/services/personalProfile/getUserPersonalProfile.js";
-
+import { workflowNamer } from "./src/services/lang/workflowNameAgent.js";
+import { getWorkflowById } from "./src/db/services/userSavedWorkflow/getWorkflowById.db.js";
 
 // console.log(await testDatabase("sdflujksdfjlsdkfjlsdkf"))
 // async function a(){
@@ -97,16 +110,13 @@ import { getUserPersonalProfile } from "./src/db/services/personalProfile/getUse
 // // //     return messages;
 // // // }
 
-
-
 // // // // Example Usage
 
-
-// // // 
-// // // 
+// // //
+// // //
 // // // pine cone check
-// // // 
-// // // 
+// // //
+// // //
 
 // // // async function dataTest(){
 // // //     const insights = []
@@ -128,12 +138,11 @@ import { getUserPersonalProfile } from "./src/db/services/personalProfile/getUse
 // //   .then((results) => console.log("Query Results:", results.map(item=>item.pageContent).join("<CHUNK>")))
 // //   .catch((error) => console.error("Error querying Pinecone:", error));
 
-
-// // // 
-// // // 
+// // //
+// // //
 // // // perplexity chat model
-// // // 
-// // // 
+// // //
+// // //
 // // // async function a () {
 
 // // // const data = await perplexityLLm(deepResearch).invoke([
@@ -152,11 +161,10 @@ import { getUserPersonalProfile } from "./src/db/services/personalProfile/getUse
 
 // // // a()
 
-
-// // // 
+// // //
 // // // /
 // // // get metadata of url
-// // // 
+// // //
 // // //
 
 // // // async function a(){
@@ -185,15 +193,13 @@ import { getUserPersonalProfile } from "./src/db/services/personalProfile/getUse
 
 // // // console.log(await a())
 
-
 // // // file data test
-
 
 // // // async function a(){
 // // //     try {
 // // //         const data = await getFileOfChat('25fc7e66-dae0-49b0-a872-12fb9bb7fc3b');
 // // //         console.log("File data retrieved successfully.",data);
-// // //         if(data) { 
+// // //         if(data) {
 // // //             console.log("data")
 // // //         }
 // // //         else{
@@ -206,7 +212,6 @@ import { getUserPersonalProfile } from "./src/db/services/personalProfile/getUse
 // // // }
 
 // // // console.log(await a())
-
 
 // // //   async function test(state){
 // // //         const llm = openaiLLm(GPT4o)
@@ -233,7 +238,6 @@ import { getUserPersonalProfile } from "./src/db/services/personalProfile/getUse
 // // //         }
 // // //     }
 
-
 // // // vector database new
 // // async function test() {
 // //   const pineConeData = await queryPinecone("god partical", 50, {
@@ -245,7 +249,6 @@ import { getUserPersonalProfile } from "./src/db/services/personalProfile/getUse
 // // }
 
 // // console.log(await test());
-
 
 // // // swar,
 // // // Required packages
@@ -336,10 +339,7 @@ import { getUserPersonalProfile } from "./src/db/services/personalProfile/getUse
 
 // // // console.log("Final output:\n", turn1);
 
-
-
 // // // superior persona
-
 
 // // // async function text(){
 // // //     const a = await getAllPersonas(['226472ff-5a25-4449-be1c-ac84051657a7', '1f7116a0-91a6-4cb6-b8f3-9352da071db3'])
@@ -348,7 +348,6 @@ import { getUserPersonalProfile } from "./src/db/services/personalProfile/getUse
 // // // }
 
 // // // text()
-
 
 // const session = getFileSession();
 // async function createNodes() {
@@ -384,16 +383,9 @@ import { getUserPersonalProfile } from "./src/db/services/personalProfile/getUse
 
 // createGraph().catch(console.error);
 
-
-
-
 // // const { getSession } = require('./src/db/neo4j.db');
 
 // // Replace with your AuraDB credentials/URI:
-
-
-
-
 
 // /**
 //  * Performs a multi-hop BFS from given seed nodes,
@@ -570,9 +562,8 @@ import { getUserPersonalProfile } from "./src/db/services/personalProfile/getUse
 // //     console.log("RELS:", rels);
 // //   } catch (err) {
 // //     console.error(err);
-// //   } 
+// //   }
 // // })();
-
 
 // // console.log(await startRedisConnection())
 // // console.log(await setRedisData({
@@ -586,23 +577,19 @@ import { getUserPersonalProfile } from "./src/db/services/personalProfile/getUse
 
 // // console.log(await getRedisData  ("text"))
 
-
 // // console.log(await validatorAgent({
 // //   userQuery:"How can I reduce compliance costs while improving EBITDA for my hedge fund",
 // //   chatContext:"human : what are the hedge fund formula ",
 
 // // console.log(await knowledgeModule('f892ea99-5ece-4fc4-ac20-a644120b1379','How can I reduce compliance costs while improving EBITDA for my hedge fund',''))
 
-
-
-// // graph vector 
+// // graph vector
 
 // // console.log(await queryPinecone("god Partical",10,{
 // //     indexName:"newvector1",
 // //     namespace:"knowledgeGraph",
 // //     embeddingModel:textLarge3
 // // }))
-
 
 // // testing new models
 
@@ -618,12 +605,9 @@ import { getUserPersonalProfile } from "./src/db/services/personalProfile/getUse
 // // console.log(data11)
 // // }
 
-
 // // console.log(await a())
 
-
 // // console.log(await getDirectGraphIdUsingVectorGraph("using ARCF , ARCS LVDI and god partical tell me what is best stretegy for investoment banking"))
-
 
 // // // console.log(await getKnowledge("what is god partical"))
 
@@ -647,12 +631,12 @@ import { getUserPersonalProfile } from "./src/db/services/personalProfile/getUse
 // //  const superiorPersonaCreatorLLm = openaiLLm(GPT4_1_NANO);
 // //             const superiorPersonaCreatorStructureOp = superiorPersonaCreatorLLm.withStructuredOutput(superiorPersonaSchema)
 // //             const superiorPersonaCreator = await superiorPersonaCreatorStructureOp.invoke([
-// //                 new SystemMessage(`you are superior persona creator means you will be given user's query and chat history using that chat history and user query you have to generate very PHD level persona for the query. it must be expert. 
-// //                     - to do that 
+// //                 new SystemMessage(`you are superior persona creator means you will be given user's query and chat history using that chat history and user query you have to generate very PHD level persona for the query. it must be expert.
+// //                     - to do that
 // //                      analyze user's query and for that topic create team of persona or team of experts that can work together to solve the problem.
 // //                     `),
 // //                 new HumanMessage(`
-// //                         here are your inputs : 
+// //                         here are your inputs :
 // //                         1. user query : ${"tesla stock analysis for 2025"}
 // //                         2. chat history : ${""}
 
@@ -662,8 +646,6 @@ import { getUserPersonalProfile } from "./src/db/services/personalProfile/getUse
 // //                         `)
 // //             ])
 // //             console.log(superiorPersonaCreator.personas)
-
-
 
 // console.log(await logErrorForJob(8,"test error message"))
 // const data = await storeNewJob('cf08b884-267b-4f21-a245-70086d61b77b',82,'1f7116a0-91a6-4cb6-b8f3-9352da071db3')
@@ -3136,10 +3118,31 @@ import { getUserPersonalProfile } from "./src/db/services/personalProfile/getUse
 // }));
 
 
-// const fileModule = new FileUploadKnowledgeModule("c314e34c-0ca3-4a25-8ec8-2ba518fff81a",81)
-// await fileModule.init()
-// // console.log(await fileModule.fileKnowledge("analyze and work on use cases of the ai simulation"))
-// // console.log(await fileModule.fileKnowledge("analyze overall ai simulation"))
+// console.log(await getWorkflowById(37))
+
+
+// console.log(await workflowNamer([
+//   {
+//     "id": 1,
+//     "name": "Dr. Alice Kim, Cognitive Learning Theorist",
+//     "description": "Provide a foundational definition and theoretical overview of ARCS (Adaptive Regulatory Compliance System), referencing the ARCS Operation Framework and its four phases: Assessment, Refinement, Computation, and Synthesis. Use the Theoretical-to-Practical Mapping framework to clarify how ARCS transitions from theory to operational system."
+//   },
+//   {
+//     "id": 2,
+//     "name": "Dr. Samuel Lee, Motivation Researcher",
+//     "description": "Analyze the psychological and motivational principles underpinning ARCS, focusing on why real-time adaptability and predictive compliance are critical for user engagement and system trust. Leverage insights from the ARCS/ARCF Framework Enhancements."
+//   },
+//   {
+//     "id": 3,
+//     "name": "Prof. Michael Grant, Educational Technology Specialist",
+//     "description": "Explain how ARCS is integrated into digital and AI-driven environments, highlighting its use of distributed computing and real-time adaptation. Reference the ARCS Production Implementation Framework V4.0 and Dynamic Compliance Framework for practical deployment patterns."
+//   },
+//   {
+//     "id": 4,
+//     "name": "Dr. Elena Rodriguez, Assessment Expert",
+//     "description": "Describe the success metrics for ARCS implementation, including innovation preservation, system reliability, and quality outcomes. Use the Success Metrics framework to define how ARCS performance is measured and validated."
+//   }
+// ]))
 
 // console.log(await fileModule.getAllCluster())
 
@@ -3147,12 +3150,7 @@ import { getUserPersonalProfile } from "./src/db/services/personalProfile/getUse
 
 // console.log(await updateJobLoader(11,4))
 
-
-
-
 // 1️⃣ Create the driver instance (adjust URI, user, pass as needed)
-
-
 
 /**
  * Returns either:
@@ -5903,7 +5901,7 @@ import { getUserPersonalProfile } from "./src/db/services/personalProfile/getUse
 //     aiResponsePoll: "airesponsepoll",
 //     chatSessions: "chat_sessions",
 //     interactionLogs: "interactionlogs",
-//     knowledgeProcess: "knowledge-process",   
+//     knowledgeProcess: "knowledge-process",
 //     knowledgeNamespaces: "knowledgegenamespaces",
 //     persona: "persona",
 //     realtimeProcessingPoll: "realtimeprocessingpoll",
@@ -5951,15 +5949,10 @@ import { getUserPersonalProfile } from "./src/db/services/personalProfile/getUse
 //     content: "Hello, how are you?"
 // }))
 
-
 // get file data
-
-
-
 
 // console.log("file data part", await fileDataPart("All available 1040 cluster data and supporting Schedules for tax year in question (Schedules 1, A, B, 2, 3, plus any referenced K-1, 1099, 1098, 2441, 8962, etc.), and any additional documents", "976d7a1c-9585-484e-8ea8-fb055a555d69"));
 // console.log(JSON.stringify(await getPartOfDocById(347), null, 2), "page wise data");
-
 
 // export function parseAIResponse(responseText) {
 //   const result = [];
@@ -6079,11 +6072,9 @@ import { getUserPersonalProfile } from "./src/db/services/personalProfile/getUse
 //   return result.filter((item) => !(item.type === 'normal' && item.content === ''));
 // }
 
-
 // const output = await fileDataPart("get me data", "3b401ee0-bf90-4cf8-8058-f482569a72ae");
 // fs.writeFileSync('output.txt', JSON.stringify(output, null, 2), 'utf-8');
 // console.log("Output written to file: output.txt");
-
 
 // console.log(await getUserPersonaKnowledgeStatusDb("a35e3fd3-7c71-4bcb-9ca1-4fb6bf5756e1"))
 
@@ -6124,20 +6115,22 @@ import { getUserPersonalProfile } from "./src/db/services/personalProfile/getUse
 //     console.log("File stream closed.");
 // });
 
-
 // console.log(await getIsUserPersonalProfileComplete("53a57dca-83d9-4395-b041-d5ce480da73c"))
 // console.log(await getUserIdFromSessionId("55086be5-f04d-4e12-ab2f-322aeb3f365c"))
-const sessionId = "476a52a7-9ab5-4cdb-980d-b926c31dbae3"
-const userId = await getUserIdFromSessionId(sessionId);
-console.log(userId, "user id")
+// const sessionId = "476a52a7-9ab5-4cdb-980d-b926c31dbae3";
+// const userId = await getUserIdFromSessionId(sessionId);
+// console.log(userId, "user id");
 
-const isUserPersonalProfileCompleted = await getIsUserPersonalProfileComplete(userId);
-console.log(isUserPersonalProfileCompleted, "is user personal profile completed")
+// const isUserPersonalProfileCompleted =
+//   await getIsUserPersonalProfileComplete(userId);
+// console.log(
+//   isUserPersonalProfileCompleted,
+//   "is user personal profile completed"
+// );
 
-if (!isUserPersonalProfileCompleted) {
-    console.log("User personal profile is not completed");
-}
-else {
-    const personalProfile = await getUserPersonalProfile(userId);
-    console.log(personalProfile, "personal profile")
-}
+// if (!isUserPersonalProfileCompleted) {
+//   console.log("User personal profile is not completed");
+// } else {
+//   const personalProfile = await getUserPersonalProfile(userId);
+//   console.log(personalProfile, "personal profile");
+// }

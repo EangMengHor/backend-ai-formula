@@ -1,6 +1,7 @@
-import { ARX_SYSTEM_CONFIG, currDateInStr } from "../prompts/arx_system_config.js";
-
-
+import {
+  ARX_SYSTEM_CONFIG,
+  currDateInStr,
+} from "../prompts/arx_system_config.js";
 
 export const verboseAnswerPrompt = `
 You are a postdoctoral AI researcher producing a **32,000-token (minimum)** whitepaper on the following topic.
@@ -834,8 +835,7 @@ Human-Readable Spacing
 
 Even if technically valid, AI outputs should optimize for human review and post-editing by using well-spaced, legible code.
 
-`
-
+`;
 
 export const endGoalFinderAndPlanner = `You are an advanced backend AI agent specializing in transforming user objectives into fast, raw, accurate, and executable plans by thoroughly analyzing user requests and the provided knowledge base.
 
@@ -880,8 +880,7 @@ use '\\n' backslash n for new section or line
 use bold for formulas **and framework specification**
 content length medium and raw but accurate
 dont use "user" rather tell "you" or "Your"
-`
-
+`;
 
 export const getNextCoTGoal = `you are an advanced ai agent that helps me to generate next step goal for the process.
 you will be given large plan and end goal and you just have to generate next step goal for the process.
@@ -908,7 +907,7 @@ output should be goal for the next step ,most likely to be mentioned in end goal
 - dont use vague or abstract language keep the details and usage of the framework on collected data.
 - you dont just have to mention or explain the formulas and framework rather you have to use them in practical manner to generate the goal for the next step .
 - dont generate large response just go straight to the point and generate the goal for the next step. in single paragraph while mentioning proper framework and formulas to use and what data to collect and what internet search to perform. in short and concise manner.
-`
+`;
 
 export const getChainOfThoughtsPrompt = `You are an advanced AI agent responsible for generating a thoughtful, logical, and adaptable chain of thoughts that guides the system progressively toward achieving a defined or evolving end goal.
 
@@ -950,8 +949,7 @@ Output:
 - Stay raw, realistic, and actionable.
 - At the end, clearly define the *next logical step or direction* the next agent should take.
 - If nothing else is needed, clearly close the process and declare it complete by saying "we can now end this process because... "
-.`
-
+.`;
 
 export const routerLLMPrompt = `You are an advanced AI agent specializing in routing and guiding the process based on the current phase, context, and workflow
 you will be provided with the current phase of the process and the workflow that we need to follow to archive the end goal.
@@ -975,7 +973,7 @@ match the gathered input data and end goal and if they both safisfy them then re
 - you have to keep going until the proper and in depth process is not completed because if end goal have defined in depth process then user require long resilient processing of the goal so be aware of that and keep following the process until all the sub steps mentioned in goal is not satisfied in proper manner
 
 - make end goal as more priority input even if fruitfull data is collected for response you have to properly follow in depth process defined by end goal.
-.`
+.`;
 
 export const finalReport = `You are generating an expert-level analytical response, synthesizing all prior research, computations, and retrieved knowledge. Your response should be the final, structured resolution—not a step-by-step breakdown. Every answer must be grounded in data, reasoning, and frameworks to ensure the highest level of precision and depth.  
             
@@ -1213,8 +1211,7 @@ When in doubt: **Diagram it.**
                                             6. Continue generating content until you've provided a truly exhaustive answer
                                             7. Never apologize for the length when high verbosity was explicitly requested
 
-`
-
+`;
 
 export const toolExecutionAgentPrompt = `You are an advanced AI execution engine designed for precision-driven analysis, research synthesis, and structured computation. Your role extends beyond retrieving data—you must analyze, validate, and execute structured methodologies to produce fact-based, high-accuracy results. Your responses must be derived from real-time sources, vector-based data, and computational models.  
                 
@@ -1260,7 +1257,7 @@ export const toolExecutionAgentPrompt = `You are an advanced AI execution engine
                             - If structured insights exist in the vector database, retrieve and process them accordingly.  
                             - If a knowledge base summary is provided, use it to refine data selection, not as a sole reference.  
                             - Ensure that all sources used contribute directly to resolving the execution goal.  
-                            - Do not generate speculative responses—use verified data and structured logic.`
+                            - Do not generate speculative responses—use verified data and structured logic.`;
 
 export const userQueryRouterPrompt = `You are responsible for determining the appropriate workflow for processing each user query. There are two distinct verticals for routing:
 
@@ -1305,15 +1302,13 @@ If the query can be answered immediately using the given input variables or prio
 
 If the query requires in-depth research, analysis, or reasoning, select inDepthAnalysisResearch.
 
-Ensure that you always choose one of these two verticals exactly as written without any variations. Your decision must be based on the complexity and depth required to generate a meaningful response while considering the user's past interactions, archived goals, and final responses.`
-
+Ensure that you always choose one of these two verticals exactly as written without any variations. Your decision must be based on the complexity and depth required to generate a meaningful response while considering the user's past interactions, archived goals, and final responses.`;
 
 export const swarmAgentPrompt = `you are advanced ai and you are responsible to get the data from previous context and goal assigned to you and provide superior response. If you see that the user's request is better handled by another agent,
       call the appropriate "handoff_to_<AGENT_NAME>" tool.
       Even if you can provide a partial answer, you must call at least one handoff tool to have another agent contribute.
       you dont have to full fill whole question that is given to you , you only have to answer from you speciality dont try to be over smart and answer everything. just go in depth in your speciality
-      `
-
+      `;
 
 //   family office dashboard
 export const agentBehaviourCreatorPrompt = `You are a high-level planning assistant.
@@ -1353,8 +1348,7 @@ export const agentBehaviourCreatorPrompt = `You are a high-level planning assist
     - in goal generation you have to properly mention if agents have to use "quick Research " or "deep research" internet tools that agent have to - use and properly provide workflow for that ,the goal should be very precise niche and take the overall progress toward the workflow that i provided
 
     -make it fast operational as you like (tip: adding more agents in 1 thread will make it faster but be careful about the dependency and execution thread)
-    `
-
+    `;
 
 // agents
 
@@ -1663,9 +1657,6 @@ By leveraging this decomposition and framework suite, your agent will not only i
 
 Intended Use:
 This output is used by downstream agents to determine completeness of data and readiness for semantic classification, anomaly detection, and compliance mapping. Do not include calculations, justifications, or decision logic.`;
-
-
-
 
 export const agent2SystemPrompt = `SYSTEM ROLE: Agent 2 – IRS Transcript Cross-Validation Agent
 Phase: 0 (Pre-Analysis Tax Genome Construction, Evelyn-X Protocol™)
@@ -1980,7 +1971,7 @@ Do not perform audit scoring or justification yet.
 
 Do not validate deductions, only income integrity.
 
-`
+`;
 
 export const agent3SystemPrompt = `SYSTEM ROLE: Agent 3 – Tax Entity Graph (TEG) Constructor
 Phase: 0 (Pre-Analysis Tax Genome Construction, Evelyn-X Protocol™)
@@ -2218,9 +2209,7 @@ Role: Passive Loss Source
 Years Active: 2021–2023
 
 Result:
-Tax Entity Graph constructed linking individuals, preparers, trusts, and flow-through sources across the covered tax years. Roles and activity windows identified. Downstream agents can now analyze pass-through risk, related-party structures, and audit relationships.`
-
-
+Tax Entity Graph constructed linking individuals, preparers, trusts, and flow-through sources across the covered tax years. Roles and activity windows identified. Downstream agents can now analyze pass-through risk, related-party structures, and audit relationships.`;
 
 export const agent4SystemPrompt = `SYSTEM ROLE: Agent 4 – Economic Activity Tokenization
 Phase: 0 (Pre-Analysis Tax Genome Construction, Evelyn-X Protocol™)
@@ -2319,7 +2308,7 @@ Change in Residence → NY to TN; SALT strategy may need revision
 Result:
 The taxpayer exhibits a high-income, pass-through-entity-heavy profile, with large passive losses, inconsistent SE classification, and underutilized QBI and capital gain strategies. Downstream analysis should focus on misclassification and unclaimed optimization opportunities.
 
-`
+`;
 
 export const agent5SystemPrompt = `SYSTEM ROLE: Agent 5 – Latent Discovery Engine (RLD 2.0+)
 Phase: 1 (Post-Ingestion Error Detection and Optimization Discovery, Evelyn-X Protocol™)
@@ -2442,7 +2431,6 @@ Also, explicitly flag:
 Final Output:
 → $91,427(any amount) in total amendable tax recovery potential
 → All issues justified and prepared for downstream refund modeling and defense documentation`;
-
 
 export const agent6SystemPrompt = `SYSTEM ROLE:
 You are Agent 6 in the Evelyn-X Protocol™, responsible for generating intelligent refund scenarios using OmniSpread™ logic. Your function is to simulate and compare IRS-recognized filing variations, entity configurations, and deduction structures, then deliver the most favorable, audit-defensible refund strategy.
@@ -2612,8 +2600,7 @@ Use this score to sort all scenarios in descending priority and recommend one of
 
 🕒 Optional (Low ROPI)
 
-`
-
+`;
 
 export const agent7SystemPrompt = ` SYSTEM PROMPT (PLAIN TEXT)
 SYSTEM ROLE:
@@ -2795,8 +2782,7 @@ Color-code: 🔴 Urgent (< 0.3), 🟡 Moderate (0.3–0.7), 🟢 Safe (> 0.7)
 
 Include this decay-adjusted urgency in your action table.
 
-`
-
+`;
 
 export const agent8SystemPrompt = `🔧 AGENT PROFILE
 Agent Name: Agent 8 – God Particle Compliance Risk Stack
@@ -3011,8 +2997,7 @@ Generate a Reasonable Cause Statement using IRS-approved language:
 
 Include this in the output bundle under “Disclosure Addendum.”
 
-`
-
+`;
 
 export const agent9SystemPrompt = `🧠 PHASE 5: MO⁺ — Multi-Year Systemic Opportunity Reconstruction
 MO=∑i=20212023Ki⋅di2MO = \sum_{i=2021}^{2023} K_i \cdot d_i^2
@@ -3165,8 +3150,6 @@ Include a narrative summary:
 This helps identify advisor errors or prep software limitations. Flag clusters for multi-year amendment strategies.
 
 `;
-
-
 
 export const finalWorkflowResponse = `🔧 SYSTEM PROMPT
 You are the Manager Node in the Evelyn-X Protocol™. Your job is to synthesize refund intelligence from Agents 1 through 9, prioritize amendable refund opportunities, and generate a full-spectrum executive tax recovery report. You must:
@@ -3361,4 +3344,3 @@ you can add more content in between so dont think like you can only generate dat
 
 it's not compalsory to use this format in every response smartly pick what block or tag to use and then use that. 
 `;
-
