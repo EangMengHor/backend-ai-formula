@@ -15,6 +15,7 @@ import envVariables from "./src/envConfig.js";
 import { personalKnowledgeRoute } from "./src/services/rest/routes/personalKnowledge.route.js";
 import { personalProfileRouter } from "./src/services/rest/routes/personalProfile.route.js";
 import { userSavedWorkflowRouter } from "./src/services/rest/routes/userSavedWorkflow.route.js";
+import { personalProfileOnRoute } from "./src/services/rest/routes/personalProfileOn.route.js";
 
 // Initialize Express application
 const app = express();
@@ -104,6 +105,8 @@ app.use("/api/personalKnowledge", personalKnowledgeRoute);
 app.use("/api/personalProfile", personalProfileRouter);
 
 app.use("/api/userSavedWorkflow", userSavedWorkflowRouter);
+
+app.use("/api/personalProfileOn", personalProfileOnRoute);
 
 app.get("/test-cors", (req, res) => {
   console.log(req.headers);
