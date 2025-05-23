@@ -474,7 +474,7 @@ export async function chat(
   }
 
   const prebuiltAgent = createReactAgent({
-    llm: llmWithTools,
+    llm: llmWithToolsVectorVersion,
     tools,
   });
 
@@ -958,7 +958,15 @@ export async function chat(
     console.log("finalResult", state);
     console.log("is Verbose", isVerboseRequest(prompt));
     try {
-      const finalResponseStream = prebuiltAgentVectorVersion.streamLog({
+      const finalResponseLLM = openaiLLm(GPT4_1);
+
+      // Create a new agent with the properly configured LLM
+      const finalResponseAgent = createReactAgent({
+        llm: finalResponseLLM,
+        tools: [vectorData, ...tools],
+      });
+
+      const finalResponseStream = finalResponseAgent.streamLog({
         messages: [
           {
             role: "system",
@@ -1397,8 +1405,8 @@ like :
   }
 
   /* --------------------------------------------------------------------------
-      / Swarm Logic ---------------------------------------------------------------
-      --------------------------------------------------------------------------*/
+        / Swarm Logic ---------------------------------------------------------------
+        --------------------------------------------------------------------------*/
 
   // router : check if user's request is swarm on normal chat.
   async function intentDetectorRoute(state) {
@@ -1647,8 +1655,14 @@ like :
               const collectedInputs = responseData
                 .flat()
                 .filter(({ id }) => agentIds.has(Number(id)));
+              const swarmLLM = openaiLLm(GPT4_1);
 
-              const response = await prebuiltAgentVectorVersion.invoke({
+              // Create a new agent with the properly configured LLM
+              const swarmAgent = createReactAgent({
+                llm: swarmLLM,
+                tools: [vectorData, ...tools],
+              });
+              const response = await swarmAgent.invoke({
                 messages: [
                   {
                     role: "system",

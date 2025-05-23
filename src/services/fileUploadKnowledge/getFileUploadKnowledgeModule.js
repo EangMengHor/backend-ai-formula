@@ -11,17 +11,49 @@ import sanitizeUnicode from "../../libs/sanitizer.js";
 
 const llm = openaiLLm(GPT4_1);
 
+// Default configuration for knowledge retrieval
+const DEFAULT_CONFIG = {
+  maxNodes: 50, // Maximum number of nodes to process
+  maxDepth: 3, // Maximum depth for traversal
+  maxVectorResults: 5, // Maximum number of vector results per node
+  concurrentQueries: 3, // Maximum concurrent vector queries
+  essentialNodesLimit: 25, // Maximum nodes in essential knowledge mode
+};
+
 class FileUploadKnowledgeModule {
-  constructor(sessionId) {
+  constructor(sessionId, config = {}) {
     this.sessionId = sessionId;
     this.blueprint = null; // Initialize blueprint to null
     this.cache = new Map(); // Initialize a cache for storing query results
+    // Merge default config with provided config
+    this.config = { ...DEFAULT_CONFIG, ...config };
   }
 
   async init() {
-    const blueprint = await this.getKnowledgeBlueprint();
+    const blueprint = await this.getKnowledgeBlueprint(this.config.maxDepth);
     this.blueprint = blueprint;
-    console.log("blueprint", blueprint);
+    console.log("blueprint initialized with config:", this.config);
+  }
+
+  // Get essential knowledge only - a more focused version
+  async essentialKnowledge() {
+    // Save current config
+    const originalConfig = { ...this.config };
+
+    // Use more restrictive config for essential knowledge
+    this.config = {
+      ...this.config,
+      maxNodes: this.config.essentialNodesLimit,
+      maxVectorResults: 3,
+    };
+
+    try {
+      const result = await this.fileKnowledge();
+      return result;
+    } finally {
+      // Restore original config
+      this.config = originalConfig;
+    }
   }
 
   async fileKnowledge() {
@@ -44,28 +76,32 @@ class FileUploadKnowledgeModule {
           new HumanMessage(`Here are the clusters:
                       Cluster: ${JSON.stringify(this.blueprint.cluster)}
                       You have to only select ID of the cluster and return that in array. ID name must be exact, no other name or dummy ID.
-                      Minimum 1 cluster ID is required. Maximum 15 cluster IDs are allowed.
+                      Minimum 1 cluster ID is required. Maximum ${Math.min(5, this.config.maxNodes / 10)} cluster IDs are allowed.
                       `),
         ]);
         console.log("narrowedDomainResult", narrowedDomainResult);
         const data = await Promise.all(
-          narrowedDomainResult.ids.map(async (item) => {
-            const { nodes, relationships, totalNodes } =
-              await this.getClusterData(item, 3);
-            return { nodes, relationships, totalNodes };
-          })
+          narrowedDomainResult.ids
+            .slice(0, Math.min(5, this.config.maxNodes / 10))
+            .map(async (item) => {
+              const { nodes, relationships, totalNodes } =
+                await this.getClusterData(
+                  item,
+                  Math.min(3, this.config.maxDepth)
+                );
+              return { nodes, relationships, totalNodes };
+            })
         );
         console.log("data", data);
-        nodes = data.flatMap((item) => item.nodes).slice(0, 160) || [];
+        nodes =
+          data.flatMap((item) => item.nodes).slice(0, this.config.maxNodes) ||
+          [];
         rels = data.flatMap((item) => item.relationships) || [];
       } else {
         console.log("this is small blueprint", this.blueprint);
-        nodes = this.blueprint.nodes || [];
+        nodes = (this.blueprint.nodes || []).slice(0, this.config.maxNodes);
         rels = this.blueprint.relationships || [];
       }
-
-      const allUniqueNodes = new Map(); // Use a Map to track unique nodes across all parents
-      const allUniqueRelationships = new Map(); // Use a Map to track unique relationships across all parents
 
       // get text structure
       const mappedNodes = nodes
@@ -76,22 +112,38 @@ class FileUploadKnowledgeModule {
         }))
         .filter((i) => !i.labels.includes("Session"));
 
+      // Applying node limits after basic mapping
+      const limitedMappedNodes = mappedNodes.slice(0, this.config.maxNodes);
+
+      // Rest of processing with limited nodes
+      const allUniqueNodes = new Map();
+      const allUniqueRelationships = new Map();
+
       const mappedRelationships = rels.map((r) => ({
-        id: String(r.id), // Keeping 'id' as is
-        type: r.type, // Keeping 'type' as is
-        startId: String(r.startNode), // Renaming 'startNode' to 'startId'
-        endId: String(r.endNode), // Renaming 'endNode' to 'endId'
-        properties: r.properties, // Keeping 'properties' as is
+        id: String(r.id),
+        type: r.type,
+        startId: String(r.startNode),
+        endId: String(r.endNode),
+        properties: r.properties,
       }));
 
-      const uniqueNodes = mappedNodes.filter((node) => {
+      // Only keep relationships that reference nodes we're keeping
+      const nodeIds = new Set(
+        limitedMappedNodes.map((n) => n.internalId.toString())
+      );
+      const filteredRelationships = mappedRelationships.filter(
+        (rel) => nodeIds.has(rel.startId) && nodeIds.has(rel.endId)
+      );
+
+      // Process nodes for uniqueness
+      const uniqueNodes = limitedMappedNodes.filter((node) => {
         if (!node.internalId) return false;
         if (allUniqueNodes.has(node.internalId.toString())) return false;
         allUniqueNodes.set(node.internalId.toString(), node);
         return true;
       });
 
-      const uniqueRelationships = mappedRelationships.filter((rel) => {
+      const uniqueRelationships = filteredRelationships.filter((rel) => {
         if (!rel.id) return false;
         if (allUniqueRelationships.has(rel.id.toString())) return false;
         allUniqueRelationships.set(rel.id.toString(), rel);
@@ -117,43 +169,57 @@ class FileUploadKnowledgeModule {
 
       const textGraph = graphToStructuredTextByParent(finalFilteredGraph);
 
-      console.log(textGraph, "textGraph");
+      // Limit concurrent vector queries
+      const limit = pLimit(this.config.concurrentQueries);
 
-      // pinecone promisses
-      const limit = pLimit(5); // Limit to 5 concurrent requests
+      // Only process a subset of nodes for vector queries
       let vectorResults = await Promise.all(
-        mappedNodes.map((node) =>
-          limit(async () => {
-            const name = node.properties.name || node.properties.description;
-            if (!name) {
-              console.warn("Node name/description is missing.");
-              return null;
-            }
+        uniqueContentNodes
+          .slice(
+            0,
+            Math.min(uniqueContentNodes.length, this.config.maxNodes / 2)
+          )
+          .map((node) =>
+            limit(async () => {
+              const name = node.properties.name || node.properties.description;
+              if (!name) {
+                console.warn("Node name/description is missing.");
+                return null;
+              }
 
-            // Check cache before querying Pinecone
-            if (this.cache.has(name)) {
-              console.log(`Cache hit for node ${name}`);
-              return this.cache.get(name);
-            }
+              // Check cache before querying Pinecone
+              if (this.cache.has(name)) {
+                console.log(`Cache hit for node ${name}`);
+                return this.cache.get(name);
+              }
 
-            try {
-              const vectorEmbedding = await queryPinecone(name, 10, {
-                indexName: "ai-formula-session-001",
-                namespace: this.sessionId,
-                embeddingModel: textAda002,
-              });
-              console.log(`Results for node ${name}:`, vectorEmbedding);
+              try {
+                // Limit the number of results returned
+                const vectorEmbedding = await queryPinecone(
+                  name,
+                  this.config.maxVectorResults,
+                  {
+                    indexName: "ai-formula-session-001",
+                    namespace: this.sessionId,
+                    embeddingModel: textAda002,
+                  }
+                );
 
-              // Store result in cache
-              this.cache.set(name, vectorEmbedding);
-              return vectorEmbedding;
-            } catch (error) {
-              console.error(`Error querying Pinecone for node ${name}:`, error);
-              return null;
-            }
-          })
-        )
+                // Store result in cache
+                this.cache.set(name, vectorEmbedding);
+                return vectorEmbedding;
+              } catch (error) {
+                console.error(
+                  `Error querying Pinecone for node ${name}:`,
+                  error
+                );
+                return null;
+              }
+            })
+          )
       );
+
+      // Process results
       const uniquePageContents = new Set();
       const filteredVectorResults = vectorResults.map((item) => {
         if (!item) return []; // Handle null or undefined items
@@ -186,15 +252,12 @@ class FileUploadKnowledgeModule {
         })
         .filter(Boolean) // Remove any null results from the map
         .join("\n\n"); // Join topics with double newlines
-      console.log("knowledge module completed !", {
-        vectorData: finalVectorData,
-        knowledgeGraphStr: textGraph,
+
+      console.log("knowledge module completed with controlled data!", {
+        vectorDataSize: finalVectorData.length,
+        knowledgeGraphNodesCount: uniqueContentNodes.length,
       });
-      console.log("All Pinecone query results:", vectorResults);
-      console.log("data", {
-        vectorData: sanitizeUnicode(finalVectorData),
-        knowledgeGraphStr: sanitizeUnicode(textGraph),
-      });
+
       return {
         vectorData: sanitizeUnicode(finalVectorData),
         knowledgeGraphStr: sanitizeUnicode(textGraph),
@@ -205,13 +268,15 @@ class FileUploadKnowledgeModule {
     }
   }
 
-  async getAllCluster(maxDepth = 5) {
+  // Get all clusters with configurable depth
+  async getAllCluster(maxDepth = null) {
+    const depth = maxDepth || this.config.maxDepth;
     const session = getFileSession();
     try {
       // interpolate maxDepth directly into the query string
       const query = `
             MATCH (s:Session {id:$sessionId})-[:IN_SESSION]->(root:Cluster)
-            OPTIONAL MATCH path=(root)-[*0..${maxDepth}]-(c:Cluster)
+            OPTIONAL MATCH path=(root)-[*0..${depth}]-(c:Cluster)
             WITH collect(DISTINCT root) + collect(DISTINCT c) AS allClusters
             UNWIND allClusters AS cluster
             RETURN DISTINCT cluster
@@ -246,7 +311,8 @@ class FileUploadKnowledgeModule {
     }
   }
 
-  async getKnowledgeBlueprint(maxDepth = 5) {
+  async getKnowledgeBlueprint(maxDepth = null) {
+    const depth = maxDepth || this.config.maxDepth;
     const session = getFileSession();
     try {
       const sessionId = this.sessionId;
@@ -254,7 +320,7 @@ class FileUploadKnowledgeModule {
       const idsResult = await session.run(
         `
                 MATCH (s:Session {id:$sessionId})
-                OPTIONAL MATCH (s)-[:IN_SESSION]->(:Cluster)-[*0..${maxDepth}]-(n)
+                OPTIONAL MATCH (s)-[:IN_SESSION]->(:Cluster)-[*0..${depth}]-(n)
                 WITH s, collect(DISTINCT n) AS ns
                 WITH [s] + ns AS allNodes
                 UNWIND allNodes AS x
@@ -271,10 +337,15 @@ class FileUploadKnowledgeModule {
       const nodeIds = idsResult.records[0].get("nodeIds");
       const totalNodes = nodeIds.length;
 
-      if (totalNodes > 150) {
-        console.log("Total nodes:", totalNodes);
-        // Limit the number of nodes to 60-100
-        const limitedNodeIds = nodeIds.slice(0, 100);
+      // Adjust the threshold based on config and determine graph size
+      const nodeSizeThreshold = Math.min(100, this.config.maxNodes * 3);
+
+      if (totalNodes > nodeSizeThreshold) {
+        console.log(
+          `Total nodes (${totalNodes}) exceeds threshold (${nodeSizeThreshold})`
+        );
+        // Limit node count to configured max
+        const limitedNodeIds = nodeIds.slice(0, this.config.maxNodes);
         const subgraphResult = await session.run(
           `
                     UNWIND $nodeIds AS nid
@@ -311,10 +382,16 @@ class FileUploadKnowledgeModule {
           properties: r.properties,
         }));
 
-        return { size: "small", totalNodes, nodes, relationships };
+        return {
+          size: "large",
+          totalNodes,
+          nodes,
+          relationships,
+          cluster: await this.getAllCluster(),
+        };
       }
 
-      // ————— PHASE 2: fetch subgraph when “small” —————
+      // ————— PHASE 2: fetch subgraph when "small" —————
       const subgraphResult = await session.run(
         `
                 UNWIND $nodeIds AS nid
@@ -357,14 +434,15 @@ class FileUploadKnowledgeModule {
     }
   }
 
-  async getClusterData(clusterId, maxDepth = 3) {
+  async getClusterData(clusterId, maxDepth = null) {
+    const depth = maxDepth || this.config.maxDepth;
     const session = getFileSession();
     try {
       // PHASE 1: collect all reachable node IDs without ever hitting a Session
       const idsResult = await session.run(
         `
       MATCH (c:Cluster {id:$clusterId})
-      OPTIONAL MATCH path=(c)-[*0..${maxDepth}]-(n)
+      OPTIONAL MATCH path=(c)-[*0..${depth}]-(n)
         WHERE NONE(x IN nodes(path) WHERE x:Session)
       WITH c, collect(DISTINCT n) AS members
       WITH [c] + members AS allNodes
@@ -381,6 +459,9 @@ class FileUploadKnowledgeModule {
       const nodeIds = idsResult.records[0].get("nodeIds");
       const totalNodes = nodeIds.length;
 
+      // Apply node limit from config
+      const limitedNodeIds = nodeIds.slice(0, this.config.maxNodes);
+
       // PHASE 2: pull back those nodes plus any relationships among them
       const subgraphResult = await session.run(
         `
@@ -396,7 +477,7 @@ class FileUploadKnowledgeModule {
       }
       RETURN nodes, rels AS relationships
       `,
-        { nodeIds }
+        { nodeIds: limitedNodeIds }
       );
 
       const rec = subgraphResult.records[0];
@@ -405,7 +486,7 @@ class FileUploadKnowledgeModule {
 
       const nodes = rawNodes.map((n) => ({
         internalId: n.identity.toInt(),
-        propertyId: n.properties.id, // ← your “other” ID property
+        propertyId: n.properties.id, // ← your "other" ID property
         labels: n.labels,
         properties: n.properties,
       }));
