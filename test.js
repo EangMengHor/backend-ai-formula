@@ -58,6 +58,7 @@ import path from "path";
 import { getUserPersonaKnowledgeStatusDb } from "./src/db/services/personalKnowledge/getUserPersonalKnowledgeStatus.db.js";
 import { workflowNamer } from "./src/services/lang/workflowNameAgent.js";
 import { getWorkflowById } from "./src/db/services/userSavedWorkflow/getWorkflowById.db.js";
+import { getUserPersonalKnowledgeFiles } from "./src/db/services/personalKnowledge/getUserPersonalKnowledgeFiles.db.js";
 
 // console.log(await testDatabase("sdflujksdfjlsdkfjlsdkf"))
 // async function a(){
@@ -6132,3 +6133,7 @@ import { getWorkflowById } from "./src/db/services/userSavedWorkflow/getWorkflow
 //   const personalProfile = await getUserPersonalProfile(userId);
 //   console.log(personalProfile, "personal profile");
 // }
+
+console.log(
+  await getUserPersonalKnowledgeFiles("53a57dca-83d9-4395-b041-d5ce480da73c")
+);
