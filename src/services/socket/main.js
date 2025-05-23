@@ -114,7 +114,7 @@ export default async function handleSocketSerivce(socket) {
           socket.emit("error", { message: validate.error.details[0].message });
           return;
         }
-        console.log(
+        console.log( 
           "prompt",
           prompt,
           sessionId,
