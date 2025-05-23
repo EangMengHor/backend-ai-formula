@@ -30,6 +30,5 @@ personalKnowledgeRoute
 personalKnowledgeRoute
   .route("/files/:userId")
   .get(getUserPersonalKnowledgeFilesController);
-  
 
 export { personalKnowledgeRoute };

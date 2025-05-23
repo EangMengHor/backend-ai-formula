@@ -6,7 +6,7 @@ export async function uploadPersonalKnowledge(req, res) {
   try {
     // Check for required fields
     const { userId, filePath } = req.body;
-
+    console.log(filePath, "file path is here");
     if (!userId || !filePath) {
       return res
         .status(400)
@@ -19,7 +19,7 @@ export async function uploadPersonalKnowledge(req, res) {
     const result = await uploadPersonalKnowledgeFile(
       userId,
       filePath,
-      "personalknowledgefiles"
+      "arx-society-file-queue"
     );
 
     // Return success response
