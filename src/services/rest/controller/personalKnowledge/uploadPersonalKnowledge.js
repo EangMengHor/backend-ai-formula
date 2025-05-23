@@ -5,17 +5,13 @@ import { apiError } from "../../response/apiError.response.js";
 export async function uploadPersonalKnowledge(req, res) {
   try {
     // Check for required fields
-    const { userId, filePath, bucketName } = req.body;
+    const { userId, filePath } = req.body;
 
-    if (!userId || !filePath || !bucketName) {
+    if (!userId || !filePath) {
       return res
         .status(400)
         .json(
-          new apiError(
-            400,
-            "Bad Request",
-            "userId, filePath, and bucketName are required."
-          )
+          new apiError(400, "Bad Request", "userId and filePath are required.")
         );
     }
 
@@ -23,7 +19,7 @@ export async function uploadPersonalKnowledge(req, res) {
     const result = await uploadPersonalKnowledgeFile(
       userId,
       filePath,
-      bucketName
+      "personalknowledgefiles"
     );
 
     // Return success response

@@ -3,6 +3,9 @@ import { getUserPersonalKnowledgeStatus } from "../controller/personalKnowledge/
 import { toggleUserPersonalKnowledgeStatus } from "../controller/personalKnowledge/toggleUserPersonalKnowledgeStatus.js";
 import { uploadPersonalKnowledge } from "../controller/personalKnowledge/uploadPersonalKnowledge.js";
 import { getUserPersonalKnowledge } from "../controller/personalKnowledge/getUserPersonalKnowledge.js";
+import { generatePresignedUrlForKnowledgeFileController } from "../controller/personalKnowledge/generatePresignedUrlForKnowledgeFile.js";
+import { getUserPersonalKnowledgeFilesController } from "../controller/personalKnowledge/getUserPersonalKnowledgeFiles.js";
+
 const personalKnowledgeRoute = Router();
 
 personalKnowledgeRoute
@@ -17,5 +20,16 @@ personalKnowledgeRoute.route("/upload").post(uploadPersonalKnowledge);
 
 // Route for getting user's personal knowledge files
 personalKnowledgeRoute.route("/check/:userId").get(getUserPersonalKnowledge);
+
+// Route for generating pre-signed URLs for file upload
+personalKnowledgeRoute
+  .route("/generatePresignedUrl")
+  .post(generatePresignedUrlForKnowledgeFileController);
+
+// Route for getting user's personal knowledge files list
+personalKnowledgeRoute
+  .route("/files/:userId")
+  .get(getUserPersonalKnowledgeFilesController);
+  
 
 export { personalKnowledgeRoute };
