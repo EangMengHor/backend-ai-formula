@@ -6134,6 +6134,36 @@ import { getUserPersonalKnowledgeFiles } from "./src/db/services/personalKnowled
 //   console.log(personalProfile, "personal profile");
 // }
 
-console.log(
-  await getUserPersonalKnowledgeFiles("53a57dca-83d9-4395-b041-d5ce480da73c")
-);
+// console.log(
+//   await getUserPersonalKnowledgeFiles("53a57dca-83d9-4395-b041-d5ce480da73c")
+// );
+
+// const workflowId = 107
+// let workflowData = null;
+
+// const fileModule = new FileUploadKnowledgeModule("515ae4f6-393c-428b-9ae5-bb5f6b52ba86");
+// await fileModule.init();
+// personalKnowledgeData = await fileModule.fileKnowledge("what is  Lunar Exploration" || "get file data");
+// // run the program for more 1 minute
+// setTimeout(() => {
+
+// }, 1000 * 60 * 60);
+// mxr5xp2bpk
+
+// let pineConeData = [];
+// let numOfDocuments = 50;
+// let searchQuery = "get me data from file";
+// // get file data using the global variables for configration of file data.
+// pineConeData = await queryPinecone(
+//   searchQuery || "",
+//   typeof numOfDocuments == "number" && numOfDocuments > 50
+//     ? numOfDocuments
+//     : 50,
+//   {
+//     indexName: fileDataVector,
+//     namespace: "mxr5xp2bpk" || "",
+//     embeddingModel: textAda002,
+//   }
+// );
+// console.log(pineConeData, "pinecone data");
+// // check if data is there or not

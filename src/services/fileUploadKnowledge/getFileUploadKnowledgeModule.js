@@ -13,11 +13,11 @@ const llm = openaiLLm(GPT4_1);
 
 // Default configuration for knowledge retrieval
 const DEFAULT_CONFIG = {
-  maxNodes: 50, // Maximum number of nodes to process
-  maxDepth: 3, // Maximum depth for traversal
-  maxVectorResults: 5, // Maximum number of vector results per node
-  concurrentQueries: 3, // Maximum concurrent vector queries
-  essentialNodesLimit: 25, // Maximum nodes in essential knowledge mode
+  maxNodes: 100, // Maximum number of nodes to process
+  maxDepth: 2, // Maximum depth for traversal
+  maxVectorResults: 10, // Maximum number of vector results per node
+  concurrentQueries: 30, // Maximum concurrent vector queries
+  essentialNodesLimit: 70, // Maximum nodes in essential knowledge mode
 };
 
 class FileUploadKnowledgeModule {
@@ -253,10 +253,6 @@ class FileUploadKnowledgeModule {
         .filter(Boolean) // Remove any null results from the map
         .join("\n\n"); // Join topics with double newlines
 
-      console.log("knowledge module completed with controlled data!", {
-        vectorDataSize: finalVectorData.length,
-        knowledgeGraphNodesCount: uniqueContentNodes.length,
-      });
 
       return {
         vectorData: sanitizeUnicode(finalVectorData),
