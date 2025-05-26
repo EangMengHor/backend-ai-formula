@@ -1192,7 +1192,7 @@ like :
             content: `
                     ## 🎯 USER OBJECTIVE(this is thing to answer everthing else is just context)
                     <UserPrompt MOST weightage to this content, this is crucial to address , give this content most weightage> ${state.userPrompt}  <UserPromptEnd>
-
+                        current date is ${currDateInStr()} so never use older and un reliable ,out dated data for me , i only want you to use latest data , since you dont have latest data of the current date you have to heavily rely on the internet search and internet research so dont never given in accurate and out dated data in answer. must use latest date data and use internet to get the data or cross verify it never given me old 2024, 2023 year data. until i ask
                         just start from answer dont repeat my question and make the answer more natural and professional !
 ${
   isFileData &&
@@ -1433,8 +1433,8 @@ ${
   }
 
   /* --------------------------------------------------------------------------
-              / Swarm Logic ---------------------------------------------------------------
-              --------------------------------------------------------------------------*/
+                / Swarm Logic ---------------------------------------------------------------
+                --------------------------------------------------------------------------*/
 
   // router : check if user's request is swarm on normal chat.
   async function intentDetectorRoute(state) {
@@ -1608,7 +1608,7 @@ ${
         console.log("workflow ID");
         socket.emitLoadingStatus("Using Agents From Your Workflow");
 
-        refinedSuperiorPersona = workflowData.personaList
+        refinedSuperiorPersona = workflowData.personaList;
       } else {
         socket.emitLoadingStatus("Using Agents From Your Superior Persona");
 

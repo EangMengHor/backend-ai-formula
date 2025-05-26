@@ -253,7 +253,6 @@ class FileUploadKnowledgeModule {
         .filter(Boolean) // Remove any null results from the map
         .join("\n\n"); // Join topics with double newlines
 
-
       return {
         vectorData: sanitizeUnicode(finalVectorData),
         knowledgeGraphStr: sanitizeUnicode(textGraph),
