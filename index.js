@@ -16,6 +16,7 @@ import { personalKnowledgeRoute } from "./src/services/rest/routes/personalKnowl
 import { personalProfileRouter } from "./src/services/rest/routes/personalProfile.route.js";
 import { userSavedWorkflowRouter } from "./src/services/rest/routes/userSavedWorkflow.route.js";
 import { personalProfileOnRoute } from "./src/services/rest/routes/personalProfileOn.route.js";
+import { chatSessionHistoryRouter } from "./src/services/rest/routes/chatSessionHistory.route.js";
 
 // Initialize Express application
 const app = express();
@@ -107,6 +108,8 @@ app.use("/api/personalProfile", personalProfileRouter);
 app.use("/api/userSavedWorkflow", userSavedWorkflowRouter);
 
 app.use("/api/personalProfileOn", personalProfileOnRoute);
+
+app.use("/api/chatSessionHistory", chatSessionHistoryRouter);
 
 app.get("/test-cors", (req, res) => {
   console.log(req.headers);
