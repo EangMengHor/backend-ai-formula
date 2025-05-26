@@ -1,12 +1,22 @@
 import { Router } from "express";
+import multer from "multer";
 import { getUserPersonalKnowledgeStatus } from "../controller/personalKnowledge/getUserPersonalKnowledgeStatus.js";
 import { toggleUserPersonalKnowledgeStatus } from "../controller/personalKnowledge/toggleUserPersonalKnowledgeStatus.js";
 import { uploadPersonalKnowledge } from "../controller/personalKnowledge/uploadPersonalKnowledge.js";
 import { getUserPersonalKnowledge } from "../controller/personalKnowledge/getUserPersonalKnowledge.js";
 import { generatePresignedUrlForKnowledgeFileController } from "../controller/personalKnowledge/generatePresignedUrlForKnowledgeFile.js";
 import { getUserPersonalKnowledgeFilesController } from "../controller/personalKnowledge/getUserPersonalKnowledgeFiles.js";
+import { checkIfFileHasPassword } from "../controller/personalKnowledge/checkIfFileHasPassword.js";
 
 const personalKnowledgeRoute = Router();
+
+// Configure multer for memory storage (since we need the buffer)
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 50 * 1024 * 1024, // 50MB limit
+  },
+});
 
 personalKnowledgeRoute
   .route("/getUserPersonalKnowledgeStatus")
@@ -15,6 +25,7 @@ personalKnowledgeRoute
 personalKnowledgeRoute
   .route("/toggleUserPersonalKnowledgeStatus")
   .post(toggleUserPersonalKnowledgeStatus);
+
 // Route for uploading a file URL for personal knowledge
 personalKnowledgeRoute.route("/upload").post(uploadPersonalKnowledge);
 
@@ -30,5 +41,10 @@ personalKnowledgeRoute
 personalKnowledgeRoute
   .route("/files/:userId")
   .get(getUserPersonalKnowledgeFilesController);
+
+// Route for checking if a file has a password
+personalKnowledgeRoute
+  .route("/checkIfFileHasPassword")
+  .post(upload.single("file"), checkIfFileHasPassword);
 
 export { personalKnowledgeRoute };
