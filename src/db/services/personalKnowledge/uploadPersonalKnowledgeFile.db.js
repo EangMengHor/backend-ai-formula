@@ -20,7 +20,8 @@ async function enqueuePersonalKnowledgeJob(fileData) {
 export async function uploadPersonalKnowledgeFile(
   userId,
   filePath,
-  bucketName
+  bucketName,
+  password
 ) {
   try {
     const supabaseClient = await getSupabaseClient();
@@ -45,6 +46,7 @@ export async function uploadPersonalKnowledgeFile(
         bucketname: bucketName,
         status: "queued",
         createdat: new Date().toISOString(),
+        password: password,
       })
       .select("*")
       .single();
@@ -60,6 +62,7 @@ export async function uploadPersonalKnowledgeFile(
       bucketname: bucketName,
       userid: userId,
       dbId: dbData.id,
+      password: password,
     });
 
     return {
