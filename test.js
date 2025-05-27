@@ -3,10 +3,10 @@
 
 import countTokens, { trimMessages } from "./src/chatHistoryTokenLimiter.js";
 import {
-  fileDataVector,
-  newVector,
-  textAda002,
-  textLarge3,
+    fileDataVector,
+    newVector,
+    textAda002,
+    textLarge3,
 } from "./src/constants.js";
 import { getSession, testConnection } from "./src/db/neo4j.db.js";
 import { setRedisData, initializeRedis, getRedisData } from "./src/db/redis.js";
@@ -18,10 +18,10 @@ import { getSessionIdKnowledgeGraph } from "./src/db/services/knowledgeModule/ge
 import envVariables from "./src/envConfig.js";
 import { fetchUrlsMetadata } from "./src/getMetadataOfUrl.js";
 import {
-  deepResearch,
-  GPT4_1_NANO,
-  GPT4o,
-  sonar,
+    deepResearch,
+    GPT4_1_NANO,
+    GPT4o,
+    sonar,
 } from "./src/services/lang/llmModels.js";
 import { openaiLLm, perplexityLLm } from "./src/services/lang/llms.js";
 import { validatorAgent } from "./src/services/lang/validatorAgent.js";
@@ -30,8 +30,8 @@ import neo4j from "neo4j-driver";
 import { knowledgeModule } from "./src/services/knowledge/knowledgeModule.js";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import graphToStructuredTextByParent, {
-  getDirectGraphIdUsingVectorGraph,
-  getKnowledge,
+    getDirectGraphIdUsingVectorGraph,
+    getKnowledge,
 } from "./src/services/knowledge/getKnowledgeModule.js";
 import { chat } from "./src/services/lang/chat/main.js";
 import { outputCompiler } from "./src/libs/fun.js";
@@ -43,8 +43,8 @@ import { logErrorForJob } from "./src/db/services/familyOffice/logErrorForJob.js
 import FileUploadKnowledgeModule from "./src/services/fileUploadKnowledge/getFileUploadKnowledgeModule.js";
 import { updateJobLoader } from "./src/db/services/familyOffice/updateJobLoader.js";
 import {
-  familyOfficeDashboardAiModule,
-  fileDataPart,
+    familyOfficeDashboardAiModule,
+    fileDataPart,
 } from "./src/services/lang/chat/familyOfficeAgenticAutomationModule.js";
 import { storeAgenticSimulation } from "./src/db/services/familyOffice/storeAgenticSimulation.js";
 import { testDatabase } from "./src/db/services/familyOffice/test.js";
@@ -59,6 +59,8 @@ import { getUserPersonaKnowledgeStatusDb } from "./src/db/services/personalKnowl
 import { workflowNamer } from "./src/services/lang/workflowNameAgent.js";
 import { getWorkflowById } from "./src/db/services/userSavedWorkflow/getWorkflowById.db.js";
 import { getUserPersonalKnowledgeFiles } from "./src/db/services/personalKnowledge/getUserPersonalKnowledgeFiles.db.js";
+import { z } from "zod";
+import { ChatOpenAI } from "@langchain/openai";
 
 // console.log(await testDatabase("sdflujksdfjlsdkfjlsdkf"))
 // async function a(){
@@ -6167,3 +6169,21 @@ import { getUserPersonalKnowledgeFiles } from "./src/db/services/personalKnowled
 // );
 // console.log(pineConeData, "pinecone data");
 // // check if data is there or not
+
+// const query = "Can you predict the folding of BRCA1?";
+// const llm = new ChatOpenAI({
+//   model: "gpt-4o-search-preview-2025-03-11",
+// });
+// const llmSturcturedResponse = llm.withStructuredOutput(
+//   z.object({
+//     UniProt: z.string().describe("UniProt ID of the protein, e.g. P38398"),
+//   })
+// );
+// const invoker = await llmSturcturedResponse.invoke([
+//   new SystemMessage(
+//     "you will be given some query and you will return the UniProt ID of the protein related to the query. If you don't know the answer, return empty string. search on internet about accurate information and return the UniProt ID. If you don't find any information, return empty string."
+//   ),
+//   new HumanMessage(query),
+// ]);
+
+// console.log("Invoking LLM with query:", invoker.UniProt);

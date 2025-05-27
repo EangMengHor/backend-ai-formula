@@ -411,7 +411,9 @@ export async function chat(
           pineConeData = await queryPinecone(
             searchQuery || "",
             typeof numOfDocuments == "number" && numOfDocuments > 50
-              ? numOfDocuments
+              ? numOfDocuments > 200
+                ? 150
+                : numOfDocuments
               : 50,
             {
               indexName: fileDataVector,
@@ -992,7 +994,7 @@ export async function chat(
                         ## 📚 KNOWLEDGE YOU MUST USE(Primary Intelligence Base)
                         ${isVerboseRequest(prompt) && verboseAnswerPrompt}
                     You are given two core inputs:
-                <KnowledgeGraph>
+                <KnowledgeGraph> 
       ${state?.knowledge?.knowledgeGraphStr || "No Available"}
         <KnowledgeGraphEnd>
 
@@ -1193,7 +1195,9 @@ like :
                     ## 🎯 USER OBJECTIVE(this is thing to answer everthing else is just context)
                     <UserPrompt MOST weightage to this content, this is crucial to address , give this content most weightage> ${state.userPrompt}  <UserPromptEnd>
                         current date is ${currDateInStr()} so never use older and un reliable ,out dated data for me , i only want you to use latest data , since you dont have latest data of the current date you have to heavily rely on the internet search and internet research so dont never given in accurate and out dated data in answer. must use latest date data and use internet to get the data or cross verify it never given me old 2024, 2023 year data. until i ask
-                        just start from answer dont repeat my question and make the answer more natural and professional !
+                        just start from answer dont repeat my question and make the answer more natural and professional, directly start from the answer !
+                        and 1 more thing never try to search for data that i have given as context to you which is labeled ""KnowledgeGraph" or "KnowledgeChunks" since this is my personal and not publically available data ,searching on internet about that will not make sense so dont do that.  only search around only if you think solution require some search data or i have directly asked you for search the internet.
+                        when i tell you to search internet then first acknowledge my required that "i have performed internet search for 
 ${
   isFileData &&
   `
@@ -1433,8 +1437,8 @@ ${
   }
 
   /* --------------------------------------------------------------------------
-                / Swarm Logic ---------------------------------------------------------------
-                --------------------------------------------------------------------------*/
+                  / Swarm Logic ---------------------------------------------------------------
+                  --------------------------------------------------------------------------*/
 
   // router : check if user's request is swarm on normal chat.
   async function intentDetectorRoute(state) {
