@@ -1423,7 +1423,7 @@ ${
     if (state.routerDecision === "thinkingMore") {
       return "getChainOfThoughts";
     } else if (state.routerDecision === "executeTask") {
-      return "getNextStepGoal";
+      return "getChainOfThoughts";
     } else if (state.routerDecision === "finalExecution") {
       return "finalResult";
     } else {
