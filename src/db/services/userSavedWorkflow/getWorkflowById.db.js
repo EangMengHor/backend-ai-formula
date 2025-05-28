@@ -14,7 +14,8 @@ export async function getWorkflowById(workflowId) {
       console.error("Error retrieving workflow data:", fetchError);
       throw new Error("Failed to retrieve workflow data from the database.");
     }
-    return workflowData.personaList;
+    // return workflowData.personaList;
+    return workflowData;
   } catch (error) {
     console.error("Error in getWorkflowById:", error);
     throw new Error("Failed to retrieve workflow by ID");

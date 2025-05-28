@@ -63,7 +63,7 @@ export function perplexityLLm(
     maxTokens: maxToken,
     timeout: timeout,
     maxRetries: maxRetries || 2,
-    apiKey: envVariables.PERPLEXITY_API_KEY,
+    apiKey: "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",
   });
 }
 

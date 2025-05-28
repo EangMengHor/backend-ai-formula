@@ -48,12 +48,16 @@ Your role is not to answer the query, but to verify if the system can potentiall
 
 - if user is going more in depth and knowledge graph is not being liked by user then also change the knowledge graph.
 
+-never return false when user is going on with some followup answers or questions , it adds latency if you do that. 
+
+-read the conversation from down to up  since user is on most last conversation 
+- 
                 `),
       new HumanMessage(`
                         Here are Your inputs:
                         Knowledge Graph: ${JSON.stringify(knowledgeGraph)} || 
-                        User Query: ${userQuery} || 
-                        Chat Context: ${chatContext} || 
+                        User Query: ${userQuery} (if this prompt is follow up answer or question then dont return false ever. identify by matching some last messages from context) || 
+                        Chat Context: ${chatContext} (read this from down to top) || 
                     `),
     ]);
 

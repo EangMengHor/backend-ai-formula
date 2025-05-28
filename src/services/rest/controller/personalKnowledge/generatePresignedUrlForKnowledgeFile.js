@@ -1,4 +1,4 @@
-import { generatePreSignedUrlForKnowledgeFile } from "../../../../db/services/personalKnowledge/generatePreSignedUrlForKnowledgeFile.db.js";
+import { generatePreSignedUrlForKnowledgeFile } from "../../../../db/services/personalKnowledge/generatePresignedUrlForKnowledgeFile.db.js";
 import { apiResponse } from "../../response/apiResponse.response.js";
 import { apiError } from "../../response/apiError.response.js";
 

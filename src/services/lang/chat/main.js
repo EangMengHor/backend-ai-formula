@@ -93,6 +93,7 @@ import { getRedisData, setRedisData } from "../../../db/redis.js";
 import { getWorkflowById } from "../../../db/services/userSavedWorkflow/getWorkflowById.db.js";
 import { getUserHasPersonalKnowledge } from "../../../db/services/personalKnowledge/getUserHasPersonalKnowledge.db.js";
 import FileUploadKnowledgeModule from "../../fileUploadKnowledge/getFileUploadKnowledgeModule.js";
+import { validatorAgent } from "../validatorAgent.js";
 // import { query } from "../conrad2.js";
 
 const workflowExecution = {
@@ -102,11 +103,6 @@ const workflowExecution = {
   thinking: "Thinking process for the next step",
   nextResponseGeneration: "Generating response for the goal defined",
 };
-
-function swarmAgentSystemPrompt(dyanamicDescription) {
-  console.log(`${swarmAgentPrompt} ${dyanamicDescription}`);
-  return `${swarmAgentPrompt} ${dyanamicDescription} properly call handoff tools as much as possible`;
-}
 
 export async function chat(
   prompt,
@@ -119,116 +115,117 @@ export async function chat(
   socket
 ) {
   // shrink if tokens are too large from chat history
-  const data = await getChatData(sessionId);
+  // Run both in parallel
+  const [userId, data] = await Promise.all([
+    getUserIdFromSessionId(sessionId),
+    getChatData(sessionId),
+  ]);
+
   const chatHistory = data.map((item) => ({
     type: item.message.type,
     message: item.message.content,
   }));
+
   const shrinkedChatHistory = await trimMessages(chatHistory, 120000);
   console.log("shrinked chat history", shrinkedChatHistory);
-  const processedChatHistory = shrinkedChatHistory.reduce((acc, curr) => {
-    return (
-      acc +
-      " <Conversation> role: " +
-      JSON.stringify(curr?.type || " ") +
-      " <Response> " +
-      JSON.stringify(curr?.message || " ") +
-      "<End> <Index> " +
-      JSON.stringify(curr?.chatNum || -1) +
-      "</index><Conversation> "
-    );
-  }, "");
+
+  const processedChatHistory = shrinkedChatHistory
+    .map(
+      (curr) =>
+        ` <Conversation> role: ${JSON.stringify(curr?.type || " ")} <Response> ${JSON.stringify(curr?.message || " ")}<End> <Index> ${JSON.stringify(curr?.chatNum || -1)}</index><Conversation> `
+    )
+    .join("");
+
   console.log("processed chat history", processedChatHistory);
-  // fila vector database details
+
+  // Vector data init
   let isFileData = false;
   let fileDataNamespace = "";
-  // flag to stop infinity fila data call
-  let isFileDataCalled = false;
-  let fileDataContent = null;
-  // for storing the steps that agent have taken to be stored in database
-  // TODO: this is not working properly.
-  let step = [];
 
+  // State tracking
+  let step = [];
   let isUserPersonalProfileCompletedFlag = false;
   let personalProfileData = "";
-  // store the new chat of user
   let isPersonalKnowledgeFlag = false;
   let personalKnowledgeData = {};
+
+  // workflow
+  let workflowData = {};
+  let redisPersonalKnowledgeKey = `userPersonalKnowledge:${userId}`;
+  let redisPersonalProfileKey = `userPersonalProfile:${userId}`;
+  let fileDataOfUser = null;
+  let userChatStore = null;
+  let isPersonalKnowledge = null;
+  let cachedPersonalKnowledge = null;
+  let cachedPersonalProfile = null;
+  let isProfileCompleted = null;
   try {
-    const userId = await getUserIdFromSessionId(sessionId);
-    // store the new human messsage to database
-    // get the file data of the session so other agents can access that as a tool
-    const [fileData, userChatStore, isPersonalKnowledge] = await Promise.all([
-      await getFileOfChat(sessionId),
-      await storeChat(sessionId, {
+    // TODO: refacter this : this is just experiment : worked perfectly
+    if (workflowId && workflowId !== -1) {
+      socket.emitLoadingStatus("Analyzing Selected Workflow");
+      const cachedWorkflow = await getRedisData(`workflow:${workflowId}`);
+      if (cachedWorkflow) {
+        console.log("cached workflow", cachedWorkflow);
+        workflowData = cachedWorkflow;
+      } else {
+        const workflowRes = await getWorkflowById(workflowId);
+        if (!workflowRes) {
+          throw new Error(noPersonaInsideSuperiorPersonaError);
+        }
+        workflowData = workflowRes;
+        console.log("workflow data", workflowData);
+        await setRedisData({
+          key: `workflow:${workflowId}`,
+          value: workflowRes,
+          expiryInSeconds: 60 * 60 * 24, //  days
+        });
+      }
+    }
+
+    [
+      fileDataOfUser,
+      userChatStore,
+      isPersonalKnowledge,
+      cachedPersonalKnowledge,
+      cachedPersonalProfile,
+      isProfileCompleted,
+    ] = await Promise.all([
+      getFileOfChat(sessionId),
+      storeChat(sessionId, {
         type: "human",
         content: prompt || "Nothing Here!",
       }),
-      await getUserHasPersonalKnowledge(userId),
+      getUserHasPersonalKnowledge(userId),
+      getRedisData(redisPersonalKnowledgeKey),
+      getRedisData(redisPersonalProfileKey),
+      getIsUserPersonalProfileComplete(userId),
     ]);
+
     isPersonalKnowledgeFlag = isPersonalKnowledge;
-    console.log(
-      isPersonalKnowledgeFlag,
-      "isPersonalKnowledgeFlag",
-      isPersonalKnowledge
-    );
-    if (isPersonalKnowledgeFlag) {
-      const cachePersonalKnowledge = await getRedisData(
-        `userPersonalKnowledge:${userId}`
-      );
-      console.log("cached data", cachePersonalKnowledge, " userId", userId);
-      if (cachePersonalKnowledge) {
-        console.log("cached data", cachePersonalKnowledge);
-        personalKnowledgeData = cachePersonalKnowledge;
-      } else {
-        const fileModule = new FileUploadKnowledgeModule(userId);
-        await fileModule.init();
-        const personalKnowledge = await fileModule.fileKnowledge(
-          prompt || "get file data"
-        );
-        personalKnowledgeData = personalKnowledge;
-        await setRedisData({
-          key: `userPersonalKnowledge:${userId}`,
-          value: JSON.stringify(personalKnowledge),
-          expiryInSeconds: 60 * 60, // 1 hour
-        });
-      }
-    }
-    // check if user have complete personal profile or not
+    console.log("isPersonalKnowledgeFlag", isPersonalKnowledgeFlag);
 
-    const cachedProfileData = await getRedisData(
-      `userPersonalProfile:${userId}`
-    );
-    console.log("cached data", cachedProfileData, " userId", userId);
-    if (cachedProfileData) {
-      console.log("cached data", cachedProfileData);
+    if (cachedPersonalProfile) {
+      socket.emitLoadingStatus("Analyzing Your Persona");
+      console.log("cached data", cachedPersonalProfile);
       isUserPersonalProfileCompletedFlag = true;
-      personalProfileData = cachedProfileData;
-    } else {
-      const isUserPersonalProfileCompleted =
-        await getIsUserPersonalProfileComplete(userId);
+      personalProfileData = cachedPersonalProfile;
+    } else if (isProfileCompleted) {
+      isUserPersonalProfileCompletedFlag = true;
+      personalProfileData = await getUserPersonalProfileDb(userId);
+      const profilePara = generateFullProfileParagraph(personalProfileData);
+      console.log(profilePara, "personal profile");
 
-      if (isUserPersonalProfileCompleted) {
-        isUserPersonalProfileCompletedFlag = true;
-
-        const personalProfile = await getUserPersonalProfileDb(userId);
-        console.log(
-          generateFullProfileParagraph(personalProfile),
-          "personal profile"
-        );
-        personalProfileData = personalProfile;
-        const profilePara = generateFullProfileParagraph(personalProfile);
-        await setRedisData({
-          key: `userPersonalProfile:${userId}`,
-          value: profilePara,
-          expiryInSeconds: 60 * 60 * 24 * 7, // 7 days
-        });
-      }
+      await setRedisData({
+        key: redisPersonalProfileKey,
+        value: profilePara,
+        expiryInSeconds: 60 * 60 * 24 * 7,
+      });
     }
-    // if  files are there then trigger the flag so agents can access or use the file data tool
-    if (fileData) {
+
+    if (fileDataOfUser) {
       isFileData = true;
-      fileDataNamespace = fileData.namespace;
+      fileDataNamespace = fileDataOfUser.namespace;
+      console.log("file data namespace", fileDataNamespace);
     }
   } catch (error) {
     console.error("Error storing chat:", error);
@@ -239,6 +236,8 @@ export async function chat(
       isBreakage: true,
     });
   }
+
+  console.log("workflowdata", workflowData);
   console.log("personal profile data", personalProfileData);
 
   // LangGraph State - Organize all external state into LangGraph annotations
@@ -289,6 +288,8 @@ export async function chat(
   const vectorData = tool(
     async function (argsData) {
       socket.emitKnowledge();
+      socket.emitLoadingStatus(`Gathering More ARX Knowledge ${argsData.name}`);
+
       if (!isSwarm && mode !== "quick") {
         socket.emitKnowledgeItems([
           {
@@ -327,6 +328,8 @@ export async function chat(
   const quickResearch = tool(
     async function ({ searchQuery }) {
       socket.emitSearch();
+      socket.emitLoadingStatus(`Searching For ${searchQuery}`);
+
       const perplexityLLM = await perplexityLLm(sonar).invoke([
         new SystemMessage(
           `You are a helpful assistant. provide quick and accurate information from scientific data, academic research papers from trusted sources`
@@ -368,6 +371,7 @@ export async function chat(
   const deepResearch = tool(
     async function ({ searchQuery }) {
       socket.emitSearch();
+      socket.emitLoadingStatus(`Doing Deep Research For ${searchQuery}`);
 
       const perplexityLLM = await perplexityLLm(deepResearchModel).invoke([
         new SystemMessage(
@@ -391,7 +395,7 @@ export async function chat(
     {
       name: "Internet_Deep_Research",
       description:
-        "this tool helps you to search on internet with specific query and get the results from internet with citations of the sources. use this for high level and in depth research. use this wisly because this takes lot of time to execute.",
+        "this tool helps you to search on internet with specific query and get the results from internet with citations of the sources. use this for high level and in depth research. use this wisly because this takes lot of time to execute.must call this when user prompt includes  `research ` or `deep research` there has to be 100% call rate when user includes those words.",
       schema: deepResearchOnInternet,
     }
   );
@@ -399,6 +403,7 @@ export async function chat(
   const fileData = tool(
     async function ({ searchQuery, numOfDocuments }) {
       socket.emitFileData();
+      socket.emitLoadingStatus("Reading Uploaded File");
       try {
         let pineConeData = [];
         try {
@@ -406,7 +411,9 @@ export async function chat(
           pineConeData = await queryPinecone(
             searchQuery || "",
             typeof numOfDocuments == "number" && numOfDocuments > 50
-              ? numOfDocuments
+              ? numOfDocuments > 200
+                ? 150
+                : numOfDocuments
               : 50,
             {
               indexName: fileDataVector,
@@ -437,10 +444,7 @@ export async function chat(
 
         const res = `This is the file that user have uploaded and this is the data that we have extracted from the file(YOU CAN CALL THIS TOOL AGAIN IF YOU WANT FURTHER DETAILS USING THIS DATA): ${fileDataMerged}`;
 
-        fileDataContent = fileDataMerged;
-
-        isFileDataCalled = true;
-
+        console.log("file data content", res, fileDataMerged);
         return {
           uploadedFileContext: res,
         };
@@ -474,7 +478,7 @@ export async function chat(
   }
 
   const prebuiltAgent = createReactAgent({
-    llm: llmWithTools,
+    llm: llmWithToolsVectorVersion,
     tools,
   });
 
@@ -956,9 +960,19 @@ export async function chat(
   // Agent 4 : this agent generate final response for the goal defined
   async function finalResult(state) {
     console.log("finalResult", state);
+    socket.emitLoadingStatus("Generating");
+
     console.log("is Verbose", isVerboseRequest(prompt));
     try {
-      const finalResponseStream = prebuiltAgentVectorVersion.streamLog({
+      const finalResponseLLM = openaiLLm(GPT4_1);
+
+      // Create a new agent with the properly configured LLM
+      const finalResponseAgent = createReactAgent({
+        llm: finalResponseLLM,
+        tools: [vectorData, ...tools],
+      });
+
+      const finalResponseStream = finalResponseAgent.streamLog({
         messages: [
           {
             role: "system",
@@ -980,9 +994,9 @@ export async function chat(
                         ## 📚 KNOWLEDGE YOU MUST USE(Primary Intelligence Base)
                         ${isVerboseRequest(prompt) && verboseAnswerPrompt}
                     You are given two core inputs:
-<KnowledgeGraph>
-    ${state?.knowledge?.knowledgeGraphStr || "No Available"}
-    <KnowledgeGraphEnd>
+                <KnowledgeGraph> 
+      ${state?.knowledge?.knowledgeGraphStr || "No Available"}
+        <KnowledgeGraphEnd>
 
         - <KnowledgeChunks>
             ${state?.knowledge?.vectorData || "No Available"}
@@ -1041,7 +1055,7 @@ export async function chat(
                     <EndGoal> ${state.endGoal || ""} <EndGoalEnd>  
                     <GoalsArchived> ${JSON.stringify(state.nextGoalData) || ""} <GoalsArchivedEnd>  
                     <UserPreviousChatContext> ${processedChatHistory || ""} <UserPreviousChatContextEnd>
-
+                    
                         `
                     }
                     ---
@@ -1064,8 +1078,8 @@ export async function chat(
                     `
                     }
 
-                    ${isPersonalKnowledgeFlag && JSON.stringify(personalKnowledgeData) + `this is some files and data that user have as a personal knowledge base so use this knowledge as user's personal knowledge.  this above context is called "personal knowledge" or "internal knowledge" so if user ask that then say yes and give some points that you have`}
-
+                    ${isPersonalKnowledgeFlag && JSON.stringify(personalKnowledgeData) + `this are some data that user have as a personal knowledge base so use this knowledge as user's personal knowledge.  this above context is called "personal knowledge" or "internal knowledge" so if user ask that then say yes and give some points that you have, when user refere to document or files then dont understand that as personal knowledge, personal knowledge is the data that user have as a personal knowledge base, and document or file is what we have in file data tool. this is global raw knowledge while file is user have uploaded so always give more weightage to file data tool content, and never try to apply personal knowledge everywhere in every response you have to be start on when to use this and when to ignore this data. since this is global data this needs to be ignored and used intelligently.`}
+---
                     ## 📌 FINAL INSTRUCTIONS
 
                     You must:
@@ -1180,8 +1194,31 @@ like :
             content: `
                     ## 🎯 USER OBJECTIVE(this is thing to answer everthing else is just context)
                     <UserPrompt MOST weightage to this content, this is crucial to address , give this content most weightage> ${state.userPrompt}  <UserPromptEnd>
+                        current date is ${currDateInStr()} so never use older and un reliable ,out dated data for me , i only want you to use latest data , since you dont have latest data of the current date you have to heavily rely on the internet search and internet research so dont never given in accurate and out dated data in answer. must use latest date data and use internet to get the data or cross verify it never given me old 2024, 2023 year data. until i ask
+                        just start from answer dont repeat my question and make the answer more natural and professional, directly start from the answer !
+                        and 1 more thing never try to search for data that i have given as context to you which is labeled ""KnowledgeGraph" or "KnowledgeChunks" since this is my personal and not publically available data ,searching on internet about that will not make sense so dont do that.  only search around only if you think solution require some search data or i have directly asked you for search the internet.
+                        when i tell you to search internet then first acknowledge my required that "i have performed internet search for 
+${
+  isFileData &&
+  `
+                        i have uploaded some files that i want you to use for the answer, so use that data and generate the final response. must call those files and retrieve all required data to answer the question. when i refere to document or files then i am refering to documents available in file data tool. not anything else.
+                        `
+}
+                        ${
+                          workflowData &&
+                          Object.keys(workflowData).length > 0 &&
+                          `
+                                I am also pasting workflow that i want to execute so divert the whole conversation such way ,
+                                analyze chat memory and pick right step
+                                workflow :${workflowData.workflow}
+                                workflowName : ${workflowData.name}
+                                workflow description : ${workflowData.description}
 
-                        just start from answer !
+                                when you help me with this workflow make it short and easy followup , when we are at first question or first step then only acknowledge me on what workflow it, using this workflow what we are trying to archive,
+                                followup must be short and to the point i dont want to find your followups from large response.
+                                
+                                `
+                        }
                         `,
           },
         ],
@@ -1222,7 +1259,10 @@ like :
       let gatheredResponse = "";
       for await (const messages of finalResponseStream) {
         messages.ops.forEach((msg) => {
-          if (msg?.path.includes("streamed_output")) {
+          if (
+            msg?.path.includes("streamed_output") &&
+            msg?.path?.toLowerCase().includes("openai")
+          ) {
             // console.log("finalResponseStream msg", msg?.value?.text)
             gatheredResponse += msg?.value?.text || "";
             socket.emitFinalResponse(msg?.value?.text || "");
@@ -1387,7 +1427,7 @@ like :
     if (state.routerDecision === "thinkingMore") {
       return "getChainOfThoughts";
     } else if (state.routerDecision === "executeTask") {
-      return "getNextStepGoal";
+      return "getChainOfThoughts";
     } else if (state.routerDecision === "finalExecution") {
       return "finalResult";
     } else {
@@ -1397,8 +1437,8 @@ like :
   }
 
   /* --------------------------------------------------------------------------
-      / Swarm Logic ---------------------------------------------------------------
-      --------------------------------------------------------------------------*/
+                  / Swarm Logic ---------------------------------------------------------------
+                  --------------------------------------------------------------------------*/
 
   // router : check if user's request is swarm on normal chat.
   async function intentDetectorRoute(state) {
@@ -1409,11 +1449,64 @@ like :
       };
       console.log(isHelloMessage(state.userPrompt), "hello here ");
       if (!isHelloMessage(state.userPrompt)) {
-        knowledge = await knowledgeModule(
-          sessionId,
-          state.userPrompt,
-          processedChatHistory
-        );
+        const personalKnowledgePromise = (async () => {
+          if (isPersonalKnowledgeFlag) {
+            socket.emitLoadingStatus("Reading Your Internal Knowledge");
+
+            if (cachedPersonalKnowledge) {
+              console.log(
+                "cached data",
+                cachedPersonalKnowledge,
+                cachedPersonalKnowledge?.knowledgeGraphStr ||
+                  cachedPersonalKnowledge?.vectorData ||
+                  ""
+              );
+              const isValid = await validatorAgent({
+                userQuery: state.userPrompt,
+                knowledgeGraph:
+                  cachedPersonalKnowledge?.knowledgeGraphStr ||
+                  cachedPersonalKnowledge?.vectorData ||
+                  "",
+                chatContext: processedChatHistory || "",
+              });
+              console.log("personal knowledge validation result:", isValid);
+              if (isValid) {
+                return cachedPersonalKnowledge;
+              }
+            }
+            const fileModule = new FileUploadKnowledgeModule(userId);
+            await fileModule.init();
+            const data = await fileModule.fileKnowledge(
+              prompt || "get file data"
+            );
+
+            await setRedisData({
+              key: redisPersonalKnowledgeKey,
+              value: JSON.stringify(data),
+              expiryInSeconds: 60 * 60,
+            });
+
+            return data;
+          }
+          return null;
+        })();
+
+        const knowledgeModulePromise = (async () => {
+          socket.emitLoadingStatus("Analyzing ARX Knowledge");
+          return await knowledgeModule(
+            sessionId,
+            state.userPrompt,
+            processedChatHistory,
+            socket
+          );
+        })();
+
+        // Run both in parallel
+        const [personalKnowledgeDataResult, knowledgeResult] =
+          await Promise.all([personalKnowledgePromise, knowledgeModulePromise]);
+
+        personalKnowledgeData = personalKnowledgeDataResult;
+        knowledge = knowledgeResult;
       }
 
       if (isSwarm) {
@@ -1455,15 +1548,23 @@ like :
   // ====================
   async function swarmRunner(state) {
     try {
+      socket.emitLoadingStatus("Waking Agents");
+
       let finalResponseContext = ``;
       let refinedSuperiorPersona = [];
-      if (isAutoSwarm && (workflowId == null || workflowId == -1)) {
+      if (
+        isAutoSwarm &&
+        (workflowId == null ||
+          workflowId == -1 ||
+          workflowData.personaList.length === 0)
+      ) {
         const superiorPersonaCreatorLLm = openaiLLm(GPT4_1);
         const superiorPersonaCreatorStructureOp =
           superiorPersonaCreatorLLm.withStructuredOutput(superiorPersonaSchema);
 
         let superiorPersonaCreator = null;
         // get the data from ai
+        socket.emitLoadingStatus("Creating Agents");
 
         superiorPersonaCreator = await superiorPersonaCreatorStructureOp.invoke(
           [
@@ -1503,15 +1604,18 @@ like :
           description: i.description,
           id: i.id,
         }));
-      } else if (workflowId != null && workflowId != -1) {
+      } else if (
+        workflowId != null &&
+        workflowId != -1 &&
+        workflowData.personaList.length > 0
+      ) {
         console.log("workflow ID");
-        refinedSuperiorPersona = await getWorkflowById(workflowId);
-        console.log(
-          "refinedSuperiorPersona",
-          refinedSuperiorPersona,
-          "workflow"
-        );
+        socket.emitLoadingStatus("Using Agents From Your Workflow");
+
+        refinedSuperiorPersona = workflowData.personaList;
       } else {
+        socket.emitLoadingStatus("Using Agents From Your Superior Persona");
+
         // 0. get all superior persona
         const supIds = await getAllSuperiorPersona(swarmIds);
         if (!supIds) {
@@ -1548,6 +1652,7 @@ like :
       }
 
       console.log("refinedSuperiorPersona", refinedSuperiorPersona);
+      socket.emitLoadingStatus("Creating Agent Interaction Plan");
 
       // 3. Selector Agent: Use your custom LLM to pick relevant agents.
       const swarmSelector = openaiLLm(GPT4_1);
@@ -1638,6 +1743,15 @@ like :
       // create multiple threads for each agent
       for (let thread of data) {
         console.log(thread, "thread");
+        // emit with all names
+        socket.emitLoadingStatus(`
+                                    Agents ${thread.items
+                                      .map((i) => i.name)
+                                      .join(
+                                        ", "
+                                      )}  are Working on their sub-goals
+                                `);
+
         const data = await Promise.allSettled(
           thread.items.map(async (i) => {
             try {
@@ -1647,8 +1761,14 @@ like :
               const collectedInputs = responseData
                 .flat()
                 .filter(({ id }) => agentIds.has(Number(id)));
+              const swarmLLM = openaiLLm(GPT4_1);
 
-              const response = await prebuiltAgentVectorVersion.invoke({
+              // Create a new agent with the properly configured LLM
+              const swarmAgent = createReactAgent({
+                llm: swarmLLM,
+                tools: [vectorData, ...tools],
+              });
+              const response = await swarmAgent.invoke({
                 messages: [
                   {
                     role: "system",
