@@ -98,7 +98,7 @@ async function getAllDomains() {
         MATCH (f:Framework)
         OPTIONAL MATCH (f)--()
         WITH domains, f, COUNT(*) AS relCount
-        WHERE relCount > 4
+        WHERE relCount > 4  
         RETURN domains, collect({ framework: f, id: f.id }) AS popularFrameworks
     `;
 

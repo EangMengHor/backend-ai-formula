@@ -94,6 +94,7 @@ import { getWorkflowById } from "../../../db/services/userSavedWorkflow/getWorkf
 import { getUserHasPersonalKnowledge } from "../../../db/services/personalKnowledge/getUserHasPersonalKnowledge.db.js";
 import FileUploadKnowledgeModule from "../../fileUploadKnowledge/getFileUploadKnowledgeModule.js";
 import { validatorAgent } from "../validatorAgent.js";
+import { createAgenticAutomationTool } from "../tools/createAgenticAutomation.js";
 // import { query } from "../conrad2.js";
 
 const workflowExecution = {
@@ -126,7 +127,7 @@ export async function chat(
     message: item.message.content,
   }));
 
-  const shrinkedChatHistory = await trimMessages(chatHistory, 120000);
+  const shrinkedChatHistory = await trimMessages(chatHistory, 60000);
   console.log("shrinked chat history", shrinkedChatHistory);
 
   const processedChatHistory = shrinkedChatHistory
@@ -148,7 +149,6 @@ export async function chat(
   let personalProfileData = "";
   let isPersonalKnowledgeFlag = false;
   let personalKnowledgeData = {};
-
   // workflow
   let workflowData = {};
   let redisPersonalKnowledgeKey = `userPersonalKnowledge:${userId}`;
@@ -989,8 +989,17 @@ export async function chat(
     - Deliver a ** superior, high - value response ** that reflects deep integration of provided knowledge and your own intelligence
 
                                         ---
-                        
-                        
+                        # FEATURE
+                        you will be given tool access of creating new agentic simulation
+                        so when user ask you to setup anything for daily basis then you can use that tool to setup some daily task for user.
+
+                        now dont just directly call that tool
+                        since that is heavy and expensive tool you have to first ask followup questions before using that tools
+                        like "yes i can setip daily automation or daily notification , so please provide me .... (ask question)"
+                        after all the details for agentic automation is collected then only call that tool
+
+                        so after user start answering the followup stick with that and keep growing conversation towards the goal of setting up agentic automation for user. until that is not done dont try to answer any other question.
+                                        
                         ## 📚 KNOWLEDGE YOU MUST USE(Primary Intelligence Base)
                         ${isVerboseRequest(prompt) && verboseAnswerPrompt}
                     You are given two core inputs:
@@ -1193,10 +1202,14 @@ like :
             role: "user",
             content: `
                     ## 🎯 USER OBJECTIVE(this is thing to answer everthing else is just context)
-                    <UserPrompt MOST weightage to this content, this is crucial to address , give this content most weightage> ${state.userPrompt}  <UserPromptEnd>
+                    <UserPrompt MOST weightage to this content, this is crucial to address , give this content most weightage> ${state.userPrompt} . use all the frameworks and formulas that we have available and by properly applying the framework and formula give me the final answer. it must be not just simple answer but eleveted answer using frameworks and formula1 <UserPromptEnd>
                         current date is ${currDateInStr()} so never use older and un reliable ,out dated data for me , i only want you to use latest data , since you dont have latest data of the current date you have to heavily rely on the internet search and internet research so dont never given in accurate and out dated data in answer. must use latest date data and use internet to get the data or cross verify it never given me old 2024, 2023 year data. until i ask
                         just start from answer dont repeat my question and make the answer more natural and professional, directly start from the answer !
                         and 1 more thing never try to search for data that i have given as context to you which is labeled ""KnowledgeGraph" or "KnowledgeChunks" since this is my personal and not publically available data ,searching on internet about that will not make sense so dont do that.  only search around only if you think solution require some search data or i have directly asked you for search the internet.
+                        - so if you do so and answer that this will be invalid , so make sure not to use internet search for this data. 
+                        if you try to rename and search for the data that is present in my knowledgeChunks or KnowledgeGraph then that is not valid. 
+                        never search for those
+                        ex. ARCS, ARCF, Omnisynth,V framework etc.  this are some example of data that will be present and never search for that 
                         when i tell you to search internet then first acknowledge my required that "i have performed internet search for 
 ${
   isFileData &&
@@ -1437,8 +1450,8 @@ ${
   }
 
   /* --------------------------------------------------------------------------
-                  / Swarm Logic ---------------------------------------------------------------
-                  --------------------------------------------------------------------------*/
+                    / Swarm Logic ---------------------------------------------------------------
+                    --------------------------------------------------------------------------*/
 
   // router : check if user's request is swarm on normal chat.
   async function intentDetectorRoute(state) {
