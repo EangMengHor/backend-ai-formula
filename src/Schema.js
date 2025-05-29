@@ -259,3 +259,27 @@ export const workflow = z.object({
       "analyze user's query and decide if this query is followup question or can be tackled with direct response , and if not and we need heavy process to answer accuractly then select agentic"
     ),
 });
+
+export const agenticWorkflowName = z.object({
+  name: z.string().describe("name of the agentic Automation"),
+  task: z
+    .string()
+    .describe(
+      "enter indepth , all the framework and formulas included and user verified automation"
+    ),
+  executionTime: z
+    .string()
+    .describe(
+      "Exact execution time in ISO 8601 format, e.g., '2025-05-28T17:42:00Z'"
+    ),
+  outputFormatAndSections: z
+    .string()
+    .describe(
+      "this is the output format and sections that you want to include in the output of the agentic automation, this should be well thoughted and should include all the sections that are required to complete the task and goal of the agentic automation"
+    ),
+  otherInstructions: z
+    .string()
+    .describe(
+      "this is optional and any other custom instruction user want to add. so add that here , if nothing to put here then return 'None' here!"
+    ),
+});
