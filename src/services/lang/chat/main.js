@@ -969,7 +969,11 @@ export async function chat(
       // Create a new agent with the properly configured LLM
       const finalResponseAgent = createReactAgent({
         llm: finalResponseLLM,
-        tools: [vectorData, ...tools],
+        tools: [
+          vectorData,
+          ...tools,
+          createAgenticAutomationTool(userId, socket),
+        ],
       });
 
       const finalResponseStream = finalResponseAgent.streamLog({
@@ -1196,13 +1200,38 @@ like :
                         `
                     }
                     the most weightage of the response must go to UserPrompt dont focus on other things those are just context main focus is UserPrompt
+
+                    when user want to create "daily trigger" , daily automation , workflow automation , notification etc. then suggest daily dip feature and directly divert conversation in direction to only follow ups to reach to the automation
+
+                    dont give any other content just followup
+                    followup must only include
+                    1. name
+                    2. task
+                    3. daily time you want this automation to trigger
+                    4. any other customization
+                    never ask for notification medium(since we only have email for now)
+
+                    after user confirm the automation detail just call the createAgenticAutomationTool with all the required data and then return the response to user. never try to say your automation is created before calling the tool
+
+                    output format after creating new automation
+                    so after you successfully call the tool and automation is created you need to acknolwedge user with this message 
+                    <automationCard>
+                    <name>automation name</name>
+                    <task>automation task</task>
+                    <time>automation time {you will have next report after N hours}</time>
+                    <outputFormat>output format </outputFormat>
+                    </automationCard>
                     `,
           },
           {
             role: "user",
             content: `
                     ## 🎯 USER OBJECTIVE(this is thing to answer everthing else is just context)
-                    <UserPrompt MOST weightage to this content, this is crucial to address , give this content most weightage> ${state.userPrompt} . use all the frameworks and formulas that we have available and by properly applying the framework and formula give me the final answer. it must be not just simple answer but eleveted answer using frameworks and formula1 <UserPromptEnd>
+                    <UserPrompt MOST weightage to this content, this is crucial to address , give this content most weightage> ${state.userPrompt} .  <UserPromptEnd>
+                    - your only focus should be answering above question.
+                    - use all the frameworks and formulas that we have available and by properly applying the framework and formula give me the final answer. it must be not just simple answer but eleveted answer using frameworks and formula 
+                    - it should directly apply the formulas and give the final response rather then telling me how to do it,
+                    - i want superior answer rather then guide on how to create answer.
                         current date is ${currDateInStr()} so never use older and un reliable ,out dated data for me , i only want you to use latest data , since you dont have latest data of the current date you have to heavily rely on the internet search and internet research so dont never given in accurate and out dated data in answer. must use latest date data and use internet to get the data or cross verify it never given me old 2024, 2023 year data. until i ask
                         just start from answer dont repeat my question and make the answer more natural and professional, directly start from the answer !
                         and 1 more thing never try to search for data that i have given as context to you which is labeled ""KnowledgeGraph" or "KnowledgeChunks" since this is my personal and not publically available data ,searching on internet about that will not make sense so dont do that.  only search around only if you think solution require some search data or i have directly asked you for search the internet.
@@ -1450,8 +1479,8 @@ ${
   }
 
   /* --------------------------------------------------------------------------
-                    / Swarm Logic ---------------------------------------------------------------
-                    --------------------------------------------------------------------------*/
+                      / Swarm Logic ---------------------------------------------------------------
+                      --------------------------------------------------------------------------*/
 
   // router : check if user's request is swarm on normal chat.
   async function intentDetectorRoute(state) {
@@ -1515,8 +1544,17 @@ ${
         })();
 
         // Run both in parallel
-        const [personalKnowledgeDataResult, knowledgeResult] =
-          await Promise.all([personalKnowledgePromise, knowledgeModulePromise]);
+        // const [personalKnowledgeDataResult, knowledgeResult] =
+        // await Promise.all([personalKnowledgePromise, knowledgeModulePromise]);
+        const personalKnowledgeDataResult = {
+          knowledgeGraphStr: "No personal knowledge available",
+          vectorData: "No personal knowledge available",
+        };
+
+        const knowledgeResult = {
+          knowledgeGraphStr: "No  knowledge available",
+          vectorData: "No  knowledge available",
+        };
 
         personalKnowledgeData = personalKnowledgeDataResult;
         knowledge = knowledgeResult;
