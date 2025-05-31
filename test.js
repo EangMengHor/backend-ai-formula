@@ -79,6 +79,8 @@ import { automation } from "./src/services/lang/automation/automation.js";
 import { storeArcsKnowledgeInCache } from "./src/db/services/agenticAutomation/storeArcsKnowledgeInCache.js";
 import { getArcsKnowledgeFromCache } from "./src/db/services/agenticAutomation/getArcsKnowledgeFromCache.js";
 import { successStoreAutomationData } from "./src/db/services/agenticAutomation/successStoreAutomationData.js";
+import { comparePassword, createAdminRegisterUserKey, hashPassword } from "./src/db/services/auth/becrypt.js";
+import { verifyUsernameAndPassword } from "./src/db/services/auth/verifyUsernamePassword.js";
 
 // console.log(await testDatabase("sdflujksdfjlsdkfjlsdkf"))
 // async function a(){
@@ -6277,7 +6279,7 @@ const data = {
 
 // console.log(await automation(data));
 
-console.log()
+// console.log()
 
 // const knowledge = await getArcsKnowledgeFromCache(21)
 
@@ -6302,3 +6304,248 @@ console.log()
 //     searchContextSize: 'high',
 //     returnImages: true
 // })
+
+
+// console.log(signAccessToken("123123"))
+// testTokens.js
+
+// import {
+//     signAccessToken,
+//     signRefreshToken,
+//     verifyAccessToken,
+//     verifyRefreshToken,
+//     decodeAccessToken,
+//     decodeRefreshToken,
+// } from './src/auth/token.js' // Adjust path if needed
+
+// const testUser = {
+//     userId: "user123",
+//     email: "test@example.com",
+// };
+
+// (async () => {
+//     console.log("🔐 Generating tokens...");
+
+//     const accessToken = signAccessToken(testUser);
+//     const refreshToken = signRefreshToken(testUser);
+
+//     console.log("\n✅ Access Token:");
+//     console.log(accessToken);
+
+//     console.log("\n✅ Refresh Token:");
+//     console.log(refreshToken);
+
+//     console.log("\n🧾 Decoded Access Token:");
+//     console.log(decodeAccessToken(accessToken));
+
+//     console.log("\n🧾 Decoded Refresh Token:");
+//     console.log(decodeRefreshToken(refreshToken));
+
+//     console.log("\n🔍 Verifying access token...");
+//     try {
+//         const verifiedAccess = await verifyAccessToken(accessToken);
+//         console.log("✅ Access token is valid:", verifiedAccess);
+//     } catch (err) {
+//         console.error("❌ Access token is invalid:", err.message);
+//     }
+
+//     console.log("\n🔍 Verifying refresh token...");
+//     try {
+//         const verifiedRefresh = await verifyRefreshToken(refreshToken);
+//         console.log("✅ Refresh token is valid:", verifiedRefresh);
+//     } catch (err) {
+//         console.error("❌ Refresh token is invalid:", err.message);
+//     }
+
+//     console.log("\n🔍 Verifying invalid token...");
+//     try {
+//         await verifyAccessToken("fake.token.payload");
+//     } catch (err) {
+//         console.error("❌ Correctly failed invalid token:", err.message);
+//     }
+// })();
+
+// Mock process.env.PEPPER for testing
+// process.env.PEPPER = 'testpepper';
+
+async function runTests() {
+    console.log("Running becrypt tests...");
+
+    // Test case 1: Hash a password and verify it
+    const passwordT1 = "mysecretpassword";
+    let hashedPasswordT1;
+    try {
+        hashedPasswordT1 = await hashPassword(passwordT1);
+        console.log("Test Case 1: hashPassword - PASSED");
+    } catch (error) {
+        console.error("Test Case 1: hashPassword - FAILED", error);
+        return;
+    }
+
+    // Test case 2: Compare correct password
+    try {
+        const isMatchT2 = await comparePassword(passwordT1, hashedPasswordT1);
+        if (isMatchT2) {
+            console.log("Test Case 2: comparePassword (correct) - PASSED");
+        } else {
+            console.error("Test Case 2: comparePassword (correct) - FAILED - Passwords did not match");
+        }
+    } catch (error) {
+        console.error("Test Case 2: comparePassword (correct) - FAILED", error);
+    }
+
+    // Test case 3: Compare incorrect password
+    const wrongPasswordT3 = "wrongpassword";
+    try {
+        const isMatchT3 = await comparePassword(wrongPasswordT3, hashedPasswordT1);
+        if (!isMatchT3) {
+            console.log("Test Case 3: comparePassword (incorrect) - PASSED");
+        } else {
+            console.error("Test Case 3: comparePassword (incorrect) - FAILED - Incorrect password matched");
+        }
+    } catch (error) {
+        console.error("Test Case 3: comparePassword (incorrect) - FAILED", error);
+    }
+
+    // Test case 4: Hash another password
+    const passwordT4 = "anotherTest123!";
+    let hashedPasswordT4;
+    try {
+        hashedPasswordT4 = await hashPassword(passwordT4);
+        console.log("Test Case 4: hashPassword (another) - PASSED");
+    } catch (error) {
+        console.error("Test Case 4: hashPassword (another) - FAILED", error);
+        return;
+    }
+
+    // Test case 5: Compare correct password for the second hash
+    try {
+        const isMatchT5 = await comparePassword(passwordT4, hashedPasswordT4);
+        if (isMatchT5) {
+            console.log("Test Case 5: comparePassword (correct, another) - PASSED");
+        } else {
+            console.error("Test Case 5: comparePassword (correct, another) - FAILED - Passwords did not match");
+        }
+    } catch (error) {
+        console.error("Test Case 5: comparePassword (correct, another) - FAILED", error);
+    }
+
+    // Test case 6: Ensure different passwords produce different hashes
+    if (hashedPasswordT1 !== hashedPasswordT4) {
+        console.log("Test Case 6: Different passwords produce different hashes - PASSED");
+    } else {
+        console.error("Test Case 6: Different passwords produce different hashes - FAILED - Hashes are the same");
+    }
+
+    console.log("\nTests finished.");
+}
+
+runTests();
+
+
+// import { registerUser } from './src/db/services/auth/registerUser.js';
+
+// // --- Configuration ---
+// // IMPORTANT: Set these environment variables before running the script:
+// // process.env.SUPABASE_URL = "your_supabase_url";
+// // process.env.SUPABASE_KEY = "your_supabase_anon_key";
+// // process.env.PEPPER = "your_secret_pepper_for_hashing";
+
+const testUsername = `testuser_1748679648640`;
+const testPassword = 'password123123';
+// let createdTestUsername = null; // To store the username for cleanup
+
+// async function cleanupTestUser() {
+//     if (!createdTestUsername) {
+//         console.log("No test user was marked for cleanup.");
+//         return;
+//     }
+//     console.log(`\nAttempting to clean up test user: ${createdTestUsername}...`);
+//     try {
+//         const supabase = await getSupabaseClient();
+//         const { error } = await supabase
+//             .from('user')
+//             .delete()
+//             .eq('username', createdTestUsername);
+
+//         if (error) {
+//             console.error(`Error cleaning up user ${createdTestUsername}:`, error.message);
+//         } else {
+//             console.log(`Successfully cleaned up user: ${createdTestUsername}`);
+//         }
+//     } catch (err) {
+//         console.error("Failed during cleanup:", err);
+//     }
+// }
+
+// async function testRegisterUser() {
+//     console.log("--- Starting registerUser Test ---");
+
+
+//     console.log(`Using PEPPER: ${process.env.PEPPER ? 'Set' : 'NOT SET - Hashing will likely fail or be insecure!'}`);
+
+
+//     // Test 1: Successful registration
+//     console.log(`\n[Test 1] Attempting to register new user: ${testUsername}`);
+//     try {
+//         const newUser = await registerUser({
+//             username: testUsername,
+//             password: testPassword,
+//         });
+//         console.log("SUCCESS: User registered successfully!");
+//         console.log("New User Data:", newUser);
+//         if (newUser && newUser.username === testUsername) {
+//             createdTestUsername = testUsername; // Mark for cleanup
+//         }
+//     } catch (error) {
+//         console.error("FAIL: Error during new user registration:", error.message);
+//         if (error.cause) console.error("Cause:", error.cause);
+//     }
+
+//     // Test 2: Attempt to register the same user again (should fail)
+//     if (createdTestUsername) { // Only run if the first registration was successful enough to set the username
+//         console.log(`\n[Test 2] Attempting to register existing user: ${testUsername}`);
+//         try {
+//             await registerUser({
+//                 username: testUsername,
+//                 password: testPassword,
+//             });
+//             console.error(`FAIL: Registration of existing user ${testUsername} should have failed but didn't.`);
+//         } catch (error) {
+//             if (error.message.includes('Username already exists') || error.message.includes('Failed to register user: Username already exists')) {
+//                 console.log("SUCCESS: Correctly failed to register existing user.");
+//                 console.log("Error message:", error.message);
+//             } else {
+//                 console.error(`FAIL: Error for existing user was not the expected one:`, error.message);
+//                 if (error.cause) console.error("Cause:", error.cause);
+//             }
+//         }
+//     } else {
+//         console.warn("\n[Test 2] Skipped: Previous registration did not seem successful enough to test duplicate registration.");
+//     }
+
+
+//     console.log("\n--- registerUser Test Finished ---");
+// }
+
+// // Run the test and then cleanup
+// async function main() {
+//     await testRegisterUser();
+//     await cleanupTestUser();
+// }
+
+// main().catch(err => {
+//     console.error("Unhandled error in main execution:", err);
+//     // Attempt cleanup even if main test function fails
+//     cleanupTestUser();
+// });
+
+// const data123 = await verifyUsernameAndPassword({
+//     email: testUsername,
+//     password: testPassword
+// })
+
+// console.log(data123)
+
+
+// console.log(await createAdminRegisterUserKey("MHyvGJ7MTT7Crk4x768QcLpjrVpKdnVmUttriUAoWsHuOaIN9JhaquKHD11FIeI0Pe43vkBxV59SvYbnoPAFwGENBB3mnulWgYKHOd5edO0j6COVbsDCR9EGWR75u4AbPduYZeSarmSWqYHPjdpDfZngiRNvACI9uBIK7bcmECQUGhJDBOkC0Ch6cotC0ZrnDblfElC2LhyAkiaURIKF7P2w2J0sfjxDYsOte83jIqHE0PadHw6c542ICfl2CejE"))
