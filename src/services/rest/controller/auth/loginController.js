@@ -48,16 +48,16 @@ export async function loginController(req, res) {
 
     res.cookie("refreshToken", refreshToken, {
       httpOnly: true,
-      secure: false, // ✅ must be false on localhost (HTTP)
-      sameSite: "Lax", // ✅ safer default for local
+      secure: true, // ✅ must be false on localhost (HTTP)
+      sameSite: "None", // ✅ safer default for local
       path: "/",
       maxAge: 15 * 24 * 60 * 60 * 1000,
     });
     console.log("✅ Sent refresh token cookie");
     res.cookie("accessToken", accessToken, {
       httpOnly: true,
-      secure: false,
-      sameSite: "Lax",
+      secure: true,
+      sameSite: "None",
       path: "/",
       maxAge: 1000 * 60 * 15,
     });

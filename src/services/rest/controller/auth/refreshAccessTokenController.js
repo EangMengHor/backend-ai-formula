@@ -32,8 +32,8 @@ export async function refreshAccessTokenController(req, res) {
     });
     res.cookie("accessToken", newAccessToken, {
       httpOnly: true,
-      secure: false,
-      sameSite: "Lax",
+      secure: true,
+      sameSite: "None",
       path: "/",
       maxAge: 1000 * 60 * 15,
     });
