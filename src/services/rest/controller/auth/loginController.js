@@ -42,25 +42,25 @@ export async function loginController(req, res) {
 
         // Respond with tokens and user data
         // store  refresh token in cookies
+        const isProduction = process.env.NODE_ENV === "production";
 
 
         res.cookie("refreshToken", refreshToken, {
             httpOnly: true,
-            sameSite: 'None',          // <-- Allow cross-site
-            secure: true,              // <-- Required for SameSite=None in modern browsers
-            domain: 'localhost',
-            path: '/',
-            maxAge: 1000 * 60 * 15,
+            secure: false,         // ✅ must be false on localhost (HTTP)
+            sameSite: "Lax",       // ✅ safer default for local
+            path: "/",
+            maxAge: 15 * 24 * 60 * 60 * 1000,
         });
-
+        console.log("✅ Sent refresh token cookie");
         res.cookie("accessToken", accessToken, {
             httpOnly: true,
-            sameSite: 'None',          // <-- Allow cross-site
-            secure: true,              // <-- Required for SameSite=None in modern browsers
-            domain: 'localhost',
-            path: '/',
-            maxAge: 1000 * 60 * 15,
+            secure: false,
+            sameSite: "Lax",
+            path: "/",
+            maxAge: 1000 * 60 * 15
         });
+        console.log("✅ Sent access token cookie");
 
         res.status(200).json(
             new apiResponse(

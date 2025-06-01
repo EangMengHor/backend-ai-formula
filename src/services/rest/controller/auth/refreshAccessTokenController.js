@@ -34,7 +34,13 @@ export async function refreshAccessTokenController(req, res) {
             isPersonalProfileCompleted: payload.isPersonalProfileCompleted,
             isPersonalProfileOn: payload.isPersonalProfileOn
         });
-
+        res.cookie("accessToken", newAccessToken, {
+            httpOnly: true,
+            secure: false,
+            sameSite: "Lax",
+            path: "/",
+            maxAge: 1000 * 60 * 15
+        });
         console.log("New Access Token:", newAccessToken);
 
         // Respond with the new access token

@@ -1301,7 +1301,7 @@ like :
                     {
                         role: "user",
                         content: `
-
+                            ${!isAdmin && restrictedAccessOfSystem}
 
                         
 
