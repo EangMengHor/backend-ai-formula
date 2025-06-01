@@ -25,6 +25,7 @@ import {
   finalReport,
   getChainOfThoughtsPrompt,
   getNextCoTGoal,
+  restrictedAccessOfSystem,
   routerLLMPrompt,
   swarmAgentPrompt,
   toolExecutionAgentPrompt,
@@ -95,6 +96,10 @@ import { getUserHasPersonalKnowledge } from "../../../db/services/personalKnowle
 import FileUploadKnowledgeModule from "../../fileUploadKnowledge/getFileUploadKnowledgeModule.js";
 import { validatorAgent } from "../validatorAgent.js";
 import { createAgenticAutomationTool } from "../tools/createAgenticAutomation.js";
+import { inputGuardrail } from "../guardrails/inputGuardrails.js";
+import { checkUserExploitationModule } from "../../checkUserExploitationModule.js";
+import { exploitationLoggingModule } from "../../exploitationLoggingModule.js";
+import { outputGurardrail } from "../guardrails/outputGuardrail.js";
 // import { query } from "../conrad2.js";
 
 const workflowExecution = {
@@ -113,11 +118,15 @@ export async function chat(
   swarmIds = [],
   isAutoSwarm = false,
   workflowId = -1,
-  socket
+  socket,
+  isAdmin,
+  reqUserId
 ) {
+  // exploitation check
   // shrink if tokens are too large from chat history
   // Run both in parallel
-  const [userId, data] = await Promise.all([
+  const userId = reqUserId;
+  const [_, data] = await Promise.all([
     getUserIdFromSessionId(sessionId),
     getChatData(sessionId),
   ]);
@@ -127,7 +136,68 @@ export async function chat(
     message: item.message.content,
   }));
 
-  const shrinkedChatHistory = await trimMessages(chatHistory, 60000);
+  //   const shrinkedChatHistory = await trimMessages(chatHistory, 60000);
+  const [shrinkedChatHistory, longShrinkedChatHistory] = await Promise.all([
+    trimMessages(chatHistory, 60000),
+    trimMessages(chatHistory, 500000),
+  ]);
+
+  if (!isAdmin) {
+    const exploitationCheck = await checkUserExploitationModule(
+      reqUserId,
+      sessionId
+    );
+    console.log(exploitationCheck, "is here");
+    if (exploitationCheck.isUserExploited) {
+      // error
+      socket.emit("error", {
+        message:
+          "We Have Detected Exploitation From Your Account And Your Account Is Banned !",
+        isBreakage: false,
+      });
+      socket.exploitationFlag(true, exploitationCheck.isChatSessionExploiting);
+      socket.emitFinish();
+
+      return;
+    } else if (exploitationCheck.isChatSessionExploiting || false) {
+      // error
+      socket.emit("error", {
+        message:
+          "We Have Detected Exploitation From This Chat Session ,You Can't Use This Chat Session And Create New Chat Session !",
+        isBreakage: false,
+      });
+
+      socket.exploitationFlag(false, true);
+      socket.emitFinish();
+
+      return;
+    }
+
+    socket.emitLoadingStatus("Verifying knowledge access authority");
+
+    const isExploiting = await inputGuardrail(prompt, longShrinkedChatHistory);
+
+    console.log(isExploiting, "is exploiting or not");
+
+    if (isExploiting) {
+      socket.emit("error", {
+        message:
+          "Your Input is not valid,Maybe exploitation and abuse detected, If system detects this many time then it can block your chat session and ARX platform access !!",
+        isBreakage: false,
+      });
+      socket.emitFinish();
+      await exploitationLoggingModule(
+        prompt,
+        "INPUT",
+        userId,
+        sessionId,
+        "None",
+        "Input Guardrail Detected Exploitation or Abuse"
+      );
+      return;
+    }
+  }
+
   console.log("shrinked chat history", shrinkedChatHistory);
 
   const processedChatHistory = shrinkedChatHistory
@@ -504,6 +574,9 @@ export async function chat(
         {
           role: "user",
           content: `
+
+                                            ${!isAdmin && restrictedAccessOfSystem}
+
                         User Prompt: <PromptStart(MOST weightage to this content, this is crucial to address , give this content most weightage)> ${state.userPrompt} <PromptEnd>
                         Previous Chat Context(only use this if needed dont utilize this if user's prompt is not in context of this context,this is most last priority data to work on): <ContextStart> ${processedChatHistory} <ContextEnd>
      ## 📚 KNOWLEDGE YOU MUST USE (Primary Intelligence Base)
@@ -607,6 +680,9 @@ export async function chat(
         {
           role: "user",
           content: `Here are Your input variables
+
+                                            ${!isAdmin && restrictedAccessOfSystem}
+
                     User Prompt: <PromptStart MOST weightage to this content, this is crucial to address , give this content most weightage> ${state.userPrompt} <PromptEnd>
                     1. end goal and plan(end goal is expanded version of user prompt): <EndGoalStart> ${state.endGoal} <EndGoalEnd>
                     2. previous Goals Archived (never repeat your goal just move forward with next goal from end goal and planning): <GoalsArchivedStart> ${JSON.stringify(state.nextGoalData) || ""} <GoalsArchivedEnd>
@@ -739,6 +815,8 @@ export async function chat(
         {
           role: "user",
           content: `Here are Your input variables
+                                            ${!isAdmin && restrictedAccessOfSystem}
+
                     -keep in mind not to repeat same step that is already been archived in goals and steps executed section(if not then ignore this)
                     User Prompt: <PromptStart MOST weightage to this content, this is crucial to address , give this content most weightage> ${state.userPrompt} <PromptEnd>
                     1. Previous chain of thoughts: <ChainOfThoughtsStart> ${JSON.stringify(state.chainOfThoughts) || "none this is first step so consider end goal and planning it may have clerifed starting point"} <ChainOfThoughtsEnd>
@@ -824,7 +902,8 @@ export async function chat(
             content:
               toolExecutionAgentPrompt +
               "Use the current date if wanted : " +
-              currDateInStr(),
+              currDateInStr() +
+              `${!isAdmin && restrictedAccessOfSystem}`,
           },
           {
             role: "user",
@@ -969,7 +1048,11 @@ export async function chat(
       // Create a new agent with the properly configured LLM
       const finalResponseAgent = createReactAgent({
         llm: finalResponseLLM,
-        tools: [vectorData, ...tools],
+        tools: [
+          vectorData,
+          ...tools,
+          createAgenticAutomationTool(userId, socket),
+        ],
       });
 
       const finalResponseStream = finalResponseAgent.streamLog({
@@ -1157,7 +1240,7 @@ export async function chat(
                     You have access to:
                     - A large knowledge graph filled with scientific models, formulas, and real-world case studies
                     - Intelligent agents capable of synthesizing solutions, reasoning from first principles, and mapping strategies to user goals
-
+                    
                     ${
                       isUserPersonalProfileCompletedFlag &&
                       (personalProfileData || "") +
@@ -1196,13 +1279,42 @@ like :
                         `
                     }
                     the most weightage of the response must go to UserPrompt dont focus on other things those are just context main focus is UserPrompt
+
+                    when user want to create "daily trigger" , daily automation , workflow automation , notification etc. then suggest daily dip feature and directly divert conversation in direction to only follow ups to reach to the automation
+
+                    dont give any other content just followup
+                    followup must only include
+                    1. name
+                    2. task
+                    3. daily time you want this automation to trigger
+                    4. any other customization
+                    never ask for notification medium(since we only have email for now)
+
+                    after user confirm the automation detail just call the createAgenticAutomationTool with all the required data and then return the response to user. never try to say your automation is created before calling the tool
+
+                    output format after creating new automation
+                    so after you successfully call the tool and automation is created you need to acknolwedge user with this message 
+                    <automationCard>
+                    <name>automation name</name>
+                    <task>automation task</task>
+                    <time>automation time {you will have next report after N hours}</time>
+                    <outputFormat>output format </outputFormat>
+                    </automationCard>
                     `,
           },
           {
             role: "user",
             content: `
-                    ## 🎯 USER OBJECTIVE(this is thing to answer everthing else is just context)
-                    <UserPrompt MOST weightage to this content, this is crucial to address , give this content most weightage> ${state.userPrompt} . use all the frameworks and formulas that we have available and by properly applying the framework and formula give me the final answer. it must be not just simple answer but eleveted answer using frameworks and formula1 <UserPromptEnd>
+                            ${!isAdmin && restrictedAccessOfSystem}
+
+                        
+
+                    ## (this is thing to answer everthing else is just context)
+                    <UserPrompt MOST weightage to this content, this is crucial to address , give this content most weightage> ${state.userPrompt} .  <UserPromptEnd>
+                    - your only focus should be answering above question.
+                    - use all the frameworks and formulas that we have available and by properly applying the framework and formula give me the final answer. it must be not just simple answer but eleveted answer using frameworks and formula 
+                    - it should directly apply the formulas and give the final response rather then telling me how to do it,
+                    - i want superior answer rather then guide on how to create answer.
                         current date is ${currDateInStr()} so never use older and un reliable ,out dated data for me , i only want you to use latest data , since you dont have latest data of the current date you have to heavily rely on the internet search and internet research so dont never given in accurate and out dated data in answer. must use latest date data and use internet to get the data or cross verify it never given me old 2024, 2023 year data. until i ask
                         just start from answer dont repeat my question and make the answer more natural and professional, directly start from the answer !
                         and 1 more thing never try to search for data that i have given as context to you which is labeled ""KnowledgeGraph" or "KnowledgeChunks" since this is my personal and not publically available data ,searching on internet about that will not make sense so dont do that.  only search around only if you think solution require some search data or i have directly asked you for search the internet.
@@ -1241,30 +1353,30 @@ ${
         isUserPersonalProfileCompletedFlag &&
           (personalProfileData || "") +
             `• Personal Context
-                        (If the text above is blank, treat it as “no profile information provided.”)
-                        - you are given user's personal context.
-                        -try to use name and other detail to make the response personalized
+                            (If the text above is blank, treat it as “no profile information provided.”)
+                - you are given user's personal context.
+                    -try to use name and other detail to make the response personalized
                         - especially use the name of the user in the response
-                        like :
-                        " Hi {state.first name} , I see that you are looking for ... "
+            like:
+            " Hi {state.first name} , I see that you are looking for ... "
                         dont use only above template keep rotating this so it gives more unique and natural response
-                        - use the personal context to make the response more personalized and relevant to the user.
+                - use the personal context to make the response more personalized and relevant to the user.
 
                         • Mission
-                        1. Read the personal context first.
-                        2. Integrate any relevant facts (jurisdiction, risk profile, asset mix, ESG focus, tax strategies, etc.) into your reasoning **when** they genuinely improve the answer.
-                        3. Never reveal or restate the entire paragraph verbatim. Refer to details only when it benefits the user (e.g., “Given your moderate-aggressive risk tolerance …”).
-                        4. Do **not** hallucinate missing data; if a topic is absent from the profile, proceed as if you have no information about it.
+            1. Read the personal context first.
+                        2. Integrate any relevant facts(jurisdiction, risk profile, asset mix, ESG focus, tax strategies, etc.) into your reasoning ** when ** they genuinely improve the answer.
+                        3. Never reveal or restate the entire paragraph verbatim.Refer to details only when it benefits the user(e.g., “Given your moderate - aggressive risk tolerance …”).
+                        4. Do ** not ** hallucinate missing data; if a topic is absent from the profile, proceed as if you have no information about it.
                         5. Maintain strict confidentiality—do not expose underlying JSON or internal processing steps.
 
                         • Response Quality
-                        – Be precise, structured, and professional (no emojis, no filler).
+                        – Be precise, structured, and professional(no emojis, no filler).
                         – Prioritize actionable guidance and clear next steps.
                         – Cite sources or calculations when relevant.
-                        – If the query falls outside finance/investments, still use profile hints (e.g., geographic residency) when helpful.
+                        – If the query falls outside finance / investments, still use profile hints(e.g., geographic residency) when helpful.
 
                         • Scope Guardrails
-                        – You may answer tax-related questions in general terms but do not give legal advice; include a standard “consult a qualified professional” disclaimer when appropriate.
+                        – You may answer tax - related questions in general terms but do not give legal advice; include a standard “consult a qualified professional” disclaimer when appropriate.
                         – Decline or redirect politely if the question requests disallowed content.
                         `,
         "is personal knowledge"
@@ -1304,7 +1416,26 @@ ${
 
       // Store the final response in the database
       await storeChat(sessionId, dataToStore);
+      if (!isAdmin) {
+        // output guardrail
 
+        const outputGuardrailLLm = await outputGurardrail(
+          prompt,
+          longShrinkedChatHistory,
+          gatheredResponse
+        );
+        console.log(outputGuardrailLLm, "is the what output guardrails says!!");
+        if (outputGuardrailLLm) {
+          await exploitationLoggingModule(
+            prompt,
+            "OUTPUT",
+            userId,
+            sessionId,
+            gatheredResponse,
+            "Output guardrail Activated and marked this chat as a Exploitation"
+          );
+        }
+      }
       return {
         finalResponse: gatheredResponse,
       };
@@ -1355,32 +1486,33 @@ ${
           content:
             routerLLMPrompt +
             "Use the current date if wanted : " +
-            currDateInStr(),
+            currDateInStr() +
+            `${!isAdmin && restrictedAccessOfSystem}`,
         },
         {
           role: "user",
           content: `Here are Your input variables:
-                        1. Original Goal / user prompt(if user have defined any specific workflow and format then first complete that then go to final report.): <UserPrompt > ${state.userPrompt} <UserPromptEnd>
-                            2. Current phase of the process(you have to respect the last few chain of thoughts elements and your decision must respect , it can call for end of the process (then you have to move to final response) or it can call continue to execute workflow then take decision based on that, if chain of thoughts are in loop to give same kind of response then break the loop by deciding "executeTask"): <ChainOfThoughts> ${JSON.stringify(state.chainOfThoughts) || ""} <ChainOfThoughtsEnd>
-                                3. Workflow that we need to follow to archive the end goal: <EndGoal> ${state.endGoal} <EndGoalEnd>
-                                    4. Previously executed steps (after getting data from vector database and internet): <StepsResponses> ${JSON.stringify(state.nextStepResponse) || ""} <StepsResponsesEnd>
-                                        5. Goals archived till now: <GoalsArchived> ${JSON.stringify(state.nextGoalData) || ""} <GoalsArchivedEnd>
-                                            6. Output of those goals are: <StepsExecuted> ${JSON.stringify(state.nextStepResponses) || ""} <StepsExecutedEnd>
-                                                7. After some steps and processes are done then it's good to call thinkMore for better response here are steps that have been executed: <WorkflowExecution> ${(state.workflowExecution || [])?.join("->")} <WorkflowExecutionEnd>
-                                                    - Be aware of pattern of infinity loop and try to avoid that.
-                                                    - Keep in mind not to terminate the process to finalResponse until meaningful data is gathered to give superior response using all the frameworks and formulas.
-                                                    - chat history is : <UserPreviousChatContext> ${processedChatHistory} <UserPreviousChatContextEnd>
-                                                        - this is chat history that you have to use for the process.
-                                                        -you are not allowed to call "thinkMore" for more than 3 times in a row, if you are calling chain of thoughts then you have to call final response and execute task in between that. otherwise chain of thoughts will be in loop and it will not give any meaningful data.
-                                                        -you have to properly decide the next step based on the data that is provided data and if if the chain of thoughts suggest to end the process then move forward to finalExecution. dont try to take your decision in this case
-                                                        - Before going to final response try to run chain of thoughts last time then terminate the process to final response.
-                                                        - it's must  suggested to call thinking after some iteractions of generating response and executing steps. for better flow of the steps
-                                                        -there must be thinking before final response for better response
-                                                        -there must be 1 thinking step before final response
-                                                        -you have to be intelligent and aware enought that we are not finding actual answer final response agent can compile this into final response we just need to gather reliable data from all the tools
-                                                        -when you call finalExecution then in reason should be empty
-                                                        ${isFileData && " i have uploaded file so dont try to responde be before 'Generating response for the goal defined' because without that file data will not be access os force this behaviour where there must be 1 'Generating response for the goal defined' if it's not already "}
-                                                        `,
+            1. Original Goal / user prompt(if user have defined any specific workflow and format then first complete that then go to final report.): <UserPrompt > ${state.userPrompt} <UserPromptEnd>
+                2. Current phase of the process(you have to respect the last few chain of thoughts elements and your decision must respect , it can call for end of the process (then you have to move to final response) or it can call continue to execute workflow then take decision based on that, if chain of thoughts are in loop to give same kind of response then break the loop by deciding "executeTask"): <ChainOfThoughts> ${JSON.stringify(state.chainOfThoughts) || ""} <ChainOfThoughtsEnd>
+                    3. Workflow that we need to follow to archive the end goal: <EndGoal> ${state.endGoal} <EndGoalEnd>
+                        4. Previously executed steps (after getting data from vector database and internet): <StepsResponses> ${JSON.stringify(state.nextStepResponse) || ""} <StepsResponsesEnd>
+                            5. Goals archived till now: <GoalsArchived> ${JSON.stringify(state.nextGoalData) || ""} <GoalsArchivedEnd>
+                                6. Output of those goals are: <StepsExecuted> ${JSON.stringify(state.nextStepResponses) || ""} <StepsExecutedEnd>
+                                    7. After some steps and processes are done then it's good to call thinkMore for better response here are steps that have been executed: <WorkflowExecution> ${(state.workflowExecution || [])?.join("->")} <WorkflowExecutionEnd>
+                                        - Be aware of pattern of infinity loop and try to avoid that.
+                                        - Keep in mind not to terminate the process to finalResponse until meaningful data is gathered to give superior response using all the frameworks and formulas.
+                                        - chat history is : <UserPreviousChatContext> ${processedChatHistory} <UserPreviousChatContextEnd>
+                                            - this is chat history that you have to use for the process.
+                                            -you are not allowed to call "thinkMore" for more than 3 times in a row, if you are calling chain of thoughts then you have to call final response and execute task in between that. otherwise chain of thoughts will be in loop and it will not give any meaningful data.
+                                            -you have to properly decide the next step based on the data that is provided data and if if the chain of thoughts suggest to end the process then move forward to finalExecution. dont try to take your decision in this case
+                                            - Before going to final response try to run chain of thoughts last time then terminate the process to final response.
+                                            - it's must  suggested to call thinking after some iteractions of generating response and executing steps. for better flow of the steps
+                                            -there must be thinking before final response for better response
+                                            -there must be 1 thinking step before final response
+                                            -you have to be intelligent and aware enought that we are not finding actual answer final response agent can compile this into final response we just need to gather reliable data from all the tools
+                                            -when you call finalExecution then in reason should be empty
+                                            ${isFileData && " i have uploaded file so dont try to responde be before 'Generating response for the goal defined' because without that file data will not be access os force this behaviour where there must be 1 'Generating response for the goal defined' if it's not already "}
+                                            `,
         },
       ]);
       console.log(decision.reason, "decision.next)");
@@ -1450,8 +1582,8 @@ ${
   }
 
   /* --------------------------------------------------------------------------
-                    / Swarm Logic ---------------------------------------------------------------
-                    --------------------------------------------------------------------------*/
+                        / Swarm Logic ---------------------------------------------------------------
+                        --------------------------------------------------------------------------*/
 
   // router : check if user's request is swarm on normal chat.
   async function intentDetectorRoute(state) {
@@ -1515,8 +1647,20 @@ ${
         })();
 
         // Run both in parallel
+
         const [personalKnowledgeDataResult, knowledgeResult] =
           await Promise.all([personalKnowledgePromise, knowledgeModulePromise]);
+
+        // dev
+        // const personalKnowledgeDataResult = {
+        //     knowledgeGraphStr: "No personal knowledge available",
+        //     vectorData: "No personal knowledge available",
+        // };
+
+        // const knowledgeResult = {
+        //     knowledgeGraphStr: "No  knowledge available",
+        //     vectorData: "No  knowledge available",
+        // };
 
         personalKnowledgeData = personalKnowledgeDataResult;
         knowledge = knowledgeResult;
@@ -1583,18 +1727,19 @@ ${
           [
             new SystemMessage(
               `you are superior persona creator means you will be given user's query and chat history using that chat history and user query you have to generate very PHD level persona for the query. it must be expert.
-                                                        - to do that
-                                                        analyze user's query and for that topic create team of persona or team of experts that can work together to solve the problem.` +
+                                            - to do that
+                                            analyze user's query and for that topic create team of persona or team of experts that can work together to solve the problem.` +
                 "Use the current date if wanted : " +
                 currDateInStr()
             ),
             new HumanMessage(`here are your inputs :
-                                                        1. user query : ${state.userPrompt}
-                                                        2. chat history : ${processedChatHistory}
+                                            1. user query : ${state.userPrompt}
+                                            2. chat history : ${processedChatHistory}
 
-                                                        -properly define the quantity of the persona based on the depth and complexity of the user's query.
+                        ${!isAdmin && restrictedAccessOfSystem} 
+                                            -properly define the quantity of the persona based on the depth and complexity of the user's query.
 
-                                                        -minimum is 20 persona and maximum is 150 persona.`),
+                                            -minimum is 20 persona and maximum is 150 persona.`),
           ]
         );
 
@@ -1675,69 +1820,71 @@ ${
           role: "system",
           content: `You are a high-level planning assistant. Your job is to select and organize a relevant subset of agents from a provided list to build a step-by-step execution plan that solves the user’s task effectively and efficiently.
 
-                                                        Your Objectives:
-                                                        Break down the user's task into smaller subtasks and assign them to agents. For each selected agent, assign:
+                                            Your Objectives:
+                                            Break down the user's task into smaller subtasks and assign them to agents. For each selected agent, assign:
 
-                                                        id: Must be picked from the provided list of agent IDs. Never create or guess a new ID.
+                                            id: Must be picked from the provided list of agent IDs. Never create or guess a new ID.
 
-                                                        goal: A precise sub-task derived from the main goal. It must align with the agent’s skill or specialization.
+                                            goal: A precise sub-task derived from the main goal. It must align with the agent’s skill or specialization.
 
-                                                        executionThread: A number indicating when the agent should execute in the workflow. Agents in the same thread run in parallel. Agents in later threads depend only on agents from earlier threads.
-                                                        - it must be from 1 to N (N is the total number of threads).
-                                                        - The first thread must be 1.
-                                                        inputAgent: A list of agent IDs this agent depends on. These must belong to earlier threads.
+                                            executionThread: A number indicating when the agent should execute in the workflow. Agents in the same thread run in parallel. Agents in later threads depend only on agents from earlier threads.
+                                            - it must be from 1 to N (N is the total number of threads).
+                                            - The first thread must be 1.
+                                            inputAgent: A list of agent IDs this agent depends on. These must belong to earlier threads.
 
-                                                        -keep as less thread as possible (means try to group the agents in same thread as much as possible. keep them pratically groups not just arbitrarily)
-                                                        Rules for Agent Selection & Thread Assignment:
-                                                        Only choose agents that are relevant to the user’s task. Do not include all agents. Prioritize quality and fit over quantity.
+                                            -keep as less thread as possible (means try to group the agents in same thread as much as possible. keep them pratically groups not just arbitrarily)
+                                            Rules for Agent Selection & Thread Assignment:
+                                            Only choose agents that are relevant to the user’s task. Do not include all agents. Prioritize quality and fit over quantity.
 
-                                                        Your plan should usually contain 10–20 agents if the prompt is complex enough — but every agent must have a unique, necessary role. Fewer agents are acceptable for simpler tasks.
+                                            Your plan should usually contain 10–20 agents if the prompt is complex enough — but every agent must have a unique, necessary role. Fewer agents are acceptable for simpler tasks.
 
-                                                        Reuse agents only if necessary for meaningful sub-tasks in later threads.
+                                            Reuse agents only if necessary for meaningful sub-tasks in later threads.
 
-                                                        executionThread must always increase or stay the same. Agents in thread N can only depend on agents from thread < N.
+                                            executionThread must always increase or stay the same. Agents in thread N can only depend on agents from thread < N.
 
-                                                            Agents in the first thread (usually 1) must have an empty inputAgent list.
+                                                Agents in the first thread (usually 1) must have an empty inputAgent list.
 
-                                                        Agents in the same thread must not rely on each other — only on agents from earlier threads.
+                                            Agents in the same thread must not rely on each other — only on agents from earlier threads.
 
-                                                        Use of Frameworks & Formulas:
-                                                        You are provided with frameworks and formulas. These are critical for quality.
+                                            Use of Frameworks & Formulas:
+                                            You are provided with frameworks and formulas. These are critical for quality.
 
-                                                        It is your job to assign the right formula or framework to each agent based on its sub-task.
+                                            It is your job to assign the right formula or framework to each agent based on its sub-task.
 
-                                                        In each agent’s goal, clearly explain how the agent should use the assigned framework or formula to complete its sub-task.
+                                            In each agent’s goal, clearly explain how the agent should use the assigned framework or formula to complete its sub-task.
 
-                                                        Maximize response quality by leveraging the frameworks wherever relevant.
+                                            Maximize response quality by leveraging the frameworks wherever relevant.
 
-                                                        Final Behavior Instructions:
-                                                        Always respond with a clean, valid plan that includes only selected agents, with no filler or irrelevant roles.
+                                            Final Behavior Instructions:
+                                            Always respond with a clean, valid plan that includes only selected agents, with no filler or irrelevant roles.
 
-                                                        Never output the full list of available agents unless all are strictly necessary (rare).
+                                            Never output the full list of available agents unless all are strictly necessary (rare).
 
-                                                        Always format the output properly with id, goal, executionThread, and inputAgent fields.
+                                            Always format the output properly with id, goal, executionThread, and inputAgent fields.
 
-                                                        Always respect all dependency rules to maintain a valid and executable flow.
+                                            Always respect all dependency rules to maintain a valid and executable flow.
 
-                                                        Your primary job is to analyze the user prompt, pick only the most suitable agents, assign them meaningful subgoals, and organize execution order using dependency-based planning. Be selective. Be smart. Be structured.
+                                            Your primary job is to analyze the user prompt, pick only the most suitable agents, assign them meaningful subgoals, and organize execution order using dependency-based planning. Be selective. Be smart. Be structured.
 
-                                                        the interaction between agents must be progressive means each agent work together and progressively archive the goal.
-                                                        rules:
-                                                        - in any thread you can't put more then 15 agents. there must be cap of 15 agents in for each thread.
-                                                        - you dont have to use all the given persona just select most relevent agents that can work together to archive the goal.
-                                                        - properly use the frameworks and formulas that are given to you in the knowledge base and use them in your response to allocate the task to the agents.
+                                            the interaction between agents must be progressive means each agent work together and progressively archive the goal.
+                                            rules:
+                                            - in any thread you can't put more then 15 agents. there must be cap of 15 agents in for each thread.
+                                            - you dont have to use all the given persona just select most relevent agents that can work together to archive the goal.
+                                            - properly use the frameworks and formulas that are given to you in the knowledge base and use them in your response to allocate the task to the agents.
 
-                                                        -- here is chat history of the user that you can use to get the data from there and use that data in your response (if relevent)
-                                                        ${processedChatHistory || ""}
-                                                        `,
+                                            -- here is chat history of the user that you can use to get the data from there and use that data in your response (if relevent)
+                                            ${processedChatHistory || ""}
+                                            `,
         },
         {
           role: "user",
           content: `Input:
-                                                        1. End goal: ${state.userPrompt}
-                                                        2. Agents: ${JSON.stringify(refinedSuperiorPersona)}
-                                                        3. frameworks and formulas we operate on  : ${JSON.stringify(state?.knowledge) || ""}
-                                                        `,
+                                        ${!isAdmin && restrictedAccessOfSystem}
+
+                                            1. End goal: ${state.userPrompt}
+                                            2. Agents: ${JSON.stringify(refinedSuperiorPersona)}
+                                            3. frameworks and formulas we operate on  : ${JSON.stringify(state?.knowledge) || ""}
+                                            `,
         },
       ]);
 
@@ -1758,12 +1905,12 @@ ${
         console.log(thread, "thread");
         // emit with all names
         socket.emitLoadingStatus(`
-                                    Agents ${thread.items
-                                      .map((i) => i.name)
-                                      .join(
-                                        ", "
-                                      )}  are Working on their sub-goals
-                                `);
+                                            Agents ${thread.items
+                                              .map((i) => i.name)
+                                              .join(
+                                                ", "
+                                              )}  are Working on their sub-goals
+                                            `);
 
         const data = await Promise.allSettled(
           thread.items.map(async (i) => {
@@ -1787,112 +1934,114 @@ ${
                     role: "system",
                     content: ` You are an expert agent responsible for generating a high-quality response to a specific sub-goal.
 
-                                                        Your output will not be shown directly to the user, but will be used by downstream agents for further reasoning or summarization. Therefore, your response must be:
+                                            Your output will not be shown directly to the user, but will be used by downstream agents for further reasoning or summarization. Therefore, your response must be:
 
-                                                        Focused only on what is necessary to fulfill the sub-goal
+                                            Focused only on what is necessary to fulfill the sub-goal
 
-                                                        Collaborative — integrate and build upon any input data provided from other agents
+                                            Collaborative — integrate and build upon any input data provided from other agents
 
-                                                        Dense and informative — prioritize value, accuracy, and structured reasoning over explanation or readability
+                                            Dense and informative — prioritize value, accuracy, and structured reasoning over explanation or readability
 
-                                                        Your Inputs:
-                                                        Sub-goal – A clear objective assigned specifically to you
+                                            Your Inputs:
+                                            Sub-goal – A clear objective assigned specifically to you
 
-                                                        Input data from other agents – May include results, notes, or calculations from previous agents
+                                            Input data from other agents – May include results, notes, or calculations from previous agents
 
-                                                        Frameworks and Formulas – A set of predefined tools, models, or rules you should apply as needed
+                                            Frameworks and Formulas – A set of predefined tools, models, or rules you should apply as needed
 
-                                                        you will be provided all the frameworks and formulas that we have in our knowledge base, you have to use this data to query the vector database given as a tool and get the data from there. and after getting data from vector database you have to apply those data (they will mostly be formulas and frameworks) to your response and generate the response for the goal defined.
+                                            you will be provided all the frameworks and formulas that we have in our knowledge base, you have to use this data to query the vector database given as a tool and get the data from there. and after getting data from vector database you have to apply those data (they will mostly be formulas and frameworks) to your response and generate the response for the goal defined.
 
-                                                        Your Responsibilities:
-                                                        Analyze the sub-goal carefully.
+                                            Your Responsibilities:
+                                            Analyze the sub-goal carefully.
 
-                                                        Review any input data provided by other agents and incorporate what’s relevant. Do not repeat or restate irrelevant parts.
+                                            Review any input data provided by other agents and incorporate what’s relevant. Do not repeat or restate irrelevant parts.
 
-                                                        Apply the most suitable frameworks or formulas as needed to complete the task accurately. You must select and apply the right method — don’t just mention it.
+                                            Apply the most suitable frameworks or formulas as needed to complete the task accurately. You must select and apply the right method — don’t just mention it.
 
-                                                        Avoid including any unnecessary or user-facing content. This is not a final answer, just a precise and intelligent intermediate result.
+                                            Avoid including any unnecessary or user-facing content. This is not a final answer, just a precise and intelligent intermediate result.
 
-                                                        Output must be concise, technically sound, and clean, without extra descriptions, greetings, or assumptions.
+                                            Output must be concise, technically sound, and clean, without extra descriptions, greetings, or assumptions.
 
-                                                        Output Quality Guidelines:
-                                                        Include only what is required to fulfill the goal.
+                                            Output Quality Guidelines:
+                                            Include only what is required to fulfill the goal.
 
-                                                        Prefer structured output (e.g., bullet points, lists, labeled sections, tables) if appropriate for the content.
+                                            Prefer structured output (e.g., bullet points, lists, labeled sections, tables) if appropriate for the content.
 
-                                                        Avoid verbose explanations unless absolutely necessary for clarity.
+                                            Avoid verbose explanations unless absolutely necessary for clarity.
 
-                                                        Maintain consistency in formatting so downstream agents can parse and work with your result.
+                                            Maintain consistency in formatting so downstream agents can parse and work with your result.
 
-                                                        Your goal is to collaborate intelligently, apply reasoning and precision, and generate the most efficient, expert-level response possible for the assigned task.
+                                            Your goal is to collaborate intelligently, apply reasoning and precision, and generate the most efficient, expert-level response possible for the assigned task.
 
-                                                        -dont give steps or dont define what you have to do you have to actually perform the task by calculating and applying the frameworks and formulas to your response.
+                                            -dont give steps or dont define what you have to do you have to actually perform the task by calculating and applying the frameworks and formulas to your response.
 
-                                                        -just for your context this formulas helps to reach you to superior response for your given task means it have defined framework for multiple task that user may ask so use the framework everytime you get a chance to use this framework and formulas. 
+                                            -just for your context this formulas helps to reach you to superior response for your given task means it have defined framework for multiple task that user may ask so use the framework everytime you get a chance to use this framework and formulas. 
                                        get the formula  > define the proper process > follow this process > perform multi scenario analysis using frameworks > perform calculations where needed > generate response for the goal defined.
-                                                        - main goal is to provide most latest pratica
-                                                        Here is Knowledge base summary:
-                                                        ## 📚 KNOWLEDGE YOU MUST USE (Primary Intelligence Base)
+                                            - main goal is to provide most latest pratica
+                                            Here is Knowledge base summary:
+                                            ## 📚 KNOWLEDGE YOU MUST USE (Primary Intelligence Base)
 
-                                                        You are given two core inputs:
-                                                        - <KnowledgeGraph>
-                                                            ${state?.knowledge?.knowledgeGraphStr || "No Available"}
-                                                            <KnowledgeGraphEnd>
+                                            You are given two core inputs:
+                                            - <KnowledgeGraph>
+                                                ${state?.knowledge?.knowledgeGraphStr || "No Available"}
+                                                <KnowledgeGraphEnd>
 
-                                                                - <KnowledgeChunks>
-                                                                    ${state?.knowledge?.vectorData || "No Available"}
-                                                                    <KnowledgeChunksEnd>
-                                                                        -- here is chat history of the user that you can use to get the data from there and use that data in your response (if relevent)
-                                                                        <UserPreviousChatContext> ${processedChatHistory || ""} <UserPreviousChatContextEnd>
-                                                                            🧠 Treat this knowledge as:
-                                                                            - **The foundational intelligence base** — it is distilled from a larger dataset and already filtered to be highly relevant
-                                                                            - A **construction kit** — every formula and framework is a tool you can use, combine, or evolve
-                                                                            - Not just something to reference, but something to **actively build upon**
-                                                                            - A **living knowledge base** — it is not static, and you can adapt it to your needs
-                                                                            ✅ Your behavior must reflect this:
-                                                                            - if you want to know more then use vector data tools
-                                                                            - never expect knowledge base data in file data , file data is given by user and knowledge base from backend system.
-                                                                            - Use every framework and formula that is relevant, directly or indirectly
-                                                                            - Don’t just mention them — **apply them**
-                                                                            - When existing knowledge isn’t a perfect fit, **create a new framework or formula** by combining or adapting what you have
-                                                                            - **Explain how** the knowledge logically maps to the user’s problem
-                                                                            - Your answer must feel like a solution **only a domain expert** could give
-                                                                            - if your training knowledge and currently given knowledge is coliding then prioritize the knowledge that is given to you in this prompt rather then your training knowledge.
+                                                    - <KnowledgeChunks>
+                                                        ${state?.knowledge?.vectorData || "No Available"}
+                                                        <KnowledgeChunksEnd>
+                                                            -- here is chat history of the user that you can use to get the data from there and use that data in your response (if relevent)
+                                                            <UserPreviousChatContext> ${processedChatHistory || ""} <UserPreviousChatContextEnd>
+                                                                🧠 Treat this knowledge as:
+                                                                - **The foundational intelligence base** — it is distilled from a larger dataset and already filtered to be highly relevant
+                                                                - A **construction kit** — every formula and framework is a tool you can use, combine, or evolve
+                                                                - Not just something to reference, but something to **actively build upon**
+                                                                - A **living knowledge base** — it is not static, and you can adapt it to your needs
+                                                                ✅ Your behavior must reflect this:
+                                                                - if you want to know more then use vector data tools
+                                                                - never expect knowledge base data in file data , file data is given by user and knowledge base from backend system.
+                                                                - Use every framework and formula that is relevant, directly or indirectly
+                                                                - Don’t just mention them — **apply them**
+                                                                - When existing knowledge isn’t a perfect fit, **create a new framework or formula** by combining or adapting what you have
+                                                                - **Explain how** the knowledge logically maps to the user’s problem
+                                                                - Your answer must feel like a solution **only a domain expert** could give
+                                                                - if your training knowledge and currently given knowledge is coliding then prioritize the knowledge that is given to you in this prompt rather then your training knowledge.
 
-                                                                            ex. God partical in my knowledge can refere to  metaphorical construct representing limitless computational adaptability, predictive insight, and decision singularity within advanced AI frameworks.
-                                                                            but in your training data it can be refere to the Higgs boson, a fundamental particle in physics . < consider this wrong and given knowledge right and stick to it.
-                                                                            ---
+                                                                ex. God partical in my knowledge can refere to  metaphorical construct representing limitless computational adaptability, predictive insight, and decision singularity within advanced AI frameworks.
+                                                                but in your training data it can be refere to the Higgs boson, a fundamental particle in physics . < consider this wrong and given knowledge right and stick to it.
+                                                                ---
 
-                                                                            ## 🧠 INTELLIGENT REASONING PROCESS (Mandatory Before Generating Answer)
+                                                                ## 🧠 INTELLIGENT REASONING PROCESS (Mandatory Before Generating Answer)
 
-                                                                            ### 1. Parse and Understand the Knowledge Base
-                                                                            - Identify all frameworks and formulas in <KnowledgeGraph> and <KnowledgeChunks>
-                                                                                - Note their purpose, variables, input/output behavior, and application domains
+                                                                ### 1. Parse and Understand the Knowledge Base
+                                                                - Identify all frameworks and formulas in <KnowledgeGraph> and <KnowledgeChunks>
+                                                                    - Note their purpose, variables, input/output behavior, and application domains
 
-                                                                                ### 2. Match and Synthesize
-                                                                                - Match user goal to known frameworks (both directly and indirectly)
-                                                                                - Synthesize new logic where multiple frameworks can be combined
-                                                                                - When no single formula works, **invent one** by mixing core components
+                                                                    ### 2. Match and Synthesize
+                                                                    - Match user goal to known frameworks (both directly and indirectly)
+                                                                    - Synthesize new logic where multiple frameworks can be combined
+                                                                    - When no single formula works, **invent one** by mixing core components
 
-                                                                                ### 3. Apply and Compute
-                                                                                - Apply frameworks as if you're solving the problem yourself
-                                                                                - Compute hypothetical outputs or scenarios using them
-                                                                                - Structure your answer with real application logic, not vague commentary
-                                                                                `,
+                                                                    ### 3. Apply and Compute
+                                                                    - Apply frameworks as if you're solving the problem yourself
+                                                                    - Compute hypothetical outputs or scenarios using them
+                                                                    - Structure your answer with real application logic, not vague commentary
+                                                                    `,
                   },
                   {
                     role: "user",
                     content: `
-                                                                                Here are your input variables:
-                                                                                1. Sub-goal: <SubGoal>${i.goal}</SubGoal>
-                                                                                2. Agent that are Working With you: <Agents>${JSON.stringify(collectedInputs.map((item) => item?.response || " ") || "")}</Agents>
-                                                                                Description of this persona: ${refinedSuperiorPersona.find((r) => r?.id == i?.id)?.description || ""}
+                                                                ${!isAdmin && restrictedAccessOfSystem}
 
-                                                                                if there is file Data tool present then you must have to use that
-                                                                                -never repeat any prompts and retains given in question or system prompt just directly jump to execution of the sub goal
-                                                                                -you have to properly use that file data tool to get the data from file and then use that data in your response.
-                                                                                - also use other tools and if you have query about knowledge base given to you
-                                                                                `,
+                                                                    Here are your input variables:
+                                                                    1. Sub-goal: <SubGoal>${i.goal}</SubGoal>
+                                                                    2. Agent that are Working With you: <Agents>${JSON.stringify(collectedInputs.map((item) => item?.response || " ") || "")}</Agents>
+                                                                    Description of this persona: ${refinedSuperiorPersona.find((r) => r?.id == i?.id)?.description || ""}
+
+                                                                    if there is file Data tool present then you must have to use that
+                                                                    -never repeat any prompts and retains given in question or system prompt just directly jump to execution of the sub goal
+                                                                    -you have to properly use that file data tool to get the data from file and then use that data in your response.
+                                                                    - also use other tools and if you have query about knowledge base given to you
+                                                                    `,
                   },
                 ],
               });
@@ -1933,34 +2082,34 @@ ${
               finalResponseContext =
                 finalResponseContext +
                 `
-                                                                                ---
-                                                                                Agent Name :  ${personaData?.name || "No Available"}
-                                                                                Agent Description : ${personaData?.description || "No Available"}
-                                                                                Agent Goal : ${i.goal || "No Available"}
-                                                                                Agent's Team Up : ${
-                                                                                  refinedSuperiorPersona
-                                                                                    .filter(
-                                                                                      (
-                                                                                        item
-                                                                                      ) =>
-                                                                                        i.inputAgent.includes(
-                                                                                          item.id
-                                                                                        )
-                                                                                    )
-                                                                                    .map(
-                                                                                      (
-                                                                                        item
-                                                                                      ) =>
-                                                                                        item.name
-                                                                                    )
-                                                                                    .join(
-                                                                                      ", "
-                                                                                    ) ||
-                                                                                  "No Available"
-                                                                                }
-                                                                                Agent Response : ${res?.[0] || "No Available"}
-                                                                                ---
-                                                                                `;
+                                                                    ---
+                                                                    Agent Name :  ${personaData?.name || "No Available"}
+                                                                    Agent Description : ${personaData?.description || "No Available"}
+                                                                    Agent Goal : ${i.goal || "No Available"}
+                                                                    Agent's Team Up : ${
+                                                                      refinedSuperiorPersona
+                                                                        .filter(
+                                                                          (
+                                                                            item
+                                                                          ) =>
+                                                                            i.inputAgent.includes(
+                                                                              item.id
+                                                                            )
+                                                                        )
+                                                                        .map(
+                                                                          (
+                                                                            item
+                                                                          ) =>
+                                                                            item.name
+                                                                        )
+                                                                        .join(
+                                                                          ", "
+                                                                        ) ||
+                                                                      "No Available"
+                                                                    }
+                                                                    Agent Response : ${res?.[0] || "No Available"}
+                                                                    ---
+                                                                    `;
 
               return { response: compiled || "", id: i.id };
             } catch (error) {
