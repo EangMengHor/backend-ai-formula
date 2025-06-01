@@ -6,16 +6,13 @@ import { registerController } from "../controller/auth/registerController.js";
 import { refreshAccessTokenController } from "../controller/auth/refreshAccessTokenController.js";
 import { logoutController } from "../controller/auth/logoutController.js";
 
-const auth = Router()
+const auth = Router();
 
-auth.route("/login").post(loginController)
+auth.route("/login").post(loginController);
 // use n8n private registrar to register
-auth.route("/register").post(
-    jwtMiddleware,
-    registerController
-)
+auth.route("/register").post(jwtMiddleware, registerController);
 
-auth.route("/logout").get(logoutController)
-auth.route("/refresh").get(refreshAccessTokenController)
+auth.route("/logout").get(logoutController);
+auth.route("/refresh").get(refreshAccessTokenController);
 
 export { auth };

@@ -11,8 +11,5 @@ const core = Router();
 core.route("/generateKnowledgeSession").get(generateFileKnowledgeSession);
 core.route("/generateKnowledgeGraph").post(generateKnowledgeGraph);
 // core.use("/")
-core.route("/chating").post(
-    jwtMiddleware,
-    handleSSEChat
-);
+core.route("/chating").post(jwtMiddleware, handleSSEChat);
 export { core };

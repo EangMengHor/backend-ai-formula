@@ -36,9 +36,9 @@ export async function triggerNewJob(automationId) {
       arcsKnowledge = JSON.stringify(knowledge);
     }
     automationData = {
-        ...automationData,
-        jobId:newJob.id
-    }
+      ...automationData,
+      jobId: newJob.id,
+    };
     console.log(arcsKnowledge.length, "asdasdjas");
     // const agenticAut omationService =
   } catch (error) {

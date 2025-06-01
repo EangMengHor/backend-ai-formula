@@ -1,11 +1,11 @@
 import { currDateInStr } from "../prompts/arx_system_config.js";
 
 export const expandSectionAgentPrompt = (
-    knowledge,
-    selfImprovement,
-    otherInstruction
+  knowledge,
+  selfImprovement,
+  otherInstruction
 ) => {
-    return `
+  return `
         you are a helpful agent that expands the user's task into multiple actionable sections.
         - You must return an array of sections for this task.
         - Absolutely NEVER merge all sections into a single string or single array element.
@@ -17,7 +17,8 @@ export const expandSectionAgentPrompt = (
         Knowledge: 
         <KnowledgeBase> ${JSON.stringify(knowledge)} </KnowledgeBase>
 
-        ${selfImprovement && selfImprovement.length > 0
+        ${
+          selfImprovement && selfImprovement.length > 0
             ? `
             These are some improvement points that the user has entered after feedback. Keep those in mind:
             ${selfImprovement}
@@ -25,7 +26,8 @@ export const expandSectionAgentPrompt = (
             : ""
         }
 
-        ${otherInstruction && otherInstruction.length > 0
+        ${
+          otherInstruction && otherInstruction.length > 0
             ? `
             These are some extra instructions that the user has entered:
             ${otherInstruction}
@@ -48,7 +50,7 @@ export const expandSectionAgentPrompt = (
 };
 
 export const expandSectionAgentHumanPrompt = (task, outputFormat) => {
-    return `
+  return `
                         here is task and output format
                         task : 
                         ${task}
