@@ -81,6 +81,14 @@ import { getArcsKnowledgeFromCache } from "./src/db/services/agenticAutomation/g
 import { successStoreAutomationData } from "./src/db/services/agenticAutomation/successStoreAutomationData.js";
 import { comparePassword, createAdminRegisterUserKey, hashPassword } from "./src/db/services/auth/becrypt.js";
 import { verifyUsernameAndPassword } from "./src/db/services/auth/verifyUsernamePassword.js";
+import { increamentSessionExploitationCount } from "./src/db/services/exploitationStore/increamentSessionExploitationCount.js";
+import { createNewExploitationLog } from "./src/db/services/exploitationStore/createNewExploitationLog.js";
+import { exploitationLoggingModule } from "./src/services/exploitationLoggingModule.js";
+import { getAllExploitedChatSessions } from "./src/db/services/exploitationStore/getAllExploitedChatSessions.js";
+import { countUserExploitation } from "./src/db/services/exploitationStore/countUserExploitation.js";
+import e from "express";
+import { checkUserExploitationModule } from "./src/services/checkUserExploitationModule.js";
+
 
 // console.log(await testDatabase("sdflujksdfjlsdkfjlsdkf"))
 // async function a(){
@@ -6368,79 +6376,79 @@ const data = {
 // Mock process.env.PEPPER for testing
 // process.env.PEPPER = 'testpepper';
 
-async function runTests() {
-    console.log("Running becrypt tests...");
+// async function runTests() {
+//     console.log("Running becrypt tests...");
 
-    // Test case 1: Hash a password and verify it
-    const passwordT1 = "mysecretpassword";
-    let hashedPasswordT1;
-    try {
-        hashedPasswordT1 = await hashPassword(passwordT1);
-        console.log("Test Case 1: hashPassword - PASSED");
-    } catch (error) {
-        console.error("Test Case 1: hashPassword - FAILED", error);
-        return;
-    }
+//     // Test case 1: Hash a password and verify it
+//     const passwordT1 = "mysecretpassword";
+//     let hashedPasswordT1;
+//     try {
+//         hashedPasswordT1 = await hashPassword(passwordT1);
+//         console.log("Test Case 1: hashPassword - PASSED");
+//     } catch (error) {
+//         console.error("Test Case 1: hashPassword - FAILED", error);
+//         return;
+//     }
 
-    // Test case 2: Compare correct password
-    try {
-        const isMatchT2 = await comparePassword(passwordT1, hashedPasswordT1);
-        if (isMatchT2) {
-            console.log("Test Case 2: comparePassword (correct) - PASSED");
-        } else {
-            console.error("Test Case 2: comparePassword (correct) - FAILED - Passwords did not match");
-        }
-    } catch (error) {
-        console.error("Test Case 2: comparePassword (correct) - FAILED", error);
-    }
+//     // Test case 2: Compare correct password
+//     try {
+//         const isMatchT2 = await comparePassword(passwordT1, hashedPasswordT1);
+//         if (isMatchT2) {
+//             console.log("Test Case 2: comparePassword (correct) - PASSED");
+//         } else {
+//             console.error("Test Case 2: comparePassword (correct) - FAILED - Passwords did not match");
+//         }
+//     } catch (error) {
+//         console.error("Test Case 2: comparePassword (correct) - FAILED", error);
+//     }
 
-    // Test case 3: Compare incorrect password
-    const wrongPasswordT3 = "wrongpassword";
-    try {
-        const isMatchT3 = await comparePassword(wrongPasswordT3, hashedPasswordT1);
-        if (!isMatchT3) {
-            console.log("Test Case 3: comparePassword (incorrect) - PASSED");
-        } else {
-            console.error("Test Case 3: comparePassword (incorrect) - FAILED - Incorrect password matched");
-        }
-    } catch (error) {
-        console.error("Test Case 3: comparePassword (incorrect) - FAILED", error);
-    }
+//     // Test case 3: Compare incorrect password
+//     const wrongPasswordT3 = "wrongpassword";
+//     try {
+//         const isMatchT3 = await comparePassword(wrongPasswordT3, hashedPasswordT1);
+//         if (!isMatchT3) {
+//             console.log("Test Case 3: comparePassword (incorrect) - PASSED");
+//         } else {
+//             console.error("Test Case 3: comparePassword (incorrect) - FAILED - Incorrect password matched");
+//         }
+//     } catch (error) {
+//         console.error("Test Case 3: comparePassword (incorrect) - FAILED", error);
+//     }
 
-    // Test case 4: Hash another password
-    const passwordT4 = "anotherTest123!";
-    let hashedPasswordT4;
-    try {
-        hashedPasswordT4 = await hashPassword(passwordT4);
-        console.log("Test Case 4: hashPassword (another) - PASSED");
-    } catch (error) {
-        console.error("Test Case 4: hashPassword (another) - FAILED", error);
-        return;
-    }
+//     // Test case 4: Hash another password
+//     const passwordT4 = "anotherTest123!";
+//     let hashedPasswordT4;
+//     try {
+//         hashedPasswordT4 = await hashPassword(passwordT4);
+//         console.log("Test Case 4: hashPassword (another) - PASSED");
+//     } catch (error) {
+//         console.error("Test Case 4: hashPassword (another) - FAILED", error);
+//         return;
+//     }
 
-    // Test case 5: Compare correct password for the second hash
-    try {
-        const isMatchT5 = await comparePassword(passwordT4, hashedPasswordT4);
-        if (isMatchT5) {
-            console.log("Test Case 5: comparePassword (correct, another) - PASSED");
-        } else {
-            console.error("Test Case 5: comparePassword (correct, another) - FAILED - Passwords did not match");
-        }
-    } catch (error) {
-        console.error("Test Case 5: comparePassword (correct, another) - FAILED", error);
-    }
+//     // Test case 5: Compare correct password for the second hash
+//     try {
+//         const isMatchT5 = await comparePassword(passwordT4, hashedPasswordT4);
+//         if (isMatchT5) {
+//             console.log("Test Case 5: comparePassword (correct, another) - PASSED");
+//         } else {
+//             console.error("Test Case 5: comparePassword (correct, another) - FAILED - Passwords did not match");
+//         }
+//     } catch (error) {
+//         console.error("Test Case 5: comparePassword (correct, another) - FAILED", error);
+//     }
 
-    // Test case 6: Ensure different passwords produce different hashes
-    if (hashedPasswordT1 !== hashedPasswordT4) {
-        console.log("Test Case 6: Different passwords produce different hashes - PASSED");
-    } else {
-        console.error("Test Case 6: Different passwords produce different hashes - FAILED - Hashes are the same");
-    }
+//     // Test case 6: Ensure different passwords produce different hashes
+//     if (hashedPasswordT1 !== hashedPasswordT4) {
+//         console.log("Test Case 6: Different passwords produce different hashes - PASSED");
+//     } else {
+//         console.error("Test Case 6: Different passwords produce different hashes - FAILED - Hashes are the same");
+//     }
 
-    console.log("\nTests finished.");
-}
+//     console.log("\nTests finished.");
+// }
 
-runTests();
+// runTests();
 
 
 // import { registerUser } from './src/db/services/auth/registerUser.js';
@@ -6549,3 +6557,44 @@ const testPassword = 'password123123';
 
 
 // console.log(await createAdminRegisterUserKey("MHyvGJ7MTT7Crk4x768QcLpjrVpKdnVmUttriUAoWsHuOaIN9JhaquKHD11FIeI0Pe43vkBxV59SvYbnoPAFwGENBB3mnulWgYKHOd5edO0j6COVbsDCR9EGWR75u4AbPduYZeSarmSWqYHPjdpDfZngiRNvACI9uBIK7bcmECQUGhJDBOkC0Ch6cotC0ZrnDblfElC2LhyAkiaURIKF7P2w2J0sfjxDYsOte83jIqHE0PadHw6c542ICfl2CejE"))
+
+
+
+// console.log(await increamentSessionExploitationCount("55086be5-f04d-4e12-ab2f-322aeb3f365c"))
+
+
+// console.log(await createNewExploitationLog(
+
+//     "f093fc45-aba4-489b-9e04-07c51d5dfaa6",
+//     "8d4a76f4-7749-4a44-900b-9d51cf224abb",
+//     "WHAT IS arcs",
+//     "INPUT",
+//     "NONE",
+//     "NONE"
+
+// ))
+async function runFor(num) {
+    for (let i = 0; i < num; i++) {
+        console.log(await exploitationLoggingModule(
+            "what is aRCS",
+            "INPUT",
+            "14925143-cf80-4e70-acf4-0aa137053ff6",
+            "55ab8c7b-2c6c-4e57-a31a-43ab1c02137c",
+            "none",
+            "none"
+        ))
+    }
+}
+
+// console.log(
+//     runFor(10)
+// )
+
+
+console.log(await checkUserExploitationModule("8d4a76f4-7749-4a44-900b-9d51cf224abb",
+    "c0a817d7-2068-4e2f-b78e-2d424f8643e3",))
+
+
+// console.log(await getAllExploitedChatSessions("13925143-cf80-4e70-acf4-0aa137053ff6"))
+
+// console.log(await countUserExploitation("8d4a76f4-7749-4a44-900b-9d51cf224abb"))

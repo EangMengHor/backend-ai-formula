@@ -46,14 +46,20 @@ export async function loginController(req, res) {
 
         res.cookie("refreshToken", refreshToken, {
             httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "Strict"
+            sameSite: 'None',          // <-- Allow cross-site
+            secure: true,              // <-- Required for SameSite=None in modern browsers
+            domain: 'localhost',
+            path: '/',
+            maxAge: 1000 * 60 * 15,
         });
 
         res.cookie("accessToken", accessToken, {
             httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "Strict"
+            sameSite: 'None',          // <-- Allow cross-site
+            secure: true,              // <-- Required for SameSite=None in modern browsers
+            domain: 'localhost',
+            path: '/',
+            maxAge: 1000 * 60 * 15,
         });
 
         res.status(200).json(

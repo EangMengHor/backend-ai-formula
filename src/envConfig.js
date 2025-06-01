@@ -33,6 +33,8 @@ const requiredEnvVariables = [
     "ACCESS_TOKEN_EXPIRY",
     "REFRESH_TOKEN_EXPIRY",
     "ADMIN_HASH",
+    "SESSION_BLOCK_PER_N_EXPLOITATION",
+    "USER_BLOCK_PER_N_EXPLOITATION",
 ];
 
 requiredEnvVariables.forEach((key) => {
@@ -78,8 +80,11 @@ const envVariables = {
     // token expiry
     ACCESS_TOKEN_EXPIRY: process.env.ACCESS_TOKEN_EXPIRY || "1h",
     REFRESH_TOKEN_EXPIRY: process.env.REFRESH_TOKEN_EXPIRY || "15d",
-    ADMIN_HASH: process.env.ADMIN_HASH ,
+    ADMIN_HASH: process.env.ADMIN_HASH,
 
+    // exploitation limits
+    SESSION_BLOCK_PER_N_EXPLOITATION: process.env.SESSION_BLOCK_PER_N_EXPLOITATION || 5,
+    USER_BLOCK_PER_N_EXPLOITATION: process.env.USER_BLOCK_PER_N_EXPLOITATION || 10,
 };
 
 export default envVariables;

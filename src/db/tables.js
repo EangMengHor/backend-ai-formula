@@ -16,3 +16,5 @@ export const chatSession = "chat_sessions";
 export const personalProfile = "personalprofile";
 
 export const userSavedWorkflow = "userSavedWorkflow";
+
+export const userExploitationLogs = "userExploitationLogs";
