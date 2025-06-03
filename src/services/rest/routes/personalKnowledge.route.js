@@ -38,7 +38,7 @@ personalKnowledgeRoute
   .get(getUserPersonalKnowledge);
 
 personalKnowledgeRoute
-  .route("/deleteUserPersonalKnowledgeStatus/:collectionId/:userId")
+  .route("/deleteUserPersonalKnowledge/:collectionId/:userId")
   .delete(deleteUserPersonalKnowledge);
 
 personalKnowledgeRoute
