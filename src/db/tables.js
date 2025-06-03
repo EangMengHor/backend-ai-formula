@@ -18,3 +18,7 @@ export const personalProfile = "personalprofile";
 export const userSavedWorkflow = "userSavedWorkflow";
 
 export const userExploitationLogs = "userExploitationLogs";
+
+export const automationTable = "automations";
+
+export const automationJobsTable = "automationJobs";

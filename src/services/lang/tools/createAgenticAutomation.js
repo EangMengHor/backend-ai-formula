@@ -3,10 +3,12 @@ import { agenticWorkflowName } from "../../../Schema.js";
 import { createNewAutomation } from "../../../db/services/agenticAutomation/createNewAutomation.js";
 
 export const createAgenticAutomationTool = (userId, socket) => {
-  socket.emitLoadingStatus("Creating automation...");
   return tool(
     async function (agentworkflowdata) {
       try {
+        socket.emitLoadingStatus(
+          `Creating automation ${agenticWorkflowName?.name || ""}...`
+        );
         console.log(
           "Creating agentic automation with data:",
           agentworkflowdata

@@ -4,16 +4,17 @@ import { getAutomationDataById } from "../../../../../db/services/agenticAutomat
 import { markJobAsError } from "../../../../../db/services/agenticAutomation/markJobAsError.js";
 import { storeArcsKnowledgeInCache } from "../../../../../db/services/agenticAutomation/storeArcsKnowledgeInCache.js";
 import { getKnowledge } from "../../../../knowledge/getKnowledgeModule.js";
+import { automation } from "../../../../lang/automation/automation.js";
 
-// export async function triggerNewJob(req, res) {
-export async function triggerNewJob(automationId) {
+export async function triggerNewJob(req, res) {
+  // export async function triggerNewJob(automationId) {
   try {
-    // const { automationId } = req.body;
+    const { automationId } = req.body;
     const newJob = await createNewJobForAutomationId(automationId);
     if (!automationId || automationId === "" || newJob === null || !newJob) {
-      // return res.status(400).json({ error: "Automation ID is required" });
+      return res.status(400).json({ error: "Automation ID is required" });
     }
-    const automationData = await getAutomationDataById(automationId);
+    let automationData = await getAutomationDataById(automationId);
     console.log("Automation Data:", automationData);
     // knowledge
     const knowledge = await getArcsKnowledgeFromCache(automationId);
@@ -38,9 +39,15 @@ export async function triggerNewJob(automationId) {
     automationData = {
       ...automationData,
       jobId: newJob.id,
+      knowledge: arcsKnowledge,
     };
     console.log(arcsKnowledge.length, "asdasdjas");
-    // const agenticAut omationService =
+    console.log(automationData, "is the data thatr we have ");
+    const agenticAutomationService = automation(automationData);
+    return res.status(200).json({
+      message: "New job triggered successfully",
+      id: newJob.id,
+    });
   } catch (error) {
     console.error("Error triggering new job:", error);
     // res.status(500).json({ error: `Failed to trigger new job: ${error.message}` });

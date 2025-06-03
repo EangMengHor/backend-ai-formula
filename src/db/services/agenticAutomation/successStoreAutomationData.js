@@ -8,14 +8,20 @@ export async function successStoreAutomationData({
   images = [],
   timeToReadInMin = [],
   title = "-",
-  nextRun,
+  hook,
 }) {
+  console.log({
+    automationId,
+    jobId,
+    finalReport,
+    citations,
+    images,
+    timeToReadInMin,
+    title,
+  });
   try {
     const supabaseClient = await getSupabaseClient();
 
-    const lastRun = new Date();
-    nextRun = new Date(lastRun); // Set nextRun to lastRun
-    nextRun.setDate(nextRun.getDate() + 1); // Increase nextRun by 1 day
     const status = "success";
 
     const dbEntry = await supabaseClient
@@ -27,22 +33,27 @@ export async function successStoreAutomationData({
         timeToReadInMin: timeToReadInMin,
         title: title,
         status: status,
+        hook: hook,
       })
       .eq("id", jobId)
       .select("*")
       .single();
-    const automation = await supabaseClient
-      .from("automations")
-      .update({
-        nextRun: nextRun,
-        lastRun: lastRun,
-      })
-      .eq("id", automationId)
-      .select("*")
-      .single();
+    // const automation = await supabaseClient
+    //     .from("automations")
+    //     .update({
+    //         nextRun: nextRun,
+    //         lastRun: lastRun,
+    //     })
+    //     .eq("id", automationId)
+    //     .select("*")
+    //     .single();
+    console.log({
+      job: dbEntry,
+      // automation: automation,
+    });
     return {
       job: dbEntry,
-      automation: automation,
+      // automation: automation,
     };
   } catch (error) {
     console.error("Error in successStoreAutomationData:", error);

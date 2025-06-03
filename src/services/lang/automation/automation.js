@@ -21,8 +21,12 @@ import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { currDateInStr } from "../prompts/arx_system_config.js";
 import { adasda } from "../../../constants.js";
 import { successStoreAutomationData } from "../../../db/services/agenticAutomation/successStoreAutomationData.js";
+import { getRedisData, setRedisData } from "../../../db/redis.js";
+import { dbIsAdminAvailable } from "../../../db/services/auth/dbIsAdminAvailable.js";
+import { restrictedAccessOfSystem } from "../chat/SYSTEM_PROMPT.js";
 
 export async function automation(data) {
+  console.log(data);
   if (
     !data ||
     !data.task ||
@@ -36,7 +40,7 @@ export async function automation(data) {
   // state
   const StateAnnotation = Annotation.Root({
     // direct inputs
-
+    isAdmin: Annotation,
     knowledge: Annotation,
     task: Annotation,
     outputFormat: Annotation,
@@ -207,8 +211,8 @@ Only return metadata about the images and their citations. End your response wit
           try {
             const res = await perplexityWithHighMultiMediaContent({
               userPrompt: query + "very quick and small",
-              model: deepResearchLLM,
-              // model: sonar,
+              //   model: deepResearchLLM,
+              model: sonar,
               maxRetries: 3,
               timeout: 1000 * 60 * 60, // 1 H
               searchContextSize: "medium",
@@ -259,6 +263,7 @@ Only return metadata about the images and their citations. End your response wit
       let previousOutput = ""; // Holds prior agent's result
 
       for (let i = 0; i < allDeepResearchResults.length; i++) {
+        // for (let i = 0; i < 2; i++) {
         const result = allDeepResearchResults[i];
         const section = allExpandedSections[i];
 
@@ -293,11 +298,12 @@ Use them if relevant. Output should not feel disconnected or standalone — this
             "this is neither first nor last section so dont try to add any into or summary or outro step just focus on the section"
           );
         }
+        console.log("admin in automatio :", state.isAdmin);
         const messages = [
           new SystemMessage(systemPrompt),
           new HumanMessage(`
+                        ${!state.isAdmin && restrictedAccessOfSystem}
 You're writing part ${i + 1} of a multi-section report. Here's what to do:
-
 ${
   i === 0
     ? `
@@ -367,33 +373,64 @@ Continue seamlessly if prior content is available.
   async function storeAndshareEmailToUser(state) {
     try {
       // console.log(state)
-      console.log(
-        {
-          automationId: data.automationId,
-          jobId: data.jobId,
-          finalReport: state.finalReport,
-          citations: state.citations,
-          images: state.images,
-          timeToReadInMin: state.metaDataAgentOutput.timeToReadInMin,
-          title: state.metaDataAgentOutput.title,
-          nextRun: new Date(),
-        },
-        "storing automation data"
-      );
-      const successEntry = await successStoreAutomationData({
-        automationId: data.automationId,
-        jobId: data.jobId,
+
+      const resData = {
+        automationId: data.id,
+        jobId: data.jobId || 1,
         finalReport: state.finalReport,
         citations: state.citations,
         images: state.images,
-        timeToReadInMin: state.metaDataAgentOutput.timeToReadInMin,
+        timeToReadInMin:
+          state.metaDataAgentOutput.estimatedTimeToReadInMin || 8,
         title: state.metaDataAgentOutput.title,
-        nextRun: new Date(),
-      });
+        hook: state.metaDataAgentOutput.hook || "",
+      };
+      console.log("resData", resData);
+      const successEntry = await successStoreAutomationData(resData);
+      console.log("successEntry", successEntry);
+
+      return {
+        jobId: successEntry.job.id,
+        automationId: data.id,
+        finalReport: successEntry.job.finalReport,
+        citations: successEntry.job.citations,
+        images: successEntry.job.images,
+        timeToReadInMin: successEntry.job.timeToReadInMin,
+        title: successEntry.job.title,
+        metaData: {
+          estimatedTimeToReadInMin:
+            state.metaDataAgentOutput.estimatedTimeToReadInMin,
+          title: state.metaDataAgentOutput.title,
+        },
+        email: data.email,
+        phone: data.phone,
+      };
     } catch (error) {
       console.log("error" + error);
       throw new Error(error);
     }
+  }
+
+  // check if user is admin
+  const userId = data.userId;
+  let isAdmin = false;
+  try {
+    const cache = await getRedisData(`user:${userId}`);
+    if (!cache) {
+      console.log("cache miss !!!!!!!!!!!!!!!");
+      const dbIsAdmin = await dbIsAdminAvailable(userId);
+      isAdmin = dbIsAdmin; // Attach isAdmin to user object
+      await setRedisData({
+        key: `user:${userId}`,
+        value: JSON.stringify({ isAdmin: dbIsAdmin }),
+        expiryInSeconds: 60 * 60 * 24,
+      }); // Cache for 24 hours
+    } else {
+      console.log("cache hit !!!!!!!!!!!!!!!");
+      isAdmin = JSON.parse(cache).isAdmin; // Attach isAdmin to user object from cache
+    }
+  } catch (error) {
+    console.error("Error checking admin status:", error);
   }
 
   const automationGraph = new StateGraph(StateAnnotation)
@@ -406,6 +443,7 @@ Continue seamlessly if prior content is available.
     .addEdge("storeAutomation", "__end__")
     .compile();
   const auto = await automationGraph.invoke({
+    isAdmin: isAdmin ? isAdmin : false,
     knowledge: data.knowledge || "no knowledge",
     task: data.task,
     outputFormat: data.outputFormat,

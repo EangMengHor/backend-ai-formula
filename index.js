@@ -20,6 +20,7 @@ import { chatSessionHistoryRouter } from "./src/services/rest/routes/chatSession
 import { auth } from "./src/services/rest/routes/auth.route.js";
 import { comparePassword } from "./src/db/services/auth/becrypt.js";
 import { decodeAccessToken } from "./src/auth/token.js";
+import { agenticAutomationRouter } from "./src/services/rest/routes/agenticAutomation.route.js";
 
 // Initialize Express application
 const app = express();
@@ -152,6 +153,8 @@ app.use("/api/personalProfileOn", personalProfileOnRoute);
 app.use("/api/chatSessionHistory", chatSessionHistoryRouter);
 
 app.use("/api/auth", auth);
+
+app.use("/api/automation", agenticAutomationRouter);
 
 app.get("/test-cors", (req, res) => {
   console.log(req.headers);
