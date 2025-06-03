@@ -5,7 +5,7 @@ import { apiError } from "../../response/apiError.response.js";
 export async function uploadPersonalKnowledge(req, res) {
   try {
     // Check for required fields
-    const { userId, filePath, password } = req.body;
+    const { userId, collectionId, filePath, password } = req.body;
     console.log(filePath, "file path is here");
     if (!userId || !filePath) {
       return res
@@ -18,6 +18,7 @@ export async function uploadPersonalKnowledge(req, res) {
     // Upload the file using the service function
     const result = await uploadPersonalKnowledgeFile(
       userId,
+      collectionId,
       filePath,
       "arx-society-file-queue",
       password

@@ -28,6 +28,13 @@ const requiredEnvVariables = [
   "REDIS_CONNECTION_STRING",
   "N8N_SERVER_URL",
   "TAX_PROJECT_URL",
+  "ACCESS_TOKEN_SECRET",
+  "REFRESH_TOKEN_SECRET",
+  "ACCESS_TOKEN_EXPIRY",
+  "REFRESH_TOKEN_EXPIRY",
+  "ADMIN_HASH",
+  "SESSION_BLOCK_PER_N_EXPLOITATION",
+  "USER_BLOCK_PER_N_EXPLOITATION",
 ];
 
 requiredEnvVariables.forEach((key) => {
@@ -66,6 +73,20 @@ const envVariables = {
   N8N_SERVER_URL: process.env.N8N_SERVER_URL,
   // tax project
   TAX_PROJECT_URL: process.env.TAX_PROJECT_URL,
+  // secrets
+  ACCESS_TOKEN_SECRET: process.env.ACCESS_TOKEN_SECRET,
+  REFRESH_TOKEN_SECRET: process.env.REFRESH_TOKEN_SECRET,
+
+  // token expiry
+  ACCESS_TOKEN_EXPIRY: process.env.ACCESS_TOKEN_EXPIRY || "1h",
+  REFRESH_TOKEN_EXPIRY: process.env.REFRESH_TOKEN_EXPIRY || "15d",
+  ADMIN_HASH: process.env.ADMIN_HASH,
+
+  // exploitation limits
+  SESSION_BLOCK_PER_N_EXPLOITATION:
+    process.env.SESSION_BLOCK_PER_N_EXPLOITATION || 5,
+  USER_BLOCK_PER_N_EXPLOITATION:
+    process.env.USER_BLOCK_PER_N_EXPLOITATION || 10,
 };
 
 export default envVariables;

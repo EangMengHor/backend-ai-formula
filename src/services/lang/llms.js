@@ -87,3 +87,75 @@ export function openRouterLLm(
     openaiApiBase: "https://openrouter.ai/api/v1/chat/completions", // Correct parameter and URL without trailing slash
   });
 }
+
+import axios from "axios";
+
+/**
+ * Calls Perplexity AI chat/completions API with customizable options.
+ *
+ * @param {Object} options
+ * @param {string} options.apiKey - Your Perplexity API key (starts with pplx-)
+ * @param {string} options.userPrompt - The actual user query string
+ * @param {string} [options.model='sonar-pro'] - Model to use (e.g., sonar-pro)
+ * @param {number} [options.maxRetries=3] - Max retry attempts
+ * @param {number} [options.timeout=15000] - Timeout in ms
+ * @param {string} [options.searchContextSize='high'] - Search context size: 'low' | 'medium' | 'high'
+ * @param {boolean} [options.returnImages=true] - Whether to return images
+ *
+ * @returns {Promise<Object>} - API response data
+ */
+export async function perplexityWithHighMultiMediaContent({
+  userPrompt,
+  model = "sonar-pro",
+  maxRetries = 3,
+  timeout = 15000,
+  searchContextSize = "high",
+  returnImages = false,
+}) {
+  const url = "https://api.perplexity.ai/chat/completions";
+
+  const headers = {
+    Authorization: `Bearer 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`,
+    "Content-Type": "application/json",
+  };
+
+  const body = {
+    model,
+    messages: [
+      {
+        role: "system",
+        content: "Be precise and concise.",
+      },
+      {
+        role: "user",
+        content: userPrompt,
+      },
+    ],
+    return_images: returnImages,
+    web_search_options: {
+      search_context_size: searchContextSize,
+    },
+  };
+
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      const response = await axios.post(url, body, {
+        headers,
+        timeout,
+      });
+      return response.data;
+    } catch (error) {
+      if (attempt === maxRetries) {
+        console.error(
+          "Max retries reached. Error:",
+          error.response?.data || error.message
+        );
+        throw error;
+      }
+      console.warn(
+        `Retrying (${attempt}/${maxRetries}) due to:`,
+        error.message
+      );
+    }
+  }
+}

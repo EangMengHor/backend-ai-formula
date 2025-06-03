@@ -1,94 +1,89 @@
+// --- Rewritten SSEEmitter using Server-Sent Events instead of WebSocket ---
+
 import { fetchUrlsMetadata } from "../../getMetadataOfUrl.js";
 import { chatSchema } from "../../Schema.js";
 import { chat } from "../lang/chat/main.js";
-import { GPT4o_mini } from "../lang/llmModels.js";
-import { openaiLLm } from "../lang/llms.js";
 
-class SocketEmitter {
-  constructor(socket) {
-    this.socket = socket;
+class SSEEmitter {
+  constructor(res) {
+    this.res = res;
     this.queue = [];
     this.interval = null;
     this.isGenerating = false;
     this.fallbackInterval = null;
     this.lastEmitTime = Date.now();
-    this.lastRealStatus = null; // Store the last real user-facing message
-
+    this.lastRealStatus = null;
     this.startEmitter();
     this.startFallbackMonitor();
+
+    this.res.on("error", () => this.cleanUp());
   }
 
+  send(event, data) {
+    if (this.res.writableEnded) return;
+    const payload = JSON.stringify(data).replace(/\n/g, "\\n");
+    this.res.write(`event: ${event}\ndata: ${payload}\n\n`);
+    this.lastEmitTime = Date.now();
+  }
+  emit(event, data) {
+    if (this.res.writableEnded) return;
+    this.send(event, data);
+  }
   emitDefineGoal() {
-    this.socket.emit("event", { type: "defineGoal" });
+    this.send("defineGoal", {});
   }
-
   emitContent(content) {
-    this.socket.emit("event", { content });
+    if (this.isGenerating && !this.lastRealStatus !== "Generating") {
+      this.queue.push("Generating");
+    }
+    this.send("content", { content });
   }
-
-  // emitEstimation(estimatedSteps, estimatedTime) {
-  //     this.socket.emit('event', { estimatedSteps, estimatedTime });
-  // }
-
   emitThinking() {
-    this.socket.emit("event", { type: "thinking" });
+    this.send("thinking", {});
   }
-
   emitThinkingContent(content) {
-    this.socket.emit("event", { content });
+    this.send("thinking", { content });
   }
-
   emitStepAgent() {
-    this.socket.emit("event", { type: "stepAgent" });
+    this.send("stepAgent", {});
   }
-
   emitStepAgentGoal() {
-    this.socket.emit("event", { type: "stepAgentGoal" });
+    this.send("stepAgentGoal", {});
   }
-
   emitStepAgentGoalContent(content) {
-    this.socket.emit("event", { type: "stepAgentGoal", content });
+    this.send("stepAgentGoal", { content });
   }
-
   emitKnowledge() {
-    this.socket.emit("event", { type: "knowledge" });
+    this.send("knowledge", {});
   }
-
   emitKnowledgeItems(items) {
-    this.socket.emit("event", { items });
+    this.send("knowledge", { items });
   }
-
   emitSearch() {
-    this.socket.emit("event", { type: "search" });
+    this.send("search", {});
   }
-
   emitFileData() {
-    this.socket.emit("event", { type: "fileData" });
+    this.send("fileData", {});
+  }
+  emitFinalResponse(content) {
+    this.send("finalResponse", { content });
+  }
+  emitSwarmMap(obj) {
+    this.send("swarmMap", { swarmMap: obj });
+  }
+  emitSwarmId(id) {
+    this.send("swarmId", { swarmId: id });
   }
 
   async emitSearchUrls(urls) {
-    console.log("urls", urls);
     const metadata = await fetchUrlsMetadata(urls);
-    console.log("metadata", metadata);
-    this.socket.emit("event", {
-      type: "searchUrls",
-      urls: metadata,
-    });
+    this.send("searchUrls", { urls: metadata });
   }
-  emitFinalResponse(content) {
-    this.socket.emit("event", { type: "finalResponse", content });
-  }
+
   emitFinish() {
-    this.socket.emit("event", { type: "finish" });
-  }
-
-  // swarm()
-  emitSwarmMap(obj) {
-    this.socket.emit("event", { type: "swarmMap", swarmMap: obj });
-  }
-
-  emitSwarmId(id) {
-    this.socket.emit("event", { type: "swarmId", swarmId: id });
+    this.send("finish", {});
+    this.cleanUp();
+    this.res.end();
   }
 
   emitLoadingStatus(status) {
@@ -97,75 +92,70 @@ class SocketEmitter {
       this.stopEmitter();
       this.stopFallback();
       this.isGenerating = true;
-      this.lastRealStatus = "Generating"; // still store it for consistency
-      this.emitStatus("Generating");
-
+      this.lastRealStatus = "Generating";
+      this.send("loadingStatus", { status });
       setTimeout(() => {
         this.isGenerating = false;
         this.startEmitter();
-      }, 2000); // show Generating for 2 seconds
+      }, 2000);
     } else {
       this.queue.push(status);
     }
-  }
-
-  emitStatus(status) {
-    this.lastEmitTime = Date.now();
-    this.socket.emit("event", { type: "loadingStatus", status });
   }
 
   clearQueue() {
     this.queue = [];
   }
 
-  stopEmitter() {
-    if (this.interval) {
-      clearInterval(this.interval);
-      this.interval = null;
-    }
-  }
-
-  stopFallback() {
-    if (this.fallbackInterval) {
-      clearInterval(this.fallbackInterval);
-      this.fallbackInterval = null;
-    }
-  }
-
   startEmitter() {
     if (this.interval || this.isGenerating) return;
-
     this.interval = setInterval(() => {
       if (this.queue.length > 0) {
         const nextStatus = this.queue.shift();
-        this.lastRealStatus = nextStatus; // store real status
-        this.emitStatus(nextStatus);
+        this.lastRealStatus = nextStatus;
+        this.send("loadingStatus", { status: nextStatus });
       }
-    }, 1500); // emit real statuses every 1.5s
+    }, 1500);
+  }
+
+  stopEmitter() {
+    clearInterval(this.interval);
+    this.interval = null;
   }
 
   startFallbackMonitor() {
     if (this.fallbackInterval) return;
-
     this.fallbackInterval = setInterval(() => {
       const now = Date.now();
       const idleTime = now - this.lastEmitTime;
-
       if (
         idleTime > 5000 &&
         this.queue.length === 0 &&
         !this.isGenerating &&
-        this.lastRealStatus !== null
+        this.lastRealStatus
       ) {
         const fallback = this.getRandomFallbackTail();
-        const combinedMessage = `${this.lastRealStatus}, ${fallback}`;
-        this.emitStatus(combinedMessage);
+        this.send("loadingStatus", {
+          status: `${this.lastRealStatus}, ${fallback}`,
+        });
       }
-    }, 3000); // every 3s after first 5s idle
+    }, 3000);
+  }
+
+  stopFallback() {
+    clearInterval(this.fallbackInterval);
+    this.fallbackInterval = null;
+  }
+
+  exploitationFlag(userBan, sessionBan) {
+    this.send("exploitationFlag", {
+      userBan: userBan,
+      sessionBan: sessionBan,
+    });
   }
 
   getRandomFallbackTail() {
-    const fallbackParts = [
+    const parts = [
       "hang tight",
       "almost there",
       "still thinking",
@@ -183,65 +173,63 @@ class SocketEmitter {
       "navigating complexity",
       "fine-tuning your result",
     ];
-
-    return fallbackParts[Math.floor(Math.random() * fallbackParts.length)];
+    return parts[Math.floor(Math.random() * parts.length)];
   }
 
-  emit(key, value) {
-    this.socket.emit(key, value);
+  cleanUp() {
+    this.stopEmitter();
+    this.stopFallback();
   }
-
-  // acknowledge
 }
 
-export default async function handleSocketSerivce(socket) {
-  // Create an instance of the SocketEmitter
-  const socketEmitter = new SocketEmitter(socket);
-
-  socket.on("connect", () => {
-    console.log("Client connected:", socket.id);
+export default async function handleSSEChat(req, res) {
+  console.log("user is ", req.user.isAdmin, " admin and using chat.");
+  res.set({
+    "Content-Type": "text/event-stream",
+    "Cache-Control": "no-cache, no-transform",
+    Connection: "keep-alive",
   });
-  socket.on(
-    "chat",
-    async function ({
-      prompt,
-      sessionId,
-      mode,
-      isSwarm,
-      swarmIds,
-      isAutoSwarm,
-      workflowId,
-    }) {
-      try {
-        const validate = chatSchema.parse({ prompt, sessionId });
-        if (validate.error) {
-          socket.emit("error", { message: validate.error.details[0].message });
-          return;
-        }
-        console.log(
-          "prompt",
-          prompt,
-          sessionId,
-          mode,
-          isSwarm,
-          swarmIds,
-          isAutoSwarm,
-          workflowId
-        );
-        await chat(
-          prompt,
-          sessionId,
-          mode,
-          isSwarm,
-          swarmIds,
-          isAutoSwarm,
-          workflowId,
-          socketEmitter
-        );
-      } catch (error) {
-        console.error("Error in chat handler:", error);
-        socket.emit("error", { message: error.message, isBreakage: true });
-      }
+  res.flushHeaders();
+  res.socket.setTimeout(0); // Prevent 2 min timeout
+  res.write("retry: 5000\n\n"); // Reconnect delay hint for client
+
+  const emitter = new SSEEmitter(res);
+
+  const heartbeatInterval = setInterval(() => {
+    emitter.send("ping", { ts: Date.now() });
+  }, 15000); // 15s heartbeat
+
+  // Handle cleanup on client disconnect
+  res.on("close", () => {
+    clearInterval(heartbeatInterval);
+    emitter.cleanUp();
+    console.log("❌ Client disconnected.");
+  });
+
+  try {
+    const body = req.body || {}; // use middleware or parse manually
+    const validate = chatSchema.parse(body);
+    if (validate.error) {
+      emitter.send("error", { message: validate.error.details[0].message });
+      res.end();
+      return;
     }
-  );
+
+    await chat(
+      body.prompt,
+      body.sessionId,
+      body.mode,
+      body.isSwarm,
+      body.swarmIds,
+      body.isAutoSwarm,
+      body.workflowId,
+      emitter,
+      req.user.isAdmin || false, // Pass admin status
+      req.user.id
+    );
+  } catch (error) {
+    console.error("💥 Chat error:", error);
+    emitter.send("error", { message: error.message, isBreakage: true });
+    res.end();
+  }
 }
