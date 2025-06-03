@@ -3,10 +3,10 @@
 
 import countTokens, { trimMessages } from "./src/chatHistoryTokenLimiter.js";
 import {
-    fileDataVector,
-    newVector,
-    textAda002,
-    textLarge3,
+  fileDataVector,
+  newVector,
+  textAda002,
+  textLarge3,
 } from "./src/constants.js";
 import { getSession, testConnection } from "./src/db/neo4j.db.js";
 import { setRedisData, initializeRedis, getRedisData } from "./src/db/redis.js";
@@ -18,16 +18,16 @@ import { getSessionIdKnowledgeGraph } from "./src/db/services/knowledgeModule/ge
 import envVariables from "./src/envConfig.js";
 import { fetchUrlsMetadata } from "./src/getMetadataOfUrl.js";
 import {
-    deepResearch,
-    GPT4_1,
-    GPT4_1_NANO,
-    GPT4o,
-    sonar,
+  deepResearch,
+  GPT4_1,
+  GPT4_1_NANO,
+  GPT4o,
+  sonar,
 } from "./src/services/lang/llmModels.js";
 import {
-    openaiLLm,
-    perplexityLLm,
-    perplexityWithHighMultiMediaContent,
+  openaiLLm,
+  perplexityLLm,
+  perplexityWithHighMultiMediaContent,
 } from "./src/services/lang/llms.js";
 import { validatorAgent } from "./src/services/lang/validatorAgent.js";
 import { queryPinecone } from "./src/services/pineconeStore.js";
@@ -35,8 +35,8 @@ import neo4j from "neo4j-driver";
 import { knowledgeModule } from "./src/services/knowledge/knowledgeModule.js";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import graphToStructuredTextByParent, {
-    getDirectGraphIdUsingVectorGraph,
-    getKnowledge,
+  getDirectGraphIdUsingVectorGraph,
+  getKnowledge,
 } from "./src/services/knowledge/getKnowledgeModule.js";
 import { chat } from "./src/services/lang/chat/main.js";
 import { outputCompiler } from "./src/libs/fun.js";
@@ -48,8 +48,8 @@ import { logErrorForJob } from "./src/db/services/familyOffice/logErrorForJob.js
 import FileUploadKnowledgeModule from "./src/services/fileUploadKnowledge/getFileUploadKnowledgeModule.js";
 import { updateJobLoader } from "./src/db/services/familyOffice/updateJobLoader.js";
 import {
-    familyOfficeDashboardAiModule,
-    fileDataPart,
+  familyOfficeDashboardAiModule,
+  fileDataPart,
 } from "./src/services/lang/chat/familyOfficeAgenticAutomationModule.js";
 import { storeAgenticSimulation } from "./src/db/services/familyOffice/storeAgenticSimulation.js";
 import { testDatabase } from "./src/db/services/familyOffice/test.js";
@@ -80,9 +80,9 @@ import { storeArcsKnowledgeInCache } from "./src/db/services/agenticAutomation/s
 import { getArcsKnowledgeFromCache } from "./src/db/services/agenticAutomation/getArcsKnowledgeFromCache.js";
 import { successStoreAutomationData } from "./src/db/services/agenticAutomation/successStoreAutomationData.js";
 import {
-    comparePassword,
-    createAdminRegisterUserKey,
-    hashPassword,
+  comparePassword,
+  createAdminRegisterUserKey,
+  hashPassword,
 } from "./src/db/services/auth/becrypt.js";
 import { verifyUsernameAndPassword } from "./src/db/services/auth/verifyUsernamePassword.js";
 import { increamentSessionExploitationCount } from "./src/db/services/exploitationStore/increamentSessionExploitationCount.js";
@@ -6292,7 +6292,6 @@ import { getAllAutomationOfUser } from "./src/db/services/agenticAutomation/getA
 
 // console.log(await automation(data));
 
-
 // const dt = {
 //     "automationId": 22,
 //     "jobId": 46,
@@ -6919,20 +6918,20 @@ const testPassword = "password123123";
 //     "NONE"
 
 // ))
-async function runFor(num) {
-    for (let i = 0; i < num; i++) {
-        console.log(
-            await exploitationLoggingModule(
-                "what is aRCS",
-                "INPUT",
-                "14925143-cf80-4e70-acf4-0aa137053ff6",
-                "55ab8c7b-2c6c-4e57-a31a-43ab1c02137c",
-                "none",
-                "none"
-            )
-        );
-    }
-}
+// async function runFor(num) {
+//   for (let i = 0; i < num; i++) {
+//     console.log(
+//       await exploitationLoggingModule(
+//         "what is aRCS",
+//         "INPUT",
+//         "14925143-cf80-4e70-acf4-0aa137053ff6",
+//         "55ab8c7b-2c6c-4e57-a31a-43ab1c02137c",
+//         "none",
+//         "none"
+//       )
+//     );
+//   }
+// }
 
 // console.log(
 //     runFor(10)
@@ -6944,8 +6943,6 @@ async function runFor(num) {
 //     "c0a817d7-2068-4e2f-b78e-2d424f8643e3"
 //   )
 // );
-
-
 
 // // console.log(await hashPassword("Adminfucks1"))
 // const shift = 4;
@@ -6968,6 +6965,4 @@ async function runFor(num) {
 
 // console.log(await getAutomationsByUserId("2ae85c07-3334-40f6-b6dd-a5d09bae9773"))
 
-
 // console.log(await getUserAutomation("53a57dca-83d9-4395-b041-d5ce480da73c"))
-console.log(await getAllAutomationOfUser("53a57dca-83d9-4395-b041-d5ce480da73c"))
