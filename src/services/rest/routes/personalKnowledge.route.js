@@ -7,6 +7,9 @@ import { getUserPersonalKnowledge } from "../controller/personalKnowledge/getUse
 import { generatePresignedUrlForKnowledgeFileController } from "../controller/personalKnowledge/generatePresignedUrlForKnowledgeFile.js";
 import { getUserPersonalKnowledgeFilesController } from "../controller/personalKnowledge/getUserPersonalKnowledgeFiles.js";
 import { checkIfFileHasPassword } from "../controller/personalKnowledge/checkIfFileHasPassword.js";
+import { createUserPersonalKnowledge } from "../controller/personalKnowledge/createUserPersonalKnowledge.js";
+import { updateUserPersonalKnowledge } from "../controller/personalKnowledge/updateUserPersonalKnowledge.js";
+import { deleteUserPersonalKnowledge } from "../controller/personalKnowledge/deleteUserPersonalKnowledge.js";
 
 const personalKnowledgeRoute = Router();
 
@@ -20,7 +23,23 @@ const upload = multer({
 
 personalKnowledgeRoute
   .route("/getUserPersonalKnowledgeStatus")
-  .post(getUserPersonalKnowledgeStatus);
+  .get(getUserPersonalKnowledgeStatus);
+
+personalKnowledgeRoute
+  .route("/createUserPersonalKnowledge")
+  .post(createUserPersonalKnowledge);
+
+personalKnowledgeRoute
+  .route("/updateUserPersonalKnowledge/:collectionId/:userId")
+  .put(updateUserPersonalKnowledge);
+
+personalKnowledgeRoute
+  .route("/getUserPersonalKnowledge/:userId")
+  .get(getUserPersonalKnowledge);
+
+personalKnowledgeRoute
+  .route("/deleteUserPersonalKnowledgeStatus/:collectionId/:userId")
+  .delete(deleteUserPersonalKnowledge);
 
 personalKnowledgeRoute
   .route("/toggleUserPersonalKnowledgeStatus")
@@ -28,9 +47,6 @@ personalKnowledgeRoute
 
 // Route for uploading a file URL for personal knowledge
 personalKnowledgeRoute.route("/upload").post(uploadPersonalKnowledge);
-
-// Route for getting user's personal knowledge files
-personalKnowledgeRoute.route("/check/:userId").get(getUserPersonalKnowledge);
 
 // Route for generating pre-signed URLs for file upload
 personalKnowledgeRoute
