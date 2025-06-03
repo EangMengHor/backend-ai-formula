@@ -19,6 +19,7 @@ async function enqueuePersonalKnowledgeJob(fileData) {
 
 export async function uploadPersonalKnowledgeFile(
   userId,
+  collectionId,
   filePath,
   bucketName,
   password
@@ -42,6 +43,7 @@ export async function uploadPersonalKnowledgeFile(
       .from("personalknowledgefiles")
       .insert({
         userid: userId,
+        collectionId: collectionId,
         filepath: filePath,
         bucketname: bucketName,
         status: "queued",
@@ -61,6 +63,7 @@ export async function uploadPersonalKnowledgeFile(
       filepath: filePath,
       bucketname: bucketName,
       userid: userId,
+      collectionId: collectionId,
       dbId: dbData.id,
       password: password,
     });
@@ -70,6 +73,7 @@ export async function uploadPersonalKnowledgeFile(
       filepath: filePath,
       bucketname: bucketName,
       userid: userId,
+      collectionId: collectionId,
       publicurl: publicUrl,
       status: "queued",
     };
