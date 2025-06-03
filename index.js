@@ -18,6 +18,10 @@ import { userSavedWorkflowRouter } from "./src/services/rest/routes/userSavedWor
 import { personalProfileOnRoute } from "./src/services/rest/routes/personalProfileOn.route.js";
 import { chatSessionHistoryRouter } from "./src/services/rest/routes/chatSessionHistory.route.js";
 import { rapidApiNewsRouter } from "./src/services/rest/routes/rapidApiNews.route.js";
+import { auth } from "./src/services/rest/routes/auth.route.js";
+import { comparePassword } from "./src/db/services/auth/becrypt.js";
+import { decodeAccessToken } from "./src/auth/token.js";
+
 
 // Initialize Express application
 const app = express();
@@ -93,6 +97,43 @@ app.get("/", (req, res) => {
 app.get("/health", (_, res) => {
   res.status(200).send("OK");
 });
+app.use(async (req, res, next) => {
+  const adminRoutes = ["/api/auth/register"];
+
+  const isAdminRoute = adminRoutes.some((route) => req.path.startsWith(route));
+  if (isAdminRoute) {
+    console.log("adsmin", isAdminRoute);
+
+    if (!req.body.adminPassword) {
+      return res.status(401).json({
+        error: "Unauthorized",
+        message: "Nice Try !! Admin password is required for this route.",
+      });
+    }
+    // check the admin password
+    console.log(
+      await comparePassword(
+        req.body.adminPassword + process.env.PRIVATE_PERRER,
+        process.env.ADMIN_HASH
+      )
+    );
+    if (
+      !(await comparePassword(req.body.adminPassword, process.env.ADMIN_HASH))
+    ) {
+      return res.status(401).json({
+        error: "Unauthorized",
+        message: "Admin password is incorrect ! Access To Admin Route Denied",
+      });
+    }
+    req.isAdminRoute = true;
+  } else {
+    req.isAdminRoute = false; // attach to request object
+  }
+  console.log(
+    `Request received for ${req.path} with method ${req.isAdminRoute}`
+  );
+  next();
+});
 
 // core modules routes
 app.use("/api/core", core);
@@ -114,12 +155,17 @@ app.use("/api/chatSessionHistory", chatSessionHistoryRouter);
 
 app.use("/api/rapidApiNews", rapidApiNewsRouter);
 
+app.use("/api/auth", auth);
+
+
 app.get("/test-cors", (req, res) => {
   console.log(req.headers);
   res.setHeader("Access-Control-Allow-Origin", req.headers.origin);
   res.setHeader("Access-Control-Allow-Credentials", "true");
   res.json({ message: "CORS working" });
 });
+
+app.get("/");
 
 // Initialize Supabase client (database connection)
 getSupabaseClient();
@@ -165,8 +211,6 @@ io.on("connection", (socket) => {
   console.log(
     `[socket] connected: ${socket.id}, recovered: ${socket.recovered}`
   );
-
-  handleSocketService(socket); // Delegate socket handling to a separate service
 });
 
 // Start the server and listen on the specified port

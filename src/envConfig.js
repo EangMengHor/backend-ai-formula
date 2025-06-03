@@ -28,6 +28,13 @@ const requiredEnvVariables = [
   "REDIS_CONNECTION_STRING",
   "N8N_SERVER_URL",
   "TAX_PROJECT_URL",
+  "ACCESS_TOKEN_SECRET",
+  "REFRESH_TOKEN_SECRET",
+  "ACCESS_TOKEN_EXPIRY",
+  "REFRESH_TOKEN_EXPIRY",
+  "ADMIN_HASH",
+  "SESSION_BLOCK_PER_N_EXPLOITATION",
+  "USER_BLOCK_PER_N_EXPLOITATION",
 ];
 
 requiredEnvVariables.forEach((key) => {
@@ -95,6 +102,7 @@ const envVariables = {
   RAPID_API_WASHINGTON_POST_NEWS_HOST:
     process.env.RAPID_API_WASHINGTON_POST_NEWS_HOST,
   RAPID_API_X_TWITTER_API1_HOST: process.env.RAPID_API_X_TWITTER_API1_HOST,
+
 };
 
 export default envVariables;
