@@ -17,6 +17,7 @@ import { personalProfileRouter } from "./src/services/rest/routes/personalProfil
 import { userSavedWorkflowRouter } from "./src/services/rest/routes/userSavedWorkflow.route.js";
 import { personalProfileOnRoute } from "./src/services/rest/routes/personalProfileOn.route.js";
 import { chatSessionHistoryRouter } from "./src/services/rest/routes/chatSessionHistory.route.js";
+import { rapidApiNewsRouter } from "./src/services/rest/routes/rapidApiNews.route.js";
 import { auth } from "./src/services/rest/routes/auth.route.js";
 import { comparePassword } from "./src/db/services/auth/becrypt.js";
 import { decodeAccessToken } from "./src/auth/token.js";
@@ -152,9 +153,9 @@ app.use("/api/personalProfileOn", personalProfileOnRoute);
 
 app.use("/api/chatSessionHistory", chatSessionHistoryRouter);
 
-app.use("/api/auth", auth);
+app.use("/api/rapidApiNews", rapidApiNewsRouter);
 
-app.use("/api/automation", agenticAutomationRouter);
+app.use("/api/auth", auth);
 
 app.get("/test-cors", (req, res) => {
   console.log(req.headers);
