@@ -32,6 +32,14 @@ export const RAPID_API_NEWS = {
     NEWS: `https://x-twitter-api1.p.rapidapi.com/news`,
   },
 
+  TIKTOK_API23: {
+    TRENDING: `https://tiktok-api23.p.rapidapi.com/api/post/trending`,
+  },
+
+  TIKTOK_CREATIVE_CENTER: {
+    TRENDING_VIDEOS: `https://tiktok-creative-center-api.p.rapidapi.com/api/trending/video`,
+  },
+
   GOOGLE_NEWS: {
     LATEST: "https://google-news13.p.rapidapi.com/latest",
     WORLD: "https://google-news13.p.rapidapi.com/world",
@@ -61,5 +69,22 @@ export const RAPID_API_NEWS = {
     POSTS_GET: "https://techcrunch1.p.rapidapi.com/v2/posts/get",
     CATEGORIES: "https://techcrunch1.p.rapidapi.com/v2/categories",
     CATEGORIES_GET: "https://techcrunch1.p.rapidapi.com/v2/categories/get",
+  },
+
+  FACEBOOK_REALTIMEAPI: {
+    PROFILE_LIKES:
+      "https://facebook-realtimeapi.p.rapidapi.com/facebook/profiles/{profile_id}/likes",
+    TRENDS: "https://facebook-realtimeapi.p.rapidapi.com/facebook/posts",
+    AUDIENCE_INSIGHTS:
+      "https://facebook-realtimeapi.p.rapidapi.com/facebook/pages/{page_id}/details",
+  },
+
+  INSTAGRAM_SCRAPPER: {
+    POSTS:
+      "https://instagram-scraper-stable-api.p.rapidapi.com/get_ig_user_posts.php",
+    REELS:
+      "https://instagram-scraper-stable-api.p.rapidapi.com/get_ig_user_reels.php",
+    STORIES:
+      "https://instagram-scraper-stable-api.p.rapidapi.com/get_ig_user_stories.php",
   },
 };
