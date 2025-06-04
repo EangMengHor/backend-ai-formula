@@ -14,6 +14,7 @@ import getXTwitterNews from "../controller/rapidApiNews/getXTwitterNews.js";
 import getTikTokTrending from "../controller/rapidApiNews/getTikTokTrending.js";
 import getFacebookRealtimeEngagement from "../controller/rapidApiNews/getFacebookRealtimeEngagement.js";
 import getInstagramScrapper from "../controller/rapidApiNews/getInstagramScrapper.js";
+import getTikTokCreativeCenter from "../controller/rapidApiNews/getTikTokCreativeCenter.js";
 
 const rapidApiNewsRouter = Router();
 
@@ -34,5 +35,8 @@ rapidApiNewsRouter
   .route("/facebook-realtimeapi")
   .get(getFacebookRealtimeEngagement);
 rapidApiNewsRouter.route("/instagram-scrapper").get(getInstagramScrapper);
+rapidApiNewsRouter
+  .route("/tiktok-creative-center")
+  .get(getTikTokCreativeCenter);
 
 export { rapidApiNewsRouter };

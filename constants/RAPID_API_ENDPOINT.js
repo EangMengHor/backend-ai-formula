@@ -36,6 +36,10 @@ export const RAPID_API_NEWS = {
     TRENDING: `https://tiktok-api23.p.rapidapi.com/api/post/trending`,
   },
 
+  TIKTOK_CREATIVE_CENTER: {
+    TRENDING_VIDEOS: `https://tiktok-creative-center-api.p.rapidapi.com/api/trending/video`,
+  },
+
   GOOGLE_NEWS: {
     LATEST: "https://google-news13.p.rapidapi.com/latest",
     WORLD: "https://google-news13.p.rapidapi.com/world",
