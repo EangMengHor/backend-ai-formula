@@ -66,4 +66,12 @@ export const RAPID_API_NEWS = {
     CATEGORIES: "https://techcrunch1.p.rapidapi.com/v2/categories",
     CATEGORIES_GET: "https://techcrunch1.p.rapidapi.com/v2/categories/get",
   },
+
+  FACEBOOK_REALTIMEAPI: {
+    PROFILE_LIKES:
+      "https://facebook-realtimeapi.p.rapidapi.com/facebook/profiles/{profile_id}/likes",
+    TRENDS: "https://facebook-realtimeapi.p.rapidapi.com/facebook/posts",
+    AUDIENCE_INSIGHTS:
+      "https://facebook-realtimeapi.p.rapidapi.com/facebook/pages/{page_id}/details",
+  },
 };
