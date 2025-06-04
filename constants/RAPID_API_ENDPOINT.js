@@ -32,6 +32,10 @@ export const RAPID_API_NEWS = {
     NEWS: `https://x-twitter-api1.p.rapidapi.com/news`,
   },
 
+  TIKTOK_API23: {
+    TRENDING: `https://tiktok-api23.p.rapidapi.com/api/post/trending`,
+  },
+
   GOOGLE_NEWS: {
     LATEST: "https://google-news13.p.rapidapi.com/latest",
     WORLD: "https://google-news13.p.rapidapi.com/world",

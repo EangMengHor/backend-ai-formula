@@ -11,6 +11,7 @@ import getNyTimesNews from "../controller/rapidApiNews/getNyTimesNews.js";
 import getTechCrunchNews from "../controller/rapidApiNews/getTechCrunchNews.js";
 import getWashingtonPostNews from "../controller/rapidApiNews/getWashingtonPostNews.js";
 import getXTwitterNews from "../controller/rapidApiNews/getXTwitterNews.js";
+import getTikTokTrending from "../controller/rapidApiNews/getTikTokTrending.js";
 
 const rapidApiNewsRouter = Router();
 
@@ -26,5 +27,6 @@ rapidApiNewsRouter.route("/ny-times-news").get(getNyTimesNews);
 rapidApiNewsRouter.route("/tech-crunch-news").get(getTechCrunchNews);
 rapidApiNewsRouter.route("/washington-post-news").get(getWashingtonPostNews);
 rapidApiNewsRouter.route("/xtwitter-news").get(getXTwitterNews);
+rapidApiNewsRouter.route("/tiktok-trending").get(getTikTokTrending);
 
 export { rapidApiNewsRouter };
