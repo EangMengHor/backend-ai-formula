@@ -74,4 +74,13 @@ export const RAPID_API_NEWS = {
     AUDIENCE_INSIGHTS:
       "https://facebook-realtimeapi.p.rapidapi.com/facebook/pages/{page_id}/details",
   },
+
+  INSTAGRAM_SCRAPPER: {
+    POSTS:
+      "https://instagram-scraper-stable-api.p.rapidapi.com/get_ig_user_posts.php",
+    REELS:
+      "https://instagram-scraper-stable-api.p.rapidapi.com/get_ig_user_reels.php",
+    STORIES:
+      "https://instagram-scraper-stable-api.p.rapidapi.com/get_ig_user_stories.php",
+  },
 };

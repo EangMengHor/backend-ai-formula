@@ -35,6 +35,7 @@ const requiredEnvVariables = [
   //   "ADMIN_HASH",
   "SESSION_BLOCK_PER_N_EXPLOITATION",
   "USER_BLOCK_PER_N_EXPLOITATION",
+  "RAPID_API_INSTAGRAM_SCRAPPER_HOST",
 ];
 
 requiredEnvVariables.forEach((key) => {
@@ -106,6 +107,8 @@ const envVariables = {
   RAPID_API_FACEBOOK_API14_HOST: process.env.RAPID_API_FACEBOOK_API14_HOST,
   RAPID_API_FACEBOOK_REALTIMEAPI_HOST:
     process.env.RAPID_API_FACEBOOK_REALTIMEAPI_HOST,
+  RAPID_API_INSTAGRAM_SCRAPPER_HOST:
+    process.env.RAPID_API_INSTAGRAM_SCRAPPER_HOST,
 };
 
 export default envVariables;

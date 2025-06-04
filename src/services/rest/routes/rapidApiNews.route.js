@@ -13,6 +13,7 @@ import getWashingtonPostNews from "../controller/rapidApiNews/getWashingtonPostN
 import getXTwitterNews from "../controller/rapidApiNews/getXTwitterNews.js";
 import getTikTokTrending from "../controller/rapidApiNews/getTikTokTrending.js";
 import getFacebookRealtimeEngagement from "../controller/rapidApiNews/getFacebookRealtimeEngagement.js";
+import getInstagramScrapper from "../controller/rapidApiNews/getInstagramScrapper.js";
 
 const rapidApiNewsRouter = Router();
 
@@ -32,5 +33,6 @@ rapidApiNewsRouter.route("/tiktok-trending").get(getTikTokTrending);
 rapidApiNewsRouter
   .route("/facebook-realtimeapi")
   .get(getFacebookRealtimeEngagement);
+rapidApiNewsRouter.route("/instagram-scrapper").get(getInstagramScrapper);
 
 export { rapidApiNewsRouter };
