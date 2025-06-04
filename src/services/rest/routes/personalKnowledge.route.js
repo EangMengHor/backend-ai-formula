@@ -10,6 +10,8 @@ import { checkIfFileHasPassword } from "../controller/personalKnowledge/checkIfF
 import { createUserPersonalKnowledge } from "../controller/personalKnowledge/createUserPersonalKnowledge.js";
 import { updateUserPersonalKnowledge } from "../controller/personalKnowledge/updateUserPersonalKnowledge.js";
 import { deleteUserPersonalKnowledge } from "../controller/personalKnowledge/deleteUserPersonalKnowledge.js";
+import { getUserPersonalKnowledgeCollection } from "../../../db/services/personalKnowledge/collection/getUserPersonalKnowledgeCollection.db.js";
+import API_ENDPOINT from "../../../../constants/API_ENDPOINT.js";
 
 const personalKnowledgeRoute = Router();
 
@@ -62,5 +64,9 @@ personalKnowledgeRoute
 personalKnowledgeRoute
   .route("/checkIfFileHasPassword")
   .post(upload.single("file"), checkIfFileHasPassword);
+
+personalKnowledgeRoute
+  .route(API_ENDPOINT.PERSONAL_KNOWLEDGE.READ_COLLECTION_BY_ID)
+  .get(getUserPersonalKnowledgeCollection);
 
 export { personalKnowledgeRoute };
