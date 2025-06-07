@@ -102,6 +102,8 @@ Use the topic "${task}" and interpret it visually and creatively — not literal
 
 Only return metadata about the images and their citations. End your response with the message:  
 **"Citations and images are ready."**
+Date: (get most latest images not old onces.)
+${currDateInStr()}
 `,
                     model: sonar,
                     maxRetries: 3,
@@ -344,6 +346,9 @@ Avoid repeating prior content. Use clean markdown with clear headings.
 Section: ${section}
 
 Continue seamlessly if prior content is available.
+
+Date: (get most latest data not old onces.)
+${currDateInStr()}
 `),
                 ];
                 console.log("messages", messages);
@@ -368,6 +373,9 @@ Continue seamlessly if prior content is available.
                     `),
                 new HumanMessage(`
                         Content to analyze : ${finalReport}
+                        Date: (get most latest images not old onces.)
+${currDateInStr()}
+
                         `),
             ]);
             console.log(metaDataAgentOutput, "meta data agent output");
@@ -406,7 +414,7 @@ Continue seamlessly if prior content is available.
             console.log("successEntry", successEntry);
             if (isAdmin) {
                 await automationEmail({
-                    link: `https://ai.jamesscott.tech/automationJobs/${successEntry.job.id}`,
+                    link: `https://ai.jamesscott.tech/automationJobs/${successEntry.job.data.id}`,
                     timeToRead: state.metaDataAgentOutput.estimatedTimeToReadInMin,
                     title: state.metaDataAgentOutput.title,
                     content: state.finalReport,

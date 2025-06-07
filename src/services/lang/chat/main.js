@@ -102,7 +102,7 @@ import { checkUserExploitationModule } from "../../checkUserExploitationModule.j
 import { exploitationLoggingModule } from "../../exploitationLoggingModule.js";
 import { outputGurardrail } from "../guardrails/outputGuardrail.js";
 import { getPersonalKnowledgeCollection } from "../../../db/services/personalKnowledge/collection/getPersonalKnowledgeCollection.db.js";
-import { futureHouseTool } from "../tools/futureHouseTool.js";
+// import { futureHouseTool } from "../tools/futureHouseTool.js";
 // import { query } from "../conrad2.js";
 
 const workflowExecution = {
@@ -540,8 +540,8 @@ export async function chat(
         }
     );
     // create agent with tools
-    const futureHouseToolInit = futureHouseTool(socket)
-    const defaultTools = isAdmin ? [futureHouseToolInit, quickResearch, deepResearch] : [quickResearch, deepResearch];
+    // const futureHouseToolInit = futureHouseTool(socket)
+    const defaultTools = [quickResearch, deepResearch];
     const tools = isFileData ? [...defaultTools, fileData] : defaultTools;
 
     let llmWithTools = null;

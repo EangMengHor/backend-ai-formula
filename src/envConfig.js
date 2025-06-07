@@ -37,7 +37,7 @@ const requiredEnvVariables = [
     "USER_BLOCK_PER_N_EXPLOITATION",
     "RAPID_API_INSTAGRAM_SCRAPPER_HOST",
     "RAPID_API_TIKTOK_CREATIVE_CENTER_HOST",
-    "FUTURE_HOUSE_URL"
+    // "FUTURE_HOUSE_URL"
 ];
 
 requiredEnvVariables.forEach((key) => {
@@ -113,7 +113,7 @@ const envVariables = {
         process.env.RAPID_API_INSTAGRAM_SCRAPPER_HOST,
     RAPID_API_TIKTOK_CREATIVE_CENTER_HOST:
         process.env.RAPID_API_TIKTOK_CREATIVE_CENTER_HOST,
-    FUTURE_HOUSE_URL: process.env.FUTURE_HOUSE_URL
+    // FUTURE_HOUSE_URL: process.env.FUTURE_HOUSE_URL
 };
 
 export default envVariables;

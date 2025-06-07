@@ -9,7 +9,7 @@ export async function automationEmail({
     email
 }) {
     try {
-        const emailRes = await axios.post(`${envVariables.N8N_SERVER_URL}-test/send-email`, {
+        const emailRes = await axios.post(`${envVariables.N8N_SERVER_URL}/send-email`, {
             link: link,
             timeToRead: timeToRead,
             title: title,

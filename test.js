@@ -95,7 +95,7 @@ import { checkUserExploitationModule } from "./src/services/checkUserExploitatio
 import { getAutomationsByUserId } from "./src/services/rest/controller/agenticAutomation/automations/getAutomationByUserId.js";
 import { getAllAutomationOfUser } from "./src/db/services/agenticAutomation/getAllAutomationOfUser.js";
 import { getPersonalKnowledgeCollection } from "./src/db/services/personalKnowledge/collection/getPersonalKnowledgeCollection.db.js";
-import { futureHouseService } from "./src/services/futureHouseService.js";
+// import { futureHouseService } from "./src/services/futureHouseService.js";
 
 // console.log(await testDatabase("sdflujksdfjlsdkfjlsdkf"))
 // async function a(){
@@ -6314,7 +6314,7 @@ import { futureHouseService } from "./src/services/futureHouseService.js";
 //     },
 // };
 
-console.log(await automation(data));
+// console.log(await automation(data));
 
 // const dt = {
 //     "automationId": 22,
