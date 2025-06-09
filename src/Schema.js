@@ -328,3 +328,12 @@ export const queryUniProtSchema = z.object({
 export const alphafoldToolSchame = z.object({
     uniProtId:z.string().describe("this is the UniProt ID of the protein you want to query in AlphaFold database"),
 })
+
+
+export const isPromptEnhancementNeededSchema = z.object({
+    isNeeded: z
+        .boolean()
+        .describe(
+        "this field should be true if you think that prompt enhancement is needed for the given query and context, otherwise false"
+        ),
+})

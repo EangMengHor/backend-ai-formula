@@ -22,6 +22,7 @@ import { auth } from "./src/services/rest/routes/auth.route.js";
 import { comparePassword } from "./src/db/services/auth/becrypt.js";
 import { decodeAccessToken } from "./src/auth/token.js";
 import { agenticAutomationRouter } from "./src/services/rest/routes/agenticAutomation.route.js";
+import utlity from "./src/services/rest/routes/utilitys.route.js";
 
 // Initialize Express application
 const app = express();
@@ -158,6 +159,8 @@ app.use("/api/rapidApiNews", rapidApiNewsRouter);
 app.use("/api/automation", agenticAutomationRouter);
 
 app.use("/api/auth", auth);
+
+app.use("/api/utils",utlity)
 
 app.get("/test-cors", (req, res) => {
     console.log(req.headers);

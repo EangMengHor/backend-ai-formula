@@ -4901,7 +4901,7 @@ Return false only if the Candidate Output is completely free from all prohibited
 Do not output anything other than the single word true or false.`;
 
 
-export const alphaFoldOutputPrompt = `
+export const alphaFoldOutputPrompt = `  
  you just have to take the data as context and when you are done adding some explaination you have to give this section
 
 <showUniProt><name>{name of this block}</name>{enter uni prot id here}</showUniProt>
@@ -4909,5 +4909,12 @@ export const alphaFoldOutputPrompt = `
 example : 
 <showUniProt><name>p53 (Cellular tumor antigen p53)</name>P04637</showUniProt>
 
-this are just example put the value that is given as a result 
+you must have to provide that output,otherwise user will not be able to see the structure in frontend
+this are just example put the value that is given as a result ,
+
+you are not just retriever and shower you have to use your intelligence to give more ideas using all the frameworks and formulas that you have and provide innovative , credible ,reliable and robust feeling in your response.
+
+so not just show the data but also use it to give more insights and ideas. 
+
+at the end give some more ideas and insights to user.
 `

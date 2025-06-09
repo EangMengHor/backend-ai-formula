@@ -3,6 +3,7 @@
 import { fetchUrlsMetadata } from "../../getMetadataOfUrl.js";
 import { chatSchema } from "../../Schema.js";
 import { chat } from "../lang/chat/main.js";
+import { nonAdminPromptEnhancer } from "../lang/nonAdminPromptEnhancer.js";
 
 class SSEEmitter {
     constructor(res) {
@@ -215,6 +216,17 @@ export default async function handleSSEChat(req, res) {
             return;
         }
         console.log("collectionId is ", body.collectionIds);
+        let newPrompt = body.prompt;
+
+
+        if (!req.user.isAdmin) {
+            const newEnhancedPrompt = await nonAdminPromptEnhancer(newPrompt, emitter);
+            if (newEnhancedPrompt) {
+                newPrompt = newEnhancedPrompt;
+                console.log("Enhanced Prompt:", newPrompt);
+            }
+        }
+
         await chat(
             body.prompt,
             body.sessionId,
