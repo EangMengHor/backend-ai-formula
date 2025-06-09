@@ -13,6 +13,6 @@ auth.route("/login").post(loginController);
 auth.route("/register").post(jwtMiddleware, registerController);
 
 auth.route("/logout").get(logoutController);
-auth.route("/refresh").get(refreshAccessTokenController);
+auth.route("/refresh").post(refreshAccessTokenController);
 
 export { auth };
