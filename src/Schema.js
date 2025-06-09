@@ -336,4 +336,7 @@ export const isPromptEnhancementNeededSchema = z.object({
         .describe(
         "this field should be true if you think that prompt enhancement is needed for the given query and context, otherwise false"
         ),
+export const futureHouseToolSchema = z.object({
+    question:z.string().describe("question that you want to ask to future house api"),
+    model:z.enum(["CROW","FALCON","OWL","PHOENIX"]).describe("model that you want to use for future house api, choose from CROW, FALCON, OWL, PHOENIX"),
 })

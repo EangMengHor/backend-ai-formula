@@ -95,6 +95,7 @@ import { checkUserExploitationModule } from "./src/services/checkUserExploitatio
 import { getAutomationsByUserId } from "./src/services/rest/controller/agenticAutomation/automations/getAutomationByUserId.js";
 import { getAllAutomationOfUser } from "./src/db/services/agenticAutomation/getAllAutomationOfUser.js";
 import { getPersonalKnowledgeCollection } from "./src/db/services/personalKnowledge/collection/getPersonalKnowledgeCollection.db.js";
+// import { futureHouseService } from "./src/services/futureHouseService.js";
 
 // console.log(await testDatabase("sdflujksdfjlsdkfjlsdkf"))
 // async function a(){
@@ -6989,3 +6990,6 @@ const testPassword = "password123123";
 // console.log(await getAutomationsByUserId("2ae85c07-3334-40f6-b6dd-a5d09bae9773"))
 
 // console.log(await getUserAutomation("53a57dca-83d9-4395-b041-d5ce480da73c"))
+
+
+// console.log(await futureHouseService("asd", "CROW"))

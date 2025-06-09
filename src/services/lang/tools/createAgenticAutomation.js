@@ -6,7 +6,7 @@ export const createAgenticAutomationTool = (userId, socket) => {
   return tool(
     async function (agentworkflowdata) {
       try {
-        socket.emitLoadingStatus(
+        socket.emitLoadingStatus(   
           `Creating automation ${agenticWorkflowName?.name || ""}...`
         );
         console.log(
