@@ -9,15 +9,15 @@ const agenticAutomationRouter = Router();
 
 // automations
 agenticAutomationRouter
-  .route("/getAutomationByUserId")
-  .get(jwtMiddleware, getAutomationsByUserId);
+    .route("/getAutomationByUserId")
+    .get(jwtMiddleware, getAutomationsByUserId);
 agenticAutomationRouter.route("/getAutomationById").get();
 
 // jobs
 agenticAutomationRouter.route("/triggerNewJob").post(triggerNewJob);
 agenticAutomationRouter
-  .route("/getAllJobsByUserId")
-  .get(jwtMiddleware, getUserAutomationJob);
+    .route("/getAllJobsByUserId")
+    .get(jwtMiddleware, getUserAutomationJob);
 agenticAutomationRouter.route("/getJobById").post(getJobDataByJobId);
 
 export { agenticAutomationRouter };
