@@ -102,7 +102,8 @@ import { checkUserExploitationModule } from "../../checkUserExploitationModule.j
 import { exploitationLoggingModule } from "../../exploitationLoggingModule.js";
 import { outputGurardrail } from "../guardrails/outputGuardrail.js";
 import { getPersonalKnowledgeCollection } from "../../../db/services/personalKnowledge/collection/getPersonalKnowledgeCollection.db.js";
-// import { futureHouseTool } from "../tools/futureHouseTool.js";
+import { queryUniProt } from "../tools/materialScience/queryUniProt.js";
+import { alphaFoldTool } from "../tools/materialScience/alphafold.js";
 // import { query } from "../conrad2.js";
 
 const workflowExecution = {
@@ -540,10 +541,12 @@ export async function chat(
         }
     );
     // create agent with tools
-    // const futureHouseToolInit = futureHouseTool(socket)
-    const defaultTools = [quickResearch, deepResearch];
-    const tools = isFileData ? [...defaultTools, fileData] : defaultTools;
 
+    const defaultTools = [quickResearch, deepResearch, queryUniProt(socket), alphaFoldTool(socket)];
+
+
+    const tools = isFileData ? [...defaultTools, fileData] : defaultTools;
+    console.log("tools", tools);
     let llmWithTools = null;
     let llmWithToolsVectorVersion = openaiLLm(GPT4_1).bindTools([
         vectorData,

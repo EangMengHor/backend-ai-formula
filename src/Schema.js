@@ -320,6 +320,22 @@ export const outputGurardrailSchema = z.object({
     ),
 });
 
+
+export const queryUniProtSchema = z.object({
+    query: z.string().describe("this is the query that you want to search in UniProt database"),
+})
+
+export const alphafoldToolSchame = z.object({
+    uniProtId:z.string().describe("this is the UniProt ID of the protein you want to query in AlphaFold database"),
+})
+
+
+export const isPromptEnhancementNeededSchema = z.object({
+    isNeeded: z
+        .boolean()
+        .describe(
+        "this field should be true if you think that prompt enhancement is needed for the given query and context, otherwise false"
+        ),
 export const futureHouseToolSchema = z.object({
     question:z.string().describe("question that you want to ask to future house api"),
     model:z.enum(["CROW","FALCON","OWL","PHOENIX"]).describe("model that you want to use for future house api, choose from CROW, FALCON, OWL, PHOENIX"),
