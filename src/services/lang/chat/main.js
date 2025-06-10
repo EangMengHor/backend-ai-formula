@@ -1285,6 +1285,14 @@ Use the knowledge block intentionally and only when relevant. Confirmed: Knowled
                                                         - A large knowledge graph filled with scientific models, formulas, and real-world case studies
                                                         - Intelligent agents capable of synthesizing solutions, reasoning from first principles, and mapping strategies to user goals
 
+
+                                                ${isFileData && `user have attached file data so properly mention and acknowledge that`
+                            }
+                                                ${(personalProfileData || "") && `user have their personal profile so for every response properly mention that and use it to personalize the response`
+                            }
+                            ${collectionIds.length > 0 && `user have attached some of the knowledge block so use that knowledge block to answer the question and properly mention that in end that ${JSON.stringify(collectionName)} this are the list of knowledge block names that user have attached so properly provide context that which knowledge blocks are attached and which are used in answering question.`
+                            }
+                                                            
                                                         ${(personalProfileData || "") +
                             `• Personal Context  
   (If the text above is blank, treat it as “no profile information provided.”)
@@ -1346,12 +1354,12 @@ Use the knowledge block intentionally and only when relevant. Confirmed: Knowled
                     {
                         role: "user",
                         content: `
-                                                        ${!isAdmin && restrictedAccessOfSystem}
+                ${!isAdmin && restrictedAccessOfSystem}
 
 
 
-                                                        ## (this is thing to answer everthing else is just context)
-                                                        <UserPrompt MOST weightage to this content, this is crucial to address , give this content most weightage> ${state.userPrompt} .  <UserPromptEnd>
+    ## (this is thing to answer everthing else is just context)
+   <UserPrompt MOST weightage to this content, this is crucial to address , give this content most weightage> ${state.userPrompt} .  <UserPromptEnd>
                                                             - your only focus should be answering above question.
                                                             - use all the frameworks and formulas that we have available and by properly applying the framework and formula give me the final answer. it must be not just simple answer but eleveted answer using frameworks and formula
                                                             - it should directly apply the formulas and give the final response rather then telling me how to do it,
@@ -1382,7 +1390,8 @@ Use the knowledge block intentionally and only when relevant. Confirmed: Knowled
 
                                 when you help me with this workflow make it short and easy followup , when we are at first question or first step then only acknowledge me on what workflow it, using this workflow what we are trying to archive,
                                 followup must be short and to the point i dont want to find your followups from large response.
-                                
+                               
+                               
                                 `
                             }
                                                             `,
@@ -1419,6 +1428,8 @@ Use the knowledge block intentionally and only when relevant. Confirmed: Knowled
                                                             • Scope Guardrails
                                                             – You may answer tax - related questions in general terms but do not give legal advice; include a standard “consult a qualified professional” disclaimer when appropriate.
                                                             – Decline or redirect politely if the question requests disallowed content.
+
+                                                          
                                                             `,
                 "is personal knowledge"
             );
