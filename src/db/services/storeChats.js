@@ -1,25 +1,26 @@
 import { getSupabaseClient } from "../connectdb.db.js";
 import { chatTableName } from "../tables.js";
 
-export async function storeChat(sessionId, chats) {
-  const supabaseClient = await getSupabaseClient();
+export async function storeChat(sessionId, chats, citations = []) {
+    const supabaseClient = await getSupabaseClient();
 
-  try {
-    const insertNewChat = await supabaseClient.from(chatTableName).insert([
-      {
-        session_id: sessionId,
-        message: chats,
-      },
-    ]);
-    console.log(insertNewChat, "insertNewChat");
-    if (insertNewChat.error) {
-      console.error("Error inserting chat:", insertNewChat.error);
-      throw new Error("Failed to store chat in the database.");
-    } else {
-      console.log("Chat stored successfully:", insertNewChat.data);
+    try {
+        const insertNewChat = await supabaseClient.from(chatTableName).insert([
+            {
+                session_id: sessionId,
+                message: chats,
+                citations: citations,
+            },
+        ]);
+        console.log(insertNewChat, "insertNewChat");
+        if (insertNewChat.error) {
+            console.error("Error inserting chat:", insertNewChat.error);
+            throw new Error("Failed to store chat in the database.");
+        } else {
+            console.log("Chat stored successfully:", insertNewChat.data);
+        }
+    } catch (error) {
+        console.error("Error storing chat:", error);
+        throw error; // Rethrow the error to be handled by the caller
     }
-  } catch (error) {
-    console.error("Error storing chat:", error);
-    throw error; // Rethrow the error to be handled by the caller
-  }
 }

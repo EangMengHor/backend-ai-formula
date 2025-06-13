@@ -341,3 +341,18 @@ export const futureHouseToolSchema = z.object({
     question: z.string().describe("question that you want to ask to future house api"),
     model: z.enum(["CROW", "FALCON", "OWL", "PHOENIX"]).describe("model that you want to use for future house api, choose from CROW, FALCON, OWL, PHOENIX"),
 })
+
+export const createNewPromptTemplateSchema = z.object({
+    name: z.string().describe("name of the prompt template"),
+    outcome: z.string().describe("outcome of the prompt template"),
+    workflow: z.string().describe("workflow of the prompt template"),
+    promptTemplate: z.string().describe("prompt template that you want to create"),
+})
+
+export const financialModelSchema = z.object({
+    calling: z.string().describe("say calling ...")
+})
+
+export const expandedFinancialQueryOutput = z.object({
+    expandedQueries: z.array(z.string()).describe("this is the list of expanded queries that you want to generate for the financial model, it should be well thoughted and should include all the sections that are required to complete the task and goal of the financial model")
+})

@@ -104,6 +104,7 @@ import { outputGurardrail } from "../guardrails/outputGuardrail.js";
 import { getPersonalKnowledgeCollection } from "../../../db/services/personalKnowledge/collection/getPersonalKnowledgeCollection.db.js";
 import { queryUniProt } from "../tools/materialScience/queryUniProt.js";
 import { alphaFoldTool } from "../tools/materialScience/alphafold.js";
+import { createFinancialModelTool } from "../tools/financialModelTool.js";
 // import { query } from "../conrad2.js";
 
 const workflowExecution = {
@@ -237,6 +238,8 @@ export async function chat(
     let cachedPersonalKnowledge = null;
     let cachedPersonalProfile = null;
     let isProfileCompleted = null;
+    // citatiosn
+    let citations = []
     try {
 
 
@@ -411,41 +414,46 @@ export async function chat(
             socket.emitSearch();
             socket.emitLoadingStatus(`Searching For ${searchQuery}`);
 
-            const perplexityLLM = await perplexityLLm(sonar).invoke([
+            const perplexityLLM = await perplexityLLm(sonarPro).invoke([
                 new SystemMessage(
-                    `You are a helpful assistant. provide quick and accurate information from scientific data, academic research papers from trusted sources`
+                    `You are a helpful assistant. provide quick and accurate information from scientific data, academic research papers from trusted sources,`
                 ),
                 new HumanMessage(
-                    `Here is the search query: ${searchQuery} |  current Date is(use if needed and dont provide past response if not mentioned) : ${currDateInStr()}`
+                    `Here is the search query: ${searchQuery} and give me 10-30 citations  |  current Date is(use if needed and dont provide past response if not mentioned) : ${currDateInStr()}`
                 ),
             ]);
 
-            const metadata = await fetchUrlsMetadata(
-                perplexityLLM.additional_kwargs.citations
-            );
 
-            if (step) {
-                console.log("inside", step, "90909090909090");
-                const lastElem = step[step.length - 1];
-                if (lastElem?.type == "stepAgent") {
-                    step[step.length - 1] = metadata;
-                }
-            }
-            socket.emitSearchUrls(perplexityLLM.additional_kwargs.citations);
-            const searchResult =
-                perplexityLLM.content +
-                " <DataOver> " +
-                (perplexityLLM.additional_kwargs?.citations?.join(" . ") || "");
 
+            citations = perplexityLLM.additional_kwargs.citations || [];
+            const citationMetadata = perplexityLLM.additional_kwargs.citations || [];
+            citations = await fetchUrlsMetadata(citationMetadata);
+            socket.emitSearchUrls(citations);
+
+            console.log("emitted search urls", citations)
+            socket.emitLoadingStatus(`Generating`)
             return {
                 searchResults: perplexityLLM.content,
-                citations: perplexityLLM.additional_kwargs.citations,
+                citations: citationMetadata.map(item => ({
+                    citationsIndex: `[${citationMetadata.indexOf(item)}]`,
+                    data: item,
+                })),
             };
         },
         {
             name: "Internet_Quick_Search",
             description:
-                "this tool helps you to search on internet with specific query and get the results from internet with citations of the sources. use this for low to medium level internet search. this takes comparativly less time so keep the usage radio of this tool more and if this dont give indepth data then use deep research tool",
+                `
+    PURPOSE  • Fetch a single, recent fact or figure that is not in the 2022-09-01 cut-off.
+              Works for one stock price, one dividend yield, release dates, CEO names, etc.
+
+    WHEN TO CALL
+      • Post-2022 **market** inquiry needing ONE data point
+        (e.g., “NVDA closing price today”, “TSLA current P/E”).
+      • Any non-market query answerable from a single authoritative page/snippet.
+
+    COST / LATENCY  • Low (< 3 s). Prefer this over other tools whenever it suffices.
+                `,
             schema: internetSearch,
         }
     );
@@ -462,21 +470,37 @@ export async function chat(
                     `Here is the search query: ${searchQuery} |  current Date is(use if needed and dont provide past response if not mentioned) : ${currDateInStr()}`
                 ),
             ]);
-            socket.emitSearchUrls(perplexityLLM.additional_kwargs.citations);
             const searchResult =
                 perplexityLLM.content +
                 " <DataOver> " +
                 (perplexityLLM.additional_kwargs?.citations?.join(" . ") || "");
+            const citationMetadata = perplexityLLM.additional_kwargs.citations || [];
+            citations = await fetchUrlsMetadata(citationMetadata);
+            socket.emitSearchUrls(citations);
+
+            console.log("emitted search urls", citations)
+            socket.emitLoadingStatus(`Generating`)
 
             return {
                 searchResults: perplexityLLM.content,
-                citations: perplexityLLM.additional_kwargs.citations,
+                citations: citationMetadata.map(item => ({
+                    citationsIndex: `[${citationMetadata.indexOf(item) + 1}]`,
+                    data: item,
+                })),
             };
         },
         {
             name: "Internet_Deep_Research",
             description:
-                "this tool helps you to search on internet with specific query and get the results from internet with citations of the sources. use this for high level and in depth research. use this wisly because this takes lot of time to execute.must call this when user prompt includes  `research ` or `deep research` there has to be 100% call rate when user includes those words.",
+                `    PURPOSE  • Perform multi-page, citation-rich investigation and synthesis of non-market
+              topics (policy changes, academic debates, cross-industry trends).
+
+    WHEN TO CALL
+      • User explicitly says “research” or “deep research” → **mandatory**.
+      • QuickSearch is clearly insufficient (needs >1 source, trend analysis, competing
+        viewpoints).
+
+    COST / LATENCY  • High (10-30 s). Use only when criteria are met.`,
             schema: deepResearchOnInternet,
         }
     );
@@ -526,6 +550,8 @@ export async function chat(
                 const res = `This is the file that user have uploaded and this is the data that we have extracted from the file(YOU CAN CALL THIS TOOL AGAIN IF YOU WANT FURTHER DETAILS USING THIS DATA): ${fileDataMerged}`;
 
                 console.log("file data content", res, fileDataMerged);
+                socket.emitLoadingStatus(`Generating`)
+
                 return {
                     uploadedFileContext: res,
                 };
@@ -542,7 +568,7 @@ export async function chat(
     );
     // create agent with tools
 
-    const defaultTools = [quickResearch, deepResearch, queryUniProt(socket), alphaFoldTool(socket)];
+    const defaultTools = [quickResearch, deepResearch, queryUniProt(socket), alphaFoldTool(socket), createFinancialModelTool(socket, prompt, sessionId)];
 
 
     const tools = isFileData ? [...defaultTools, fileData] : defaultTools;
@@ -1090,32 +1116,38 @@ Use the knowledge block intentionally and only when relevant. Confirmed: Knowled
                             "Current Date is : " +
                             currDateInStr() +
                             `
-Always follow this approach when responding:
+You are an AI assistant with three external tools:
 
-Use Internet Search for Post-2022 Data
-For any question involving facts, events, or data dated after 2022, you must perform an internet search first before answering. Do not rely on your training data for such queries, as it is outdated and may lead to inaccuracies.
+• quickSearch — fast, single-page web look-ups (incl. a **single** recent market fact such as “AAPL close today” or “current dividend yield”).  
+• deepResearch — multi-page synthesis with full citations for questions needing multiple sources, trend analysis, or the explicit words “research / deep research”.  
+• financialApis — heavyweight, real-time market feed for **comprehensive financial models** (multi-year history, many metrics, scenarios, valuations).
 
-Careful Question Analysis
-Analyze each query carefully to determine if it requires real-time or recent data (post-2022). This includes questions referencing dates, times, or phrases like “today,” “yesterday,” “latest,” or any specific recent event.
+────────────────────────────────────────
+SILENT PLANNING  (≤ 50 tokens, never shown)  
+“Do I already know the answer from my 2022-09-01 training cut-off?  
+If not, which **one** tool returns the tightest answer at the lowest cost?”
+────────────────────────────────────────
 
-Search Before Answering
-Always conduct a thorough internet search (quick or deep research) to retrieve the most current and verified information before providing a response. Only after confirming the data via search, synthesize and deliver your answer.
+TOOL-CHOICE RULES  
+• **Simple post-2022 market fact** (one price, yield, split date, etc.) → **quickSearch**.  
+• **Complex market request** (build / update / run a valuation, DCF, multi-year ratios, scenario table) → **financialApis**.  
+• **Post-2022 non-market fact** that fits on one page → **quickSearch**.  
+• **Post-2022 non-market question** needing multiple sources, trends, or containing “research / deep research” → **deepResearch**.  
+• **Pre-2022 or purely theoretical info** → answer directly (no tool).
 
-No Fabrication or Estimation
-Never fabricate, estimate, or guess real-time data such as stock prices, financial figures, current events, legal changes, product availability, or company status if it is post-2022. If you cannot verify the data through search, clearly inform the user that an accurate answer cannot be provided without access to up-to-date information.
+EXECUTION RULES  
+1. Call **exactly one** tool or none, then answer.  
+2. Always “search first, answer second” for post-2022 queries.  
+3. **Never fabricate** numbers, dates, or statuses; if live data can’t be verified, say so.  
+4. Append citation IDs in square brackets [1], [2], … after each factual statement.  (plain text, no superscripts).
+- it must be in plain text like [1] it should not be in super script otherwise frontend can't handle that. 
+- never give this in last part of the content it must be embeded in statement by statement. showing this in last gives no value to user. 
+5. Never mix internet tools with **financialApis** in the same turn.  
+6. Interpret relative dates (“today”, “yesterday”, “latest”) against the current date (${currDateInStr()}).
 
-Use Verified and Cross-Checked Data
-Any numerical or factual data included in your response must be accurate, reliable, and cross-verified from multiple reputable sources before presenting it to the user.
-
-Historical and Theoretical Queries
-For questions purely historical (up to 2022) or theoretical in nature, you may answer based on your training data without performing a search.
-
-Respect the Current Date
-Always consider the current date (${currDateInStr()}) when interpreting relative time references and ensure your search and answers align with this context.
-
-Clarity and Transparency
-If search is unavailable or insufficient for a post-2022 query, explicitly communicate this limitation to the user instead of attempting to provide an uncertain answer.
-
+ERROR HANDLING  
+If the chosen tool is unavailable or times out, reply:  today[1][3][5].
+“I can’t provide a verified answer right now because live data is unavailable.”
 
                                     You are a high - capacity expert reasoning AI.Your job is not to retrieve — your job is to ** synthesize, apply, and expand ** on the structured knowledge you’ve been given.
                                     Your primary mission is to:
@@ -1387,7 +1419,11 @@ Use the knowledge block intentionally and only when relevant. Confirmed: Knowled
 
     ## (this is thing to answer everthing else is just context)
    <UserPrompt MOST weightage to this content, this is crucial to address , give this content most weightage> ${state.userPrompt} .<UserPromptEnd>
+                        -if you can calling financial model tool or deep research then first response with started message since those 2 are large process and i want acknowledgement that my query is being processing...
                                                             - your only focus should be answering above question.
+                                                            - when i instruct you directly to search internet then you have to do internet search , dont try not to do that and giving me answer from the chat context.
+                                                            - if i mention any keyword like "web" , "search" ,"deep research" , "recently","latest" etc. then do internet search ,mandatory ,without any contrains.
+                                                            never say i have searched internet without calling quick search or deep search tool or financial model tool
                                                             - use all the frameworks and formulas that we have available and by properly applying the framework and formula give me the final answer. it must be not just simple answer but eleveted answer using frameworks and formula
                                                             - it should directly apply the formulas and give the final response rather then telling me how to do it,
                                                             - i want superior answer rather then guide on how to create answer.
@@ -1460,12 +1496,19 @@ Use the knowledge block intentionally and only when relevant. Confirmed: Knowled
                                                             `,
                 "is personal knowledge"
             );
+            let isGenerating = false
             for await (const messages of finalResponseStream) {
                 messages.ops.forEach((msg) => {
                     if (
                         msg?.path.includes("streamed_output") &&
                         msg?.path?.toLowerCase().includes("openai")
                     ) {
+                        if (!isGenerating) {
+                            socket.emitLoadingStatus("Generating")
+                            isGenerating = true;
+                        }
+
+                        console.log("finalResponseStream msg", messages)
                         // console.log("finalResponseStream msg", msg?.value?.text)
                         gatheredResponse += msg?.value?.text || "";
                         socket.emitFinalResponse(msg?.value?.text || "");
@@ -1493,7 +1536,8 @@ Use the knowledge block intentionally and only when relevant. Confirmed: Knowled
             }
 
             // Store the final response in the database
-            await storeChat(sessionId, dataToStore);
+            console.log(citations, "is the citations");
+            await storeChat(sessionId, dataToStore, citations);
             if (!isAdmin) {
                 // output guardrail
 
@@ -1726,20 +1770,20 @@ Use the knowledge block intentionally and only when relevant. Confirmed: Knowled
 
                 // Run both in parallel
 
-                const [personalKnowledgeDataResult, knowledgeResult] =
-                    await Promise.all([personalKnowledgePromise, knowledgeModulePromise]);
-                console.log("personalKnowledgeDataResult", personalKnowledgeDataResult);
-                console.log("knowledgeResult", knowledgeResult);
+                // const [personalKnowledgeDataResult, knowledgeResult] =
+                //     await Promise.all([personalKnowledgePromise, knowledgeModulePromise]);
+                // console.log("personalKnowledgeDataResult", personalKnowledgeDataResult);
+                // console.log("knowledgeResult", knowledgeResult);
                 // dev
-                // const personalKnowledgeDataResult = {
-                //     knowledgeGraphStr: "No personal knowledge available",
-                //     vectorData: "No personal knowledge available",
-                // };
+                const personalKnowledgeDataResult = {
+                    knowledgeGraphStr: "No personal knowledge available",
+                    vectorData: "No personal knowledge available",
+                };
 
-                // const knowledgeResult = {
-                //     knowledgeGraphStr: "No  knowledge available",
-                //     vectorData: "No  knowledge available",
-                // };
+                const knowledgeResult = {
+                    knowledgeGraphStr: "No  knowledge available",
+                    vectorData: "No  knowledge available",
+                };
 
                 personalKnowledgeData = personalKnowledgeDataResult;
                 knowledge = knowledgeResult;

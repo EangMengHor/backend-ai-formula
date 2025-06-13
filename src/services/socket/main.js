@@ -34,8 +34,9 @@ class SSEEmitter {
         this.send("defineGoal", {});
     }
     emitContent(content) {
-        if (this.isGenerating && !this.lastRealStatus !== "Generating") {
-            this.queue.push("Generating");
+        if (this.isGenerating) {
+            this.emitLoadingStatus("Generating");
+            this.isGenerating = true
         }
         this.send("content", { content });
     }
@@ -67,6 +68,11 @@ class SSEEmitter {
         this.send("fileData", {});
     }
     emitFinalResponse(content) {
+
+        if (this.isGenerating) {
+            this.emitLoadingStatus("Generating");
+            this.isGenerating = true
+        }
         this.send("finalResponse", { content });
     }
     emitSwarmMap(obj) {
@@ -77,8 +83,8 @@ class SSEEmitter {
     }
 
     async emitSearchUrls(urls) {
-        const metadata = await fetchUrlsMetadata(urls);
-        this.send("searchUrls", { urls: metadata });
+        this.send("searchUrls", { urls: urls });
+        console.log("emitted search urls:", urls);
     }
 
     emitFinish() {
@@ -217,6 +223,7 @@ export default async function handleSSEChat(req, res) {
         }
         console.log("collectionId is ", body.collectionIds);
         let newPrompt = body.prompt;
+
 
 
         if (!req.user.isAdmin) {

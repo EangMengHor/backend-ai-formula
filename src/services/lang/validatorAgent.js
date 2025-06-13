@@ -40,6 +40,9 @@ If the query is completely unrelated or irrelevant to the knowledge graph → Re
 Do not guess. Only validate whether the query fits the knowledge graph.
 
 The threshold for rejection should be low — only reject if the mismatch is clear and strong.
+otherwise in most of the case the knowledge will be valid.
+
+
 
 The knowledge graph may be large, unordered, and domain-specific — assume it contains novel data not seen in training.
 
