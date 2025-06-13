@@ -1770,20 +1770,20 @@ Use the knowledge block intentionally and only when relevant. Confirmed: Knowled
 
                 // Run both in parallel
 
-                // const [personalKnowledgeDataResult, knowledgeResult] =
-                //     await Promise.all([personalKnowledgePromise, knowledgeModulePromise]);
-                // console.log("personalKnowledgeDataResult", personalKnowledgeDataResult);
-                // console.log("knowledgeResult", knowledgeResult);
+                const [personalKnowledgeDataResult, knowledgeResult] =
+                    await Promise.all([personalKnowledgePromise, knowledgeModulePromise]);
+                console.log("personalKnowledgeDataResult", personalKnowledgeDataResult);
+                console.log("knowledgeResult", knowledgeResult);
                 // dev
-                const personalKnowledgeDataResult = {
-                    knowledgeGraphStr: "No personal knowledge available",
-                    vectorData: "No personal knowledge available",
-                };
+                // const personalKnowledgeDataResult = {
+                //     knowledgeGraphStr: "No personal knowledge available",
+                //     vectorData: "No personal knowledge available",
+                // };
 
-                const knowledgeResult = {
-                    knowledgeGraphStr: "No  knowledge available",
-                    vectorData: "No  knowledge available",
-                };
+                // const knowledgeResult = {
+                //     knowledgeGraphStr: "No  knowledge available",
+                //     vectorData: "No  knowledge available",
+                // };
 
                 personalKnowledgeData = personalKnowledgeDataResult;
                 knowledge = knowledgeResult;
