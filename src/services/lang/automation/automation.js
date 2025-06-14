@@ -150,7 +150,7 @@ ${currDateInStr()}
 
             let sections = [];
             let attempts = 0;
-            const minSections = 6;
+            const minSections = 3;
             let expandedSections;
 
             while (attempts < 5) {
