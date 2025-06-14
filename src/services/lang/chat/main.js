@@ -416,10 +416,10 @@ export async function chat(
 
             const perplexityLLM = await perplexityLLm(sonarPro).invoke([
                 new SystemMessage(
-                    `You are a helpful assistant. provide quick and accurate information from scientific data, academic research papers from trusted sources,`
+                    `You are a helpful assistant. provide quick and accurate information from scientific data, academic research papers from trusted sources,dont use wrapper and 3rd party websites which have un reliable and old data. search for Tier 1 websites and sources. never use 3rd party and local sources`
                 ),
                 new HumanMessage(
-                    `Here is the search query: ${searchQuery} and give me 10-30 citations  |  current Date is(use if needed and dont provide past response if not mentioned) : ${currDateInStr()}`
+                    `Here is the search query: Explicitly and strictly provide ${searchQuery} and give me 10-30 citations  |  current Date is(use if needed and dont provide past response if not mentioned) : ${currDateInStr()}, dont give me in accurate ,cached and old data.`
                 ),
             ]);
 
@@ -453,6 +453,10 @@ export async function chat(
       • Any non-market query answerable from a single authoritative page/snippet.
 
     COST / LATENCY  • Low (< 3 s). Prefer this over other tools whenever it suffices.
+in short , use this tool for any web related task
+- if user try to scrape website then use it
+- if user try to get the accurate and today(${currDateInStr()}'s) or past recent data then use this
+    properly mention which date data you require
                 `,
             schema: internetSearch,
         }
@@ -464,7 +468,7 @@ export async function chat(
 
             const perplexityLLM = await perplexityLLm(deepResearchModel).invoke([
                 new SystemMessage(
-                    "You are a helpful assistant. provide quick and accurate information from scientific data, academic research papers from trusted sources"
+                    "You are a helpful assistant. provide quick and accurate information from scientific data, academic research papers from trusted sources. dont use wrapper and 3rd party websites which have un reliable and old data. search for Tier 1 websites and sources. never use 3rd party and local sources"
                 ),
                 new HumanMessage(
                     `Here is the search query: ${searchQuery} |  current Date is(use if needed and dont provide past response if not mentioned) : ${currDateInStr()}`
@@ -499,6 +503,7 @@ export async function chat(
       • User explicitly says “research” or “deep research” → **mandatory**.
       • QuickSearch is clearly insufficient (needs >1 source, trend analysis, competing
         viewpoints).
+    properly mention which date data you require
 
     COST / LATENCY  • High (10-30 s). Use only when criteria are met.`,
             schema: deepResearchOnInternet,
@@ -1770,20 +1775,20 @@ Use the knowledge block intentionally and only when relevant. Confirmed: Knowled
 
                 // Run both in parallel
 
-                const [personalKnowledgeDataResult, knowledgeResult] =
-                    await Promise.all([personalKnowledgePromise, knowledgeModulePromise]);
-                console.log("personalKnowledgeDataResult", personalKnowledgeDataResult);
-                console.log("knowledgeResult", knowledgeResult);
+                // const [personalKnowledgeDataResult, knowledgeResult] =
+                //     await Promise.all([personalKnowledgePromise, knowledgeModulePromise]);
+                // console.log("personalKnowledgeDataResult", personalKnowledgeDataResult);
+                // console.log("knowledgeResult", knowledgeResult);
                 // dev
-                // const personalKnowledgeDataResult = {
-                //     knowledgeGraphStr: "No personal knowledge available",
-                //     vectorData: "No personal knowledge available",
-                // };
+                const personalKnowledgeDataResult = {
+                    knowledgeGraphStr: "No personal knowledge available",
+                    vectorData: "No personal knowledge available",
+                };
 
-                // const knowledgeResult = {
-                //     knowledgeGraphStr: "No  knowledge available",
-                //     vectorData: "No  knowledge available",
-                // };
+                const knowledgeResult = {
+                    knowledgeGraphStr: "No  knowledge available",
+                    vectorData: "No  knowledge available",
+                };
 
                 personalKnowledgeData = personalKnowledgeDataResult;
                 knowledge = knowledgeResult;
