@@ -1,24 +1,22 @@
 import { currDateInStr } from "../prompts/arx_system_config.js";
 
 export const expandSectionAgentPrompt = (
-  knowledge,
-  selfImprovement,
-  otherInstruction
+    knowledge,
+    selfImprovement,
+    otherInstruction
 ) => {
-  return `
+    return `
         you are a helpful agent that expands the user's task into multiple actionable sections.
-        - You must return an array of sections for this task.
-        - Absolutely NEVER merge all sections into a single string or single array element.
-        - Each array element must be a SEPARATE section, 10-15 lines each, covering a distinct aspect of the task.
+        - You must return an multiple  sections for this task seperate each section by ||.
+        - Each section element must be a SEPARATE section, 10-15 lines each, covering a distinct aspect of the task.
         - Minimum 2 sections, maximum 20 sections.
-        - If you return only one array element, your output will be rejected and the process will fail.
-        - Each section must be a standalone string, not a list of sections inside a single string.
+        - Each section must be a standalone string, since each section will be seperated and given to multiple agents , it should not share context so dont use any contextual relevence for different sections.
+
 
         Knowledge: 
         <KnowledgeBase> ${JSON.stringify(knowledge)} </KnowledgeBase>
 
-        ${
-          selfImprovement && selfImprovement.length > 0
+        ${selfImprovement && selfImprovement.length > 0
             ? `
             These are some improvement points that the user has entered after feedback. Keep those in mind:
             ${selfImprovement}
@@ -26,8 +24,7 @@ export const expandSectionAgentPrompt = (
             : ""
         }
 
-        ${
-          otherInstruction && otherInstruction.length > 0
+        ${otherInstruction && otherInstruction.length > 0
             ? `
             These are some extra instructions that the user has entered:
             ${otherInstruction}
@@ -42,15 +39,14 @@ export const expandSectionAgentPrompt = (
         This is the current date: ${currDateInStr()}
         Do not use any date or time related things inaccurately; make them open-ended for the next agents.
 
-        Your output MUST be an array of 2-10 strings, each string being a separate, well-formed section.
         If you do not follow this, your output will be rejected.
-
-        each of the element in array must be independent since each of them are going to different agent so each should have clear and large context on what to do.
+        each section must be seperated by || (double pipes)
+        each of the element must be independent since each of them are going to different agent so each should have clear and large context on what to do.
     `;
 };
 
 export const expandSectionAgentHumanPrompt = (task, outputFormat) => {
-  return `
+    return `
                         here is task and output format
                         task : 
                         ${task}
@@ -60,21 +56,6 @@ export const expandSectionAgentHumanPrompt = (task, outputFormat) => {
     
                         use most relevent knowledge base data to  , this is must to do since without knowledge base embedded in each section is not accepted, must use knowledge base and make it more structured with knowledge base we have.
     
-                        Structure this in an array with multiple sections (minimum 2, maximum 20). Each section should focus on a specific aspect of the task and incorporate relevant knowledge base information. Do not combine everything into a single section.
-    
-                        Each section in the array should be a distinct and well-defined element.
-    
-    
-                        never give me array with 1 element
-    
-    
-                        - and never add the presence of automation in your response
-                        the automation concept should not reflect in your output
-    
-                        since next agent should get valid task and not description of the main task that you can expanding.
-
-                        it is not always necessary that you just provide sections which are already mentioned in output format ,
-                        you can create your ideas and make some more extra sections that can escalete the overall quality
                         `;
 };
 

@@ -145,9 +145,7 @@ ${currDateInStr()}
         try {
             const llm = openaiLLm(GPT4_1);
             console.log("generating expanded Sections . . . ");
-            const llmWithStructuredSectionResponse = llm.withStructuredOutput(
-                expandedSectionResponse
-            );
+
             console.log(state.knowledge, "knowledge");
 
             let sections = [];
@@ -156,7 +154,7 @@ ${currDateInStr()}
             let expandedSections;
 
             while (attempts < 5) {
-                expandedSections = await llmWithStructuredSectionResponse.invoke([
+                expandedSections = await llm.invoke([
                     new SystemMessage(
                         expandSectionAgentPrompt(
                             state.knowledge,
@@ -166,13 +164,15 @@ ${currDateInStr()}
                     ),
                     new HumanMessage(
                         expandSectionAgentHumanPrompt(state.task, state.outputFormat)
-                        + `${attempts > 0 && `you are in your ${attempts || 2} attempt , because you have generated 1 element in array. so take it as a penelty and generate sectiosn with more sections`}`
+                        + `${attempts > 0 && `you are in your ${attempts || 2} attempt , `}`
                     ),
                 ]);
-                sections = expandedSections.expandedSections;
+                console.log(expandedSections, "is raw data.")
+                sections = expandedSections.content.split("||").map((section) => section.trim());
                 if (!Array.isArray(sections)) {
                     sections = [sections];
                 }
+                console.log(sections, "is section")
                 if (sections.length >= minSections) {
                     break;
                 }
