@@ -132,14 +132,28 @@ export async function chat(
     // shrink if tokens are too large from chat history
     // Run both in parallel
     const userId = reqUserId;
-    const [_, data] = await Promise.all([
-        getUserIdFromSessionId(sessionId),
-        getChatData(sessionId),
-    ]);
+
+
+    // collection.
     let collectionName = []
     if (collectionIds.length > 0) {
         collectionName = await getPersonalKnowledgeCollection(collectionIds)
     }
+
+
+    // chat history processing.
+
+
+    // chat data and user ID (not needed)
+    let userChatStore = null;
+
+    const [_, data] = await Promise.all([
+        getUserIdFromSessionId(sessionId),
+        getChatData(sessionId),
+    ]);
+
+
+    // get all the chat history data.
     const chatHistory = data.map((item) => ({
         type: item.message.type,
         message: item.message.content,
@@ -151,6 +165,17 @@ export async function chat(
         trimMessages(chatHistory, 500000),
     ]);
 
+
+    const processedChatHistory = shrinkedChatHistory
+        .map(
+            (curr) =>
+                ` <Conversation> role: ${JSON.stringify(curr?.type || " ")} <Response> ${JSON.stringify(curr?.message || " ")}<End> <Index> ${JSON.stringify(curr?.chatNum || -1)}</index><Conversation> `
+        )
+        .join("");
+
+    console.log("processed chat history", processedChatHistory);
+
+    // guardrail check
     if (!isAdmin) {
         const exploitationCheck = await checkUserExploitationModule(
             reqUserId,
@@ -207,43 +232,39 @@ export async function chat(
         }
     }
 
-    console.log("shrinked chat history", shrinkedChatHistory);
 
-    const processedChatHistory = shrinkedChatHistory
-        .map(
-            (curr) =>
-                ` <Conversation> role: ${JSON.stringify(curr?.type || " ")} <Response> ${JSON.stringify(curr?.message || " ")}<End> <Index> ${JSON.stringify(curr?.chatNum || -1)}</index><Conversation> `
-        )
-        .join("");
-
-    console.log("processed chat history", processedChatHistory);
 
     // Vector data init
     let isFileData = false;
     let fileDataNamespace = "";
+    let fileDataOfUser = null;
 
     // State tracking
+
+    // deep thinking
     let step = [];
+
+    // user profile
     let isUserPersonalProfileCompletedFlag = false;
     let personalProfileData = "";
-    let isPersonalKnowledgeFlag = false;
-    let personalKnowledgeData = null;
-    // workflow
-    let workflowData = {};
-    let redisPersonalKnowledgeKey = `userPersonalKnowledge:${userId}`;
     let redisPersonalProfileKey = `userPersonalProfile:${userId}`;
-    let fileDataOfUser = null;
-    let userChatStore = null;
     let isPersonalKnowledge = null;
-    let cachedPersonalKnowledge = null;
     let cachedPersonalProfile = null;
     let isProfileCompleted = null;
-    // citatiosn
-    let citations = []
+    // personal knowledge
+    let isPersonalKnowledgeFlag = false;
+    let personalKnowledgeData = null;
+    let redisPersonalKnowledgeKey = `userPersonalKnowledge:${userId}`;
+    let cachedPersonalKnowledge = null;
+
+    // workflow
+    let workflowData = {};
+
+    // citations
+    let citations = [];
     try {
 
-
-        // TODO: refacter this : this is just experiment : worked perfectly
+        // workflow feature
         if (workflowId && workflowId !== -1) {
             socket.emitLoadingStatus("Analyzing Selected Workflow");
             const cachedWorkflow = await getRedisData(`workflow:${workflowId}`);
@@ -265,6 +286,14 @@ export async function chat(
             }
         }
 
+        // TODO: remove personal knowledge logic
+        /*
+        1. get the file data of user
+        2. get chat data
+        3. database get if user have personal knowledge
+        4. cached personal knowledge 
+        5. cached personal profile
+        */
         [
             fileDataOfUser,
             userChatStore,
@@ -285,9 +314,16 @@ export async function chat(
 
         ]);
 
+
+        // TODO: duplicate variables for same thing
+        // remove personal knowledge logic
         isPersonalKnowledgeFlag = isPersonalKnowledge;
         console.log("isPersonalKnowledgeFlag", isPersonalKnowledgeFlag);
+        // --  personal knowledge logic end
 
+
+
+        // check and set personal profile
         if (cachedPersonalProfile) {
             socket.emitLoadingStatus("Analyzing Your Persona");
             console.log("cached data", cachedPersonalProfile);
@@ -305,12 +341,15 @@ export async function chat(
                 expiryInSeconds: 60 * 60 * 24 * 7,
             });
         }
+        // -- personal profile logic end
 
+        // set file data name space
         if (fileDataOfUser) {
             isFileData = true;
             fileDataNamespace = fileDataOfUser.namespace;
             console.log("file data namespace", fileDataNamespace);
         }
+        // -- file data logic end
     } catch (error) {
         console.error("Error storing chat:", error);
         socket.emit("error", {
@@ -393,7 +432,7 @@ export async function chat(
                 Topic : ${item.metadata?.category || "No Category"}
                 Keywords : ${item.metadata?.framework.join("#") || "No Keywords"}
                 <Data> ${item.pageContent} <DataEnd>
-                
+
                 `
                 )
                 .join("<CHUNK>");
@@ -425,13 +464,16 @@ export async function chat(
 
 
 
-            citations = perplexityLLM.additional_kwargs.citations || [];
             const citationMetadata = perplexityLLM.additional_kwargs.citations || [];
-            citations = await fetchUrlsMetadata(citationMetadata);
+            const metaDatCit = await fetchUrlsMetadata(citationMetadata)
+            citations = [
+                ...citations,
+                ...metaDatCit
+            ]
             socket.emitSearchUrls(citations);
 
             console.log("emitted search urls", citations)
-            socket.emitLoadingStatus(`Generating`)
+            socket.emitLoadingStatus(`Search Completed For ${searchQuery}`)
             return {
                 searchResults: perplexityLLM.content,
                 citations: citationMetadata.map(item => ({
@@ -479,11 +521,16 @@ in short , use this tool for any web related task
                 " <DataOver> " +
                 (perplexityLLM.additional_kwargs?.citations?.join(" . ") || "");
             const citationMetadata = perplexityLLM.additional_kwargs.citations || [];
-            citations = await fetchUrlsMetadata(citationMetadata);
+            const metaDatCit = await fetchUrlsMetadata(citationMetadata)
+            citations = [
+                ...citations,
+                ...metaDatCit
+
+            ]
             socket.emitSearchUrls(citations);
 
             console.log("emitted search urls", citations)
-            socket.emitLoadingStatus(`Generating`)
+            socket.emitLoadingStatus(`Deep Research Completed For ${searchQuery}`)
 
             return {
                 searchResults: perplexityLLM.content,
@@ -1111,7 +1158,7 @@ Do not mix knowledge block content with file data content unless explicitly inst
 
 Use the knowledge block intentionally and only when relevant. Confirmed: Knowledge block is active and attached.`)
             let gatheredResponse = "";
-
+            console.log(state, "is state for final response.")
             const finalResponseStream = finalResponseAgent.streamLog({
                 messages: [
                     {
@@ -1229,6 +1276,7 @@ If the chosen tool is unavailable or times out, reply:  today[1][3][5].
                         - your job is to combine their work and create final report on user question
                         - keep in mind that you dont have to summurize it but use that data as processed data and create final report on user question.
                         - you have to apply that knowledge
+                        - always mention all the agents that you used for the response 
                         ${state?.finalResponseContextAn || "not available"}
                         `
                                 : `
@@ -1502,6 +1550,7 @@ Use the knowledge block intentionally and only when relevant. Confirmed: Knowled
                 "is personal knowledge"
             );
             let isGenerating = false
+            let isCitationsDone = false;
             for await (const messages of finalResponseStream) {
                 messages.ops.forEach((msg) => {
                     if (
@@ -1511,6 +1560,7 @@ Use the knowledge block intentionally and only when relevant. Confirmed: Knowled
                         if (!isGenerating) {
                             socket.emitLoadingStatus("Generating")
                             isGenerating = true;
+                            console.log("emiting")
                         }
 
                         console.log("finalResponseStream msg", messages)
@@ -1775,20 +1825,20 @@ Use the knowledge block intentionally and only when relevant. Confirmed: Knowled
 
                 // Run both in parallel
 
-                const [personalKnowledgeDataResult, knowledgeResult] =
-                    await Promise.all([personalKnowledgePromise, knowledgeModulePromise]);
-                console.log("personalKnowledgeDataResult", personalKnowledgeDataResult);
-                console.log("knowledgeResult", knowledgeResult);
+                // const [personalKnowledgeDataResult, knowledgeResult] =
+                //     await Promise.all([personalKnowledgePromise, knowledgeModulePromise]);
+                // console.log("personalKnowledgeDataResult", personalKnowledgeDataResult);
+                // console.log("knowledgeResult", knowledgeResult);
                 // dev
-                // const personalKnowledgeDataResult = {
-                //     knowledgeGraphStr: "No personal knowledge available",
-                //     vectorData: "No personal knowledge available",
-                // };
+                const personalKnowledgeDataResult = {
+                    knowledgeGraphStr: "No personal knowledge available",
+                    vectorData: "No personal knowledge available",
+                };
 
-                // const knowledgeResult = {
-                //     knowledgeGraphStr: "No  knowledge available",
-                //     vectorData: "No  knowledge available",
-                // };
+                const knowledgeResult = {
+                    knowledgeGraphStr: "No  knowledge available",
+                    vectorData: "No  knowledge available",
+                };
 
                 personalKnowledgeData = personalKnowledgeDataResult;
                 knowledge = knowledgeResult;
@@ -2362,7 +2412,6 @@ Use the knowledge block intentionally and only when relevant. Confirmed: Knowled
                 recursionLimit: 100,
             }
         );
-        // socket.emit('error', {message: "An error occurred during processing", isBreakage: true });
         return endData;
     } catch (error) {
         console.error("Error in chatWorkflow:", error);

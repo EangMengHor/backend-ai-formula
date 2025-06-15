@@ -1,6 +1,6 @@
 import {
-    ARX_SYSTEM_CONFIG,
-    currDateInStr,
+  ARX_SYSTEM_CONFIG,
+  currDateInStr,
 } from "../prompts/arx_system_config.js";
 
 export const verboseAnswerPrompt = `
@@ -1071,8 +1071,9 @@ Fallback RuleIf uncertain whether to use the Internet Search tool for a factual 
                                      
                                         
                                         Example of Visualization (generate visualization  when answer and query is too large):  
+                                        there has to be no \`\`\`mermaid block in this just visual > name > rest of the content.
                                         <visual>
-                                        <name> Workflow State Diagram </name>
+                                        <name> Workflow State Diagram </name> // make sure not to start \`\`\`mermaid block
                                         stateDiagram
                                             [*] --> Idle
                                             Idle --> Processing : Start Task
