@@ -11,6 +11,12 @@ export const fileDataVector = "ai-formula-session-001";
 // redis database folder
 export const REDIS_FOLDER = "backend";
 
+// chat memory
+export const shortMemoryToken = 60000
+export const longMemoryToken = 200000
+
+
+
 export const tax = `  
 workflow is here : before jumping to that please consider this points:
 1. when you complete analyzing and done generating report you have to give follow ups on tax amendment document generation and revised tax filling document generation.

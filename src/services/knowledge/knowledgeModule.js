@@ -1,3 +1,4 @@
+import { defaultKnowledge } from "../../../defaultKnowledge/default1.js";
 import { getRedisData, setRedisData } from "../../db/redis.js";
 import { createSessionKnowledgeGraph } from "../../db/services/knowledgeModule/createSessionKnowledgeGraph.js";
 import { getSessionIdKnowledgeGraph } from "../../db/services/knowledgeModule/getSessionIdKnowledgeGraph.js";
@@ -125,9 +126,17 @@ export async function knowledgeModule(
   });
 
   try {
-    const redisData = await getRedisData(`KnowledgeGraph-${sessionId}`);
+    let redisData = null;
+    redisData = await getRedisData(`KnowledgeGraph-${sessionId}`);
     console.log("Redis Data:", redisData);
-
+    if (!redisData) {
+      await setRedisData({
+        key: `KnowledgeGraph-${sessionId}`,
+        value: defaultKnowledge,
+        expiryInSeconds: 60 * 60 * 24, // 1 day
+      })
+      redisData = defaultKnowledge
+    }
     if (redisData?.knowledgeGraphStr) {
       console.log("Knowledge graph found in Redis:", redisData);
       if (socket && typeof socket.emitLoadingStatus === "function") {

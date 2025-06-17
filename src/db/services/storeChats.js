@@ -1,7 +1,7 @@
 import { getSupabaseClient } from "../connectdb.db.js";
 import { chatTableName } from "../tables.js";
 
-export async function storeChat(sessionId, chats, citations = []) {
+export async function storeChat(sessionId, chats, citations = [], cot = "") {
     const supabaseClient = await getSupabaseClient();
 
     try {
@@ -10,6 +10,7 @@ export async function storeChat(sessionId, chats, citations = []) {
                 session_id: sessionId,
                 message: chats,
                 citations: citations,
+                cot: cot
             },
         ]);
         console.log(insertNewChat, "insertNewChat");

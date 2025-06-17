@@ -1,0 +1,56 @@
+import { currDateInStr } from "../../../libs/fun.js";
+import { deepResearchOnInternet, fileDataSchema, internetSearch, vectorDatabaseToolItem } from "../../../Schema.js";
+
+export const quickSearchToolSchemaDefination = {
+    name: "Internet_Quick_Search",
+    description:
+        `PURPOSE  • Fetch a single, recent fact or figure that is not in the 2022-09-01 cut-off.
+              Works for one stock price, one dividend yield, release dates, CEO names, etc.
+
+    WHEN TO CALL
+      • Post-2022 **market** inquiry needing ONE data point
+        (e.g., “NVDA closing price today”, “TSLA current P/E”).
+      • Any non-market query answerable from a single authoritative page/snippet.
+
+    COST / LATENCY  • Low (< 3 s). Prefer this over other tools whenever it suffices.
+in short , use this tool for any web related task
+- if user try to scrape website then use it
+    whatever you provide as prop will be searched directly by deep researcher so make the query with respect to that.
+
+- if user try to get the accurate and today(${currDateInStr()}'s) or past recent data then use this
+    properly mention which date data you require`,
+    schema: internetSearch,
+}
+
+export const deepResearchToolSchemaDefination = {
+    name: "Internet_Deep_Research",
+    description:
+        `    PURPOSE  • Perform multi-page, citation-rich investigation and synthesis of non-market
+              topics (policy changes, academic debates, cross-industry trends).
+
+    WHEN TO CALL
+      • User explicitly says “research” or “deep research” → **mandatory**.
+      • QuickSearch is clearly insufficient (needs >1 source, trend analysis, competing
+        viewpoints).
+    properly mention which date data you require
+
+    COST / LATENCY  • High (10-30 s or even 10 minutes). Use only when criteria are met.
+    
+    whatever you provide as prop will be searched directly by deep researcher so make the query with respect to that.
+    `,
+    schema: deepResearchOnInternet,
+}
+
+export const fileDataToolSchemaDefination = {
+    name: "get_file_data",
+    description:
+        "this tool helps you to get the file data from the file that is uploaded by user, this will be used for getting the data from file and use it in the process.if you have not called this tool 1 time then must call this tool.",
+    schema: fileDataSchema,
+}
+
+export const vectorStoreToolSchemaDefination = {
+    name: "vector_database_knowledge_base",
+    description:
+        "this is knowledge base containing all the information about high level and supportive frameworks and formulas that is needed to archive the goal. use this if you need more in depth detail about any framework or formula. you can get all the data related to ARCS, ARCF , omnisynth,v framework ,advanced quantitative analysis.you are already provided with large knowledge but if you want more depth and more data then use that with exact framework or formula name. the main goal is to provide highly applied knowledge of all framework and if you think that given knowledge for the framework or formula is not enough then use this tool to get more in depth knowledge about the framework or formula and eventually apply the knowledge then use this tool , give the name of thing you want to search and you get more data related to specific topic.",
+    schema: vectorDatabaseToolItem,
+}

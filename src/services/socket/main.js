@@ -161,6 +161,10 @@ class SSEEmitter {
         });
     }
 
+    emitNextThought(nextThought) {
+        this.send("nextThought", { nextThought });
+    }
+
     getRandomFallbackTail() {
         const parts = [
             "hang tight",
@@ -182,6 +186,7 @@ class SSEEmitter {
         ];
         return parts[Math.floor(Math.random() * parts.length)];
     }
+
 
     cleanUp() {
         this.stopEmitter();

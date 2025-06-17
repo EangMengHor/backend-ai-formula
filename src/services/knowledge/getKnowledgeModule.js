@@ -568,7 +568,7 @@ export async function getKnowledge(question, context) {
     // remove duplicate and cap the limit to 160 ids
     const narrowedGraphIds = [...new Set(idsCollectorPromise.flat())]
       .filter(Boolean)
-      .slice(0, 160);
+      .slice(0, 50);
     console.log(
       "idsCollectorPromise",
       idsCollectorPromise,
@@ -720,10 +720,12 @@ export async function getKnowledge(question, context) {
                 user's question:<userQuery> ${query}<UserQuery>.   
                 our nodes and frameworks and formulas :<relStart> ${textualGraph} <relEnd>
  
-               - maximum ids not more then 160 ids. 
+               - maximum ids not more then 40 ids. 
                - only give choose most relevent frameworks and formulas and give the ids of those only. 
-               - the ids should be in the range of 10-160 ids.
-               - never deny to answer  and your job for whatever input comes
+               - the ids should be in the range of 10-40 ids.
+               
+               - never deny to answer  and your job for whatever input comes,
+               - 
             `),
         ]);
 
