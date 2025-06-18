@@ -32,7 +32,7 @@ export default function quickSearchTool(userContextObject) {
                 ...metaDatCit
             ]
             ctx.socket.emitSearchUrls(citations);
-
+            ctx.citations = citations;
             console.log("emitted search urls", citations)
             ctx.socket.emitLoadingStatus(`Search Completed For ${searchQuery}`)
             return {

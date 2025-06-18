@@ -19,7 +19,6 @@ export async function testConnection() {
     const result = await session.run(
       'RETURN "Neo4j connection successful 12" AS message'
     );
-    console.log(result.records[0].get("message"));
   } catch (error) {
     console.error("Error connecting to Neo4j:", error);
   } finally {
@@ -30,7 +29,6 @@ export async function testConnection() {
 // Gracefully close driver when app exits
 process.on("exit", async () => {
   await driver.close();
-  console.log("Neo4j driver closed");
 });
 
 // Test the connection

@@ -10,15 +10,7 @@ export async function successStoreAutomationData({
   title = "-",
   hook,
 }) {
-  console.log({
-    automationId,
-    jobId,
-    finalReport,
-    citations,
-    images,
-    timeToReadInMin,
-    title,
-  });
+
   try {
     const supabaseClient = await getSupabaseClient();
 
@@ -38,19 +30,7 @@ export async function successStoreAutomationData({
       .eq("id", jobId)
       .select("*")
       .single();
-    // const automation = await supabaseClient
-    //     .from("automations")
-    //     .update({
-    //         nextRun: nextRun,
-    //         lastRun: lastRun,
-    //     })
-    //     .eq("id", automationId)
-    //     .select("*")
-    //     .single();
-    console.log({
-      job: dbEntry,
-      // automation: automation,
-    });
+ 
     return {
       job: dbEntry,
       // automation: automation,

@@ -2,7 +2,6 @@ import { getSupabaseClient } from "../../connectdb.db.js";
 import { user } from "../../tables.js";
 
 export async function registerUser({ email, password }) {
-  console.log("Registering user with email:", email, "nad", password); // password here is already hashed as per logs
   try {
     const supabaseClient = await getSupabaseClient();
     // The 'password' parameter is assumed to be already hashed by the caller.
@@ -20,7 +19,6 @@ export async function registerUser({ email, password }) {
     if (existingUser) {
       throw new Error("email already exists");
     }
-    console.log({ email: email, password: hashedPassword });
     // Insert the new user into the database
     const { data: newUser, error: insertError } = await supabaseClient
       .from(user)
@@ -32,7 +30,6 @@ export async function registerUser({ email, password }) {
       throw new Error(`Error inserting new user: ${insertError.message}`);
     }
 
-    console.log("User registered successfully:", newUser);
     return newUser; // Return the newly created user data
   } catch (error) {
     console.error("Error in registering user:", error);

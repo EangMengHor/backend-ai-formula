@@ -19,39 +19,26 @@ import { getRedisData, setRedisData } from "../../../db/redis.js";
 import { getChatData } from "../../../db/services/getChatData.js";
 import { getFileOfChat } from "../../../db/services/getFilesOfChat.js";
 import { getPersonalKnowledgeCollection } from "../../../db/services/personalKnowledge/collection/getPersonalKnowledgeCollection.db.js";
+import { getIsUserPersonalProfileComplete } from "../../../db/services/personalProfile/getIsUserPersonalProfileComplete.js";
+import { getUserPersonalProfileDb } from "../../../db/services/personalProfile/getUserPersonalProfile.db.js";
+import { storeChat } from "../../../db/services/storeChats.js";
 import { getWorkflowById } from "../../../db/services/userSavedWorkflow/getWorkflowById.db.js";
+import { generateFullProfileParagraph } from "../../../libs/utils.js";
 import { checkUserExploitationModule } from "../../checkUserExploitationModule.js";
 import { exploitationLoggingModule } from "../../exploitationLoggingModule.js";
 import FileUploadKnowledgeModule from "../../fileUploadKnowledge/getFileUploadKnowledgeModule.js";
 import { knowledgeModule } from "../../knowledge/knowledgeModule.js";
 import { chatMemoryDataPrefix, knowledgeDataPrefix } from "../chat/SYSTEM_PROMPT.js";
+import { financialModelTool } from "../financialModel/financilaModel.js";
 import { inputGuardrail } from "../guardrails/inputGuardrails.js";
+import { createAgenticAutomationTool } from "../tools/createAgenticAutomation.js";
+import deepResearchTool from "../tools/deepResearchTool.js";
+import fileDataTool from "../tools/fileDataSearchTool.js";
+import { createFinancialModelTool } from "../tools/financialModelTool.js";
+import quickSearchTool from "../tools/quickSearchTool.js";
+import vectorStoreDataTool from "../tools/vectorStoreDataTool.js";
 import { validatorAgent } from "../validatorAgent.js";
-import { errorMsg } from "./content.js";
-
-/**
- * Represents the context for a user, including their socket connection and session information.
- *
- * @class userContext
- * @param {Object} params - The parameters for initializing the user context.
- * @param {string} params.userId - The unique identifier for the user. (Required)
- * @param {Object} params.socket - The user's socket connection. (Required)
- * @param {string} [params.sessionId=null] - The session ID associated with the user. (Optional)
- *
- * @throws {Error} Throws an error if userId or socket is not provided.
- *
- * @method compileUserContext
- * Compiles the user's chat context. (Currently incomplete/placeholder)
- *
- * @method getUserChatContext
- * @async
- * Retrieves and processes the user's chat history, returning both short and long memory versions.
- * @returns {Promise<Object>} An object containing processed short and long chat histories.
- */
-
-
-// constants
-
+const errorMsg = "Error Occured : "
 
 export class userContext {
     constructor({
@@ -61,7 +48,8 @@ export class userContext {
         collectionIds = [],
         prompt = "",
         workflowId = -1, // Default to -1 if not provided
-        isAdmin = false
+        isAdmin = false,
+        modeConfig = {}
     }) {
 
         if (!userId || !socket) {
@@ -72,15 +60,23 @@ export class userContext {
         this.socket = socket;
         this.sessionId = sessionId || null; // Optional session ID
         this.collectionIds = collectionIds;
+        this.collectionName = []
         this.prompt = prompt;
         this.workflowId = workflowId; // Workflow ID, default to -1 if not provided
         this.isAdmin = isAdmin; // Admin status, default to false if not provided
-
-
+        this.modeConfig = modeConfig
+        this.allTools = []
         // processing states-this states will be filled by wrapped function
         this.citations = [];
         this.gatheredResponse = ""
         this.cot = "";
+        this.strSimulationContent = ""
+        this.simulationResp = []
+        this.isUserPersonalProfileCompletedFlag = false;
+        this.cotSearchData = ""
+        this.cotVData = ""
+        // load tools
+
         /*      
         ==================User Context Data========================
         */
@@ -101,6 +97,8 @@ export class userContext {
 
         // knowledge data
         this.knowledgeData = "no knowledge data, continue without knowledge data";
+        //    personal profile
+        this.personalProfileData = ""
     }
 
 
@@ -128,19 +126,21 @@ export class userContext {
             chatMemory,
             fileData,
             personalKnowledgeData,
-            _,
             workflowData,
-            __,
+            _, __, ___
         ] = await Promise.all([
             timeIt('chatContext', () => this.getUserChatContext()),
             timeIt('fileData', () => this.getFileData()),
             timeIt('personalKnowledge', () => this.getUserInternalKnowledge()),
-            timeIt('knowledge', () => this.getKnowledge()),
             timeIt('workflowData', () => this.getWorkflowData()),
+            timeIt('knowledge', () => this.getKnowledge()),
             timeIt('inputGuardrail', () => this.inputGuardrail()),
+            timeIt('personal profile', () => this.personalProfileDataFn()),
+            timeIt('storeUserChat', () => storeChat(this.sessionId, {
+                type: "human",
+                content: this.prompt || "Nothing Here!",
+            }))
         ]);
-
-        console.log(``);
 
         console.log("chatMemory", chatMemory);
         console.log("fileData", fileData);
@@ -159,6 +159,7 @@ export class userContext {
             personalKnowledgeData: this.personalKnowledgeData,
             knowledgeData: this.knowledgeData,
             workflowData: this.workflowData,
+            personalProfile: this.personalProfileData
         }, `compileUserContext total ${Date.now() - overallStart} ms`)
 
         return {
@@ -172,6 +173,27 @@ export class userContext {
         }
     }
 
+    initializeAllTools() {
+
+        // functions requires wrapper
+        let wrappingFn = [
+            vectorStoreDataTool,
+            quickSearchTool,
+            deepResearchTool,
+            createAgenticAutomationTool,
+            createFinancialModelTool,
+        ]
+        if (this.isFileData) {
+            wrappingFn = [
+                ...wrappingFn,
+                fileDataTool
+            ]
+        }
+
+        this.allTools = wrappingFn.map(fn => fn(this))
+
+        return this.allTools;
+    }
 
     //  get the short and long chat history using sessionId
     async getUserChatContext() {
@@ -205,8 +227,8 @@ export class userContext {
 
             console.log("shortProcessedChatHistory", shortProcessedChatHistory);
             console.log("longProcessedChatHistory", longProcessedChatHistory);
-            this.processedChatHistory = shortProcessedChatHistory;
-            this.longerProcessedChatHistory = longProcessedChatHistory;
+            this.processedChatHistory = chatMemoryDataPrefix + shortProcessedChatHistory;
+            this.longerProcessedChatHistory = chatMemoryDataPrefix + longProcessedChatHistory;
             return {
                 processedChatHistory: chatMemoryDataPrefix + shortProcessedChatHistory,
                 longerProcessedChatHistory: chatMemoryDataPrefix + longProcessedChatHistory
@@ -250,7 +272,8 @@ export class userContext {
             const collectionIds = this.collectionIds;
             if (Array.isArray(collectionIds) && collectionIds.length > 0) {
                 let collectionName = []
-                collectionName = await getPersonalKnowledgeCollection(collectionIds)
+                collectionName = await getPersonalKnowledgeCollection(collectionIds);
+                this.collectionName = []
                 console.log("collectionName", collectionName);
                 let redisPersonalKnowledgeKey = `userPersonalKnowledge:${this.userId}`;
                 let cachedPersonalKnowledge = await getRedisData(redisPersonalKnowledgeKey);
@@ -310,11 +333,7 @@ export class userContext {
     async getKnowledge() {
         try {
             this.socket.emitLoadingStatus("Analyzing ARX Knowledge");
-            await setRedisData({
-                key: `KnowledgeGraph-${this.sessionId}`,
-                value: defaultKnowledge,
-                expiryInSeconds: 60 * 60 * 24, // 1 day
-            })
+
             this.knowledgeData = await knowledgeModule(
                 this.sessionId,
                 this.prompt,
@@ -410,6 +429,35 @@ export class userContext {
             }
         }
     }
+
+    async personalProfileDataFn() {
+        const socket = this.socket;
+        const userId = this.userId;
+        let redisPersonalProfileKey = `userPersonalProfile:${this.userId}`;
+        const isProfileCompleted = getIsUserPersonalProfileComplete(userId);
+
+        const cachedPersonalProfile = await getRedisData(redisPersonalProfileKey);
+
+        // check and set personal profile
+        if (cachedPersonalProfile) {
+            socket.emitLoadingStatus("Analyzing Your Persona");
+            this.isUserPersonalProfileCompletedFlag = true;
+            this.personalProfileData = cachedPersonalProfile;
+        } else if (isProfileCompleted) {
+            this.isUserPersonalProfileCompletedFlag = true;
+            this.personalProfileData = await getUserPersonalProfileDb(userId);
+            const profilePara = generateFullProfileParagraph(this.personalProfileData);
+
+            await setRedisData({
+                key: redisPersonalProfileKey,
+                value: profilePara,
+                expiryInSeconds: 60 * 60 * 24 * 7,
+            });
+        }
+    }
+
+
+
 
     async errorEvent(error, isBreakage = false) {
         this.socket.emit("error", {

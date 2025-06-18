@@ -17,7 +17,6 @@ export async function trimMessages(argsMessage, tokenLimit) {
 
   let tokenCounts = messages.map((msg) => countTokens(JSON.stringify(msg)));
   let totalTokens = tokenCounts.reduce((acc, count) => acc + count, 0);
-  console.log("Initial total tokens:", totalTokens);
 
   while (totalTokens > tokenLimit && messages.length > 14) {
     let trimIndex = 10;
@@ -33,9 +32,7 @@ export async function trimMessages(argsMessage, tokenLimit) {
     messages.splice(10, trimIndex - 10); // Trim messages in batch
     tokenCounts = messages.map((msg) => countTokens(JSON.stringify(msg))); // Recalculate tokens only once
     totalTokens = tokenCounts.reduce((acc, count) => acc + count, 0);
-    console.log("Tokens after trimming middle messages:", totalTokens);
   }
 
-  console.log("Total tokens after trimming:", totalTokens);
   return messages;
 }

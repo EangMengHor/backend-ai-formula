@@ -16,7 +16,6 @@ export async function getAutomationDataById(automationId) {
       throw new Error(`Failed to fetch automation data: ${error.message}`);
     }
 
-    console.log("Automation data fetched successfully:", data);
     return data; // Return the automation data
   } catch (error) {
     console.error("Error getting automation data by ID:", error);

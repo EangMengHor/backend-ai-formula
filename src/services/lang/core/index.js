@@ -1,25 +1,33 @@
-import { Annotation } from "@langchain/langgraph";
-import { userContext } from "./context";
-import { getEndGoal } from "./chatModules/deepThinking/getEndGoalAgent";
+import { Annotation, StateGraph } from "@langchain/langgraph";
+import { userContext } from "./context.js";
+import { chainOfThoughts } from "./chatModules/ChainOfThoughts.js";
+import { divertUserIntent } from "./routers.js";
+import { swarmRunner } from "./chatModules/agenticSimulation.js";
+import { finalResult } from "./chatModules/finalResponse.js";
 
-async function chatCore({
+export async function chatCore(
     prompt,
     sessionId,
     mode,
-    isSwarm = false,
-    swarmIds = [],
-    isAutoSwarm = false,
+    isSim = false,
+    simIds = [],
+    isAutoSim = false,
     workflowId = -1,
     socket,
     isAdmin,
     reqUserId,
     collectionIds
-}) {
+) {
     try {
+        // describe user's chat mode preference ("simulation","normal","deep thinking")
+        const modeConfig = {
+            isSimulationOn: isSim ? isSim : false,
+            simulationIds: isSim ? simIds : [],
+            isAutoSimulation: isAutoSim && isSim ? isAutoSim : false,
+            mode: mode || "normal", // Default to "normal" if mode is not provided
+        }
 
-
-
-        // chat context
+        // create user context object
         const contextObject = new userContext({
             userId: reqUserId,
             socket,
@@ -27,11 +35,11 @@ async function chatCore({
             collectionIds: collectionIds,
             prompt,
             workflowId: workflowId,
-            isAdmin: isAdmin
+            isAdmin: isAdmin,
+            modeConfig
         })
 
         const context = await contextObject.compileUserContext();
-        console.log("context", context);
 
         const StateAnnotation = Annotation.Root({
             // Knowledge Base
@@ -75,65 +83,52 @@ async function chatCore({
             // Miscellaneous
             AmountRun: Annotation, // Number: Count of deep thinking runs
 
+            // new
             citations: Annotation, // Array: Citations for the process
 
             // new COT
             cot: Annotation, // Array: Chain of thoughts for the process
+
+            // simualtion config 
+            userChatModeConfig: Annotation, // Object: Configuration for agentic simulation
         });
+
+        // wrapped function with user context
+        const wrappedCotFn = contextObject.wrapUserContext(chainOfThoughts)
+        const wrappedFinalFn = contextObject.wrapUserContext(finalResult)
+        const wrappedSwarmRunner = contextObject.wrapUserContext(swarmRunner)
 
         // graph
         const chatWorkflow = new StateGraph(StateAnnotation)
-            // Agents
-            .addNode("endGoalFinderAndPlanner", (state)=>context.wrapUserContext(getEndGoal))
-            .addNode("getChainOfThoughts", getChainOfThoughts)
-            .addNode("getNextStepGoal", getNextStepGoal)
-            .addNode("toolExecutionAgent", toolExecutionAgent)
-            .addNode("finalResult", finalResult)
-
-            // Routers
-            .addNode("workflowRouter", callLLMRouter)
-            .addNode("routeUserQuery", callUserQueryRoute)
-
-            // Swarm Router
-            .addNode("intentDetector", intentDetectorRoute)
-
-            // Swarm Nodes
-            .addNode("swarm", swarmRunner)
-
-            // Start
+            .addNode("finalResult", wrappedFinalFn)
+            .addNode("intentDetector", () => {})
+            .addNode("cotAgent", wrappedCotFn)
+            .addNode("swarm", wrappedSwarmRunner)
             .addEdge("__start__", "intentDetector")
-
-            // Conditional Edges for Intent Detection
             .addConditionalEdges("intentDetector", divertUserIntent, [
-                "routeUserQuery",
+                "cotAgent",
                 "swarm",
+                "finalResult"
             ])
-
-            // Conditional Edges for User Query Routing
-            .addConditionalEdges("routeUserQuery", divertUserQueryDecisionWorkflow, [
-                "endGoalFinderAndPlanner",
-                "finalResult",
-            ])
-
-            // Workflow Edges
-            .addEdge("endGoalFinderAndPlanner", "workflowRouter")
+            .addEdge("cotAgent", "finalResult")
             .addEdge("swarm", "finalResult")
             .addEdge("finalResult", "__end__")
-            .addEdge("getChainOfThoughts", "workflowRouter")
-
-            // Conditional Edges for Workflow Routing
-            .addConditionalEdges("workflowRouter", divertWorkflow, [
-                "getChainOfThoughts",
-                "getNextStepGoal",
-                "finalResult",
-            ])
-
-            // Execution Edges
-            .addEdge("getNextStepGoal", "toolExecutionAgent")
-            .addEdge("toolExecutionAgent", "workflowRouter")
-
-            // Compile the Workflow
             .compile();
+
+
+
+        // invoke the graph
+        const endData = await chatWorkflow.invoke(
+            {
+                userPrompt: prompt,
+                responseMode: mode,
+                AmountRun: 0,
+                userChatModeConfig: modeConfig
+            },
+            {
+                recursionLimit: 100,
+            }
+        );
 
 
     } catch (error) {

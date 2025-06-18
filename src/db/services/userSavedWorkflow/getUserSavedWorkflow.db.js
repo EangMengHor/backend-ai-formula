@@ -11,7 +11,6 @@ export async function getUserSavedWorkflowByUserIdDb(userId) {
         .select("*")
         .eq("userId", userId);
 
-    console.log(userSavedWorkflowData);
 
     return userSavedWorkflowData;
   } catch (error) {

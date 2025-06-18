@@ -1,3 +1,4 @@
+import sanitizeUnicode from "../../libs/sanitizer.js";
 import { getSupabaseClient } from "../connectdb.db.js";
 import { chatTableName } from "../tables.js";
 

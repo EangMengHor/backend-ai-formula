@@ -7,7 +7,6 @@ const SUPABASE_KEY = envVariables.FAMILT_OFFICE_SUPABASE_ANON_KEY;
 let supabaseClient = null;
 
 export async function getFamilyOfficeSupabaseClient() {
-  console.log(supabaseClient);
   if (supabaseClient) {
     return supabaseClient;
   }

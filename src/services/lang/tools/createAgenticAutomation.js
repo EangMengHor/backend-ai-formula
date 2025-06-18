@@ -1,13 +1,20 @@
 import { tool } from "@langchain/core/tools";
 import { agenticWorkflowName } from "../../../Schema.js";
 import { createNewAutomation } from "../../../db/services/agenticAutomation/createNewAutomation.js";
+import { createAutomationToolSchemaDefination } from "./toolSchemaDefination.js";
 
-export const createAgenticAutomationTool = (userId, socket) => {
-    return tool(
-        async function (agentworkflowdata) {
+export const createAgenticAutomationTool = (userContextObject) => {
+    if (!userContextObject || !userContextObject.socket || !userContextObject.userId) {
+        throw new Error("Invalid user context object provided.");
+    }
+
+    const wrappedCreateAgenticAutomationTool = userContextObject.wrapUserContext(
+        async function (ctx, agentworkflowdata) {
+            const socket = ctx.socket;
+            const userId = ctx.userId;
             try {
                 socket.emitLoadingStatus(
-                    `Creating automation ${agenticWorkflowName?.name || ""}...`
+                    `Creating automation ${agenticWorkflowName?.name || ""}`
                 );
                 console.log(
                     "Creating agentic automation with data:",
@@ -47,11 +54,11 @@ export const createAgenticAutomationTool = (userId, socket) => {
                 };
             }
         },
-        {
-            name: "create_new_agentic_simulation", // ✅ valid tool name
-            description:
-                "Use this tool when user has confirmed all the requirements and data for creating agentic automation. It sets up agentic automation for daily or task-specific use. never directly call this tool .before calling this tool you have to ask proper followup questions to user and properply take feedback and after user verify everything then only call this tool. when you get confirmation from user then call this tool with all the required data",
-            schema: agenticWorkflowName,
-        }
+    )
+
+
+    return tool(
+        wrappedCreateAgenticAutomationTool,
+        createAutomationToolSchemaDefination
     );
 };

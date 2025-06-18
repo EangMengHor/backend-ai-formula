@@ -64,6 +64,7 @@ export function perplexityLLm(
         timeout: timeout,
         maxRetries: maxRetries || 2,
         apiKey: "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",
+
     });
 }
 

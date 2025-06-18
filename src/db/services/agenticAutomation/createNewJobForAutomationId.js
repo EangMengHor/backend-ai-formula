@@ -16,7 +16,6 @@ export async function createNewJobForAutomationId(automationId) {
       throw new Error(`Failed to create new job: ${error.message}`);
     }
 
-    console.log("New job created successfully:", data);
     return data; // Return the newly created job data
   } catch (error) {
     console.error("Error creating new job for automation ID:", error);

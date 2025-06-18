@@ -2,7 +2,8 @@
 
 import { fetchUrlsMetadata } from "../../getMetadataOfUrl.js";
 import { chatSchema } from "../../Schema.js";
-import { chat } from "../lang/chat/main.js";
+// import { chat } from "../lang/chat/main.js";
+import { chatCore } from "../lang/core/index.js";
 import { nonAdminPromptEnhancer } from "../lang/nonAdminPromptEnhancer.js";
 
 class SSEEmitter {
@@ -30,9 +31,7 @@ class SSEEmitter {
         if (this.res.writableEnded) return;
         this.send(event, data);
     }
-    emitDefineGoal() {
-        this.send("defineGoal", {});
-    }
+
     emitContent(content) {
         if (this.isGenerating) {
             this.emitLoadingStatus("Generating");
@@ -239,7 +238,7 @@ export default async function handleSSEChat(req, res) {
             }
         }
 
-        await chat(
+        await chatCore(
             body.prompt,
             body.sessionId,
             body.mode,

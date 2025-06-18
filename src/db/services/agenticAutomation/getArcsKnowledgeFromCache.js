@@ -15,7 +15,6 @@ export async function getArcsKnowledgeFromCache(automationId) {
       throw new Error(`Failed to fetch arcs knsowledge data: ${error.message}`);
     }
 
-    console.log("Arcs knowledge data fetched successfully:", data);
     return data.cachedKnowledgeBase; // Return the arcs knowledge data
   } catch (error) {
     console.error("Error getting arcs knowledge from cache:", error);

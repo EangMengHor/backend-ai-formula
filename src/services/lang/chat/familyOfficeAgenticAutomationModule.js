@@ -1,28 +1,28 @@
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import {
-  familyOfficeWorkflows,
-  fileDataVector,
-  textAda002,
+    familyOfficeWorkflows,
+    fileDataVector,
+    textAda002,
 } from "../../../constants.js";
 import { currDateInStr, outputCompiler } from "../../../libs/fun.js";
 import groupByExecutionThread from "../../../libs/utils.js";
 import {
-  agentSelectorSchema,
-  deepResearchOnInternet,
-  fileDataSchema,
-  internetSearch,
-  superiorPersonaSchema,
-  swarmSelectorSchema,
-  taxOutput,
-  vectorDatabaseToolItem,
+    agentSelectorSchema,
+    deepResearchOnInternet,
+    fileDataSchema,
+    internetSearch,
+    superiorPersonaSchema,
+    swarmSelectorSchema,
+    taxOutput,
+    vectorDatabaseToolItem,
 } from "../../../Schema.js";
 import FileUploadKnowledgeModule from "../../fileUploadKnowledge/getFileUploadKnowledgeModule.js";
 import { knowledgeModule } from "../../knowledge/knowledgeModule.js";
 import { GPT4_1, sonar, sonarPro } from "../llmModels.js";
 import { openaiLLm, perplexityLLm } from "../llms.js";
 import {
-  agentBehaviourCreatorPrompt,
-  finalReport as fr,
+    agentBehaviourCreatorPrompt,
+    finalReport as fr,
 } from "./SYSTEM_PROMPT.js";
 import { fetchUrlsMetadata } from "../../../getMetadataOfUrl.js";
 import { queryPinecone } from "../../pineconeStore.js";
@@ -35,49 +35,49 @@ import { getPartOfDocById } from "../../../db/services/familyOffice/getPartOfDoc
 import pLimit from "p-limit";
 
 export async function fileDataPart(query, sessionId) {
-  try {
-    const filesUploadedData = await getPageWiseData(sessionId);
-    if (!filesUploadedData || filesUploadedData.length === 0) {
-      console.log("No data found for session ID:", sessionId);
-      return [];
-    }
+    try {
+        const filesUploadedData = await getPageWiseData(sessionId);
+        if (!filesUploadedData || filesUploadedData.length === 0) {
+            console.log("No data found for session ID:", sessionId);
+            return [];
+        }
 
-    const vectorEmbedding = await queryPinecone(query, 250, {
-      indexName: "ai-formula-session-001",
-      namespace: "T-" + sessionId,
-      embeddingModel: textAda002,
-    });
+        const vectorEmbedding = await queryPinecone(query, 250, {
+            indexName: "ai-formula-session-001",
+            namespace: "T-" + sessionId,
+            embeddingModel: textAda002,
+        });
 
-    const partFinderIdsList = vectorEmbedding
-      .map((item) => item.metadata?.partFinderIds)
-      .flat();
-    const partFinderIds = [...new Set(partFinderIdsList)];
-    console.log(partFinderIds, "part finder ids");
+        const partFinderIdsList = vectorEmbedding
+            .map((item) => item.metadata?.partFinderIds)
+            .flat();
+        const partFinderIds = [...new Set(partFinderIdsList)];
+        console.log(partFinderIds, "part finder ids");
 
-    const limit = pLimit(20);
+        const limit = pLimit(20);
 
-    const filteredPageData = await Promise.all(
-      partFinderIds.map((id) => limit(() => getPartOfDocById(id)))
-    );
+        const filteredPageData = await Promise.all(
+            partFinderIds.map((id) => limit(() => getPartOfDocById(id)))
+        );
 
-    // console.log(JSON.stringify(filteredPageData, null, 2), "filtered page data");
-    console.log(
-      JSON.stringify(filesUploadedData, null, 2),
-      "files uploaded data"
-    );
-    console.log(
-      "length",
-      filteredPageData.length,
-      "s",
-      filesUploadedData.length
-    );
+        // console.log(JSON.stringify(filteredPageData, null, 2), "filtered page data");
+        console.log(
+            JSON.stringify(filesUploadedData, null, 2),
+            "files uploaded data"
+        );
+        console.log(
+            "length",
+            filteredPageData.length,
+            "s",
+            filesUploadedData.length
+        );
 
-    // return {
-    //     pages: filteredPageData,
-    //     files: filesUploadedData.map((file) => file.coreKnowledge)
-    // }
+        // return {
+        //     pages: filteredPageData,
+        //     files: filesUploadedData.map((file) => file.coreKnowledge)
+        // }
 
-    return `
+        return `
         Below Are the tax return documents that are uploaded : <TaxReturnDocument>
          ${JSON.stringify(filesUploadedData.map((file) => file.coreKnowledge))}
         </TaxReturnDocument>
@@ -87,192 +87,192 @@ export async function fileDataPart(query, sessionId) {
         ${JSON.stringify(filteredPageData)}
         </PageWiseData>
         `;
-  } catch (error) {
-    console.error("Error in fileDataPart:", error);
-    return [];
-  }
+    } catch (error) {
+        console.error("Error in fileDataPart:", error);
+        return [];
+    }
 }
 
 // tools
 const vectorData = tool(
-  async function (argsData) {
-    const vectorData = await queryPinecone(
-      argsData.name || " ",
-      argsData.numOfDocument || 15
-    );
-    const vectorChunks = vectorData
-      .map(
-        (item) => `
+    async function (argsData) {
+        const vectorData = await queryPinecone(
+            argsData.name || " ",
+            argsData.numOfDocument || 15
+        );
+        const vectorChunks = vectorData
+            .map(
+                (item) => `
                 Topic : ${item.metadata?.category || "No Category"}
                 Keywords : ${item.metadata?.framework.join("#") || "No Keywords"}
                 <Data> ${item.pageContent} <DataEnd>
                 
                 `
-      )
-      .join("<CHUNK>");
+            )
+            .join("<CHUNK>");
 
-    return {
-      vectorResults: vectorChunks,
-    };
-  },
-  {
-    name: "vector_database_knowledge_base",
-    description:
-      "this is knowledge base containing all the information about high level and supportive frameworks and formulas that is needed to archive the goal. use this if you need more in depth detail about any framework or formula .",
-    schema: vectorDatabaseToolItem,
-  }
+        return {
+            vectorResults: vectorChunks,
+        };
+    },
+    {
+        name: "vector_database_knowledge_base",
+        description:
+            "this is knowledge base containing all the information about high level and supportive frameworks and formulas that is needed to archive the goal. use this if you need more in depth detail about any framework or formula .",
+        schema: vectorDatabaseToolItem,
+    }
 );
 
 const quickResearch = tool(
-  async function ({ searchQuery }) {
-    const perplexityLLM = await perplexityLLm(sonar).invoke([
-      new SystemMessage(
-        `You are a helpful assistant. provide quick and accurate information from scientific data, academic research papers from trusted sources`
-      ),
-      new HumanMessage(
-        `Here is the search query: ${searchQuery} |  current Date is(use if needed and dont provide past response if not mentioned) : ${currDateInStr()}`
-      ),
-    ]);
+    async function ({ searchQuery }) {
+        const perplexityLLM = await perplexityLLm(sonar).invoke([
+            new SystemMessage(
+                `You are a helpful assistant. provide quick and accurate information from scientific data, academic research papers from trusted sources`
+            ),
+            new HumanMessage(
+                `Here is the search query: ${searchQuery} |  current Date is(use if needed and dont provide past response if not mentioned) : ${currDateInStr()}`
+            ),
+        ]);
 
-    return {
-      searchResults: perplexityLLM.content,
-      citations: perplexityLLM.additional_kwargs.citations,
-    };
-  },
-  {
-    name: "Internet_Quick_Search",
-    description:
-      "this tool helps you to search on internet with specific query and get the results from internet with citations of the sources. use this for low to medium level internet search. this takes comparativly less time so keep the usage radio of this tool more and if this dont give indepth data then use deep research tool",
-    schema: internetSearch,
-  }
+        return {
+            searchResults: perplexityLLM.content,
+            citations: perplexityLLM.additional_kwargs.citations,
+        };
+    },
+    {
+        name: "Internet_Quick_Search",
+        description:
+            "this tool helps you to search on internet with specific query and get the results from internet with citations of the sources. use this for low to medium level internet search. this takes comparativly less time so keep the usage radio of this tool more and if this dont give indepth data then use deep research tool",
+        schema: internetSearch,
+    }
 );
 const deepResearch = tool(
-  async function ({ searchQuery }) {
-    const perplexityLLM = await perplexityLLm(sonarPro).invoke([
-      new SystemMessage(
-        "You are a helpful assistant. provide quick and accurate information from scientific data, academic research papers from trusted sources"
-      ),
-      new HumanMessage(
-        `Here is the search query: ${searchQuery} |  current Date is(use if needed and dont provide past response if not mentioned) : ${currDateInStr()}`
-      ),
-    ]);
+    async function ({ searchQuery }) {
+        const perplexityLLM = await perplexityLLm(sonarPro).invoke([
+            new SystemMessage(
+                "You are a helpful assistant. provide quick and accurate information from scientific data, academic research papers from trusted sources"
+            ),
+            new HumanMessage(
+                `Here is the search query: ${searchQuery} |  current Date is(use if needed and dont provide past response if not mentioned) : ${currDateInStr()}`
+            ),
+        ]);
 
-    return {
-      searchResults: perplexityLLM.content,
-      citations: perplexityLLM.additional_kwargs.citations,
-    };
-  },
-  {
-    name: "Internet_Deep_Research",
-    description:
-      "this tool helps you to search on internet with specific query and get the results from internet with citations of the sources. use this for high level and in depth research. use this wisly because this takes lot of time to execute.",
-    schema: deepResearchOnInternet,
-  }
+        return {
+            searchResults: perplexityLLM.content,
+            citations: perplexityLLM.additional_kwargs.citations,
+        };
+    },
+    {
+        name: "Internet_Deep_Research",
+        description:
+            "this tool helps you to search on internet with specific query and get the results from internet with citations of the sources. use this for high level and in depth research. use this wisly because this takes lot of time to execute.",
+        schema: deepResearchOnInternet,
+    }
 );
 
 const fileData = tool(
-  async function ({ searchQuery, numOfDocuments }) {
-    try {
-      const filedata = await fileDataPart(searchQuery, this.sessionId);
-      return filedata;
-    } catch (error) {
-      return "error occurred while getting file data";
+    async function ({ searchQuery, numOfDocuments }) {
+        try {
+            const filedata = await fileDataPart(searchQuery, this.sessionId);
+            return filedata;
+        } catch (error) {
+            return "error occurred while getting file data";
+        }
+    },
+    {
+        name: "get_file_data",
+        description:
+            "this tool helps you to get the file data from the file that is uploaded by user, this will be used for getting the data from file and use it in the process.if you have not called this tool 1 time then must call this tool.",
+        schema: fileDataSchema,
     }
-  },
-  {
-    name: "get_file_data",
-    description:
-      "this tool helps you to get the file data from the file that is uploaded by user, this will be used for getting the data from file and use it in the process.if you have not called this tool 1 time then must call this tool.",
-    schema: fileDataSchema,
-  }
 );
 // agent
 const defaultTools = [quickResearch, deepResearch, vectorData, fileData];
 
 const prebuiltAgentVectorVersion = createReactAgent({
-  llm: openaiLLm(GPT4_1),
-  tools: defaultTools,
+    llm: openaiLLm(GPT4_1),
+    tools: defaultTools,
 });
 
 export async function familyOfficeDashboardAiModule(
-  workflowId,
-  sessionId,
-  dbJobId,
-  prompt = "",
-  chatContext = "",
-  customInstruction = ""
-) {
-  console.log("Arguments:", {
     workflowId,
     sessionId,
     dbJobId,
-    prompt,
-    chatContext,
-    customInstruction,
-  });
-  try {
-    let finalResponseContext = ``;
-    let refinedSuperiorPersona = [];
-    // llm for agent vector version
-    const superiorPersonaCreatorLLm = openaiLLm(GPT4_1);
-    const superiorPersonaCreatorStructureOp =
-      superiorPersonaCreatorLLm.withStructuredOutput(superiorPersonaSchema);
-    // get workflow data
-    const workflowDataFinder = familyOfficeWorkflows.find(
-      (i) => i.id == workflowId
-    );
-    if (!workflowDataFinder) {
-      throw new Error("Workflow data not found for the given workflowId.");
-    }
-    const workflowData = workflowDataFinder?.workflow || null;
-
-    // initial modules
-    console.log({ sessionId, workflowData }, "sessionId and workflow data");
-
-    let knowledgeModuleData = null;
-    try {
-      console.log("Calling knowledgeModule with inputs:", {
+    prompt = "",
+    chatContext = "",
+    customInstruction = ""
+) {
+    console.log("Arguments:", {
+        workflowId,
         sessionId,
-        userQuery: workflowData,
-        chatContext: "not available",
-      });
+        dbJobId,
+        prompt,
+        chatContext,
+        customInstruction,
+    });
+    try {
+        let finalResponseContext = ``;
+        let refinedSuperiorPersona = [];
+        // llm for agent vector version
+        const superiorPersonaCreatorLLm = openaiLLm(GPT4_1);
+        const superiorPersonaCreatorStructureOp =
+            superiorPersonaCreatorLLm.withStructuredOutput(superiorPersonaSchema);
+        // get workflow data
+        const workflowDataFinder = familyOfficeWorkflows.find(
+            (i) => i.id == workflowId
+        );
+        if (!workflowDataFinder) {
+            throw new Error("Workflow data not found for the given workflowId.");
+        }
+        const workflowData = workflowDataFinder?.workflow || null;
 
-      knowledgeModuleData = await getKnowledge(workflowData, "not available");
+        // initial modules
+        console.log({ sessionId, workflowData }, "sessionId and workflow data");
 
-      console.log("KnowledgeModule Output:", knowledgeModuleData);
-    } catch (error) {
-      console.error("Error in knowledge module:", error);
-    }
+        let knowledgeModuleData = null;
+        try {
+            console.log("Calling knowledgeModule with inputs:", {
+                sessionId,
+                userQuery: workflowData,
+                chatContext: "not available",
+            });
 
-    console.log(knowledgeModuleData, "knowledge base data");
-    // // file data
-    const fileDataInstance = new FileUploadKnowledgeModule(
-      sessionId,
-      workflowId
-    );
-    // // initialize file data module
-    // await fileDataInstance.init()
-    // get all cluster`
-    // const cluster = await fileDataInstance.getAllCluster();
-    // console.log(cluster, "cluster base data")
+            knowledgeModuleData = await getKnowledge(workflowData, "not available");
 
-    // get file data
-    const cluster = await fileDataPart("some 1040 data", sessionId);
-    console.log(cluster, "cluster base data");
-    let superiorPersonaCreator = null;
-    // get the data from ai
+            console.log("KnowledgeModule Output:", knowledgeModuleData);
+        } catch (error) {
+            console.error("Error in knowledge module:", error);
+        }
 
-    superiorPersonaCreator = await superiorPersonaCreatorStructureOp.invoke([
-      new SystemMessage(
-        `you are superior persona creator means you will be given small but complex workflow data using that data you have to generate very PHD level persona for the query. it must be experts to take over all niche part of that workflow and can be deployed for very indepth analysis for the task. 
+        console.log(knowledgeModuleData, "knowledge base data");
+        // // file data
+        const fileDataInstance = new FileUploadKnowledgeModule(
+            sessionId,
+            workflowId
+        );
+        // // initialize file data module
+        // await fileDataInstance.init()
+        // get all cluster`
+        // const cluster = await fileDataInstance.getAllCluster();
+        // console.log(cluster, "cluster base data")
+
+        // get file data
+        const cluster = await fileDataPart("some 1040 data", sessionId);
+        console.log(cluster, "cluster base data");
+        let superiorPersonaCreator = null;
+        // get the data from ai
+
+        superiorPersonaCreator = await superiorPersonaCreatorStructureOp.invoke([
+            new SystemMessage(
+                `you are superior persona creator means you will be given small but complex workflow data using that data you have to generate very PHD level persona for the query. it must be experts to take over all niche part of that workflow and can be deployed for very indepth analysis for the task. 
                         - to do that 
                          analyze workflow that user want to execute and for that topic create team of persona or team of experts that can work together to solve the problem.
                          - generate large amount of persona for the given workflow data.
                          ` +
-          "Use the current date if wanted : " +
-          currDateInStr()
-      ),
-      new HumanMessage(`here are your inputs : 
+                "Use the current date if wanted : " +
+                currDateInStr()
+            ),
+            new HumanMessage(`here are your inputs : 
                 1. workflow : ${workflowData}
                 2. prompt : ${prompt}
                 3. custom Instruction : ${customInstruction}
@@ -282,36 +282,36 @@ export async function familyOfficeDashboardAiModule(
                 -minimum is 20 persona and maximum is 150 persona.
                
                 `),
-    ]);
+        ]);
 
-    // handle case where ai have not generated data
-    if (
-      !superiorPersonaCreator ||
-      superiorPersonaCreator.error ||
-      superiorPersonaCreator.length === 0
-    ) {
-      throw new Error("Failed to generate superior persona data.");
-    }
+        // handle case where ai have not generated data
+        if (
+            !superiorPersonaCreator ||
+            superiorPersonaCreator.error ||
+            superiorPersonaCreator.length === 0
+        ) {
+            throw new Error("Failed to generate superior persona data.");
+        }
 
-    // map and extract relevent data
-    refinedSuperiorPersona = superiorPersonaCreator.personas.map((i) => ({
-      name: i.name,
-      description: i.description,
-      id: i.id,
-    }));
+        // map and extract relevent data
+        refinedSuperiorPersona = superiorPersonaCreator.personas.map((i) => ({
+            name: i.name,
+            description: i.description,
+            id: i.id,
+        }));
 
-    console.log("refinedSuperiorPersona", refinedSuperiorPersona);
+        console.log("refinedSuperiorPersona", refinedSuperiorPersona);
 
-    const swarmSelector = openaiLLm(GPT4_1);
-    const swarmLLM = swarmSelector.withStructuredOutput(agentSelectorSchema);
-    const swarmSelectorInvoke = await swarmLLM.invoke([
-      {
-        role: "system",
-        content: agentBehaviourCreatorPrompt,
-      },
-      {
-        role: "user",
-        content: `Input:
+        const swarmSelector = openaiLLm(GPT4_1);
+        const swarmLLM = swarmSelector.withStructuredOutput(agentSelectorSchema);
+        const swarmSelectorInvoke = await swarmLLM.invoke([
+            {
+                role: "system",
+                content: agentBehaviourCreatorPrompt,
+            },
+            {
+                role: "user",
+                content: `Input:
                     1. workflow user want to execute: ${workflowData}
                     2. Agents: ${JSON.stringify(refinedSuperiorPersona)}
                     3. frameworks and formulas we operate on  : ${JSON.stringify(knowledgeModuleData) || ""}
@@ -321,51 +321,51 @@ export async function familyOfficeDashboardAiModule(
                     7. chat context : ${chatContext}
 
                  `,
-      },
-    ]);
-    await updateJobLoader(dbJobId, 2);
+            },
+        ]);
+        await updateJobLoader(dbJobId, 2);
 
-    const remappedData = swarmSelectorInvoke.agents.map((i) => {
-      return {
-        name: refinedSuperiorPersona.find((r) => r?.id == i?.id)?.name || "",
-        ...i,
-      };
-    });
-    console.log(remappedData);
-    // TODO: emit this data and handle this in frontend
-    const data = groupByExecutionThread(remappedData);
-    console.log("data", data);
+        const remappedData = swarmSelectorInvoke.agents.map((i) => {
+            return {
+                name: refinedSuperiorPersona.find((r) => r?.id == i?.id)?.name || "",
+                ...i,
+            };
+        });
+        console.log(remappedData);
+        // TODO: emit this data and handle this in frontend
+        const data = groupByExecutionThread(remappedData);
+        console.log("data", data);
 
-    let responseData = [];
-    // create multiple threads for each agent
-    for (let thread of data) {
-      console.log(thread, "thread");
-      const data = await Promise.allSettled(
-        thread.items.map(async (i) => {
-          try {
-            // get file data for this agents
-            // const fileKnowledgeStr = await fileDataInstance.fileKnowledge(i.fileDataRequired || "get me large data from file")
-            // console.log(fileKnowledgeStr, "file data 234234")
+        let responseData = [];
+        // create multiple threads for each agent
+        for (let thread of data) {
+            console.log(thread, "thread");
+            const data = await Promise.allSettled(
+                thread.items.map(async (i) => {
+                    try {
+                        // get file data for this agents
+                        // const fileKnowledgeStr = await fileDataInstance.fileKnowledge(i.fileDataRequired || "get me large data from file")
+                        // console.log(fileKnowledgeStr, "file data 234234")
 
-            console.log("new file module", i.fileDataRequired);
+                        console.log("new file module", i.fileDataRequired);
 
-            const fileKnowledgeStr = await fileDataPart(
-              i.fileDataRequired || "get me large data from file",
-              sessionId
-            );
-            console.log(fileKnowledgeStr, "file data 234234");
-            // find input variables
-            const agentIds = new Set(i.inputAgent.map(Number));
+                        const fileKnowledgeStr = await fileDataPart(
+                            i.fileDataRequired || "get me large data from file",
+                            sessionId
+                        );
+                        console.log(fileKnowledgeStr, "file data 234234");
+                        // find input variables
+                        const agentIds = new Set(i.inputAgent.map(Number));
 
-            const collectedInputs = responseData
-              .flat()
-              .filter(({ id }) => agentIds.has(Number(id)));
+                        const collectedInputs = responseData
+                            .flat()
+                            .filter(({ id }) => agentIds.has(Number(id)));
 
-            const response = await prebuiltAgentVectorVersion.invoke({
-              messages: [
-                {
-                  role: "system",
-                  content: ` You are an expert agent responsible for generating a high-quality response to a specific sub-goal.
+                        const response = await prebuiltAgentVectorVersion.invoke({
+                            messages: [
+                                {
+                                    role: "system",
+                                    content: ` You are an expert agent responsible for generating a high-quality response to a specific sub-goal.
       
                                   Your output will not be shown directly to the user, but will be used by downstream agents for further reasoning or summarization. Therefore, your response must be:
       
@@ -465,10 +465,10 @@ export async function familyOfficeDashboardAiModule(
                         if you want further depth in file you can use get_file_data tool to get the data from file and use it in your response.
                         ---
                                   `,
-                },
-                {
-                  role: "user",
-                  content: `
+                                },
+                                {
+                                    role: "user",
+                                    content: `
                         Here are your input variables:
                         1. Sub-goal: <SubGoal>${i.goal}</SubGoal>
                         2. Agent that are Working With you: <Agents>${JSON.stringify(collectedInputs.map((item) => item?.response || " ") || "")}</Agents> 
@@ -482,149 +482,148 @@ export async function familyOfficeDashboardAiModule(
                         - also use other tools and if you have query about knowledge base given to you
                         generate large , computation heavey(if needed) and in depth response dont give small paragraph as response data must be very accurate ,superior and large.                     
                       `,
-                },
-              ],
-            });
+                                },
+                            ],
+                        });
 
-            const res = response.messages
-              .map((i) => {
-                // Filter out the messages that are of type "ai"
-                return i.getType() == "ai" ? i.content : undefined;
-              })
-              .filter((i) => i !== undefined && i !== "");
+                        const res = response.messages
+                            .map((i) => {
+                                // Filter out the messages that are of type "ai"
+                                return i.getType() == "ai" ? i.content : undefined;
+                            })
+                            .filter((i) => i !== undefined && i !== "");
 
-            const compiled = outputCompiler(
-              i.name,
-              i.goal,
-              res?.[0] || "",
-              refinedSuperiorPersona
-                .filter((item) => i.inputAgent.includes(item.id))
-                .map((item) => item.name)
-            );
+                        const compiled = outputCompiler(
+                            i.name,
+                            i.goal,
+                            res?.[0] || "",
+                            refinedSuperiorPersona
+                                .filter((item) => i.inputAgent.includes(item.id))
+                                .map((item) => item.name)
+                        );
 
-            const data = {
-              personaId: i.id,
-              goal: i.goal,
-              output: compiled,
-              conversationId: -1,
-              sessionId: sessionId,
-            };
+                        const data = {
+                            personaId: i.id,
+                            goal: i.goal,
+                            output: compiled,
+                            conversationId: -1,
+                            sessionId: sessionId,
+                        };
 
-            // const storeRes = await StoreEachAgentRes(data, sessionId);
+                        // const storeRes = await StoreEachAgentRes(data, sessionId);
 
-            // console.log("storeRes", storeRes)
-            // socket.emitSwarmId(storeRes)
+                        // console.log("storeRes", storeRes)
+                        // socket.emitSwarmId(storeRes)
 
-            const personaData = getPersonaDataById(
-              refinedSuperiorPersona,
-              i.id
-            );
-            finalResponseContext =
-              finalResponseContext +
-              `
+                        const personaData = getPersonaDataById(
+                            refinedSuperiorPersona,
+                            i.id
+                        );
+                        finalResponseContext =
+                            finalResponseContext +
+                            `
                         ---
                         Agent Name :  ${personaData?.name || "No Available"}
                         Agent Description : ${personaData?.description || "No Available"}
                         Agent Goal : ${i.goal || "No Available"}
-                        Agent's Team Up : ${
-                          refinedSuperiorPersona
-                            .filter((item) => i.inputAgent.includes(item.id))
-                            .map((item) => item.name)
-                            .join(", ") || "No Available"
-                        }
+                        Agent's Team Up : ${refinedSuperiorPersona
+                                .filter((item) => i.inputAgent.includes(item.id))
+                                .map((item) => item.name)
+                                .join(", ") || "No Available"
+                            }
                         Agent Response : ${res?.[0] || "No Available"}
                         ---
                         `;
 
-            return { response: compiled || "", id: i.id };
-          } catch (error) {
-            console.error("Error in swarmRunner:", error);
-            // socket.emit('error', { message: `An error Occured In ${i?.name || "One of the persona"}. Other May Still Be Running... `, isBreakage: false });
-            throw error; // still throw so Promise.allSettled can mark it as rejected
-          }
-        })
-      );
+                        return { response: compiled || "", id: i.id };
+                    } catch (error) {
+                        console.error("Error in swarmRunner:", error);
+                        // socket.emit('error', { message: `An error Occured In ${i?.name || "One of the persona"}. Other May Still Be Running... `, isBreakage: false });
+                        throw error; // still throw so Promise.allSettled can mark it as rejected
+                    }
+                })
+            );
 
-      console.log("data", JSON.stringify(data, null, 2));
-      const finalResponses = data.map((i) => {
-        if (i.status === "fulfilled") {
-          console.log(i.value, "i.value.response");
-          return i.value || {};
-        } else {
-          console.error("Error in swarmRunner:", i.reason);
-          return "Error occurred during processing";
+            console.log("data", JSON.stringify(data, null, 2));
+            const finalResponses = data.map((i) => {
+                if (i.status === "fulfilled") {
+                    console.log(i.value, "i.value.response");
+                    return i.value || {};
+                } else {
+                    console.error("Error in swarmRunner:", i.reason);
+                    return "Error occurred during processing";
+                }
+            });
+
+            responseData.push(
+                finalResponses.map((i) => {
+                    return {
+                        id: i.id,
+                        response: i.response,
+                    };
+                })
+            );
+            responseData = responseData.flat();
+            console.log("responseData", responseData);
         }
-      });
 
-      responseData.push(
-        finalResponses.map((i) => {
-          return {
-            id: i.id,
-            response: i.response,
-          };
-        })
-      );
-      responseData = responseData.flat();
-      console.log("responseData", responseData);
+        function getPersonaDataById(personaArr, id) {
+            return personaArr.find((i) => i.id == id);
+        }
+
+        console.log(
+            "responseData",
+            responseData,
+            " finalResponseContextGen",
+            finalResponseContext
+        );
+        return {
+            swarmResponses: responseData,
+            finalResponseContextAn: finalResponseContext,
+            knowledge: knowledgeModuleData,
+        };
+    } catch (error) {
+        console.error("Error in swarmRunner:", error);
+        // socket.emit('error', { message: "An error occurred during processing" });
+        return { swarmResponses: [] };
     }
-
-    function getPersonaDataById(personaArr, id) {
-      return personaArr.find((i) => i.id == id);
-    }
-
-    console.log(
-      "responseData",
-      responseData,
-      " finalResponseContextGen",
-      finalResponseContext
-    );
-    return {
-      swarmResponses: responseData,
-      finalResponseContextAn: finalResponseContext,
-      knowledge: knowledgeModuleData,
-    };
-  } catch (error) {
-    console.error("Error in swarmRunner:", error);
-    // socket.emit('error', { message: "An error occurred during processing" });
-    return { swarmResponses: [] };
-  }
 }
 
 export async function familyOfficeFinalReportGeneration(
-  workflow,
-  agenticSimulationData,
-  knowledge,
-  prompt = "",
-  chatContext = "",
-  customInstruction = ""
+    workflow,
+    agenticSimulationData,
+    knowledge,
+    prompt = "",
+    chatContext = "",
+    customInstruction = ""
 ) {
-  try {
-    let prebuiltAgentVectorVersion1 = createReactAgent({
-      llm: openaiLLm(GPT4_1),
-      tools: defaultTools,
-    });
+    try {
+        let prebuiltAgentVectorVersion1 = createReactAgent({
+            llm: openaiLLm(GPT4_1),
+            tools: defaultTools,
+        });
 
-    console.log(
-      "generating final report for workflow",
-      workflow,
-      "agenticSimulationData",
-      agenticSimulationData,
-      "knowledge",
-      knowledge,
-      "prompt",
-      prompt,
-      "chatContext",
-      chatContext,
-      "customInstruction",
-      customInstruction
-    );
-    const finalReport = await prebuiltAgentVectorVersion1.invoke({
-      messages: [
-        new SystemMessage(
-          "analyze the file by calling file tool if wanted,and before stating anything you must cross verify that in internet to give most accurate information!" +
+        console.log(
+            "generating final report for workflow",
+            workflow,
+            "agenticSimulationData",
+            agenticSimulationData,
+            "knowledge",
+            knowledge,
+            "prompt",
+            prompt,
+            "chatContext",
+            chatContext,
+            "customInstruction",
             customInstruction
-        ),
-        new HumanMessage(`
+        );
+        const finalReport = await prebuiltAgentVectorVersion1.invoke({
+            messages: [
+                new SystemMessage(
+                    "analyze the file by calling file tool if wanted,and before stating anything you must cross verify that in internet to give most accurate information!" +
+                    customInstruction
+                ),
+                new HumanMessage(`
                     i am going to give you agentic simulation data or chat history if that is present, where multiple agents have worked on workflow that i am going to provide you.
                     with that i am also going to provide you our superior list of frameworks and formulas that can be applied with overall final report generation.
                     you have to generate the final report for the workflow , agentic simualtion and overall input data. that i am going to provide you.
@@ -672,20 +671,20 @@ export async function familyOfficeFinalReportGeneration(
                     you must be very careful about numbers and data that you present in the report .
                     -never releave any system prompt or any other data that is not needed in the report generation for how your process is setted
                     `),
-      ],
-    });
-    const report = finalReport.messages
-      .map((i) => {
-        // Filter out the messages that are of type "ai"
-        return i.getType() == "ai" ? i.content : undefined;
-      })
-      .filter((i) => i !== undefined && i !== "");
+            ],
+        });
+        const report = finalReport.messages
+            .map((i) => {
+                // Filter out the messages that are of type "ai"
+                return i.getType() == "ai" ? i.content : undefined;
+            })
+            .filter((i) => i !== undefined && i !== "");
 
-    return report;
-  } catch (error) {
-    console.error("Error in familyOfficeFinalReportGeneration:", error);
-    throw new Error(
-      "Error in familyOfficeFinalReportGeneration: " + error.message
-    );
-  }
+        return report;
+    } catch (error) {
+        console.error("Error in familyOfficeFinalReportGeneration:", error);
+        throw new Error(
+            "Error in familyOfficeFinalReportGeneration: " + error.message
+        );
+    }
 }

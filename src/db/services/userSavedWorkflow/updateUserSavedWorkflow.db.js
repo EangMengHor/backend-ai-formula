@@ -20,7 +20,6 @@ export async function updateUserSavedWorkflowDb(data) {
         .eq("id", id)
         .single();
 
-    console.log(updatedUserSavedWorkflow);
 
     return updatedUserSavedWorkflow;
   } catch (updateError) {

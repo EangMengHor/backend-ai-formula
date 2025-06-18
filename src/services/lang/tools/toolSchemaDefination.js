@@ -1,5 +1,5 @@
 import { currDateInStr } from "../../../libs/fun.js";
-import { deepResearchOnInternet, fileDataSchema, internetSearch, vectorDatabaseToolItem } from "../../../Schema.js";
+import { agenticWorkflowName, deepResearchOnInternet, fileDataSchema, financialModelSchema, internetSearch, vectorDatabaseToolItem } from "../../../Schema.js";
 
 export const quickSearchToolSchemaDefination = {
     name: "Internet_Quick_Search",
@@ -53,4 +53,39 @@ export const vectorStoreToolSchemaDefination = {
     description:
         "this is knowledge base containing all the information about high level and supportive frameworks and formulas that is needed to archive the goal. use this if you need more in depth detail about any framework or formula. you can get all the data related to ARCS, ARCF , omnisynth,v framework ,advanced quantitative analysis.you are already provided with large knowledge but if you want more depth and more data then use that with exact framework or formula name. the main goal is to provide highly applied knowledge of all framework and if you think that given knowledge for the framework or formula is not enough then use this tool to get more in depth knowledge about the framework or formula and eventually apply the knowledge then use this tool , give the name of thing you want to search and you get more data related to specific topic.",
     schema: vectorDatabaseToolItem,
+}
+
+export const createAutomationToolSchemaDefination = {
+    name: "create_new_agentic_simulation", // ✅ valid tool name
+    description:
+        "Use this tool when user has confirmed all the requirements and data for creating agentic automation. It sets up agentic automation for daily or task-specific use. never directly call this tool .before calling this tool you have to ask proper followup questions to user and properply take feedback and after user verify everything then only call this tool. when you get confirmation from user then call this tool with all the required data",
+    schema: agenticWorkflowName,
+}
+
+export const financialModelToolSchemaDefination = {
+    name: "create_financial_model",
+    description: `
+               PURPOSE  • Generate a metrics-driven financial model with the
+              latest quotes, fundamentals, ratios, scenarios,
+              and commentary.
+
+    CALL IF  • Prompt asks to “create”, “build”, “update”, “run”
+              a financial/valuation model.
+              • Any request for real-time or post-2022 stock,
+                index, forex, or crypto data (prices, dividends,
+                earnings, DCF, EV/EBITDA, etc.).
+
+    GUARANTEE • Returns fresher and richer market data than any
+               web search. Always prefer this over internet
+               look-ups for financial numbers.
+
+    DO NOT   • Chain with Quick_Search or Deep_Research in the
+              same turn—the model already provides citations and
+              insight.
+            - dont call this tool for quick data looks ups which can be archived by quick research (ex. "what is the current price of apple stock?"). 
+            only call this tool when we create complex finanicla structure with large amount of historical and multiple data.
+
+            - if user query is financially related and not that much complex then divert the tool call to quick or deep research for faster experience
+            `,
+    schema: financialModelSchema
 }

@@ -103,7 +103,6 @@ app.use(async (req, res, next) => {
 
     const isAdminRoute = adminRoutes.some((route) => req.path.startsWith(route));
     if (isAdminRoute) {
-        console.log("adsmin", isAdminRoute);
 
         if (!req.body.adminPassword) {
             return res.status(401).json({
@@ -111,13 +110,7 @@ app.use(async (req, res, next) => {
                 message: "Nice Try !! Admin password is required for this route.",
             });
         }
-        // check the admin password
-        console.log(
-            await comparePassword(
-                req.body.adminPassword + process.env.PRIVATE_PERRER,
-                process.env.ADMIN_HASH
-            )
-        );
+
         if (
             !(await comparePassword(req.body.adminPassword, process.env.ADMIN_HASH))
         ) {
@@ -130,9 +123,7 @@ app.use(async (req, res, next) => {
     } else {
         req.isAdminRoute = false; // attach to request object
     }
-    console.log(
-        `Request received for ${req.path} with method ${req.isAdminRoute}`
-    );
+
     next();
 });
 
@@ -160,10 +151,9 @@ app.use("/api/automation", agenticAutomationRouter);
 
 app.use("/api/auth", auth);
 
-app.use("/api/utils",utlity)
+app.use("/api/utils", utlity)
 
 app.get("/test-cors", (req, res) => {
-    console.log(req.headers);
     res.setHeader("Access-Control-Allow-Origin", req.headers.origin);
     res.setHeader("Access-Control-Allow-Credentials", "true");
     res.json({ message: "CORS working" });

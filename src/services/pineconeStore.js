@@ -35,7 +35,6 @@ export async function queryPinecone(
 
   // Perform similarity search
   const results = await vectorStore.similaritySearch(query, limit, metaData);
-  console.log(results.length);
   // Return the documents
   return results;
 }

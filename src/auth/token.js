@@ -8,7 +8,6 @@ const REFRESH_TOKEN_EXPIRY = process.env.REFRESH_TOKEN_EXPIRY || "15d";
 
 // sign access token
 export const signAccessToken = (payload) => {
-    console.log("Signing access token with payload:", payload);
     return jwt.sign(payload, ACCESS_TOKEN_SECRET, {
         expiresIn: ACCESS_TOKEN_EXPIRY,
     });
@@ -16,7 +15,6 @@ export const signAccessToken = (payload) => {
 
 // sign refresh token
 export const signRefreshToken = (payload) => {
-    console.log("Signing access token with payload:", payload);
     return jwt.sign(payload, REFRESH_TOKEN_SECRET, {
         expiresIn: REFRESH_TOKEN_EXPIRY,
     });
