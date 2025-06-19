@@ -6,7 +6,7 @@ import { noSuperiorPersonaError, agentGenerationError, noPersonaInsideSuperiorPe
 import { getAllPersonas } from "../../../../db/services/getAllPersonas.js";
 import { getAllSuperiorPersona } from "../../../../db/services/getAllSuperiorPersona.js";
 import { superiorPersonaSchema, swarmSelectorSchema } from "../../../../Schema.js";
-import { createAgentPrompt, executorAgentsSystemPrompt, knowledgeDataPrefix, restrictedAccessOfSystem, selectorAndCreatorAgentSystemPrompt } from "../../chat/SYSTEM_PROMPT.js";
+import { agentCapabilityUnderstanding, createAgentPrompt, executorAgentsSystemPrompt, knowledgeDataPrefix, restrictedAccessOfSystem, selectorAndCreatorAgentSystemPrompt } from "../../chat/SYSTEM_PROMPT.js";
 import { GPT4_1 } from "../../llmModels.js";
 import { openaiLLm } from "../../llms.js";
 import groupByExecutionThread from "../../../../libs/utils.js";
@@ -29,16 +29,67 @@ export async function swarmRunner(ctx, state) {
     const tools = ctx.initializeAllTools();
     const isAutoSwarm = ctx.modeConfig.isAutoSimulation || false; // Define missing variable
     const sessionId = ctx.sessionId; // Define missing variable
-
+    const nameAndIds = []
+    console.clear()
+    console.log("Starting Simulation", ctx)
     // Create a logging function for tracking agent progress
     const logAgentProgress = (agentName, status, details = {}) => {
         console.log(`Agent: ${agentName} - Status: ${status}`, details);
-        // socket.emitLoadingStatus({ agent: agentName, status, details });
-        socket.emitLoadingStatus(`Agent ${agentName} : ${status} `)
+        socket.emitLoadingStatus(`Agent ${agentName} : ${status} `);
+        updateActivity();
     };
+
+    // --- Polling-based Watchdog for hang detection ---
+    // const WATCHDOG_TIMEOUT_MS = 4 * 60 * 1000; // 4 minutes
+    const WATCHDOG_TIMEOUT_MS = 1000; // 4 minutes
+    const WATCHDOG_POLL_INTERVAL = 1000; // 1 second
+    let lastActivity = Date.now();
+    let hangDetected = false;
+    let watchdogInterval = null;
+
+    function updateActivity() {
+        lastActivity = Date.now();
+        console.log("✅ Activity updated at", new Date(lastActivity).toLocaleTimeString());
+    }
+
+    function startWatchdog() {
+        updateActivity();
+        hangDetected = false;
+        watchdogInterval = setInterval(() => {
+            const now = Date.now();
+            const diff = now - lastActivity;
+            console.log("🔍 Watchdog polling at", new Date().toLocaleTimeString(), "Diff:", diff);
+
+            if (diff > WATCHDOG_TIMEOUT_MS && !hangDetected) {
+                hangDetected = true;
+                stopWatchdog();
+                console.warn("⛔ Agent execution timeout!");
+                socket.emit("error", {
+                    message: "Agent execution timed out after 4 minutes of inactivity. Some agents may be stuck or unresponsive.",
+                    isBreakage: true
+                });
+                return {
+                    swarmResponses: [],
+                    error: "Agent execution timed out after 4 minutes of inactivity. Some agents may be stuck or unresponsive."
+                };
+
+            }
+        }, WATCHDOG_POLL_INTERVAL);
+    }
+
+    function stopWatchdog() {
+        if (watchdogInterval) clearInterval(watchdogInterval);
+        watchdogInterval = null;
+    }
+
+    // Start watchdog
+    startWatchdog();
+
+    // --- End Watchdog setup ---
 
     try {
         socket.emitLoadingStatus("Waking Agents");
+        updateActivity();
 
         let finalResponseContext = ``;
         let refinedSuperiorPersona = [];
@@ -58,13 +109,11 @@ export async function swarmRunner(ctx, state) {
                 const superiorPersonaCreatorLLm = openaiLLm(GPT4_1);
                 const superiorPersonaCreatorStructureOp =
                     superiorPersonaCreatorLLm.withStructuredOutput(superiorPersonaSchema);
-
                 const rawResponse = await superiorPersonaCreatorStructureOp.invoke([
                     new SystemMessage(createAgentPrompt + processedChatHistory + (!isAdmin && restrictedAccessOfSystem)),
                     new HumanMessage(`here are your inputs :user query : ${prompt}|properly define the quantity of the persona based on the depth and complexity of the user's query|minimum is 20 persona and maximum is 150 persona.`),
                 ])
-                console.log("Raw LLM response:", rawResponse);
-
+                ctx.socket.emitAgentCitations(rawResponse)
                 const superiorPersonaCreator = rawResponse;
 
                 // Validate response
@@ -152,6 +201,7 @@ export async function swarmRunner(ctx, state) {
                     role: "system",
                     content: `
                             ${selectorAndCreatorAgentSystemPrompt}
+                            ${agentCapabilityUnderstanding}
                             ${processedChatHistory}
                         `,
                 },
@@ -194,13 +244,20 @@ Input:
 
         // Create multiple threads for each agent
         for (let threadIndex = 0; threadIndex < data.length; threadIndex++) {
+            if (hangDetected) {
+                stopWatchdog();
+                return {
+                    swarmResponses: [],
+                    error: "Execution stopped due to agent hangout timeout."
+                };
+            }
             const thread = data[threadIndex];
             console.log(thread, `thread ${threadIndex + 1}/${totalThreads}`);
 
             // emit with all names
-            socket.emitLoadingStatus(`Agents ${thread.items
-                .map((i) => i.name)
+            socket.emitLoadingStatus(`Agents ${thread.items.map((i) => i.name)
                 .join(", ")} are working on their sub-goals (${threadIndex + 1}/${totalThreads})`);
+            updateActivity();
 
             // Set a concurrency limit to avoid resource exhaustion
             const CONCURRENCY_LIMIT = 5;
@@ -208,8 +265,23 @@ Input:
 
             // Process agents in batches to manage concurrency
             for (let i = 0; i < thread.items.length; i += CONCURRENCY_LIMIT) {
+                if (hangDetected) {
+                    stopWatchdog();
+                    return {
+                        swarmResponses: [],
+                        error: "Execution stopped due to agent hangout timeout."
+                    };
+                }
                 const batch = thread.items.slice(i, i + CONCURRENCY_LIMIT);
                 const batchPromises = batch.map(async (agent) => {
+                    // Before starting agent, check for hang
+                    if (hangDetected) {
+                        return {
+                            response: "Error: Execution stopped due to agent hangout timeout.",
+                            id: agent.id,
+                            error: true
+                        };
+                    }
                     try {
                         logAgentProgress(agent.name, "started", { goal: agent.goal });
 
@@ -291,15 +363,16 @@ if there is file Data tool present then you must have to use that
                             refinedSuperiorPersona,
                             agent.id
                         );
+                        nameAndIds.push({
+                            title: personaData?.name || "Not Available",
+                            id: agent.id
+                        })
 
                         finalResponseContext += `---
 Agent Name: ${personaData?.name || "Not Available"}
 Agent Description: ${personaData?.description || "Not Available"}
 Agent Goal: ${agent.goal || "Not Available"}
-Agent's Team Up: ${refinedSuperiorPersona
-                                .filter((item) => agent.inputAgent.includes(item.id))
-                                .map((item) => item.name)
-                                .join(", ") || "Not Available"}
+Agent's Team Up: ${refinedSuperiorPersona.filter((item) => agent.inputAgent.includes(item.id)).map((item) => item.name).join(", ") || "Not Available"}
 Agent Response: ${res[0] || "Not Available"}
 ---`;
 
@@ -324,6 +397,7 @@ Agent Response: ${res[0] || "Not Available"}
                 // Wait for the current batch to complete
                 const batchResults = await Promise.all(batchPromises);
                 results.push(...batchResults);
+                resetWatchdog(); // Activity after batch
             }
 
             // Process results from this thread
@@ -340,6 +414,7 @@ Agent Response: ${res[0] || "Not Available"}
             // Update thread completion progress
             completedThreads++;
             socket.emitLoadingStatus(`Interactions ${completedThreads}/${totalThreads} completed`);
+            updateActivity();
         }
 
         function getPersonaDataById(personaArr, id) {
@@ -354,6 +429,10 @@ Agent Response: ${res[0] || "Not Available"}
         console.log(`Swarm completed with ${successRate.toFixed(1)}% success rate (${errorCount} errors out of ${totalAgents} agents)`);
         ctx.strSimulationContent = finalResponseContext;
         ctx.simulationResp = responseData;
+        ctx.swarmCitations = nameAndIds.map((item, index) => ({
+            citation: `[${index}]`,
+            agentName: item.title,
+        }));
         console.log(ctx.strSimulationContent, "<response", ctx.simulationResp, "<arr of simulation")
         return {
             swarmResponses: responseData,
@@ -365,6 +444,7 @@ Agent Response: ${res[0] || "Not Available"}
             }
         };
     } catch (error) {
+        stopWatchdog(); // Clean up watchdog on error
         console.error("Error in swarmRunner:", error);
         socket.emit("error", {
             message: `Critical error occurred during processing: ${error.message}`,

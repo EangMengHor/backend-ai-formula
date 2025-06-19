@@ -39,7 +39,7 @@ export async function chatCore(
             modeConfig
         })
 
-        const context = await contextObject.compileUserContext();
+        await contextObject.compileUserContext();
 
         const StateAnnotation = Annotation.Root({
             // Knowledge Base
@@ -101,7 +101,7 @@ export async function chatCore(
         // graph
         const chatWorkflow = new StateGraph(StateAnnotation)
             .addNode("finalResult", wrappedFinalFn)
-            .addNode("intentDetector", () => {})
+            .addNode("intentDetector", () => { })
             .addNode("cotAgent", wrappedCotFn)
             .addNode("swarm", wrappedSwarmRunner)
             .addEdge("__start__", "intentDetector")

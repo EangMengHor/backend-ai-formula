@@ -164,6 +164,11 @@ class SSEEmitter {
         this.send("nextThought", { nextThought });
     }
 
+    emitAgentCitations(agentCitationsObj) {
+        console.log("Emitting agent citations:", agentCitationsObj);
+        this.send("agenticCitation", { agentCitations: agentCitationsObj });
+    }
+
     getRandomFallbackTail() {
         const parts = [
             "hang tight",
@@ -186,7 +191,10 @@ class SSEEmitter {
         return parts[Math.floor(Math.random() * parts.length)];
     }
 
-
+    errorEvent(message) {
+        if (this.res.writableEnded) return;
+        this.send("error", { message, isBreakage: true });
+    }
     cleanUp() {
         this.stopEmitter();
         this.stopFallback();
@@ -203,7 +211,6 @@ export default async function handleSSEChat(req, res) {
     res.flushHeaders();
     res.socket.setTimeout(0); // Prevent 2 min timeout
     res.write("retry: 5000\n\n"); // Reconnect delay hint for client
-
     const emitter = new SSEEmitter(res);
 
     const heartbeatInterval = setInterval(() => {

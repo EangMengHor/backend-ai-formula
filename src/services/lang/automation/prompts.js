@@ -53,7 +53,8 @@ export const expandSectionAgentHumanPrompt = (task, outputFormat) => {
     
                         Output format :
                         ${outputFormat}
-    
+
+                        dont loose the context in throught out process. 
                         use most relevent knowledge base data to  , this is must to do since without knowledge base embedded in each section is not accepted, must use knowledge base and make it more structured with knowledge base we have.
     
                         `;

@@ -55,7 +55,7 @@ export default function fileDataTool(userContextObject) {
                         }
                         const fileName = item.metadata.fileName || "";
                         if (fileName) {
-                            return `File Name: ${fileName} >  ${item.pageContent}`;
+                            return `<FILECONTENT> File Name: ${fileName} >  ${item.pageContent}<FILECONTENT>`;
                         }
                         return item.pageContent;
                     })

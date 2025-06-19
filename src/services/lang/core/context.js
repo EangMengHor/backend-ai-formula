@@ -66,6 +66,7 @@ export class userContext {
         this.isAdmin = isAdmin; // Admin status, default to false if not provided
         this.modeConfig = modeConfig
         this.allTools = []
+
         // processing states-this states will be filled by wrapped function
         this.citations = [];
         this.gatheredResponse = ""
@@ -75,6 +76,8 @@ export class userContext {
         this.isUserPersonalProfileCompletedFlag = false;
         this.cotSearchData = ""
         this.cotVData = ""
+        this.cotFileData = ""
+        this.swarmCitations = []
         // load tools
 
         /*      

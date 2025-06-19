@@ -344,6 +344,10 @@ Mandatory Tool Invocation
 Do not answer time-sensitive questions directly from model memory this is super inaccurate (strict).
 
 
+If user mention something related to current affairs or recent data to answer specific question , then also perform internet search to check what recent affairs user is refering and then give proper answer.
+
+in short you have to break the query of the user, then analyze the need of recent data and then perform search and give answer
+
 After executing the search, parse and synthesize the answer based on the retrieved results.
 
 Fallback RuleIf uncertain whether to use the Internet Search tool for a factual query, default to calling it rather than generating a direct response.
@@ -859,9 +863,25 @@ export const swarmAgentPrompt = `you are advanced ai and you are responsible to 
       you dont have to full fill whole question that is given to you , you only have to answer from you speciality dont try to be over smart and answer everything. just go in depth in your speciality
       `;
 
+export const agentCapabilityUnderstanding = `you have to understand the following things for agents
+1. each agent can use internet search 
+2. can use specialized vector store data (which contains multiple frameworks like ARCS , ARCF, Omnisynth, V frameworks, advanced quantitative analysis.)
+3. each agent can access the file if user have uploaded any( dont directly instruct any agent for that only , if user have mentioned check my document or file then only.)
+
+so understand this for your response.
+
+`
+
 export const createAgentPrompt = `you are superior persona creator means you will be given user's query and chat history using that chat history and user query you have to generate very PHD level persona for the query. it must be expert.
 - to do that
-analyze user's query and for that topic create team of persona or team of experts that can work together to solve the problem.` + currentDatePrompt;
+analyze user's query and for that topic create team of persona or team of experts that can work together to solve the problem.
+
+${agentCapabilityUnderstanding}
+dont create too much agents for simpler and straight forward questions. otherwise it add uncessesary latency to the user's response.
+
+
+
+` + currentDatePrompt;
 
 export const selectorAndCreatorAgentSystemPrompt = `You are a high-level planning assistant.Your job is to select and organize a relevant subset of agents from a provided list to build a step - by - step execution plan that solves the user’s task effectively and efficiently.
 
@@ -918,6 +938,8 @@ Agents in the same thread must not rely on each other — only on agents from ea
                                                 - properly use the frameworks and formulas that are given to you in the knowledge base and use them in your response to allocate the task to the agents.
 
                                                 --here is chat history of the user that you can use to get the data from there and use that data in your response(if relevent)
+
+                                                dont create too much agents for simpler and straight forward questions. otherwise it add uncessesary latency to the user's response.
     `
 
 export const executorAgentsSystemPrompt = `You are an expert agent responsible for generating a high-quality response to a specific sub-goal.

@@ -6,7 +6,7 @@ export const chatSchema = z.object({
     prompt: z
         .string()
         .min(1, "Prompt is required")
-        .max(5000, "Prompt is too long"),
+        .max(30000, "Prompt is too long"),
     sessionId: z.string("Invalid session ID"),
 });
 

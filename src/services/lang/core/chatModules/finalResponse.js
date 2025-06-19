@@ -9,7 +9,7 @@ import { exploitationLoggingModule } from "../../../exploitationLoggingModule.js
 import { finalReportGenerationError } from "../../../../content/error.js";
 import sanitizeUnicode from "../../../../libs/sanitizer.js";
 
-// Helper to build the system prompt
+// Helper to build the system prompt in a more maintainable and extendable way
 function buildSystemPrompt(ctx) {
     const {
         cot,
@@ -21,30 +21,43 @@ function buildSystemPrompt(ctx) {
         collectionName,
         personalProfileData,
         isFileData,
-        workflowData
+        workflowData,
+        cotSearchData,
+        cotVData,
     } = ctx;
 
-    let prompt = finalReport + currentDatePrompt;
-    console.log(ctx)
+    // Prepare variables for easy extension
+    const variables = {
+        finalReport,
+        currentDatePrompt,
+        cotSection: "",
+        knowledgeDataSection: "",
+        logicalContextSection: `
+## ⚙️ LOGICAL CONTEXT FOR YOU TO USE
+- As a user, I don't have direct access to the input variables below, so properly utilize them in your response as needed.
+`,
+        simulationSection: "",
+        knowledgeBlocksSection: "",
+        personalProfileSection: "",
+        fileDataSection: "",
+    };
+
+    // COT Section
     if (cot && cot.length > 0) {
-        prompt += `
+        variables.cotSection = `
 ${cotUseFinalAgent}
 ${JSON.stringify(cot)}
-${ctx.cotSearchData ? `\n\nHere is the search data from reasoning agent, enriched for user's current query so use that properly: ${ctx.cotSearchData}` : ""
-            }
-            ${ctx.cotVData ? `\n\nHere is the vector store data from reasoning agent: ${ctx.cotVData}` : ""}
+${cotSearchData ? `\n\nHere is the search data from reasoning agent, enriched for user's current query so use that properly: ${cotSearchData}` : ""}
+${cotVData ? `\n\nHere is the vector data from reasoning agent: ${cotVData}` : ""}
 use it as context, there will be some context for you to follow(like 'for last agent' or 'for final agent') so must follow that before answering dont expose this.`;
     }
 
-    prompt += knowledgeDataPrefix + JSON.stringify(knowledgeData);
+    // Knowledge Data Section
+    variables.knowledgeDataSection = knowledgeDataPrefix + JSON.stringify(knowledgeData);
 
-    prompt += `
-## ⚙️ LOGICAL CONTEXT FOR YOU TO USE
-- As a user, I don't have direct access to the input variables below, so properly utilize them in your response as needed.
-`;
-
+    // Simulation Section
     if (modeConfig.isSimulationOn) {
-        prompt += `- These are the agents that have worked together.
+        variables.simulationSection = `- These are the agents that have worked together.
 - Your job is to combine their work and create a final report on the user's question.
 - Do not summarize; use the data as processed data to create the final report.
 - Apply that knowledge.
@@ -53,22 +66,132 @@ ${strSimulationContent || "not available"}
 `;
     }
 
+    // Knowledge Blocks Section
     if (collectionIds.length > 0) {
-        prompt += `
+        variables.knowledgeBlocksSection = `
 ---
 ${JSON.stringify(personalKnowledgeData || "No Knowledge Block") + personalKnowledgeSystemPrompt}
 ---
-User has attached some knowledge blocks. Use those blocks to answer the question and mention at the end that ${JSON.stringify(collectionName)} are the knowledge block names attached. Provide context on which blocks are attached and which are used in answering the question.
+User has attached some knowledge blocks(). Use those blocks to answer the question and mention at the end that ${JSON.stringify(collectionName)} are the knowledge block names attached. Provide context on which blocks are attached and which are used in answering the question.
 `;
     }
 
-    prompt += (personalProfileData || "") + personalProfileSystemPrompt;
+    // Personal Profile Section
+    variables.personalProfileSection = (personalProfileData || "") + personalProfileSystemPrompt;
 
+    // File Data Section
     if (isFileData) {
-        prompt += fileDataSystemPrompt;
+        variables.fileDataSection = fileDataSystemPrompt;
     }
 
-    return prompt;
+    // Compose the prompt using the variables object
+    const prompt = `
+${variables.currentDatePrompt}
+${variables.cotSection}
+${variables.knowledgeDataSection}
+${variables.logicalContextSection}
+${variables.simulationSection}
+${variables.knowledgeBlocksSection}
+${variables.personalProfileSection}
+${variables.fileDataSection}
+`;
+
+    return prompt.trim();
+}
+
+// Helper to build system prompt messages as an array of system prompt objects
+function buildSystemPromptMessages(ctx) {
+    const {
+        cot,
+        knowledgeData,
+        modeConfig,
+        strSimulationContent,
+        collectionIds,
+        personalKnowledgeData,
+        collectionName,
+        personalProfileData,
+        isFileData,
+        workflowData,
+        cotSearchData,
+        cotVData,
+    } = ctx;
+
+    const messages = [];
+
+    // Current date
+    if (currentDatePrompt) {
+        messages.push({ role: "system", content: currentDatePrompt });
+    }
+
+    // COT Section
+    if (cot && cot.length > 0) {
+        let cotSection = `
+${cotUseFinalAgent}
+${JSON.stringify(cot)}
+${cotSearchData ? `\n\nHere is the search data from reasoning agent, enriched for user's current query so use that properly: ${cotSearchData}` : ""}
+${cotVData ? `\n\nHere is the vector data from reasoning agent: ${cotVData}` : ""}
+use it as context, there will be some context for you to follow(like 'for last agent' or 'for final agent') so must follow that before answering dont expose this.`;
+        messages.push({ role: "system", content: cotSection });
+    }
+
+    // Knowledge Data Section
+    if (knowledgeData) {
+        messages.push({ role: "system", content: knowledgeDataPrefix + JSON.stringify(knowledgeData) });
+    }
+
+    // Logical Context Section
+    messages.push({
+        role: "system",
+        content: `
+## ⚙️ LOGICAL CONTEXT FOR YOU TO USE
+- As a user, I don't have direct access to the input variables below, so properly utilize them in your response as needed.
+`
+    });
+
+    // Simulation Section
+    if (modeConfig.isSimulationOn) {
+        messages.push({
+            role: "system",
+            content: `- These are the agents that have worked together.
+- Your job is to combine their work and create a final report on the user's question.
+- Do not summarize; use the data as processed data to create the final report.
+- Apply that knowledge.
+- Always mention all the agents you used for the response.
+${strSimulationContent || "not available"} 
+`
+        });
+    }
+
+    // Knowledge Blocks Section
+    if (collectionIds.length > 0) {
+        messages.push({
+            role: "system",
+            content: `
+---
+${JSON.stringify(personalKnowledgeData || "No Knowledge Block") + personalKnowledgeSystemPrompt}
+---
+User has attached some knowledge blocks(). Use those blocks to answer the question and mention at the end that ${JSON.stringify(collectionName)} are the knowledge block names attached. Provide context on which blocks are attached and which are used in answering the question.
+`
+        });
+    }
+
+    // Personal Profile Section
+    if (personalProfileData) {
+        messages.push({
+            role: "system",
+            content: (personalProfileData || "") + personalProfileSystemPrompt
+        });
+    }
+
+    // File Data Section
+    if (isFileData) {
+        messages.push({
+            role: "system",
+            content: fileDataSystemPrompt
+        });
+    }
+
+    return messages;
 }
 
 // Helper to build the user message
@@ -144,7 +267,7 @@ async function storeAndGuardrail(ctx, sessionId, prompt, gatheredResponse, isAdm
 
     // Store the final response in the database
     console.log("storing chat data", ctx);
-    await storeChat(sessionId, dataToStore, ctx.citations, ctx.cot || "");
+    await storeChat(sessionId, dataToStore, ctx.citations, ctx.cot || "", ctx.swarmCitations || []);
 
     // Output guardrail for non-admins
     if (!isAdmin) {
@@ -169,17 +292,44 @@ async function storeAndGuardrail(ctx, sessionId, prompt, gatheredResponse, isAdm
 export async function finalResult(ctx, state) {
     const { socket, prompt, sessionId, isAdmin, userId } = ctx;
     socket.emitLoadingStatus("Generating");
-
+    // check if citations are coming from agentic simulation or deep thinking
+    if (ctx.citations.length > 0) {
+        ctx.socket.emitSearchUrls(ctx.citations)
+    }
     logger(ctx, "Final Result Context: ")
 
     try {
         const finalResponseLLM = openaiLLm(GPT4_1);
         const tools = ctx.initializeAllTools();
 
-        // Build messages for the agent
-        const systemPrompt = buildSystemPrompt(ctx);
+        // Build system prompt messages for the agent
+        const systemPromptMessages = buildSystemPromptMessages(ctx);
         const userMessage = buildUserMessage(ctx, prompt, isAdmin);
 
+        // Add additional system messages for file data, citations, and swarm citations
+        if (ctx.cotFileData && ctx.cotFileData.length > 0) {
+            systemPromptMessages.push({
+                role: "system",
+                content: `file data from reasoning process is available : File data from reasoning process : ${ctx.cotFileData}`
+            });
+        }
+        if (ctx.citations.length > 0) {
+            systemPromptMessages.push({
+                role: "system",
+                content: `here are some citations from previous process use that to mark the content from citations as [1] [2] etc. ${ctx.citations.map((i, index) => `[${index + 1}] : ${i}`)}`
+            });
+        }
+        if (ctx?.swarmCitations && ctx?.swarmCitations.length > 0) {
+            systemPromptMessages.push({
+                role: "system",
+                content: `multiple agents taken place here, so based on content that we have and context of all the agents. use agent citations as [|{id}|] , [|{id}|] where id is agent id. so for agent citation use [|agentId|] ${JSON.stringify(ctx?.swarmCitations || [])}`
+            });
+        }
+
+        // Add the user message at the end
+        systemPromptMessages.push({ role: "human", content: userMessage });
+        systemPromptMessages.push({ role: "human", content: ctx.prompt || "" })
+        systemPromptMessages.push({ role: "system", content: `for any formula or framework wrap then into $$…$$ and for inline latex wrap then in $..$` })
         const finalResponseAgent = createReactAgent({
             llm: finalResponseLLM,
             tools: tools,
@@ -187,12 +337,11 @@ export async function finalResult(ctx, state) {
 
         let gatheredResponse = "";
         let isGenerating = false;
-
+        console.log(systemPromptMessages)
+        console.log("agent citations : ", ctx.swarmCitations)
+        ctx.socket.emitAgentCitations(ctx.swarmCitations || []);
         const finalResponseStream = finalResponseAgent.streamLog({
-            messages: [
-                { role: "system", content: systemPrompt },
-                { role: "user", content: userMessage }
-            ],
+            messages: systemPromptMessages,
         });
 
         for await (const messages of finalResponseStream) {

@@ -165,7 +165,7 @@ export async function knowledgeModule(
                 dbKnowledgeGraph,
                 chatContext,
                 socket
-            );  
+            );
         }
 
         console.log(

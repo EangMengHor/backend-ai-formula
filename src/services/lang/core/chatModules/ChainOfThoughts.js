@@ -69,7 +69,7 @@ async function queryFileData(lastCot, ctx) {
 
         const query = getQueryFromLastCot(lastCot)
 
-        const data = await queryPinecone(query, 40, {
+        const data = await queryPinecone(query, 140, {
             indexName: fileDataVector,
             namespace: ctx.fileDataNamespace,
             embeddingModel: textAda002
@@ -78,10 +78,12 @@ async function queryFileData(lastCot, ctx) {
         const fileDataWithNames = data.reduce((acc, curr) => {
             const fileName = curr.metadata?.fileName?.slice(0, 30) || null;
             if (fileName && fileName.length > 0) {
-                acc.fileData = `<File:${fileName}>${curr.pageContent}</FileChunk>`
+                acc.fileData = `< File: ${fileName} > ${curr.pageContent}</FileChunk > `
                 acc.fileNames = [...new Set([...acc.fileNames, fileName])]
             }
-            acc.fileData = `<File>${curr.pageContent}</File>`
+            else {
+                acc.fileData = `< File > ${curr.pageContent}</File > `
+            }
             return acc
         }, {
             fileNames: [],
@@ -90,7 +92,7 @@ async function queryFileData(lastCot, ctx) {
 
         console.log(fileDataWithNames, "file names")
 
-        socket.emitNextThought(THOUGHT_SEPARATOR + `${fileDataWithNames.fileNames.length > 0 ? fileDataWithNames.fileNames.length : ""} Files Fetched!`)
+        socket.emitNextThought(THOUGHT_SEPARATOR + `${fileDataWithNames.fileNames.length > 0 ? fileDataWithNames.fileNames.length : ""} Files Fetched!` + THOUGHT_SEPARATOR)
 
         return {
             data: fileDataWithNames,
@@ -125,16 +127,17 @@ async function queryPerplexity(lastCot, socket) {
 
         const res = await perplexityLLm(sonarPro).invoke([
             new SystemMessage(`you will be given my requirement, means from my list of search Todos i pass you 1 item and you have to perform that search and get me the data`),
-            new HumanMessage(`Query(todo item): ${vQuery}. provide dense and data driven and factually verifed answer no other sections like into ,outro. etc.`)
+            new HumanMessage(`Query(todo item): ${vQuery}.provide dense and data driven and factually verifed answer no other sections like into, outro.etc.`)
         ])
 
         const vData = res.content.trim();
-        socket.emitNextThought(THOUGHT_SEPARATOR + `Internet Search Completed !` + THOUGHT_SEPARATOR);
+        socket.emitNextThought(THOUGHT_SEPARATOR + `Internet Search Completed!` + THOUGHT_SEPARATOR);
         return {
             data: vData,
+            citations: res?.additional_kwargs?.citations || [],
             cotInclude: [
                 "Performing Internet Search For Relevant Data...",
-                `Internet Search Completed !`,
+                `Internet Search Completed!`,
             ]
         }
 
@@ -187,55 +190,74 @@ export async function chainOfThoughts(ctx, state) {
             const systemPrompt = `
                 ${chainOfThoughtsSystemPrompt}
                 Context:
-                framework and formula knowledge 
+            framework and formula knowledge 
                 ${knowledgeDataPrefix}
                 ${JSON.stringify(ctx.knowledgeData) || ""}
                 ${currIteration == maxIteration - 1 ? `this is the last iteration, so provide a final summary of the chain of thoughts. since we reached ${maxIteration} iterations, generate last thought` : ""}
-                If prior thoughts exist (${cotArr.length}), use them as context to generate the next logical continuation — not as isolated input but as a thinking stream that builds naturally.
+                If prior thoughts exist(${cotArr.length}), use them as context to generate the next logical continuation — not as isolated input but as a thinking stream that builds naturally.
 
-                if question or query is not clear then think for it and then end the COT
-                if you see repeated thoughts or irrelevant information in chain of thoughts , then just conclude and end the COT 
-If the next thought is semantically similar to an earlier one—even if worded differently—discard it. Only add ideas that introduce new direction, variables, scenarios, or analytical angles.
-Before generating a new thought, analyze all previous thoughts in the chain. Identify what *new variable, outcome, formula application, edge case, or regulatory context* has not yet been explored. 
+    if question or query is not clear then think for it and then end the COT
+    if you see repeated thoughts or irrelevant information in chain of thoughts, then just conclude and end the COT 
+If the next thought is semantically similar to an earlier one—even if worded differently—discard it.Only add ideas that introduce new direction, variables, scenarios, or analytical angles.
+Before generating a new thought, analyze all previous thoughts in the chain.Identify what * new variable, outcome, formula application, edge case, or regulatory context * has not yet been explored. 
 
-You must not rephrase or reinforce any previous idea. Your next output must introduce *net new reasoning*. If no new reasoning exists, then conclude with <endCot> immediately.
+You must not rephrase or reinforce any previous idea.Your next output must introduce * net new reasoning *.If no new reasoning exists, then conclude with <endCot> immediately.
 
-Do not generate a thought unless it **explicitly adds a different** axis of reasoning — e.g., time sensitivity, failure scenarios, sectoral volatility, data fragmentation, etc.
+        Do not generate a thought unless it **explicitly adds a different** axis of reasoning — e.g., time sensitivity, failure scenarios, sectoral volatility, data fragmentation, etc.
 
-                check for opportunity of wrong direction and recalibrate the direction.
-                ${chatMemoryDataPrefix + ctx.processedChatHistory || ""}
+        check for opportunity of wrong direction and recalibrate the direction.
+        ${chatMemoryDataPrefix + ctx.processedChatHistory || ""}
 
-                at the end your chain of thoughts must go in logical and sensefull decision. no uncessesary content or words. just logical reasoning for each steps.
-                keep every chain of thought small and logical without repeating any context. (exept acknolwedgement.)
-                 # specialToolCall
-                    if you want to search on internet then include <search> in your response(format always specify your search query like this 1. include next, then your query, it must be last sentence in your overall response)(Ex, "Next, i should search on internet for "{query}" <search>)
-                    if you want more data from vector store then include <vdb> in your response(format always specify your search query like this 1. include next, then your query, it must be last sentence in your overall response)(Ex, "Next, i should query more knowledge for "{query}" <vdb>)
-                    ${ctx?.isFileData && "if you want to extract the data from uploaded files then include <fdb> in your response"}
-                    if you use any of this then i will query the data and pass that to next agent which generate further Chain of thought using that data. so after thinking it properly. use this tools.
-                    so dont just use this special tags , with that you also have to explain what you need to perform (ex. if you need to search you need to define "i should search for tesla price <search>" or "i should get more knowledge in arcs <vdb>" etc..)
+        at the end your chain of thoughts must go in logical and sensefull decision. no uncessesary content or words. just logical reasoning for each steps.
+        keep every chain of thought small and logical without repeating any context. (exept acknolwedgement.)
+        # specialToolCall
+        if you want to search on internet then include <search> in your response(format always specify your search query like this 1. include next, then your query, it must be last sentence in your overall response)(Ex, "Next, i should search on internet for "{query}" <search>)
+            if you want more data from vector store then include <vdb> in your response(format always specify your search query like this 1. include next, then your query, it must be last sentence in your overall response)(Ex, "Next, i should query more knowledge for "{query}" <vdb>)
+                ${ctx?.isFileData && "if you want to extract the data from uploaded files then include <fdb> in your response"}
+                if you use any of this then i will query the data and pass that to next agent which generate further Chain of thought using that data. so after thinking it properly. use this tools.
+                so dont just use this special tags , with that you also have to explain what you need to perform (ex. if you need to search you need to define "i should search for tesla price <search>" or "i should get more knowledge in arcs <vdb>" etc..)
                     dont over call this tools which add unnecessary latency for user.
                     since this tools take time we need to efficiently call this tool and make sure not to keep user waiting for this process.and  do <endCot> as soon as processing and chain of thoughts is completed.
 
-                    never overcomplicate the things by expanding them.
-                    if you think question is straight forward and last agent can simply query (internet, vector store, file data, knowledge block ) then just properly instruct the last agent and <endCot> since overcomplicating the question add latency and unnecessary waiting time.     
-            `;
+                        never overcomplicate the things by expanding them.
+                        if you think question is straight forward and last agent can simply query (internet, vector store, file data, knowledge block ) then just properly instruct the last agent and <endCot> since overcomplicating the question add latency and unnecessary waiting time.
+
+always rely on latest and upto data data, you can get all the latest data using internet. your job is to think and take processing load by going to depth of the query 
+and then collect data to provide very superior response to user.
+
+
+
+
+1. layer question decomposition
+            - there can be questions which needed to be broken down to solve. 
+            example question and reasoing : due to war do i invest in tesla
+            layer 1 : "current situation of was"
+            layer 2 : "current situation of tesla"
+            layer 3 : "current situation of stock market"
+            layer 4 : "current situation of war and its impact on stock market"
+            ..... continue till end 
+            (above was just a example)
+            dont end the chain of thoughts until you are satisfied with your reasoning and you have provided all the layers of reasoning with depth
+            so your first chain of thoughts should expose all the layers and one by one work on each layer if layers are already broken down.
+            and for each layer you should show your effort of reasoning before concluding to <endCot>
+            so depth is important for each layer `;
             console.log("cot", cotArr, vdbData, "vdbData", searchData, "searchData")
             const response = await llm.stream([
                 new SystemMessage(systemPrompt),
                 new HumanMessage(`
-                    <coreFocusPrompt(this data is what you have to work on. if it is greeting or unrelevent message then skip)>${prompt}</coreFocusPrompt>.
-                    Existing chain of thoughts: ${cotArr.length > 0 ? cotArr.join(THOUGHT_SEPARATOR) : "none"}
-                    ${vdbData && `here is your vdb data that previous agent requested(acknowledge this if your most previous COT requested <vdb> so user get to know that COT got the data): ${vdbData}`}
+                            <coreFocusPrompt(this data is what you have to work on. if it is greeting or unrelevent message then skip)>${prompt}</coreFocusPrompt>.
+                        Existing chain of thoughts: ${cotArr.length > 0 ? cotArr.join(THOUGHT_SEPARATOR) : "none"}
+                        ${vdbData && `here is your vdb data that previous agent requested(acknowledge this if your most previous COT requested <vdb> so user get to know that COT got the data): ${vdbData}`}
 
-                    ${searchData && `here is your search data that previous agent requested(acknowledge this if your most previous COT requested <search> so user get to know that COT got the data): ${searchData}`}
-                    ${fileNames.length > 0 && `here are the requested file data context. s ${fileNames} | ${fileData}`}
-                    now generate next progressive thought in the chain of thought, never repeat the existing chain of thought keep it unique and valuable and move forward.
-                    make sure not to answer the question , since last agent will take your CoT and answer the question you just need to think and provide the next thought in the chain of thought. which is accurate and add value in the final answer. you can suggest what should be included in output based on chain of thoughs. Cot must be valuable and efficient in length, dont make it full of fluff and non sense, it must be solving problem and step by step progressing.
-                    you have 860 characters or 190 tokens for each response.
-                    
+                        ${searchData && `here is your search data that previous agent requested(acknowledge this if your most previous COT requested <search> so user get to know that COT got the data): ${searchData}`}
+                        ${fileNames.length > 0 && `here are the requested file data context. s ${fileNames} | ${fileData}`}
+                        now generate next progressive thought in the chain of thought, never repeat the existing chain of thought keep it unique and valuable and move forward.
+                        make sure not to answer the question , since last agent will take your CoT and answer the question you just need to think and provide the next thought in the chain of thought. which is accurate and add value in the final answer. you can suggest what should be included in output based on chain of thoughs. Cot must be valuable and efficient in length, dont make it full of fluff and non sense, it must be solving problem and step by step progressing.
+                        you have 860 characters or 190 tokens for each response.
 
-                    take the full processing load. dont just think about the question, think about the whole process and how to solve it step by step
-                `)
+
+                        take the full processing load. dont just think about the question, think about the whole process and how to solve it step by step
+                        `)
             ]);
             let abs = ""
             let gatheredResponse = "";
@@ -248,6 +270,7 @@ Do not generate a thought unless it **explicitly adds a different** axis of reas
                     socket.emitNextThought(chunk.content);
                 }
             }
+            currIteration = currIteration + 1;
 
             // TOOL EXECUTION
             // Run tools *before* pushing the final thought to CoT
@@ -263,6 +286,7 @@ Do not generate a thought unless it **explicitly adds a different** axis of reas
             else if (gatheredResponse.includes("<search>")) {
                 const searchResponse = await queryPerplexity(gatheredResponse, socket);
                 searchData += searchResponse.data + "<SEARCH_DATA_CHUNK_END>";
+                ctx.citations = [...new Set([...ctx.citations, ...searchResponse.citations])];
                 gatheredResponse = gatheredResponse.replace("<search>", "");
                 cotArr.push(gatheredResponse);
                 cotArr.push(...searchResponse.cotInclude);
@@ -277,6 +301,7 @@ Do not generate a thought unless it **explicitly adds a different** axis of reas
             }
             else {
                 // No tools used — safe to push as is
+                console.log(currIteration, gatheredResponse.includes(END_COT) || currIteration === maxIteration - 1, gatheredResponse.includes(END_COT), "< is end cot", currIteration === maxIteration - 1, "<cap", "current loop of chain of thoughts")
                 if (gatheredResponse.includes(END_COT) || currIteration === maxIteration - 1) {
                     gatheredResponse = gatheredResponse.replace(END_COT, "").trim();
                     cotArr.push(gatheredResponse);
@@ -286,7 +311,6 @@ Do not generate a thought unless it **explicitly adds a different** axis of reas
                     gatheredResponse = gatheredResponse + THOUGHT_SEPARATOR;
                     cotArr.push(gatheredResponse);
                     socket.emitNextThought(THOUGHT_SEPARATOR);
-                    currIteration++;
                 }
             }
 
@@ -297,6 +321,8 @@ Do not generate a thought unless it **explicitly adds a different** axis of reas
         ctx.cot = cotArr.join(THOUGHT_SEPARATOR) // keep as string for compatibility
         ctx.cotSearchData = searchData || "";
         ctx.cotVData = vdbData || ""; // store vdb data in context
+        ctx.cotFileData = fileData;
+
         return {
             cot: ctx.cot,
             nextGoalData: [],
