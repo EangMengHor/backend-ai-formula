@@ -3,7 +3,6 @@ import { userSavedWorkflow } from "../../tables.js";
 
 export async function createUserSavedWorkflowDb(workflowData) {
   try {
-    console.log("workflowData", workflowData);
     const supabaseClient = await getSupabaseClient();
 
     const createWorkflowData = {
@@ -19,8 +18,6 @@ export async function createUserSavedWorkflowDb(workflowData) {
         .select()
         .single();
 
-    console.log(createdUserSavedWorkflow);
-    console.log("createError", createError);
     return createdUserSavedWorkflow;
   } catch (createError) {
     console.error("Error in createUserSavedWorkflow:", createError);

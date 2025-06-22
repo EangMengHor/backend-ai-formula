@@ -16,7 +16,6 @@ export async function markJobAsError(jobId, errorMsg = "An error occurred") {
       throw new Error(`Failed to mark job as error: ${error.message}`);
     }
 
-    console.log("Job marked as error successfully:", data);
     return data; // Return the updated job data
   } catch (error) {
     console.error("Error marking job as error:", error);

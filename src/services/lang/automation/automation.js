@@ -345,6 +345,7 @@ Avoid repeating prior content. Use clean markdown with clear headings.
 
 Section: ${section}
 
+this section is direction to reach to ${state?.task || "user task"}
 Continue seamlessly if prior content is available.
 
 Date: (get most latest data not old onces.)
@@ -373,6 +374,9 @@ ${currDateInStr()}
                     `),
                 new HumanMessage(`
                         Content to analyze : ${finalReport}
+                        Task that end user selected so create metadata in this context: ${state.task}
+                        Output format: ${state.outputFormat} (output format just for context.)
+
                         Date: (get most latest images not old onces.)
 ${currDateInStr()}
 
@@ -418,7 +422,7 @@ ${currDateInStr()}
                     timeToRead: state.metaDataAgentOutput.estimatedTimeToReadInMin,
                     title: state.metaDataAgentOutput.title,
                     content: state.finalReport,
-                    email: `js@embassyrowproject.org,comms@embassyrowproject.org`,
+                    email: `js@embassyrowproject.org,comms@embassyrowproject.org,nikunjsheth402@gmail.com`,
                 })
             }
             return {

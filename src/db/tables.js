@@ -22,3 +22,7 @@ export const userExploitationLogs = "userExploitationLogs";
 export const automationTable = "automations";
 
 export const automationJobsTable = "automationJobs";
+
+export const sessionKnowledgeGraph = "sessionKnowledgeGraph"
+
+export const uploadedFiles = "uploadedFiles"

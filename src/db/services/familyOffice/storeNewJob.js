@@ -22,7 +22,6 @@ export async function storeNewJob(sessionId, workflowId, userId) {
       })
       .select("id") // Select the 'id' field of the inserted row
       .single(); // Ensure only a single row is returned
-    console.log("Data from supabase", data);
     if (!data || data.error) {
       throw error;
     }

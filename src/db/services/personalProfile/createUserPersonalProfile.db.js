@@ -56,7 +56,6 @@ export async function createUserPersonalProfile(userData) {
       .single();
 
     if (existingProfile) {
-      console.log("Profile already exists for this user");
       return { ...existingProfile, isNew: false };
     }
 
@@ -86,7 +85,6 @@ export async function createUserPersonalProfile(userData) {
 
     const result = { ...data, isNew: true };
 
-    console.log(result);
 
     return result;
   } catch (error) {

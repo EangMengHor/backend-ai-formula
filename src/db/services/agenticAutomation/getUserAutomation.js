@@ -14,7 +14,6 @@ export async function getUserAutomation(userId) {
       console.error("Error fetching user automations:", error);
       throw new Error(`Failed to fetch user automations: ${error.message}`);
     }
-    console.log("User automations fetched successfully:", data);
     return data.map((item) => {
       const { cachedKnowledgeBase, ...rest } = item; // Exclude cachedKnowledgeBase from the returned data
       return rest;

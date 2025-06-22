@@ -4,8 +4,6 @@ import { dbIsAdminAvailable } from "../db/services/auth/dbIsAdminAvailable.js";
 import { apiError } from "../services/rest/response/apiError.response.js";
 export async function jwtMiddleware(req, res, next) {
     let token = req.header('Authorization') // Extract token from Authorization header
-    console.log("cookes", req.cookies);
-    console.log(token, "token in jwt middleware");
     if (!token) {
         return res
             .status(401)
@@ -53,7 +51,6 @@ export async function jwtMiddleware(req, res, next) {
         }
 
         req.user = payload; // Attach user info to request object
-        console.log("JWT payload:", payload);
         if (req.isAdminRoute) {
             // check in database if the user is admin
             const id = req.user.id;
@@ -68,9 +65,7 @@ export async function jwtMiddleware(req, res, next) {
                         )
                     );
             }
-            console.log("User is admin:", req.user);
             const dbIsAdmin = await dbIsAdminAvailable(id);
-            console.log("dbIsAdmin", dbIsAdmin);
             if (!dbIsAdmin) {
                 return res
                     .status(403)
@@ -87,7 +82,6 @@ export async function jwtMiddleware(req, res, next) {
         // check if user is admin
         const cache = await getRedisData(`user:${req.user.id}`);
         if (!cache) {
-            console.log("cache miss !!!!!!!!!!!!!!!");
             const dbIsAdmin = await dbIsAdminAvailable(req.user.id);
             req.user.isAdmin = dbIsAdmin; // Attach isAdmin to user object
             await setRedisData({
@@ -96,10 +90,8 @@ export async function jwtMiddleware(req, res, next) {
                 expiryInSeconds: 60 * 60 * 24,
             }); // Cache for 24 hours
         } else {
-            console.log("cache hit !!!!!!!!!!!!!!!");
             req.user.isAdmin = JSON.parse(cache).isAdmin; // Attach isAdmin to user object from cache
         }
-        console.log("is user admin ?? ", req.user.isAdmin);
         next(); // Proceed to the next middleware or route handler
     } catch (error) {
         console.error("JWT verification error:", error);

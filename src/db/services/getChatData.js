@@ -12,7 +12,6 @@ export async function getChatData(sessionId) {
       console.error("Error retrieving chat data:", error);
       throw new Error("Failed to retrieve chat data from the database.");
     }
-    console.log("Chat data retrieved successfully:", data);
     return data; // Return the retrieved chat data
   } catch (error) {
     console.error("Error retrieving chat data:", error);

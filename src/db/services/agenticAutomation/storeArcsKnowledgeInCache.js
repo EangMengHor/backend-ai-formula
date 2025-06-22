@@ -18,7 +18,6 @@ export async function storeArcsKnowledgeInCache(automationId, knowledgeObj) {
       );
     }
 
-    console.log("ARCS knowledge stored in cache successfully:", data);
     return data; // Return the updated automation data with cached knowledge
   } catch (error) {
     console.error("Error storing ARCS knowledge in cache:", error);

@@ -7,16 +7,17 @@ const SUPABASE_KEY = envVariables.SUPABASE_ANON_KEY;
 let supabaseClient = null;
 
 export async function getSupabaseClient() {
-  if (supabaseClient) {
+    if (supabaseClient) {
+        return supabaseClient;
+    }
+    supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY, {
+        db: {
+            schema: "public",
+        },
+        auth: {
+            persistSession: true,
+        },
+       
+    });
     return supabaseClient;
-  }
-  supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY, {
-    db: {
-      schema: "public",
-    },
-    auth: {
-      persistSession: true,
-    },
-  });
-  return supabaseClient;
 }

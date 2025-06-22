@@ -3,6 +3,9 @@ import { generateFileKnowledgeSession } from "../controller/core/generateFileKno
 import { generateKnowledgeGraph } from "../controller/core/generateKnowledgeGraph.controller.js";
 import handleSSEChat from "../../socket/main.js";
 import { jwtMiddleware } from "../../../middleware/jwt.middleware.js";
+import { handleStopChating } from "../controller/core/handleStopChating.js";
+import { isReplayMessage } from "../controller/core/isReplayMessage.js";
+import { replayContinueStream } from "../controller/core/replayContinueStream.js";
 // landing Route :
 
 const core = Router();
@@ -12,4 +15,16 @@ core.route("/generateKnowledgeSession").get(generateFileKnowledgeSession);
 core.route("/generateKnowledgeGraph").post(generateKnowledgeGraph);
 // core.use("/")
 core.route("/chating").post(jwtMiddleware, handleSSEChat);
+core.route("/stopChating").post(
+    jwtMiddleware,
+    handleStopChating
+)
+core.route("/isReplayMessage").post(
+    jwtMiddleware,
+    isReplayMessage
+);
+core.route("/replayContinueStream").post(
+    replayContinueStream
+)
+
 export { core };

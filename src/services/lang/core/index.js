@@ -1,0 +1,156 @@
+import { Annotation, StateGraph } from "@langchain/langgraph";
+import { userContext } from "./context.js";
+import { chainOfThoughts } from "./chatModules/ChainOfThoughts.js";
+import { divertUserIntent } from "./routers.js";
+import { swarmRunner } from "./chatModules/agenticSimulation.js";
+import { finalResult } from "./chatModules/finalResponse.js";
+import { setRedisData } from "../../../db/redis.js";
+
+export async function chatCore(
+    prompt,
+    sessionId,
+    mode,
+    isSim = false,
+    simIds = [],
+    isAutoSim = false,
+    workflowId = -1,
+    socket,
+    isAdmin,
+    reqUserId,
+    collectionIds
+) {
+    try {
+        // describe user's chat mode preference ("simulation","normal","deep thinking")
+        const modeConfig = {
+            isSimulationOn: isSim ? isSim : false,
+            simulationIds: isSim ? simIds : [],
+            isAutoSimulation: isAutoSim && isSim ? isAutoSim : false,
+            mode: mode || "normal", // Default to "normal" if mode is not provided
+        }
+
+        // create user context object
+        const contextObject = new userContext({
+            userId: reqUserId,
+            socket,
+            sessionId: sessionId,
+            collectionIds: collectionIds,
+            prompt,
+            workflowId: workflowId,
+            isAdmin: isAdmin,
+            modeConfig,
+            conversationId: socket.conversationId
+        })
+
+        const data = await contextObject.compileUserContext();
+        if (data && (data?.isExploiting || false)) {
+            console.log("Exploiting user context, exiting chat workflow.");
+            return;
+        }
+        const StateAnnotation = Annotation.Root({
+            // Knowledge Base
+            knowledge: Annotation, // Object: Knowledge base for the process
+
+            // User Query
+            userPrompt: Annotation, // String: User's prompt for the process
+            userQueryRouterDecision: Annotation, // String: Decision for routing user query
+
+            // Workflow Execution
+            endGoal: Annotation, // String: Overall end goal for the process
+            chainOfThoughts: Annotation, // String: Chain of thoughts for the process
+            nextStepGoal: Annotation, // String: Next step goal for the process
+            nextStepResponse: Annotation, // String: Response for the next step
+            nextGoalData: Annotation, // Array: List of goal data strings
+            nextStepResponses: Annotation, // Array: List of step response strings
+            workflowExecution: Annotation, // Array: Workflow execution steps
+
+            // Final Response
+            finalResponse: Annotation, // String: Final response for the process
+            finalResponseContextAn: Annotation, // String: Final response context for the process
+
+            // Router Decisions
+            routerDecision: Annotation, // String: Decision for routing workflow
+            routerDecisionReason: Annotation, // String: Reason for router decision
+
+            // Vector Database
+            vectorDataBase: Annotation, // String: Vector database for the process
+
+            // Execution Mode
+            responseMode: Annotation, // String: Response mode for the process
+            QuickExecutionResponse: Annotation, // String: Quick execution response
+
+            // File Data
+            fileData: Annotation, // String: File data for the process
+
+            // Swarm Logic
+            swarmDecision: Annotation, // String: Decision for swarm or normal chat
+            swarmResponses: Annotation, // Array: Responses from swarm agents
+
+            // Miscellaneous
+            AmountRun: Annotation, // Number: Count of deep thinking runs
+
+            // new
+            citations: Annotation, // Array: Citations for the process
+
+            // new COT
+            cot: Annotation, // Array: Chain of thoughts for the process
+
+            // simualtion config 
+            userChatModeConfig: Annotation, // Object: Configuration for agentic simulation
+        });
+
+        // wrapped function with user context
+        const wrappedCotFn = contextObject.wrapUserContext(chainOfThoughts)
+        const wrappedFinalFn = contextObject.wrapUserContext(finalResult)
+        const wrappedSwarmRunner = contextObject.wrapUserContext(swarmRunner)
+
+        // graph
+        const chatWorkflow = new StateGraph(StateAnnotation)
+            .addNode("finalResult", wrappedFinalFn)
+            .addNode("intentDetector", () => { })
+            .addNode("cotAgent", wrappedCotFn)
+            .addNode("swarm", wrappedSwarmRunner)
+            .addEdge("__start__", "intentDetector")
+            .addConditionalEdges("intentDetector", divertUserIntent, [
+                "cotAgent",
+                "swarm",
+                "finalResult"
+            ])
+            .addEdge("cotAgent", "finalResult")
+            .addEdge("swarm", "finalResult")
+            .addEdge("finalResult", "__end__")
+            .compile();
+
+
+
+        // invoke the graph
+        const endData = await chatWorkflow.invoke(
+            {
+                userPrompt: prompt,
+                responseMode: mode,
+                AmountRun: 0,
+                userChatModeConfig: modeConfig
+            },
+            {
+                recursionLimit: 100,
+            }
+        );
+
+
+    } catch (error) {
+        console.error("Error in chatWorkflow:", error);
+        socket.emit("error", {
+            message: "An error occurred in the chat workflow" + error.message,
+            isBreakage: true,
+        });
+        return { error: "Chat workflow failed" };
+    } finally {
+        await setRedisData({
+            key: `replayExpire:${sessionId || "defaultSession"}`,
+            value: {
+                sessionId: sessionId || "defaultSession",
+            },
+            expiryInSeconds: 60 * 60 // 1 hour
+        })
+    }
+
+}

@@ -9,10 +9,7 @@ export async function getSessionIdKnowledgeGraph(sessionId) {
       .select("*")
       .eq("sessionId", sessionId)
       .limit(1);
-    console.log(
-      "Session Knowledge Graph data retrieved successfully:",
-      data.data
-    );
+  
     if (!data.data || data.data.length === 0) {
       console.warn(
         "No session knowledge graph found for the given session ID."

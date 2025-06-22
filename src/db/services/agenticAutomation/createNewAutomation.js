@@ -17,7 +17,7 @@ export async function createNewAutomation(
       .from("automations")
       .insert([
         {
-          name: autoName,
+        name: autoName,
           task,
           nextRun: nextRun, // Send the full timestamp
           lastRun: null,
@@ -36,7 +36,6 @@ export async function createNewAutomation(
       throw new Error(`Failed to create new automation: ${error.message}`);
     }
 
-    console.log("New automation created successfully:", data);
     return data[0]; // Return the newly created automation record
   } catch (error) {
     console.error("Error creating new automation:", error);

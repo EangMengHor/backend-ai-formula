@@ -16,7 +16,6 @@ export async function testDatabase(response) {
       console.error("Error inserting data:", error);
       throw new Error("Failed to insert data into the test table.");
     }
-    console.log("Data inserted successfully:", data);
     return data; // Return the inserted data
   } catch (error) {
     console.error("Error inserting data:", error);

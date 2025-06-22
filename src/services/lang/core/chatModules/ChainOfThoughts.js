@@ -1,0 +1,395 @@
+import { HumanMessage, SystemMessage } from "@langchain/core/messages";
+import { GPT4_1, GPT4_1_NANO, sonar, sonarPro } from "../../llmModels.js";
+import { openaiLLm, perplexityLLm } from "../../llms.js";
+import { chainOfThoughtsSystemPrompt, chatMemoryDataPrefix, currentDatePrompt, knowledgeDataPrefix, restrictedAccessOfSystem } from "../../chat/SYSTEM_PROMPT.js";
+import { queryPinecone } from "../../../pineconeStore.js";
+import sanitizeUnicode from "../../../../libs/sanitizer.js";
+import { fileDataVector, textAda002 } from "../../../../constants.js";
+
+// =====================
+// Constants & Separators
+// =====================
+const THOUGHT_SEPARATOR = "||";
+const END_COT = "<endCot>";
+
+// =====================
+// Utility Functions
+// =====================
+
+function getQueryFromLastCot(lastCot) {
+    const query = lastCot.toLowerCase().split("next");
+    const vQuery = query[query.length - 1]
+        .trim()
+        .replaceAll(",", " ")
+        .replaceAll("<vdb>", "")
+        .replaceAll("<search>", "")
+        .replaceAll("<fdb>", "")
+        .trim();
+    console.log("vQuery", vQuery, "lastCot", lastCot);
+    return vQuery;
+}
+
+// =====================
+// Tool Functions
+// =====================
+
+async function queryPineconeTool(lastCot, socket) {
+    try {
+        await socket.emitNextThought(THOUGHT_SEPARATOR + "Querying ARX Knowledge for relevant data...");
+        const query = getQueryFromLastCot(lastCot);
+        const data = await queryPinecone(query, 40);
+        const vData = new Set(data.map(i => i.pageContent));
+        console.log([...vData].join("<VECTOR_DATA_CHUNK_END>"));
+        await socket.emitNextThought(THOUGHT_SEPARATOR + `Found ${vData.size} relevant data in ARX Knowledge.` + THOUGHT_SEPARATOR);
+        return {
+            data: sanitizeUnicode([...vData].join("<VECTOR_DATA_CHUNK_END>")),
+            cotInclude: [
+                "Querying ARX Knowledge for relevant data...",
+                `Found ${vData.size} relevant data in ARX Knowledge.`,
+            ]
+        }
+    } catch (error) {
+        console.error(error.message)
+        await socket.emitNextThought(THOUGHT_SEPARATOR + `Error querying ARX Knowledge !` + THOUGHT_SEPARATOR);
+        return {
+            data: "",
+            cotInclude: [
+                "Error querying ARX Knowledge !",
+            ]
+        }
+
+    }
+}
+
+async function queryFileData(lastCot, ctx) {
+    const socket = ctx.socket;
+    try {
+        await socket.emitNextThought(THOUGHT_SEPARATOR + "Reading uploaded file...")
+
+
+        const query = getQueryFromLastCot(lastCot)
+
+        const data = await queryPinecone(query, 140, {
+            indexName: fileDataVector,
+            namespace: ctx.fileDataNamespace,
+            embeddingModel: textAda002
+        })
+
+        const fileDataWithNames = data.reduce((acc, curr) => {
+            const fileName = curr.metadata?.fileName?.slice(0, 30) || null;
+            if (fileName && fileName.length > 0) {
+                acc.fileData = `< File: ${fileName} > ${curr.pageContent}</FileChunk > `
+                acc.fileNames = [...new Set([...acc.fileNames, fileName])]
+            }
+            else {
+                acc.fileData = `< File > ${curr.pageContent}</File > `
+            }
+            return acc
+        }, {
+            fileNames: [],
+            fileData: ""
+        })
+
+        console.log(fileDataWithNames, "file names")
+
+        await socket.emitNextThought(THOUGHT_SEPARATOR + `${fileDataWithNames.fileNames.length > 0 ? fileDataWithNames.fileNames.length : ""} Files Fetched!` + THOUGHT_SEPARATOR)
+
+        return {
+            data: fileDataWithNames,
+            cotInclude: [
+                "Reading unloaded file...",
+                `${fileDataWithNames.fileNames.length > 0 ? fileDataWithNames.fileNames.length : ""} Files Fetched!`
+            ]
+        }
+
+
+    } catch (error) {
+        console.log(error)
+        return {
+            data: "--error",
+            cotInclude: [
+                "Error Fetching Files!"
+            ]
+        }
+    }
+
+
+
+}
+
+async function queryPerplexity(lastCot, socket) {
+    try {
+
+        await socket.emitNextThought(THOUGHT_SEPARATOR + "Performing Internet Search For Relevant Data...");
+
+        const vQuery = getQueryFromLastCot(lastCot);
+        console.log(vQuery)
+
+        const res = await perplexityLLm(sonarPro).invoke([
+            new SystemMessage(`you will be given my requirement, means from my list of search Todos i pass you 1 item and you have to perform that search and get me the data`),
+            new HumanMessage(`Query(todo item): ${vQuery}.provide dense and data driven and factually verifed answer no other sections like into, outro.etc.`)
+        ])
+
+        const vData = res.content.trim();
+        await socket.emitNextThought(THOUGHT_SEPARATOR + `Internet Search Completed!` + THOUGHT_SEPARATOR);
+        return {
+            data: vData,
+            citations: res?.additional_kwargs?.citations || [],
+            cotInclude: [
+                "Performing Internet Search For Relevant Data...",
+                `Internet Search Completed!`,
+            ]
+        }
+
+    } catch (error) {
+
+        return {
+            data: "",
+            cotInclude: [
+                "Error In Internet Search !",
+            ]
+        }
+
+    }
+}
+
+// =====================
+// Main Chain of Thoughts Function
+// =====================
+
+export async function chainOfThoughts(ctx, state) {
+    try {
+        const prompt = ctx.prompt || "";
+        const socket = ctx.socket;
+
+        if (!prompt.trim()) {
+            socket.errorEvent("Prompt is empty. Cannot generate chain of thoughts.", true);
+            return {
+                cot: "",
+                nextGoalData: [],
+                nextStepResponses: [],
+            };
+        }
+
+        const llm = openaiLLm(GPT4_1, undefined, 190);
+        const maxIteration = 10;
+        let cotArr = []; // use array for thoughts
+
+        // tool data
+        let vdbData = "";
+        let searchData = "";
+        let fileNames = [];
+        let fileData = ""
+        socket.emitLoadingStatus("Deep Thinking");
+        console.log(ctx, "is the context")
+        let gatheredResponse = "";
+
+        // ${chainOfThoughtsSystemPrompt}
+        while (cotArr.length <= maxIteration) {
+            console.log("Current Interaction:", cotArr.length, cotArr.join(THOUGHT_SEPARATOR));
+            const systemPrompt = "";
+            console.log("cot", cotArr, vdbData, "vdbData", searchData, "searchData")
+            const response = await llm.stream([
+                new SystemMessage(`
+            You are the chain-of-thought generator responsible for producing the next reasoning step in an ongoing sequence.
+
+This chain will be sent to the final agent. Based on your current thought and progression, you may optionally provide *instructions* to that agent:
+
+- Instruct to run an internet search if external information is needed
+- Instruct to fetch more context from the vector store tool (if certain frameworks or formulas require deeper data, and that knowledge is part of this session)
+- Instruct to create automations (only if the user directly requests it)
+- you can also instuct next chain of thought on what may needed to be processed. to give overall CoT more cohesion and strength( mention it like "next i ...",next )
+You can contribute two types of thoughts:
+
+1. **Reasoning Step** — a continuation of the problem-solving logic, tightly connected to previous thoughts
+2. **Instruction Thought** — a clear directive for the final agent to execute specific actions (as above)
+
+If you determine that no further thoughts are needed, include this exact token at the end of your response: <endCot> 
+
+Constraints:
+- Your output must sound like a continuation — not a restart. No intros, no summaries.
+- Stay short, precise, and focused on value.
+- The first thought in the sequence must deconstruct and understand the problem.
+- Each step must progress toward solving the user's goal or clarifying execution for the final agent.
+
+never index the COT since user is reading that make it logical impressive and step by step problem solving.
+                Context:
+            framework and formula knowledge 
+                ${knowledgeDataPrefix}
+                ${JSON.stringify(ctx.knowledgeData) || ""}
+                ${cotArr.length == maxIteration - 1 ? `this is the last iteration, so provide a final summary of the chain of thoughts. since we reached ${maxIteration} iterations, generate last thought` : ""}
+                If prior thoughts exist(${cotArr.length}), use them as context to generate the next logical continuation — not as isolated input but as a thinking stream that builds naturally.
+
+    if question or query is not clear then think for it and then end the COT
+    if you see repeated thoughts or irrelevant information in chain of thoughts, then just conclude and end the COT 
+If the next thought is semantically similar to an earlier one—even if worded differently—discard it.Only add ideas that introduce new direction, variables, scenarios, or analytical angles.
+Before generating a new thought, analyze all previous thoughts in the chain.Identify what * new variable, outcome, formula application, edge case, or regulatory context * has not yet been explored. 
+
+You must not rephrase or reinforce any previous idea.Your next output must introduce * net new reasoning *.If no new reasoning exists, then conclude with <endCot> immediately.
+
+        Do not generate a thought unless it **explicitly adds a different** axis of reasoning — e.g., time sensitivity, failure scenarios, sectoral volatility, data fragmentation, etc.
+
+        check for opportunity of wrong direction and recalibrate the direction.
+        ${chatMemoryDataPrefix + ctx.processedChatHistory || ""}
+
+        at the end your chain of thoughts must go in logical and sensefull decision. no uncessesary content or words. just logical reasoning for each steps.
+        keep every chain of thought small and logical without repeating any context. (exept acknolwedgement.)
+        # specialToolCall
+        if you want to search on internet then include <search> in your response(format always specify your search query like this 1. include next, then your query, it must be last sentence in your overall response)(Ex, "Next, i should search on internet for "{query}" <search>)
+            if you want more data from vector store then include <vdb> in your response(format always specify your search query like this 1. include next, then your query, it must be last sentence in your overall response)(Ex, "Next, i should query more knowledge for "{query}" <vdb>)
+                ${ctx?.isFileData && "if you want to extract the data from uploaded files then include <fdb> in your response"}
+                if you use any of this then i will query the data and pass that to next agent which generate further Chain of thought using that data. so after thinking it properly. use this tools.
+                so dont just use this special tags , with that you also have to explain what you need to perform (ex. if you need to search you need to define "i should search for tesla price <search>" or "i should get more knowledge in arcs <vdb>" etc..)
+                    dont over call this tools which add unnecessary latency for user.
+                    since this tools take time we need to efficiently call this tool and make sure not to keep user waiting for this process.and  do <endCot> as soon as processing and chain of thoughts is completed.
+
+        # Complexity Assessment
+        Before ending any chain of thought, assess question complexity:
+        - SIMPLE questions: factual, single-dimension, straightforward info needs
+        - COMPLEX questions: multi-dimensional, requiring analysis across domains, predictive, comparative, or involving tradeoffs
+        
+        For complex questions, DO NOT end reasoning prematurely. You must explore multiple angles even if it seems like you have a partial answer.
+        
+        # Depth Check Before Concluding
+        Before writing <endCot>, ask yourself:
+        1. Have I explored all relevant dimensions of this complex question?
+        2. Have I considered interdependencies between factors?
+        3. Have I identified potential edge cases or complications?
+        4. Is my reasoning chain sufficient for the final agent to provide a comprehensive response?
+        
+        Only conclude with <endCot> when BOTH conditions are met:
+        - For SIMPLE questions: A clear, direct reasoning path is established
+        - For COMPLEX questions: Multiple dimensions are thoroughly explored with sufficient depth on each
+
+        never overcomplicate the things by expanding them.
+        if you think question is straight forward and last agent can simply query (internet, vector store, file data, knowledge block ) then just properly instruct the last agent and <endCot> since overcomplicating the question add latency and unnecessary waiting time.
+
+always rely on latest and upto data data, you can get all the latest data using internet. your job is to think and take processing load by going to depth of the query 
+and then collect data to provide very superior response to user.
+
+
+
+
+1. layer question decomposition
+            - there can be questions which needed to be broken down to solve. 
+            example question and reasoing : due to war do i invest in tesla
+            layer 1 : "current situation of was"
+            layer 2 : "current situation of tesla"
+            layer 3 : "current situation of stock market"
+            layer 4 : "current situation of war and its impact on stock market"
+            ..... continue till end 
+            (above was just a example)
+            dont end the chain of thoughts until you are satisfied with your reasoning and you have provided all the layers of reasoning with depth
+            so your first chain of thoughts should expose all the layers and one by one work on each layer if layers are already broken down.
+            and for each layer you should show your effort of reasoning before concluding to <endCot>
+            so depth is important for each layer 
+            
+            # Minimum Reasoning Depth for Complex Questions
+            For complex, multi-faceted questions requiring analysis:
+            - At least 3-4 thought chains should be generated before considering conclusion
+            - Each major dimension of the question must receive dedicated reasoning
+            - If multiple entities or concepts are being compared/analyzed, each must receive appropriate focus
+            - For predictive or advisory questions, both supporting and opposing perspectives must be considered`),
+                new SystemMessage(`testing feedback :after testing you as ai , you are not performing well and giving very less chain of thoughts even if query is complex and require larger reasoning, for straight forward questions you as a ai agent perform well, but when complex ,data driven ,calculation and scenario based question comes your reasoning was consistantly poor. you have to reason ,ask your self, recalibrate the hellucinations and wrong directions, then provide accurate answer. reflection and recalibration was not there at all. this is the feedback after testing this agent so for every query first decompose that and one by one pick the layers to move forward, never end the chain of thoughts too early until data driven and accurate conclusion and data is not collected from different tools. and after further more testing it appears that you are totally over engineering the question and not ending the <endCot> when needed, so you have to understand the exact requirement and then collect appropriate data and without over engineering the question. perfectly target the question and provide best reasoning. `),
+                new SystemMessage(`after some chain of thoughts complete you should re evaluate your reasoning and see if you are going in right direction or not, if not then recalibrate your direction and reasoning, so you can provide accurate answer to user. also detect over engineering and overthinking the question, so you can provide accurate answer to user`),
+                new SystemMessage(currentDatePrompt),
+                new SystemMessage(`while using tools like search ,vector db or file data, there has to be layered usage, means after getting the data you have to evaluate the data that if it is enought for user's question or not, if so then continue with that and if not then use the tools in layered manner to progress the user's intent. while not overengineering the plan.`),
+                new SystemMessage(`if you think that query require some more data to be resolved then ask for clerification but never give vauge and inaccurate and low quality response,based on dummy and assumptions.`),
+                new SystemMessage(`${!ctx.isAdmin && restrictedAccessOfSystem}`),
+                new HumanMessage(`
+                            <coreFocusPrompt(this data is what you have to work on. if it is greeting or unrelevent message then skip)>${prompt}</coreFocusPrompt>.
+                        Existing chain of thoughts: ${cotArr.length > 0 ? cotArr.join(THOUGHT_SEPARATOR) : "none"}
+                        ${vdbData && `here is your vdb data that previous agent requested(acknowledge this if your most previous COT requested <vdb> so user get to know that COT got the data): ${vdbData}`}
+
+                        ${searchData && `here is your search data that previous agent requested(acknowledge this if your most previous COT requested <search> so user get to know that COT got the data): ${searchData}`}
+                        ${fileNames.length > 0 && `here are the requested file data context. s ${fileNames} | ${fileData}`}
+                        now generate next progressive thought in the chain of thought, never repeat the existing chain of thought keep it unique and valuable and move forward.
+                        make sure not to answer the question , since last agent will take your CoT and answer the question you just need to think and provide the next thought in the chain of thought. which is accurate and add value in the final answer. you can suggest what should be included in output based on chain of thoughs. Cot must be valuable and efficient in length, dont make it full of fluff and non sense, it must be solving problem and step by step progressing.
+                        you have 860 characters or 190 tokens for each response.
+
+                        take the full processing load. dont just think about the question, think about the whole process and how to solve it step by step
+                        
+                        
+                        `)
+            ], {
+                signal: ctx?.controller?.signal,
+            });
+            let abs = ""
+            let gatheredResponse = "";
+
+            // Gather LLM streamed response
+            for await (const chunk of response) {
+                if (chunk.content) {
+                    gatheredResponse += chunk.content;
+                    abs += chunk.content;
+                    await socket.emitNextThought(chunk.content);
+                }
+            }
+            cotArr.length = cotArr.length + 1;
+
+            // TOOL EXECUTION
+            // Run tools *before* pushing the final thought to CoT
+            if (gatheredResponse.includes("<vdb>")) {
+                const vdbResponse = await queryPineconeTool(gatheredResponse, socket);
+                vdbData += vdbResponse.data + "<VECTOR_DATA_CHUNK_END>";
+                gatheredResponse = gatheredResponse.replace("<vdb>", "");
+                // push original thought
+                cotArr.push(gatheredResponse);
+                // then push logs
+                cotArr.push(...vdbResponse.cotInclude);
+            }
+            else if (gatheredResponse.includes("<search>")) {
+                const searchResponse = await queryPerplexity(gatheredResponse, socket);
+                searchData += searchResponse.data + "<SEARCH_DATA_CHUNK_END>";
+                ctx.citations = [...new Set([...ctx.citations, ...searchResponse.citations])];
+                gatheredResponse = gatheredResponse.replace("<search>", "");
+                cotArr.push(gatheredResponse);
+                cotArr.push(...searchResponse.cotInclude);
+            }
+            else if (gatheredResponse.includes("<fdb>")) {
+                const fileDataResponse = await queryFileData(gatheredResponse, ctx);
+                fileNames = [...new Set([...fileNames, ...fileDataResponse?.data.fileNames])];
+                fileData += fileDataResponse?.data?.fileData || "";
+                gatheredResponse = gatheredResponse.replace("<fdb>", "");
+                cotArr.push(gatheredResponse);
+                cotArr.push(...fileDataResponse.cotInclude);
+            }
+            else {
+                // No tools used — safe to push as is
+                console.log(cotArr.length, gatheredResponse.includes(END_COT) || cotArr.length === maxIteration - 1, gatheredResponse.includes(END_COT), "< is end cot", cotArr.length === maxIteration - 1, "<cap", "current loop of chain of thoughts")
+                if (gatheredResponse.includes(END_COT) || cotArr.length === maxIteration - 1) {
+                    gatheredResponse = gatheredResponse.replace(END_COT, "").trim();
+                    cotArr.push(gatheredResponse);
+                    socket.emitLoadingStatus("Deep Thinking Completed !");
+                    break;
+                } else {
+                    gatheredResponse = gatheredResponse + THOUGHT_SEPARATOR;
+                    cotArr.push(gatheredResponse);
+                    await socket.emitNextThought(THOUGHT_SEPARATOR);
+                }
+            }
+
+
+            console.log(abs, "is alkaslkjhadkjfc cot")
+        }
+
+        ctx.cot = cotArr.join(THOUGHT_SEPARATOR) // keep as string for compatibility
+        ctx.cotSearchData = searchData || "";
+        ctx.cotVData = vdbData || ""; // store vdb data in context
+        ctx.cotFileData = fileData;
+
+        return {
+            cot: ctx.cot,
+            nextGoalData: [],
+            nextStepResponses: [],
+        };
+    } catch (error) {
+        console.error("Error in chainOfThoughts:", error);
+        ctx.socket.errorEvent(`An error occurred while generating chain of thoughts ${error.message}`, true);
+        return {
+            cot: "",
+            nextGoalData: [],
+            nextStepResponses: [],
+        };
+    }
+}

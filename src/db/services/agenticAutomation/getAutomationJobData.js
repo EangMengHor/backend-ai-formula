@@ -17,7 +17,6 @@ export async function getAutomationJobData(jobId) {
       throw new Error(`Failed to fetch automation job data: ${error.message}`);
     }
 
-    console.log("Automation job data fetched successfully:", data);
     return data; // Return the automation job data
   } catch (error) {
     console.error("Error getting automation job data:", error);

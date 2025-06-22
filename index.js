@@ -23,6 +23,7 @@ import { comparePassword } from "./src/db/services/auth/becrypt.js";
 import { decodeAccessToken } from "./src/auth/token.js";
 import { agenticAutomationRouter } from "./src/services/rest/routes/agenticAutomation.route.js";
 import utlity from "./src/services/rest/routes/utilitys.route.js";
+import sidebar from "./src/services/rest/routes/sidebar.route.js";
 
 // Initialize Express application
 const app = express();
@@ -103,7 +104,6 @@ app.use(async (req, res, next) => {
 
     const isAdminRoute = adminRoutes.some((route) => req.path.startsWith(route));
     if (isAdminRoute) {
-        console.log("adsmin", isAdminRoute);
 
         if (!req.body.adminPassword) {
             return res.status(401).json({
@@ -111,13 +111,7 @@ app.use(async (req, res, next) => {
                 message: "Nice Try !! Admin password is required for this route.",
             });
         }
-        // check the admin password
-        console.log(
-            await comparePassword(
-                req.body.adminPassword + process.env.PRIVATE_PERRER,
-                process.env.ADMIN_HASH
-            )
-        );
+
         if (
             !(await comparePassword(req.body.adminPassword, process.env.ADMIN_HASH))
         ) {
@@ -130,14 +124,14 @@ app.use(async (req, res, next) => {
     } else {
         req.isAdminRoute = false; // attach to request object
     }
-    console.log(
-        `Request received for ${req.path} with method ${req.isAdminRoute}`
-    );
+
     next();
 });
 
 // core modules routes
 app.use("/api/core", core);
+// sidebar routes
+app.use("/api/sidebar", sidebar)
 
 // family office router
 app.use("/api/familyOffice", familyOfficeRoutes);
@@ -160,10 +154,9 @@ app.use("/api/automation", agenticAutomationRouter);
 
 app.use("/api/auth", auth);
 
-app.use("/api/utils",utlity)
+app.use("/api/utils", utlity)
 
 app.get("/test-cors", (req, res) => {
-    console.log(req.headers);
     res.setHeader("Access-Control-Allow-Origin", req.headers.origin);
     res.setHeader("Access-Control-Allow-Credentials", "true");
     res.json({ message: "CORS working" });
@@ -186,38 +179,7 @@ const server = http.createServer(app);
 server.keepAliveTimeout = 65000; // 65 seconds
 server.headersTimeout = 66000; // 66 seconds
 // Initialize Socket.IO server with CORS configuration
-const io = new SocketIOServer(server, {
-    // ------------- transport -----------------
-    transports: ["polling", "websocket"], // keep polling for CSR handshake
 
-    // ------------- CORS ----------------------
-    cors: {
-        origin: ALLOWED_ORIGINS,
-        credentials: true,
-        methods: ["GET", "POST", "OPTIONS"],
-        allowedHeaders: ["Content-Type", "Authorization"],
-    },
-    // ------------- CSR -----------------------
-    connectionStateRecovery: {
-        maxDisconnectionDuration: 60 * 60 * 1_000, // 1 h buffer window
-        skipMiddlewares: false, // re-run auth on resume
-    },
-
-    // ------------- heartbeat -----------------
-    pingInterval: 5_000, // send ping every 5 s
-    pingTimeout: 10_000, // tear down after 10 s of silence
-    // ------------- Socket.IO v3 compatibility -----------------
-    allowEIO3: false, // Allow compatibility with older Socket.IO clients
-
-    maxHttpBufferSize: 1e7, // 10 MB — default is 1 MB
-});
-
-// Handle Socket.IO connections
-io.on("connection", (socket) => {
-    console.log(
-        `[socket] connected: ${socket.id}, recovered: ${socket.recovered}`
-    );
-});
 
 // Start the server and listen on the specified port
 server.listen(PORT, () => {

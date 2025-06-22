@@ -9,7 +9,6 @@ export async function getAllSuperiorPersona(idArray) {
       .from(superiorPersonaTableName)
       .select("route")
       .in("id", idArray);
-    console.log(allSuperiorPersona, "allSuperiorPersona");
     return allSuperiorPersona.data || [];
   } catch (error) {
     throw error;

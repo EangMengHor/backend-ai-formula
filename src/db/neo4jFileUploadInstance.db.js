@@ -22,7 +22,6 @@ export async function testFileConnection() {
     const result = await session.run(
       'RETURN "Neo4j connection successful with file instance" AS message'
     );
-    console.log(result.records[0].get("message"));
   } catch (error) {
     console.error("Error connecting to Neo4j:", error);
   } finally {
@@ -33,7 +32,6 @@ export async function testFileConnection() {
 // Gracefully close driver when app exits
 process.on("exit", async () => {
   await driver.close();
-  console.log("Neo4j driver closed");
 });
 
 // Test the connection

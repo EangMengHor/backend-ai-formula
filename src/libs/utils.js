@@ -1,294 +1,301 @@
 export default function groupByExecutionThread(agents) {
-  const grouped = {};
+    const grouped = {};
 
-  for (const agent of agents) {
-    const thread = agent.executionThread;
-    if (!grouped[thread]) {
-      grouped[thread] = [];
+    for (const agent of agents) {
+        const thread = agent.executionThread;
+        if (!grouped[thread]) {
+            grouped[thread] = [];
+        }
+        grouped[thread].push(agent);
     }
-    grouped[thread].push(agent);
-  }
 
-  return Object.keys(grouped)
-    .sort((a, b) => Number(a) - Number(b))
-    .map((thread) => ({
-      items: grouped[thread],
-    }));
+    return Object.keys(grouped)
+        .sort((a, b) => Number(a) - Number(b))
+        .map((thread) => ({
+            items: grouped[thread],
+        }));
+}
+
+
+export const logger = (message) => {
+    if (process.env.NODE_ENV === "development") {
+        console.log(message);
+    }
 }
 
 export function isVerboseRequest(userMessage) {
-  const lowerCaseMessage = userMessage.toLowerCase();
-  const verbosityKeywords = [
-    "verbose",
-    "detailed",
-    "thorough",
-    "in-depth",
-    "indepth",
-    "explain",
-    "pdf",
-    "report",
-    "comprehensive",
-    "elaborate",
-    "full explanation",
-    "step by step",
-    "step-by-step",
-    "long answer",
-    "extensive",
-    "complete",
-    "all details",
-    "summary",
-    "summarize",
-    "analysis",
-    "analytical",
-    "whitepaper",
-    "documentation",
-    "doc",
-    "case study",
-    "case-study",
-    "overview",
-    "background",
-    "deep dive",
-    "deep-dive",
-    "breakdown",
-  ];
+    const lowerCaseMessage = userMessage.toLowerCase();
+    const verbosityKeywords = [
+        "verbose",
+        "detailed",
+        "thorough",
+        "in-depth",
+        "indepth",
+        "explain",
+        "pdf",
+        "report",
+        "comprehensive",
+        "elaborate",
+        "full explanation",
+        "step by step",
+        "step-by-step",
+        "long answer",
+        "extensive",
+        "complete",
+        "all details",
+        "summary",
+        "summarize",
+        "analysis",
+        "analytical",
+        "whitepaper",
+        "documentation",
+        "doc",
+        "case study",
+        "case-study",
+        "overview",
+        "background",
+        "deep dive",
+        "deep-dive",
+        "breakdown",
+    ];
 
-  return verbosityKeywords.some((keyword) =>
-    lowerCaseMessage.includes(keyword)
-  );
+    return verbosityKeywords.some((keyword) =>
+        lowerCaseMessage.includes(keyword)
+    );
 }
 
 export function isHelloMessage(userMessage) {
-  const lowerCaseMessage = userMessage.toLowerCase().trim();
-  const helloKeywords = [
-    "hello",
-    "hi",
-    "hey",
-    "greetings",
-    "howdy",
-    "salutations",
-    "what's up",
-    "sup",
-    "yo",
-    "good morning",
-    "good afternoon",
-    "good evening",
-    "hiya",
-    "heya",
-    "hey there",
-    "hello there",
-    "hi there",
-    "hey!",
-    "hi!",
-    "hello!",
-    "morning",
-    "evening",
-    "afternoon",
-  ];
+    const lowerCaseMessage = userMessage.toLowerCase().trim();
+    const helloKeywords = [
+        "hello",
+        "hi",
+        "hey",
+        "greetings",
+        "howdy",
+        "salutations",
+        "what's up",
+        "sup",
+        "yo",
+        "good morning",
+        "good afternoon",
+        "good evening",
+        "hiya",
+        "heya",
+        "hey there",
+        "hello there",
+        "hi there",
+        "hey!",
+        "hi!",
+        "hello!",
+        "morning",
+        "evening",
+        "afternoon",
+    ];
 
-  // Check for exact match instead of substring inclusion
-  return helloKeywords.includes(lowerCaseMessage);
+    // Check for exact match instead of substring inclusion
+    return helloKeywords.includes(lowerCaseMessage);
 }
 
 export function generateFullProfileParagraph(rawProfile) {
-  if (!rawProfile || typeof rawProfile !== "object") return "";
+    if (!rawProfile || typeof rawProfile !== "object") return "";
 
-  // Normalize key names from snake_case or lowercase to camelCase
-  const normalizeKeys = (obj) => {
-    const keyMap = {
-      fullname: "fullName",
-      entityname: "entityName",
-      geographicresidency: "geographicResidency",
-      preferredassetclasses: "preferredAssetClasses",
-      esgpreferences: "esgPreferences",
-      liquidityhorizon: "liquidityHorizon",
-      risktolerance: "riskTolerance",
-      positionmetrics: "positionMetrics",
-      portfoliometrics: "portfolioMetrics",
-      transactions: "transactions",
-      strategicallocation: "strategicAllocation",
-      actualallocation: "actualAllocation",
-      privateequitycommitments: "privateEquityCommitments",
-      jurisdictionalexposure: "jurisdictionalExposure",
-      taxoptimizationstrategies: "taxOptimizationStrategies",
-      crossborderconstraints: "crossBorderConstraints",
-      optimizationgoals: "optimizationGoals",
-      constraints: "constraints",
+    // Normalize key names from snake_case or lowercase to camelCase
+    const normalizeKeys = (obj) => {
+        const keyMap = {
+            fullname: "fullName",
+            entityname: "entityName",
+            geographicresidency: "geographicResidency",
+            preferredassetclasses: "preferredAssetClasses",
+            esgpreferences: "esgPreferences",
+            liquidityhorizon: "liquidityHorizon",
+            risktolerance: "riskTolerance",
+            positionmetrics: "positionMetrics",
+            portfoliometrics: "portfolioMetrics",
+            transactions: "transactions",
+            strategicallocation: "strategicAllocation",
+            actualallocation: "actualAllocation",
+            privateequitycommitments: "privateEquityCommitments",
+            jurisdictionalexposure: "jurisdictionalExposure",
+            taxoptimizationstrategies: "taxOptimizationStrategies",
+            crossborderconstraints: "crossBorderConstraints",
+            optimizationgoals: "optimizationGoals",
+            constraints: "constraints",
+        };
+
+        const normalized = {};
+        for (const key in obj) {
+            const newKey = keyMap[key] || key;
+            normalized[newKey] = obj[key];
+        }
+        return normalized;
     };
 
-    const normalized = {};
-    for (const key in obj) {
-      const newKey = keyMap[key] || key;
-      normalized[newKey] = obj[key];
+    const profile = normalizeKeys(rawProfile);
+
+    const formatCurrency = (num) =>
+        typeof num === "number" ? `$${num.toLocaleString("en-US")}` : null;
+
+    const preserveAcronyms = new Set([
+        "ESG",
+        "QSBS",
+        "US",
+        "EU",
+        "APAC",
+        "NVDA",
+        "AAPL",
+        "MSFT",
+        "TSLA",
+        "VTI",
+        "SG-US",
+        "UK-US",
+    ]);
+
+    const formatText = (str) =>
+        preserveAcronyms.has(str.toUpperCase())
+            ? str.toUpperCase()
+            : str.replace(/([A-Z])/g, " $1").toLowerCase();
+
+    const formatList = (list) => {
+        if (!list?.length) return "";
+        const readable = list.map((item) => formatText(item));
+        return readable.length > 1
+            ? `${readable.slice(0, -1).join(", ")}, and ${readable.slice(-1)}`
+            : readable[0];
+    };
+
+    const formatAlloc = (alloc) =>
+        Object.entries(alloc)
+            .map(([key, val]) => `${formatText(key)} (${val}%)`)
+            .join(", ");
+
+    const formatExposure = (exposure) =>
+        exposure
+            .map((e) => `${e.jurisdiction.toUpperCase()} (${e.exposurePercentage}%)`)
+            .join(", ");
+
+    const formatLimits = (limits) =>
+        Object.entries(limits)
+            .map(([k, v]) => `${formatText(k.replace(/Pct$/, ""))} (${v}%)`)
+            .join(", ");
+
+    const {
+        fullName,
+        entityName,
+        geographicResidency,
+        jurisdictions,
+        preferredAssetClasses,
+        esgPreferences,
+        liquidityHorizon,
+        riskTolerance,
+        securities,
+        positionMetrics,
+        portfolioMetrics,
+        transactions,
+        strategicAllocation,
+        actualAllocation,
+        privateEquityCommitments,
+        jurisdictionalExposure,
+        taxOptimizationStrategies,
+        crossBorderConstraints,
+        optimizationGoals,
+        constraints,
+    } = profile;
+
+    let paragraph = "";
+
+    if (fullName && entityName && geographicResidency) {
+        paragraph += `Person Name : ${fullName} is associated with Entity(company,organization) : ${entityName}, primarily residing in the ${geographicResidency}.\n`;
     }
-    return normalized;
-  };
 
-  const profile = normalizeKeys(rawProfile);
+    if (jurisdictions?.length) {
+        const j = jurisdictions;
+        paragraph += `The individual operates across jurisdictions including ${j.slice(0, -1).join(", ")}, and the ${j.slice(-1)}.\n`;
+    }
 
-  const formatCurrency = (num) =>
-    typeof num === "number" ? `$${num.toLocaleString("en-US")}` : null;
+    if (preferredAssetClasses?.length)
+        paragraph += `Their preferred asset classes include ${formatList(preferredAssetClasses)}.\n`;
 
-  const preserveAcronyms = new Set([
-    "ESG",
-    "QSBS",
-    "US",
-    "EU",
-    "APAC",
-    "NVDA",
-    "AAPL",
-    "MSFT",
-    "TSLA",
-    "VTI",
-    "SG-US",
-    "UK-US",
-  ]);
+    if (esgPreferences?.length)
+        paragraph += `They prioritize Environmental, Social, and Governance (ESG) preferences such as ${formatList(esgPreferences)}.\n`;
 
-  const formatText = (str) =>
-    preserveAcronyms.has(str.toUpperCase())
-      ? str.toUpperCase()
-      : str.replace(/([A-Z])/g, " $1").toLowerCase();
+    if (liquidityHorizon)
+        paragraph += `The liquidity horizon is considered ${liquidityHorizon}.\n`;
 
-  const formatList = (list) => {
-    if (!list?.length) return "";
-    const readable = list.map((item) => formatText(item));
-    return readable.length > 1
-      ? `${readable.slice(0, -1).join(", ")}, and ${readable.slice(-1)}`
-      : readable[0];
-  };
+    if (riskTolerance)
+        paragraph += `Their risk tolerance is categorized as ${riskTolerance}.\n`;
 
-  const formatAlloc = (alloc) =>
-    Object.entries(alloc)
-      .map(([key, val]) => `${formatText(key)} (${val}%)`)
-      .join(", ");
+    if (securities?.length) {
+        const holdings = securities
+            .map((sec) => `${sec.quantity.toLocaleString()} shares of ${sec.ticker}`)
+            .join(", ");
+        paragraph += `The portfolio currently holds ${holdings}.\n`;
+    }
 
-  const formatExposure = (exposure) =>
-    exposure
-      .map((e) => `${e.jurisdiction.toUpperCase()} (${e.exposurePercentage}%)`)
-      .join(", ");
+    if (positionMetrics) {
+        const { unrealizedGains, beta, sharpeRatio, sortinoRatio } =
+            positionMetrics;
+        paragraph += `Position metrics reflect ${formatCurrency(unrealizedGains)}, a beta of ${beta}, a Sharpe ratio of ${sharpeRatio}, and a Sortino ratio of ${sortinoRatio}.\n`;
+    }
 
-  const formatLimits = (limits) =>
-    Object.entries(limits)
-      .map(([k, v]) => `${formatText(k.replace(/Pct$/, ""))} (${v}%)`)
-      .join(", ");
+    if (portfolioMetrics) {
+        const { var: VaR, cvar, maxDrawdown, esgWeightedBeta } = portfolioMetrics;
+        paragraph += `Portfolio metrics include a Value at Risk (VaR) of ${VaR}%, a Conditional Value at Risk (CVaR) of ${cvar}%, a maximum drawdown of ${maxDrawdown}%, and an ESG-weighted beta of ${esgWeightedBeta}.\n`;
+    }
 
-  const {
-    fullName,
-    entityName,
-    geographicResidency,
-    jurisdictions,
-    preferredAssetClasses,
-    esgPreferences,
-    liquidityHorizon,
-    riskTolerance,
-    securities,
-    positionMetrics,
-    portfolioMetrics,
-    transactions,
-    strategicAllocation,
-    actualAllocation,
-    privateEquityCommitments,
-    jurisdictionalExposure,
-    taxOptimizationStrategies,
-    crossBorderConstraints,
-    optimizationGoals,
-    constraints,
-  } = profile;
+    if (transactions?.length) {
+        const tx = transactions[0];
+        paragraph += `A recent transaction includes a ${tx.type} of ${tx.amount} shares of ${tx.ticker} at ${formatCurrency(tx.price)} on ${tx.date}.\n`;
+    }
 
-  let paragraph = "";
+    if (strategicAllocation)
+        paragraph += `The strategic asset allocation targets are: ${formatAlloc(strategicAllocation)}.\n`;
 
-  if (fullName && entityName && geographicResidency) {
-    paragraph += `Person Name : ${fullName} is associated with Entity(company,organization) : ${entityName}, primarily residing in the ${geographicResidency}.\n`;
-  }
+    if (actualAllocation)
+        paragraph += `The actual allocations are: ${formatAlloc(actualAllocation)}.\n`;
 
-  if (jurisdictions?.length) {
-    const j = jurisdictions;
-    paragraph += `The individual operates across jurisdictions including ${j.slice(0, -1).join(", ")}, and the ${j.slice(-1)}.\n`;
-  }
+    if (privateEquityCommitments?.length) {
+        const pe = privateEquityCommitments[0];
+        paragraph += `The user has committed ${formatCurrency(pe.commitmentAmount)} to ${pe.fund} (Vintage ${pe.vintage}), of which ${formatCurrency(pe.calledAmount)} has been called and ${formatCurrency(pe.distributionAmount)} distributed.\n`;
+    }
 
-  if (preferredAssetClasses?.length)
-    paragraph += `Their preferred asset classes include ${formatList(preferredAssetClasses)}.\n`;
+    if (jurisdictionalExposure?.length)
+        paragraph += `Geographically, the portfolio is exposed to ${formatExposure(jurisdictionalExposure)}.\n`;
 
-  if (esgPreferences?.length)
-    paragraph += `They prioritize Environmental, Social, and Governance (ESG) preferences such as ${formatList(esgPreferences)}.\n`;
+    if (taxOptimizationStrategies?.length) {
+        const readableStrategies = taxOptimizationStrategies
+            .map((s) =>
+                typeof s === "string"
+                    ? s === "QSBS"
+                        ? "Qualified Small Business Stock (QSBS)"
+                        : formatText(s)
+                    : null
+            )
+            .filter(Boolean);
+        paragraph += `Tax strategies being employed include ${readableStrategies.join(", ").replace(/, ([^,]*)$/, ", and $1")}.\n`;
+    }
 
-  if (liquidityHorizon)
-    paragraph += `The liquidity horizon is considered ${liquidityHorizon}.\n`;
+    if (crossBorderConstraints) {
+        const treaties = crossBorderConstraints.withholdingTreaties?.join(", ");
+        const facts = [];
+        if (crossBorderConstraints.FATCA)
+            facts.push("Foreign Account Tax Compliance Act (FATCA)");
+        if (crossBorderConstraints.CRS)
+            facts.push("Common Reporting Standard (CRS)");
+        paragraph += `Cross-border constraints include compliance with ${facts.join(" and ")}${treaties ? `, and applicable treaties such as ${treaties}` : ""}.\n`;
+    }
 
-  if (riskTolerance)
-    paragraph += `Their risk tolerance is categorized as ${riskTolerance}.\n`;
+    if (optimizationGoals?.length)
+        paragraph += `The optimization goals are centered around ${formatList(optimizationGoals)}.\n`;
 
-  if (securities?.length) {
-    const holdings = securities
-      .map((sec) => `${sec.quantity.toLocaleString()} shares of ${sec.ticker}`)
-      .join(", ");
-    paragraph += `The portfolio currently holds ${holdings}.\n`;
-  }
+    if (constraints) {
+        const { liquidity, exposureLimits, drawdownCeilings } = constraints;
+        if (liquidity !== undefined)
+            paragraph += `Liquidity constraints require at least ${liquidity}% liquid assets.\n`;
+        if (exposureLimits)
+            paragraph += `Exposure limits include ${formatLimits(exposureLimits)}.\n`;
+        if (drawdownCeilings !== undefined)
+            paragraph += `The portfolio is also subject to a drawdown ceiling of ${drawdownCeilings}%.\n`;
+    }
 
-  if (positionMetrics) {
-    const { unrealizedGains, beta, sharpeRatio, sortinoRatio } =
-      positionMetrics;
-    paragraph += `Position metrics reflect ${formatCurrency(unrealizedGains)}, a beta of ${beta}, a Sharpe ratio of ${sharpeRatio}, and a Sortino ratio of ${sortinoRatio}.\n`;
-  }
-
-  if (portfolioMetrics) {
-    const { var: VaR, cvar, maxDrawdown, esgWeightedBeta } = portfolioMetrics;
-    paragraph += `Portfolio metrics include a Value at Risk (VaR) of ${VaR}%, a Conditional Value at Risk (CVaR) of ${cvar}%, a maximum drawdown of ${maxDrawdown}%, and an ESG-weighted beta of ${esgWeightedBeta}.\n`;
-  }
-
-  if (transactions?.length) {
-    const tx = transactions[0];
-    paragraph += `A recent transaction includes a ${tx.type} of ${tx.amount} shares of ${tx.ticker} at ${formatCurrency(tx.price)} on ${tx.date}.\n`;
-  }
-
-  if (strategicAllocation)
-    paragraph += `The strategic asset allocation targets are: ${formatAlloc(strategicAllocation)}.\n`;
-
-  if (actualAllocation)
-    paragraph += `The actual allocations are: ${formatAlloc(actualAllocation)}.\n`;
-
-  if (privateEquityCommitments?.length) {
-    const pe = privateEquityCommitments[0];
-    paragraph += `The user has committed ${formatCurrency(pe.commitmentAmount)} to ${pe.fund} (Vintage ${pe.vintage}), of which ${formatCurrency(pe.calledAmount)} has been called and ${formatCurrency(pe.distributionAmount)} distributed.\n`;
-  }
-
-  if (jurisdictionalExposure?.length)
-    paragraph += `Geographically, the portfolio is exposed to ${formatExposure(jurisdictionalExposure)}.\n`;
-
-  if (taxOptimizationStrategies?.length) {
-    const readableStrategies = taxOptimizationStrategies
-      .map((s) =>
-        typeof s === "string"
-          ? s === "QSBS"
-            ? "Qualified Small Business Stock (QSBS)"
-            : formatText(s)
-          : null
-      )
-      .filter(Boolean);
-    paragraph += `Tax strategies being employed include ${readableStrategies.join(", ").replace(/, ([^,]*)$/, ", and $1")}.\n`;
-  }
-
-  if (crossBorderConstraints) {
-    const treaties = crossBorderConstraints.withholdingTreaties?.join(", ");
-    const facts = [];
-    if (crossBorderConstraints.FATCA)
-      facts.push("Foreign Account Tax Compliance Act (FATCA)");
-    if (crossBorderConstraints.CRS)
-      facts.push("Common Reporting Standard (CRS)");
-    paragraph += `Cross-border constraints include compliance with ${facts.join(" and ")}${treaties ? `, and applicable treaties such as ${treaties}` : ""}.\n`;
-  }
-
-  if (optimizationGoals?.length)
-    paragraph += `The optimization goals are centered around ${formatList(optimizationGoals)}.\n`;
-
-  if (constraints) {
-    const { liquidity, exposureLimits, drawdownCeilings } = constraints;
-    if (liquidity !== undefined)
-      paragraph += `Liquidity constraints require at least ${liquidity}% liquid assets.\n`;
-    if (exposureLimits)
-      paragraph += `Exposure limits include ${formatLimits(exposureLimits)}.\n`;
-    if (drawdownCeilings !== undefined)
-      paragraph += `The portfolio is also subject to a drawdown ceiling of ${drawdownCeilings}%.\n`;
-  }
-
-  return paragraph.trim();
+    return paragraph.trim();
 }

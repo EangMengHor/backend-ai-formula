@@ -31,7 +31,6 @@ class FileUploadKnowledgeModule {
     async init() {
         const blueprint = await this.getKnowledgeBlueprint(this.config.maxDepth);
         this.blueprint = blueprint;
-        console.log("blueprint initialized with config:", this.config);
     }
 
     // Get essential knowledge only - a more focused version
@@ -78,7 +77,6 @@ class FileUploadKnowledgeModule {
                       Minimum 1 cluster ID is required. Maximum ${Math.min(5, this.config.maxNodes / 10)} cluster IDs are allowed.
                       `),
                 ]);
-                console.log("narrowedDomainResult", narrowedDomainResult);
                 const data = await Promise.all(
                     narrowedDomainResult.ids
                         .slice(0, Math.min(5, this.config.maxNodes / 10))
@@ -91,13 +89,11 @@ class FileUploadKnowledgeModule {
                             return { nodes, relationships, totalNodes };
                         })
                 );
-                console.log("data", data);
                 nodes =
                     data.flatMap((item) => item.nodes).slice(0, this.config.maxNodes) ||
                     [];
                 rels = data.flatMap((item) => item.relationships) || [];
             } else {
-                console.log("this is small blueprint", JSON.stringify(this.blueprint, null, 2));
                 nodes = (this.blueprint.nodes || []).slice(0, this.config.maxNodes);
                 rels = this.blueprint.relationships || [];
             }
@@ -188,12 +184,10 @@ class FileUploadKnowledgeModule {
 
                             // Check cache before querying Pinecone
                             if (this.cache.has(name)) {
-                                console.log(`Cache hit for node ${name}`);
                                 return this.cache.get(name);
                             }
 
                             try {
-                                console.log(this.sessionId + "VDB")
                                 // Limit the number of results returned
                                 const vectorEmbedding = await queryPinecone(
                                     name,
@@ -336,9 +330,7 @@ class FileUploadKnowledgeModule {
             const nodeSizeThreshold = Math.min(100, this.config.maxNodes * 3);
 
             if (totalNodes > nodeSizeThreshold) {
-                console.log(
-                    `Total nodes (${totalNodes}) exceeds threshold (${nodeSizeThreshold})`
-                );
+       
                 // Limit node count to configured max
                 const limitedNodeIds = nodeIds.slice(0, this.config.maxNodes);
                 const subgraphResult = await session.run(

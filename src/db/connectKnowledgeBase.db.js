@@ -7,7 +7,6 @@ const SUPABASE_KEY = envVariables.KNOWLEDGEBASE_SUPABASE_ANON_KEY;
 let supabaseClient = null;
 
 export async function getKnowledgeBaseSupabaseClient() {
-  console.log(supabaseClient);
   if (supabaseClient) {
     return supabaseClient;
   }

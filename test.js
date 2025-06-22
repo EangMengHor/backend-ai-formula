@@ -38,7 +38,6 @@ import graphToStructuredTextByParent, {
     getDirectGraphIdUsingVectorGraph,
     getKnowledge,
 } from "./src/services/knowledge/getKnowledgeModule.js";
-import { chat } from "./src/services/lang/chat/main.js";
 import { outputCompiler } from "./src/libs/fun.js";
 import { superiorPersonaSchema } from "./src/Schema.js";
 import { getFileSession } from "./src/db/neo4jFileUploadInstance.db.js";
@@ -95,6 +94,9 @@ import { checkUserExploitationModule } from "./src/services/checkUserExploitatio
 import { getAutomationsByUserId } from "./src/services/rest/controller/agenticAutomation/automations/getAutomationByUserId.js";
 import { getAllAutomationOfUser } from "./src/db/services/agenticAutomation/getAllAutomationOfUser.js";
 import { getPersonalKnowledgeCollection } from "./src/db/services/personalKnowledge/collection/getPersonalKnowledgeCollection.db.js";
+import quickSearchTool from "./src/services/lang/tools/quickSearchTool.js";
+import { chainOfThoughtsSystemPrompt, knowledgeDataPrefix } from "./src/services/lang/chat/SYSTEM_PROMPT.js";
+import { userContext } from "./src/services/lang/core/context.js";
 // import { futureHouseService } from "./src/services/futureHouseService.js";
 
 // console.log(await testDatabase("sdflujksdfjlsdkfjlsdkf"))
@@ -6993,3 +6995,155 @@ const testPassword = "password123123";
 
 
 // console.log(await futureHouseService("asd", "CROW"))
+
+
+// const data = await getKnowledge("get me the basic surface level knowledge of all the framework, we are looking for width of diversity of data rather then depth, so try to include as many different sources as possible ", "")
+
+
+// const searchQuery = "data";
+// const numOfDocuments = 100;
+
+// const vs = await queryPinecone(
+//     searchQuery || "",
+//     typeof numOfDocuments == "number" && numOfDocuments > 50
+//         ? numOfDocuments > 200
+//             ? 150
+//             : numOfDocuments
+//         : 50,
+//     {
+//         indexName: fileDataVector,
+//         namespace: "76l39cbm4i" || "",
+//         embeddingModel: textAda002,
+//     }
+// );
+
+// console.log(vs)
+
+
+// async function CoT() {
+//     const cotArr = []
+//     const q = "best approuch to fight with police for mistaken death in encounter. use all the frameworks! give me tree of thoughts where we distrubute the scene in 10 branch decision tree and each have 4 chain of thoughts , first create branches, then evaluate , and deepen down into each branch to find best possible ,efficient solution , go one by one with each branch, confirm further processing and discard onces which are down the line not efficient. in the process. dont leave any processing for last agent"
+//     const llm = openaiLLm(GPT4_1)
+//     const isEnd = false
+//     const maxInteraction = 100
+//     while (1) {
+
+//         const res = await llm.invoke([
+//             new SystemMessage(`
+//                  ${chainOfThoughtsSystemPrompt}
+// Context:
+// Existing chain of thoughts: ${cotArr.length > 0 ? cotArr.map((i, idx) => `COT ${idx}: ${i}`) : "none"}
+
+
+// framework and formula knowledge 
+// ${knowledgeDataPrefix}
+
+
+// If prior thoughts exist (${cotArr.length}), use them as context to generate the next logical continuation — not as isolated input but as a thinking stream that builds naturally.
+
+//                 `),
+//             new HumanMessage(`${q} make sure not to answer the question , since last agent will take your CoT and answer the question you just need to think and provide the next thought in the chain of thought. which is accurate and add value in the final answer. you can suggest what should be included in output based on chain of thoughs. Cot must be valuable and efficient in length, dont make it full of fluff and non sense, it must be solving problem and step by step progressing.`)
+//         ]);
+//         // wait 
+
+//         const nextThought = res.content;
+
+//         cotArr.push(nextThought);
+//         console.log("Next Thought:", nextThought);
+//         await new Promise(resolve => setTimeout(resolve, 5000)); // 1 second delay
+//         console.log(nextThought, "<new", cotArr.length, ">", nextThought.includes("<endCot>"),)
+//         if (nextThought.includes("<endCot>") || cotArr.length >= maxInteraction) {
+//             console.log("Ending chain of thoughts.");
+//             break;
+//         }
+
+//     }
+//     console.log(JSON.stringify(cotArr, null, 2))
+// }
+
+// console.log(await CoT())
+
+
+// const asda = [
+//     "First, I’ll decompose the problem using a 10-branch decision tree, each representing a strategic pathway for fighting a mistaken death in a police encounter. For each branch, I’ll outline the first chain of thought (CoT), then deepen each with subsequent steps, evaluating efficiency and discarding ineffective paths as we progress.\n\nBranches (Strategic Pathways):\n\n1. Legal Action (Civil/Criminal Litigation)\n2. Media & Public Advocacy\n3. Independent Investigation\n4. Policy Reform Campaign\n5. International Human Rights Appeal\n6. Political Lobbying\n7. Community Mobilization\n8. Strategic Settlement Negotiation\n9. Digital Evidence & Data Science\n10. Multi-Disciplinary Task Force\n\nBranch 1: Legal Action  \nCoT-1.1: Assess jurisdictional legal frameworks (ARCF) and identify whether civil or criminal litigation is optimal for mistaken death claims.  \nCoT-1.2: Apply Compliance Continuity Score to evaluate ongoing alignment with procedural requirements (e.g., evidence chain, filing deadlines).  \nCoT-1.3: Use Predictive Scenario Mapping to forecast likely legal outcomes, factoring in case law, judge profiles, and police union influence.  \nCoT-1.4: Calculate Complexity Cost Ratio (CCR) to balance resource allocation between aggressive litigation and settlement leverage.\n\nBranch 2: Media & Public Advocacy  \nCoT-2.1: Map influence propagation using Influence Propagation Score (IPS) to identify high-impact media channels and public figures.  \nCoT-2.2: Deploy Claim Support Ratio (CSR) to ensure all public statements are evidence-backed, minimizing risk of defamation or misinformation.  \nCoT-2.3: Integrate Dynamic Compliance Framework to adapt messaging as new facts emerge or as legal constraints shift.  \nCoT-2.4: Monitor sentiment and adjust strategy using real-time compliance monitoring algorithms for narrative control.\n\nBranch 3: Independent Investigation  \nCoT-3.1: Initiate an independent forensic review, benchmarking against ARCS data integrity standards.  \nCoT-3.2: Apply Data Integrity Assurance algorithms to validate evidence authenticity (video, audio, ballistic, etc.).  \nCoT-3.3: Use Scenario Mapping Framework to reconstruct the event and identify discrepancies in official police accounts.  \nCoT-3.4: Evaluate investigation efficiency with Compliance Resilience Score—discard if access to evidence is systematically blocked.\n\nBranch 4: Policy Reform Campaign  \nCoT-4.1: Identify systemic regulatory gaps using ARCF scenario mapping and root cause analysis.  \nCoT-4.2: Quantify potential policy impact with Ripple Effect Mitigation Index (REMI) to prioritize reform targets.  \nCoT-4.3: Model stakeholder adaptability using Predictive Scenario Mapping Score to forecast resistance from police unions or legislators.  \nCoT-4.4: Discard if political climate analysis (using Dynamic Compliance Index) predicts negligible probability of timely reform.\n\nBranch 5: International Human Rights Appeal  \nCoT-5.1: Assess admissibility under international legal frameworks (e.g., UN, ICC).  \nCoT-5.2: Use Compliance Quality Index to ensure documentation meets global evidentiary standards.  \nCoT-5.3: Apply Dynamic Compliance Framework for cross-border legal adaptation.  \nCoT-5.4: Discard if jurisdictional barriers or lack of precedent make international escalation non-viable.\n\nBranch 6: Political Lobbying  \nCoT-6.1: Identify key legislative actors using Influence Mapping Score.  \nCoT-6.2: Quantify lobbying ROI with Strategic Positioning Score (market relevance + compliance accuracy).  \nCoT-6.3: Model policy adoption scenarios with Predictive Scenario Mapping.  \nCoT-6.4: Discard if cost-benefit analysis (CCR) shows lobbying is resource-inefficient relative to other branches.\n\nBranch 7: Community Mobilization  \nCoT-7.1: Build alliances with local organizations, leveraging Community Impact Index.  \nCoT-7.2: Use Adaptive Contingency Planning to respond to real-time developments (e.g., protests, counter-narratives).  \nCoT-7.3: Quantify mobilization effectiveness with Dynamic Compliance Continuity Score.  \nCoT-7.4: Discard if risk of escalation outweighs potential for positive change (assessed via Risk Impact Redistribution Score).\n\nBranch 8: Strategic Settlement Negotiation  \nCoT-8.1: Evaluate settlement offers using Dynamic Compliance Cost Reducer (DCCR) to maximize compensation and policy concessions.  \nCoT-8.2: Model negotiation scenarios with Scenario Pathway Score.  \nCoT-8.3: Use Compliance Resilience Score to ensure settlement terms don’t preclude future accountability or reform.  \nCoT-8.4: Discard if settlement undermines broader strategic objectives.\n\nBranch 9: Digital Evidence & Data Science  \nCoT-9.1: Aggregate digital evidence using Data Aggregator Agent and validate with ARCS/ARCF protocols.  \nCoT-9.2: Apply AI-driven anomaly detection to uncover hidden patterns or tampering.  \nCoT-9.3: Use Sentiment-Driven Compliance Adjuster to measure public response to released evidence.  \nCoT-9.4: Discard if evidence is insufficient or risks privacy violations.\n\nBranch 10: Multi-Disciplinary Task Force  \nCoT-10.1: Assemble a team spanning legal, forensic, policy, and advocacy experts, guided by OmniSynth scenario optimization.  \nCoT-10.2: Integrate real-time compliance monitoring across all task force activities.  \nCoT-10.3: Use Complexity Cost Ratio to optimize task force structure and resource allocation.  \nCoT-10.4: Discard if inter-disciplinary coordination overhead exceeds projected impact.\n\nNext:  \n- For each branch, proceed to evaluate the second and third layers of chain-of-thought, discarding branches that fail efficiency, impact, or feasibility thresholds as determined by framework metrics (CCR, REMI, Predictive Scenario Mapping Score, etc.).\n- At each step, synthesize outputs and recommend which branches should be included in the final answer, ensuring only the most robust, efficient, and high-impact strategies remain.\n- Continue deepening each viable branch, confirming further processing or discarding as appropriate, until all branches are fully evaluated and only the optimal solution(s) remain for the last agent to answer.",
+//     "Continuing from the initial decomposition, I’ll now process Branch 1 (Legal Action) through its second and third chain-of-thought layers, applying all relevant frameworks and formulas for rigorous evaluation:\n\nBranch 1: Legal Action  \nCoT-1.2: Apply Compliance Continuity Score (CCS) and Dynamic Compliance Index (DCI) to monitor if civil/criminal litigation efforts maintain procedural alignment as new evidence or regulations emerge. If CCS or DCI drops below threshold (e.g., due to missed deadlines or evidence chain breaks), flag for discard.  \nCoT-1.3: Use Predictive Scenario Mapping Score (PSMS) to simulate legal outcomes—factor in historical case law, judge bias, police union strength, and jurisdictional precedent. If PSMS < 0.85, litigation is likely low-yield; consider discarding or shifting to settlement path.  \nCoT-1.4: Calculate Complexity Cost Ratio (CCR) for resource allocation—if CCR > 1 (complexity and cost outweigh efficiency gain), recommend pivot to more efficient branches (e.g., Strategic Settlement Negotiation or Media Advocacy). Otherwise, confirm further processing for this branch.\n\nNext, I will proceed to Branch 2 (Media & Public Advocacy), evaluating IPS, CSR, and real-time compliance monitoring to determine if this pathway can create sufficient public pressure or narrative control to impact legal or policy outcomes. If sentiment monitoring or claim support metrics fall short, this branch will be flagged for discard; otherwise, it will be deepened for further analysis.",
+//     "Branch 2: Media & Public Advocacy  \nCoT-2.1: Apply Influence Propagation Score (IPS) to map out the most effective media channels, journalists, and public figures for amplifying the mistaken death case. Identify nodes with high network depth and time decay factors to maximize narrative reach.  \nCoT-2.2: Calculate Claim Support Ratio (CSR) for all statements to be released—ensure each claim is substantiated by evidence, minimizing risk of misinformation or legal backlash. Discard any messaging pathway where CSR < 0.85.  \nCoT-2.3: Integrate Dynamic Compliance Framework by monitoring real-time regulatory and legal constraints on public communications, adapting messaging as new facts or legal risks emerge. If compliance index drops below threshold, flag for discard or rapid adjustment.  \nCoT-2.4: Use real-time compliance monitoring algorithms to track public sentiment and narrative control. If sentiment shifts negative or narrative is co-opted by adversarial actors, recalculate IPS and CSR, and consider pivoting to alternative advocacy channels or discarding this branch if impact potential falls below efficiency threshold.\n\nNext, proceed to Branch 3 (Independent Investigation), applying ARCS/ARCF data integrity standards and scenario mapping to determine if an independent review can uncover discrepancies or new evidence. If systematic evidence access barriers are detected, flag for discard; otherwise, deepen analysis for optimal investigative strategy.",
+//     "Branch 3: Independent Investigation  \nCoT-3.1: Initiate an independent forensic review, benchmarking all evidence (video, audio, ballistic, autopsy) against ARCS/ARCF data integrity standards to ensure admissibility and resilience under legal scrutiny.  \nCoT-3.2: Apply Data Integrity Assurance algorithms—validate evidence authenticity, detect tampering, and use chain-of-custody verification to meet >95% accuracy thresholds.  \nCoT-3.3: Use Scenario Mapping Framework (Predictive Scenario Mapping Score) to reconstruct the encounter, cross-referencing independent findings with official police accounts. If discrepancies are statistically significant (>90% confidence), escalate to legal and media branches.  \nCoT-3.4: Evaluate investigation efficiency with Compliance Resilience Score—if systematic barriers (e.g., denied access to evidence, witness intimidation) drop the score below critical threshold, flag this branch for discard; otherwise, confirm for further processing and integration with Legal Action and Media Advocacy branches.\n\nNext, proceed to Branch 4 (Policy Reform Campaign), applying ARCF scenario mapping and REMI to identify if systemic gaps can be addressed for long-term prevention, and quantify whether policy reform is feasible and high-impact in the current political climate. Discard if Dynamic Compliance Index or REMI suggests negligible probability of timely reform; otherwise, deepen for optimal reform strategy.",
+//     "Branch 4: Policy Reform Campaign  \nCoT-4.1: Identify systemic regulatory gaps using ARCF scenario mapping and root cause analysis. Map the legislative, procedural, and oversight failures that enabled the mistaken death, referencing historical precedent and current statutes.  \nCoT-4.2: Quantify potential policy impact with Ripple Effect Mitigation Index (REMI)—calculate the downstream effects of proposed reforms on police accountability, civilian safety, and institutional transparency. Prioritize reforms with the highest REMI scores.  \nCoT-4.3: Model stakeholder adaptability using Predictive Scenario Mapping Score (PSMS)—simulate resistance from police unions, legislators, and administrative agencies. If PSMS < 0.85, flag for discard or strategic delay; otherwise, proceed.  \nCoT-4.4: Discard if political climate analysis (using Dynamic Compliance Index) predicts negligible probability of timely reform (e.g., election cycles, entrenched opposition). If DCI and REMI remain high, confirm this branch for further processing and integration with Legal Action and Media Advocacy.\n\nNext, proceed to Branch 5 (International Human Rights Appeal), applying admissibility checks under international law, Compliance Quality Index for documentation, and Dynamic Compliance Framework for cross-border adaptation. Discard if jurisdictional barriers or lack of precedent make escalation non-viable; otherwise, deepen for optimal international escalation strategy.",
+//     "COT 5: Branch 5: International Human Rights Appeal  \nCoT-5.1: Assess admissibility under international legal frameworks (e.g., UN, ICC) using ARCF scenario mapping—verify if the mistaken death meets criteria for international jurisdiction (e.g., exhaustion of domestic remedies, gravity, and systemic pattern).  \nCoT-5.2: Apply Compliance Quality Index to ensure all documentation (evidence, affidavits, legal filings) meets global evidentiary standards—target >95% precision for admissibility.  \nCoT-5.3: Use Dynamic Compliance Framework to adapt documentation and legal arguments for cross-border requirements, updating as international norms or case law evolve.  \nCoT-5.4: If jurisdictional barriers (e.g., state non-cooperation, lack of precedent) or low Predictive Scenario Mapping Score (<0.85) make escalation non-viable, flag this branch for discard; otherwise, confirm for further processing and integration with Legal Action and Media Advocacy.\n\nNext, proceed to Branch 6 (Political Lobbying), applying Influence Mapping Score to identify legislative actors, Strategic Positioning Score for lobbying ROI, and Predictive Scenario Mapping for policy adoption likelihood. Discard if cost-benefit analysis (CCR) shows lobbying is resource-inefficient relative to other branches; otherwise, deepen for optimal lobbying strategy.",
+//     "COT 6: Branch 6: Political Lobbying  \nCoT-6.1: Use Influence Mapping Score to identify and rank legislative actors, committees, and policymakers with the greatest leverage over police accountability reforms or oversight investigations. Prioritize those with historical responsiveness to public safety or civil rights issues.  \nCoT-6.2: Calculate Strategic Positioning Score for each lobbying target, combining market relevance (public attention, upcoming elections) and compliance accuracy (alignment with procedural/legal requirements). Discard targets with low scores (<0.7) as resource-inefficient.  \nCoT-6.3: Model policy adoption scenarios using Predictive Scenario Mapping Score—simulate legislative pathways, factoring in union resistance, political climate, and precedent. If PSMS < 0.85, deprioritize or flag for discard.  \nCoT-6.4: Run Complexity Cost Ratio (CCR) to determine if lobbying costs (consultants, campaign contributions, coalition-building) are justified by projected impact. If CCR > 1, recommend pivot to more cost-effective branches (e.g., Community Mobilization or Media Advocacy); otherwise, confirm this branch for further integration with Legal Action and Policy Reform.\n\nNext, proceed to Branch 7 (Community Mobilization), applying Community Impact Index and Adaptive Contingency Planning to assess alliance-building potential and real-time response capability. Discard if risk of escalation outweighs positive change, as measured by Risk Impact Redistribution Score; otherwise, deepen for optimal mobilization strategy.",
+//     "COT 7: Branch 7: Community Mobilization  \nCoT-7.1: Build alliances with local organizations and advocacy groups, leveraging the Community Impact Index to quantify network strength and mobilization potential. Identify organizations with high trust, reach, and history of successful campaigns.  \nCoT-7.2: Use Adaptive Contingency Planning to prepare for real-time developments—such as spontaneous protests, counter-narratives, or attempts at intimidation. Model escalation scenarios and pre-define response protocols for each.  \nCoT-7.3: Quantify mobilization effectiveness with Dynamic Compliance Continuity Score (DCCS), tracking real-time compliance with legal protest guidelines, public order regulations, and risk mitigation best practices. If DCCS drops (e.g., due to unauthorized actions or legal violations), flag for discard or rapid course correction.  \nCoT-7.4: Assess risk of escalation versus potential for positive change using Risk Impact Redistribution Score. If risk of violence, backlash, or reputational harm outweighs projected impact, recommend discarding this branch; otherwise, confirm for further processing and integration with Media Advocacy and Policy Reform.\n\nNext, proceed to Branch 8 (Strategic Settlement Negotiation), applying Dynamic Compliance Cost Reducer (DCCR) to maximize compensation and policy concessions, and use Scenario Pathway Score to model negotiation outcomes. Discard if settlement terms undermine broader objectives or preclude future accountability; otherwise, deepen for optimal negotiation strategy.",
+//     "COT 8: Branch 8: Strategic Settlement Negotiation  \nCoT-8.1: Evaluate all settlement offers using the Dynamic Compliance Cost Reducer (DCCR) formula: CostAdj = ∑(Compliance Spend / Efficiency Ratio) – CRSAdaptive. Quantify the value of compensation, policy concessions, and public accountability. Discard low-value offers where DCCR indicates compensation or concessions are below market or precedent benchmarks.  \nCoT-8.2: Model negotiation scenarios with Scenario Pathway Score: Pathway Score = ∑(Probability × (1–Risk Factor) × Confidence) / Number of Scenarios. Simulate outcomes for accepting, rejecting, or countering offers, factoring in legal leverage, public pressure, and future litigation risk.  \nCoT-8.3: Apply Compliance Resilience Score to ensure settlement terms do not preclude future accountability or systemic reform: Compliance Resilience Score = ∑(Real-Time Adjustment × Risk Reduction). If terms include gag orders or liability waivers that undermine broader objectives, flag for discard or renegotiation.  \nCoT-8.4: Discard any settlement path where the Scenario Pathway Score or Compliance Resilience Score falls below threshold (e.g., <0.85), or where settlement undermines the potential for legal, policy, or community impact. Otherwise, confirm this branch for further integration with Legal Action and Policy Reform.\n\nNext, proceed to Branch 9 (Digital Evidence & Data Science), using Data Aggregator Agent, ARCS/ARCF protocols, and AI-driven anomaly detection to validate and strengthen the evidentiary base. Discard if evidence is insufficient or privacy risks outweigh strategic value; otherwise, deepen for optimal evidence strategy.",
+//     "COT 9: Branch 9: Digital Evidence & Data Science  \nCoT-9.1: Aggregate all available digital evidence (bodycam, CCTV, bystander videos, audio, dispatch logs) using the Data Aggregator Agent, ensuring ingestion meets ARCS/ARCF data integrity protocols.  \nCoT-9.2: Apply AI-driven anomaly detection algorithms to identify tampering, missing segments, or inconsistencies in time stamps and metadata. Validate each evidence item against >95% data integrity threshold per Data Integrity Assurance standards.  \nCoT-9.3: Use Sentiment-Driven Compliance Adjuster to analyze public response to released evidence, quantifying impact on legal, media, and policy branches. If sentiment is strongly negative or evidence release risks privacy violations or backfire, flag for discard or redaction.  \nCoT-9.4: Discard this branch if the volume or quality of digital evidence is insufficient for scenario reconstruction, or if privacy/compliance risks outweigh strategic value (as measured by Compliance Resilience Score). Otherwise, confirm for further integration with Legal Action, Media Advocacy, and Independent Investigation.\n\nNext, proceed to Branch 10 (Multi-Disciplinary Task Force), assembling a cross-functional team and optimizing structure using OmniSynth scenario optimization and Complexity Cost Ratio. Discard if coordination overhead exceeds projected impact; otherwise, deepen for optimal task force deployment.",
+//     "COT 10: Branch 10: Multi-Disciplinary Task Force  \nCoT-10.1: Assemble a cross-functional team including legal experts, forensic analysts, policy strategists, media specialists, and community advocates, guided by OmniSynth scenario optimization to ensure all perspectives and expertise are leveraged for systemic impact.  \nCoT-10.2: Integrate real-time compliance monitoring across all task force activities using ARCS/ARCF protocols—track procedural alignment, evidence chain integrity, and regulatory adaptation at every stage.  \nCoT-10.3: Apply Complexity Cost Ratio (CCR) to optimize the structure and resource allocation of the task force; if coordination overhead or inter-disciplinary friction causes CCR > 1, flag for discard or restructure.  \nCoT-10.4: If projected impact (measured by Ripple Effect Mitigation Index and Predictive Scenario Mapping Score) remains high and coordination is efficient, confirm further processing and recommend integration with Legal Action, Independent Investigation, and Policy Reform branches for a unified, high-impact approach. Otherwise, discard or reconfigure the task force to minimize inefficiency.\n\nNext, synthesize outputs from all branches, cross-reference scenario scores (PSMS, REMI, CCR, Compliance Resilience Score), and recommend which branches should be included in the final answer. Only retain those with the highest efficiency, impact, and feasibility. Ensure the final agent receives a fully pruned, ranked set of optimal strategies, with no further branch evaluation required. <endCot>"
+// ]
+
+// console.log(asda.map((i, idx) => `COT ${idx + 1}: ${i}`).join("\n\n"))
+
+
+
+// const newObj = new userContext({
+//     userId: "9f860ac8-3584-43de-a86f-986d56d233ac",
+//     collectionIds: [],
+//     isAdmin: true,
+//     modeConfig: {
+//         isSimulationOn: true,
+//         simulationIds: [],
+//         isAutoSimulation: true,
+//         mode: "quick"
+//     },
+//     prompt: "how to colenize in mars!",
+//     sessionId: "4bc019e9-75c2-4c31-b10f-b7985c6d9ed1",
+//     socket,
+//     workflowId: []
+// })
+
+
+const data1 = "To deepen the ARCS analysis, I need to surface its advanced, cross-domain capabilities beyond compliance—such as: (1) real-time multi-modal data ingestion and fusion (structured/unstructured, IoT, market, legal), (2) predictive scenario mapping with >90% accuracy using Bayesian/Monte Carlo engines, (3) dynamic cost optimization (DCCR) for resource allocation, (4) automated auditability and explainability pipelines, (5) integration with AI/quantum for edge-case risk mitigation, and (6) modular agent orchestration for workflow automation. Next, I should extract concrete examples of these mechanisms from the vector store and identify unique ARCS features not present in traditional GRC systems. <vdb>"
+
+// const query = data1.toLowerCase().split("next")
+// const vQuery = query[query.length - 1].trim().replaceAll(",", " ").replaceAll("<vdb>", "")
+// console.log(vQuery)
+
+// const data = await queryPinecone(query[query.length - 1].trim(), 40);
+// const vData = new Set(data.map(i => i.pageContent))
+// console.log([...vData].join("<VECTOR_DATA_CHUNK_END>"))
+const THOUGHT_SEPARATOR = "||";
+
+
+function getQueryFromLastCot(lastCot) {
+
+    const query = lastCot.toLowerCase().split("next")
+    const vQuery = query[query.length - 1].trim().replaceAll(",", " ").replaceAll("<vdb>", "").replaceAll("<search>", "").replaceAll("<fdb>", "").trim();
+    return vQuery;
+}
+
+async function queryPineconeTool(lastCot, socket) {
+    try {
+        // socket.emitNextThought(THOUGHT_SEPARATOR + "Querying ARX Knowledge for relevant data...");
+        const query = getQueryFromLastCot(lastCot);
+        const data = await queryPinecone(query[query.length - 1].trim(), 40);
+        const vData = new Set(data.map(i => i.pageContent))
+        console.log([...vData].join("<VECTOR_DATA_CHUNK_END>"))
+        // socket.emitNextThought(THOUGHT_SEPARATOR + `Found ${vData.size} relevant data in ARX Knowledge.` + THOUGHT_SEPARATOR);
+        return {
+            data: [...vData].join("<VECTOR_DATA_CHUNK_END>"),
+            cotInclude: [
+                "Querying ARX Knowledge for relevant data...",
+                `Found ${vData.size} relevant data in ARX Knowledge.`,
+            ]
+        }
+    } catch (error) {
+        console.error(error.message)
+        // socket.emitNextThought(THOUGHT_SEPARATOR + `Error querying ARX Knowledge !` + THOUGHT_SEPARATOR);
+        return {
+            data: "",
+            cotInclude: [
+                "Error querying ARX Knowledge !",
+            ]
+        }
+
+    }
+}
+
+console.log(await queryPineconeTool("To deepen the ARCS analysis, I need to surface its advanced, cross-domain capabilities beyond compliance—such as: (1) real-time multi-modal data ingestion and fusion (structured/unstructured, IoT, market, legal), (2) predictive scenario mapping with >90% accuracy using Bayesian/Monte Carlo engines, (3) dynamic cost optimization (DCCR) for resource allocation, (4) automated auditability and explainability pipelines, (5) integration with AI/quantum for edge-case risk mitigation, and (6) modular agent orchestration for workflow automation. Next, I should extract concrete examples of these mechanisms from the vector store and identify unique ARCS features not present in traditional GRC systems. <vdb>", null))

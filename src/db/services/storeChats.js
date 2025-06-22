@@ -1,7 +1,8 @@
+import sanitizeUnicode from "../../libs/sanitizer.js";
 import { getSupabaseClient } from "../connectdb.db.js";
 import { chatTableName } from "../tables.js";
 
-export async function storeChat(sessionId, chats, citations = []) {
+export async function storeChat(sessionId, chats, citations = [], cot = "", agentCitations = []) {
     const supabaseClient = await getSupabaseClient();
 
     try {
@@ -10,6 +11,8 @@ export async function storeChat(sessionId, chats, citations = []) {
                 session_id: sessionId,
                 message: chats,
                 citations: citations,
+                cot: cot,
+                agentCitations: agentCitations,
             },
         ]);
         console.log(insertNewChat, "insertNewChat");
