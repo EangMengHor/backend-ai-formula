@@ -31,6 +31,8 @@ import { createAgenticAutomationTool } from "../tools/createAgenticAutomation.js
 import deepResearchTool from "../tools/deepResearchTool.js";
 import fileDataTool from "../tools/fileDataSearchTool.js";
 import { createFinancialModelTool } from "../tools/financialModelTool.js";
+import { alphaFoldTool } from "../tools/materialScience/alphafold.js";
+import { queryUniProt } from "../tools/materialScience/queryUniProt.js";
 // import getKnowledgeGraph from "../tools/getKnowledgeGraph.js";
 import quickSearchTool from "../tools/quickSearchTool.js";
 import vectorStoreDataTool from "../tools/vectorStoreDataTool.js";
@@ -220,6 +222,11 @@ export class userContext {
     }
 
     initializeAllTools() {
+        // TODO: make it wrapper
+        // const alphafoldUniProt = queryUniProt(this.socket);
+        const alphafold = alphaFoldTool(this.socket)
+
+
 
         // functions requires wrapper
         let wrappingFn = [
@@ -228,6 +235,7 @@ export class userContext {
             deepResearchTool,
             createAgenticAutomationTool,
             createFinancialModelTool,
+
             // getKnowledgeGraph
         ]
         if (this.isFileData) {
@@ -239,7 +247,11 @@ export class userContext {
 
         this.allTools = wrappingFn.map(fn => fn(this))
 
-        return this.allTools;
+        return [
+            ...this.allTools,
+            // alphafoldUniProt,
+            alphafold
+        ];
     }
 
     //  get the short and long chat history using sessionId
