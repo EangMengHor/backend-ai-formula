@@ -36,7 +36,8 @@ export async function chatCore(
             prompt,
             workflowId: workflowId,
             isAdmin: isAdmin,
-            modeConfig
+            modeConfig,
+            conversationId: socket.conversationId
         })
 
         await contextObject.compileUserContext();
@@ -134,10 +135,18 @@ export async function chatCore(
     } catch (error) {
         console.error("Error in chatWorkflow:", error);
         socket.emit("error", {
-            message: "An error occurred in the chat workflow",
+            message: "An error occurred in the chat workflow" + error.message,
             isBreakage: true,
         });
         return { error: "Chat workflow failed" };
+    } finally {
+        await setRedisData({
+            key: `replayExpire:${req?.body?.sessionId || "defaultSession"}`,
+            value: {
+                sessionId: req?.body?.sessionId || "defaultSession",
+            },
+            expiryInSeconds: 60 * 60 // 1 hour
+        })
     }
 
 }

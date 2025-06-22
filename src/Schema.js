@@ -356,3 +356,7 @@ export const financialModelSchema = z.object({
 export const expandedFinancialQueryOutput = z.object({
     expandedQueries: z.array(z.string()).describe("this is the list of expanded queries that you want to generate for the financial model, it should be well thoughted and should include all the sections that are required to complete the task and goal of the financial model")
 })
+
+export const getKnowledgeGraphSchema = z.object({
+    query: z.string().describe("The query for which to retrieve the knowledge graph"),
+});

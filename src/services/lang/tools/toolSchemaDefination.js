@@ -1,5 +1,5 @@
 import { currDateInStr } from "../../../libs/fun.js";
-import { agenticWorkflowName, deepResearchOnInternet, fileDataSchema, financialModelSchema, internetSearch, vectorDatabaseToolItem } from "../../../Schema.js";
+import { agenticWorkflowName, deepResearchOnInternet, fileDataSchema, financialModelSchema, getKnowledgeGraphSchema, internetSearch, vectorDatabaseToolItem } from "../../../Schema.js";
 
 export const quickSearchToolSchemaDefination = {
     name: "Internet_Quick_Search",
@@ -88,4 +88,10 @@ export const financialModelToolSchemaDefination = {
             - if user query is financially related and not that much complex then divert the tool call to quick or deep research for faster experience
             `,
     schema: financialModelSchema
+}
+
+export const getKnowledgeGraphToolSchemaDefination = {
+    name: "get_knowledge_graph",
+    description: "Retrieves a textual knowledge graph related to a specific query",
+    schema: getKnowledgeGraphSchema
 }

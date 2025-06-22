@@ -83,7 +83,7 @@ export async function getDirectGraphIdUsingVectorGraph(query) {
 }
 
 // Updated query to replace size() with COUNT {}
-async function getAllDomains() {
+export async function getAllDomains() {
     const session = getSession();
     const getCachedData = await getRedisData("allDomains");
     if (getCachedData) {
@@ -267,7 +267,7 @@ just return the expanded question.no answer no process of answering. or any othe
     }
 }
 
-async function narrowDeepGraphByQuery(deepNodes, userQuery) {
+export async function narrowDeepGraphByQuery(deepNodes, userQuery) {
     if (!deepNodes || !userQuery) {
         console.warn("deepNodes or userQuery is empty.");
         return [];
@@ -326,7 +326,7 @@ decide properly and only return the node ids that are relevant to the user query
         new HumanMessage(`User Query: ${userQuery}
 Deep Node List: ${deepNodes}
 
-dont give me more then 4 most relevent ids
+dont give me more then 20 most relevent ids
 `),
     ];
     try {
@@ -406,7 +406,7 @@ async function fetchSubgraph(nodeId, maxDepth) {
     }
 }
 
-async function maxRecursive(startNodeIds, maxDepth = 3) {
+export async function maxRecursive(startNodeIds, maxDepth = 3) {
     if (!Array.isArray(startNodeIds) || startNodeIds.length === 0) {
         console.warn("Invalid startNodeIds provided.");
         return [];
@@ -704,10 +704,10 @@ export async function getKnowledge(question, context) {
                 user's question:<userQuery> ${query}<UserQuery>.   
                 our nodes and frameworks and formulas :<relStart> ${textualGraph} <relEnd>
  
-               - maximum ids not more then 30 ids. 
-               - whatever after 30 is ignored so onlt generate most relevent 10-30 , fast.
+               - maximum ids not more then 80 ids. 
+               - whatever after 80 is ignored so onlt generate most relevent 10-30 , fast.
                - only give choose most relevent frameworks and formulas and give the ids of those only. 
-               - the ids should be in the range of 10-30 ids.
+               - the ids should be in the range of 10-80 ids.
                
                - never deny to answer  and your job for whatever input comes,
                - 
@@ -744,7 +744,7 @@ export async function getKnowledge(question, context) {
                 const parentId = narrowedGraphIds[index];
                 // Find the original parent info using the ID from the narrowing step
                 let parentInfo = allKnownNodes.find((n) => n.id === parentId);
-        
+
                 if (!parentInfo) {
                     console.warn(
                         `Could not find parentInfo for parentId: ${parentId} at index ${index}.`
@@ -857,23 +857,9 @@ export async function getKnowledge(question, context) {
                 flatFilteredNodes.length
             );
 
-            const vectorPromises = flatFilteredNodes.map(async (node) => {
-                const name = node.properties.name || node.properties.description;
-                if (!name) {
-                    console.warn("Node name/description is missing.");
-                    return null;
-                }
-                try {
-                    const vectorEmbedding = await queryPinecone(name, 25);
-                    console.log(`Results for node ${name}:`, vectorEmbedding);
-                    return vectorEmbedding;
-                } catch (error) {
-                    console.error(`Error querying Pinecone for node ${name}:`, error);
-                    return null;
-                }
-            });
 
-            const limit = pLimit(5); // Limit to 5 concurrent requests
+
+            const limit = pLimit(20); // Limit to 5 concurrent requests
             let vectorResults = await Promise.all(
                 flatFilteredNodes.map((node) =>
                     limit(async () => {
@@ -883,7 +869,7 @@ export async function getKnowledge(question, context) {
                             return null;
                         }
                         try {
-                            const vectorEmbedding = await queryPinecone(name, 25);
+                            const vectorEmbedding = await queryPinecone(name, 10);
                             console.log(`Results for node ${name}:`, vectorEmbedding);
                             return vectorEmbedding;
                         } catch (error) {

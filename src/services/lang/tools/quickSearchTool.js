@@ -27,11 +27,13 @@ export default function quickSearchTool(userContextObject) {
             ]);
             const citationMetadata = perplexityLLM.additional_kwargs.citations || [];
             const metaDatCit = await fetchUrlsMetadata(citationMetadata)
-            ctx.citations = [
+            citations = [
                 ...ctx.citations,
                 ...metaDatCit
             ]
+            ctx.citations = citations;
             console.log("emitted search urls", citations)
+            ctx.socket.emitSearchUrls(citations);
             ctx.socket.emitLoadingStatus(`Search Completed For ${searchQuery}`)
             return {
                 searchResults: perplexityLLM.content,

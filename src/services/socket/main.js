@@ -1,13 +1,17 @@
 // --- Rewritten SSEEmitter using Server-Sent Events instead of WebSocket ---
 
+import { appendRedisData, deleteRedisData, getRedisData, setRedisData } from "../../db/redis.js";
 import { fetchUrlsMetadata } from "../../getMetadataOfUrl.js";
 import { chatSchema } from "../../Schema.js";
 // import { chat } from "../lang/chat/main.js";
 import { chatCore } from "../lang/core/index.js";
 import { nonAdminPromptEnhancer } from "../lang/nonAdminPromptEnhancer.js";
+import { v4 as uuidv4 } from "uuid"; // Importing uuid for unique ID generation
+// reply message redis key
 
+const setRedisReplyMessageKey = (sessionId) => `replyMessage:${sessionId}`;
 class SSEEmitter {
-    constructor(res) {
+    constructor(res, sessionId) {
         this.res = res;
         this.queue = [];
         this.interval = null;
@@ -17,7 +21,9 @@ class SSEEmitter {
         this.lastRealStatus = null;
         this.startEmitter();
         this.startFallbackMonitor();
-
+        this.conversationId = null;
+        this.sessionId = sessionId || null; // Use provided sessionId or null
+        console.log("SSEEmitter initialized with sessionId:", this.sessionId);
         this.res.on("error", () => this.cleanUp());
     }
 
@@ -31,7 +37,6 @@ class SSEEmitter {
         if (this.res.writableEnded) return;
         this.send(event, data);
     }
-
     emitContent(content) {
         if (this.isGenerating) {
             this.emitLoadingStatus("Generating");
@@ -66,28 +71,51 @@ class SSEEmitter {
     emitFileData() {
         this.send("fileData", {});
     }
-    emitFinalResponse(content) {
+    async emitFinalResponse(content) {
 
         if (this.isGenerating) {
             this.emitLoadingStatus("Generating");
             this.isGenerating = true
         }
         this.send("finalResponse", { content });
+
+        if (content.length > 0) {
+            this.addToReplyMessage("finalResponse", {
+                content: content,
+            })
+        }
+    }
+
+    async addToReplyMessage(event, obj) {
+        await appendRedisData({
+            key: setRedisReplyMessageKey(this.sessionId),
+            value: {
+                event: event,
+                object: obj,
+            },
+            expiryInSeconds: 60 * 60 // 1 hour
+        })
     }
     emitSwarmMap(obj) {
         this.send("swarmMap", { swarmMap: obj });
     }
-    emitSwarmId(id) {
+    async emitSwarmId(id) {
         this.send("swarmId", { swarmId: id });
+        await this.addToReplyMessage("swarmId", { swarmId: id });
     }
 
     async emitSearchUrls(urls) {
         this.send("searchUrls", { urls: urls });
         console.log("emitted search urls:", urls);
+        await this.addToReplyMessage("searchUrls", {
+            urls: urls
+        })
     }
 
-    emitFinish() {
+    async emitFinish() {
         this.send("finish", {});
+        await this.stopConversationPolling();
+        await this.addToReplyMessage("finish", {});
         this.cleanUp();
         this.res.end();
     }
@@ -120,6 +148,7 @@ class SSEEmitter {
                 const nextStatus = this.queue.shift();
                 this.lastRealStatus = nextStatus;
                 this.send("loadingStatus", { status: nextStatus });
+                this.addToReplyMessage("loadingStatus", { status: nextStatus });
             }
         }, 1500);
     }
@@ -130,7 +159,7 @@ class SSEEmitter {
     }
 
     startFallbackMonitor() {
-        if (this.fallbackInterval) return;
+        if (!this.fallbackInterval) return;
         this.fallbackInterval = setInterval(() => {
             const now = Date.now();
             const idleTime = now - this.lastEmitTime;
@@ -160,14 +189,30 @@ class SSEEmitter {
         });
     }
 
-    emitNextThought(nextThought) {
+    async emitNextThought(nextThought) {
         this.send("nextThought", { nextThought });
+        this.addToReplyMessage("nextThought", { nextThought });
     }
 
-    emitAgentCitations(agentCitationsObj) {
+    async emitAgentCitations(agentCitationsObj) {
         console.log("Emitting agent citations:", agentCitationsObj);
         this.send("agenticCitation", { agentCitations: agentCitationsObj });
+        await this.addToReplyMessage("agenticCitation", { agentCitations: agentCitationsObj });
     }
+    async emitConversationId(cId) {
+        if (!this.conversationId) {
+            this.conversationId = cId;
+        }
+        this.send("conversationId", { conversationId: this.conversationId });
+        await this.addToReplyMessage("conversationId", { conversationId: this.conversationId });
+    }
+
+    async emitSuccesAbort() {
+        this.send("successAbort", { message: "Chat session successfully aborted." });
+        await this.stopConversationPolling();
+    }
+
+
 
     getRandomFallbackTail() {
         const parts = [
@@ -191,17 +236,36 @@ class SSEEmitter {
         return parts[Math.floor(Math.random() * parts.length)];
     }
 
-    errorEvent(message) {
+    async errorEvent(message) {
         if (this.res.writableEnded) return;
         this.send("error", { message, isBreakage: true });
+        await this.addToReplyMessage("error", { message, isBreakage: true });
+        await this.stopConversationPolling();
     }
+
+    async stopConversationPolling() {
+        const data = await getRedisData(`conversation:${this.conversationId}`);
+        if (!data) return
+        await setRedisData({
+            key: `conversation:${this.conversationId}`,
+            value: {
+                isAbort: data.isAbort || false,
+                isCompleted: true
+            },
+            expiryInSeconds: 100
+        })
+        console.log("Conversation polling stopped for ID:", this.conversationId);
+    }
+
     cleanUp() {
-        this.stopEmitter();
-        this.stopFallback();
+
+
     }
+
 }
 
 export default async function handleSSEChat(req, res) {
+
     console.log("user is ", req.user.isAdmin, " admin and using chat.", req.body);
     res.set({
         "Content-Type": "text/event-stream",
@@ -211,7 +275,25 @@ export default async function handleSSEChat(req, res) {
     res.flushHeaders();
     res.socket.setTimeout(0); // Prevent 2 min timeout
     res.write("retry: 5000\n\n"); // Reconnect delay hint for client
-    const emitter = new SSEEmitter(res);
+    // abort controller setup
+    const body = req.body || {}; // use middleware or parse manually
+    await deleteRedisData(setRedisReplyMessageKey(body.sessionId || "defaultSession"));
+    await deleteRedisData(`replayExpire:${body.sessionId || "defaultSession"}`);
+    const emitter = new SSEEmitter(res, body.sessionId || null);
+
+    emitter.conversationId = uuidv4()
+    await emitter.emitConversationId(emitter.conversationId);
+
+    setRedisData({
+        key: `conversation:${emitter.conversationId}`,
+        value: {
+            isAbort: false,
+            isCompleted: false
+        },
+        expiryInSeconds: 60 * 60  // 1 hour
+    })
+
+    // heart beat setup
 
     const heartbeatInterval = setInterval(() => {
         emitter.send("ping", { ts: Date.now() });
@@ -225,7 +307,6 @@ export default async function handleSSEChat(req, res) {
     });
 
     try {
-        const body = req.body || {}; // use middleware or parse manually
         const validate = chatSchema.parse(body);
         if (validate.error) {
             emitter.send("error", { message: validate.error.details[0].message });
@@ -262,5 +343,7 @@ export default async function handleSSEChat(req, res) {
         console.error("💥 Chat error:", error);
         emitter.send("error", { message: error.message, isBreakage: true });
         res.end();
+    } finally {
+
     }
 }

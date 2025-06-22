@@ -8,6 +8,7 @@ import { outputGurardrail } from "../../guardrails/outputGuardrail.js";
 import { exploitationLoggingModule } from "../../../exploitationLoggingModule.js";
 import { finalReportGenerationError } from "../../../../content/error.js";
 import sanitizeUnicode from "../../../../libs/sanitizer.js";
+import { setRedisData } from "../../../../db/redis.js";
 
 // Helper to build the system prompt in a more maintainable and extendable way
 function buildSystemPrompt(ctx) {
@@ -126,11 +127,14 @@ function buildSystemPromptMessages(ctx) {
     // COT Section
     if (cot && cot.length > 0) {
         let cotSection = `
-${cotUseFinalAgent}
+${cotUseFinalAgent} 
+Below are the chain of thoughts : 
+chain of thoughts can ask for clarification by user for some questions so respect that and ask further clerification.
+dont ignore any chain of thought related to that.
 ${JSON.stringify(cot)}
 ${cotSearchData ? `\n\nHere is the search data from reasoning agent, enriched for user's current query so use that properly: ${cotSearchData}` : ""}
 ${cotVData ? `\n\nHere is the vector data from reasoning agent: ${cotVData}` : ""}
-use it as context, there will be some context for you to follow(like 'for last agent' or 'for final agent') so must follow that before answering dont expose this.`;
+use it as context, there will be some context for you to follow(like 'for last agent' or 'for final agent') so must follow that before answering dont expose this.you have to use this chain of thoughts to structure your response layer by layer. it must be with depth and justify the length of the chain of thoughts that are provided. and this is necessary to keep the answer based on User question but also keep the response depth high when chain of thought effort is high.`;
         messages.push({ role: "system", content: cotSection });
     }
 
@@ -248,7 +252,7 @@ Your goal is to provide clear, minimal, and well-organized answers without repea
 }
 
 // Helper to store chat and run output guardrail
-async function storeAndGuardrail(ctx, sessionId, prompt, gatheredResponse, isAdmin, state, userId) {
+export async function storeAndGuardrail(ctx, sessionId, prompt, gatheredResponse, isAdmin, state, userId) {
     let dataToStore = {};
     if (ctx.modeConfig.isSimulationOn) {
         dataToStore = {
@@ -287,6 +291,8 @@ async function storeAndGuardrail(ctx, sessionId, prompt, gatheredResponse, isAdm
             );
         }
     }
+
+
 }
 
 export async function finalResult(ctx, state) {
@@ -297,9 +303,10 @@ export async function finalResult(ctx, state) {
         ctx.socket.emitSearchUrls(ctx.citations)
     }
     logger(ctx, "Final Result Context: ")
-
+    let gatheredResponse = "";
+    
     try {
-        const finalResponseLLM = openaiLLm(GPT4_1);
+        let finalResponseLLM = openaiLLm(GPT4_1);
         const tools = ctx.initializeAllTools();
 
         // Build system prompt messages for the agent
@@ -334,18 +341,66 @@ export async function finalResult(ctx, state) {
             llm: finalResponseLLM,
             tools: tools,
         });
+        systemPromptMessages.push({
+            role: "system",
+            content: `agent testing feedback: after regirouse testing of you as ai agent there are some feedback points that are concluded after testing your response and quality. you have to perform more well and as expected 
+            
+            1. citations mismatch : when you are given citations you are not embedding them with facts , rather you are mention that in end of the section or paragraph, this is not adding value.
+            recalibration : you need to provide citations with actual figures and facts rather then end of the sections
+            for search citations always use [1] [2] etc. and for agent citations use [|agentId|] where agentId is the id of the agent which is passed (if any)
+            2. Question answer quality : you response was consistatly failing to answer user question :because lot of inputs are provided you are not focusing on addressing user question, rather behaviour is seen that you are just dumping the frameworks and formula randomly
+            recalibration : all the input data provided to add the intelligence to you as a agent, you have to take all the input data and then provide user centric and clear answer. without dumping the input data. intelligently create framework and formula based on question requriment
+            
+            3. response length : consistant behaviour was seen that even though user explicitly mention the length of the response, you as a agent is ignoring that and not focusing length, 
+            recalibration : you have to obey the length and verbose of the question
 
-        let gatheredResponse = "";
+            4. knowledge block and knowledge base confusion : consistant behaviour was seen that when user attach knowledge block then you are not understanding that.
+            recalibration : knowledge block must be embedded into the response properly
+
+            5. less quality and uncessary verbose: your response to the question was highly fluff and less quality of final answer, user require clear ,data driven, fact checked , mapped , PHD level intelligence and layered response. and your answer was full of fluff and unclear 
+            recalibration : you have to provide clear, data driven, fact checked, mapped, PHD level intelligence and layered response. without any fluff or unnecessary verbose.(only verbose when actually needed)
+
+            6. utilization of chain of thoughts: consistant behaviour was seen that you are not utilizing the chain of thoughts properly, rather you are giving very less length of response with respect to what chain of thoughts was given
+            recalibration : always respect effort of chain of thought to create layer while user centric answer.
+            
+            7. (very important high weightage point) framework application : consistant behaviour was seen that you are not applying the framework properly, rather you are just dumping the framework and not applying it to the user question.
+            it has been seen that you are also not chaining the frameworks and formulas. the given frameworks and formulas are highly intelligent and designed to be used in almost all response with depth and intelligence.
+            recalibration : you dont just have to take the formula and dump that or show that to user.
+            you have to understand the intelligence level and wide range of applications of the framework and formula. 
+            then based on problem statement and user question , you can perform reason, layer ,create ,apply calculate and response to question.
+            just dumping the formula with dummy or fake data is not acceptable.
+            you have to use intelligent framework for all response,since that is the whole point of you as agent.
+
+            you are given all high quality tools to collect knowledge and data so provide most recent accurate and data driven answer, never use your memory to answer current and recent incident always perform internet search.
+
+            8. inconsitant tool usage: you are not performing internet search, vector store search,deep thinking etc. properly you need to intelligently use those when needed. (also dont over use them which add latency to user.)
+            
+            9. impressiveness and intutive structure of response :Make the response feel intuitive, insightful, and directly relevant to the user’s intent—not like a detached or generic explanation.
+            Ensure that the response is not overly formal or “textbook-like.” Make the flow natural, well-structured, and engaging.
+
+            10 unprofessional formatting and layering : your response structure if very unprofessional and uncessassry  bulky formatting. i need clear and professional formating .
+The answer should feel thoughtfully crafted for the user’s specific question. Include subtle acknowledgments that show the assistant has understood and connected with the user's query. Embed these naturally, without sounding artificial or generic.
+
+11. unnecessary content : constand behaviour is seen that you are adding unnecessary content like "framework appplied: " and many more. 
+user only cares about hyper advanced , superior and PHD level intelligence response, so dont add unnecessary content. the content format must be very clean and professional.
+
+recalibration : you have to provide embedded answer, means your answer must embed the framework or formula into the response, rather then just dumping the framework or formula (ex. "framework applied")
+no one cares about that , answer must be superior and advanced with applied framework and formula. 
+            `
+        })
+
         let isGenerating = false;
         console.log(systemPromptMessages)
         console.log("agent citations : ", ctx.swarmCitations)
-        ctx.socket.emitAgentCitations(ctx.swarmCitations || []);
+        await ctx.socket.emitAgentCitations(ctx.swarmCitations || []);
         const finalResponseStream = finalResponseAgent.streamLog({
             messages: systemPromptMessages,
+        }, {
+            signal: ctx?.controller?.signal || null
         });
 
         for await (const messages of finalResponseStream) {
-            messages.ops.forEach((msg) => {
+            messages.ops.forEach(async (msg) => {
                 if (
                     msg?.path.includes("streamed_output") &&
                     msg?.path?.toLowerCase().includes("openai")
@@ -355,24 +410,24 @@ export async function finalResult(ctx, state) {
                         isGenerating = true;
                     }
                     gatheredResponse += msg?.value?.text || "";
-                    socket.emitFinalResponse(msg?.value?.text || "");
+                    await socket.emitFinalResponse(msg?.value?.text || "");
                 }
             });
         }
         socket.emitFinish();
 
-        await storeAndGuardrail(ctx, sessionId, prompt, gatheredResponse, isAdmin, state, userId);
 
         return { finalResponse: gatheredResponse };
     } catch (error) {
-        console.error("Error in finalResult:", error);
         socket.emit("error", {
-            message: finalReportGenerationError,
+            message: finalReportGenerationError + error?.message || "An error occurred while generating the final report.",
             isBreakage: true,
         });
-        return {
-            finalResponse:
-                "An error occurred while generating the final response. Please try again.",
-        };
+        await socket.stopConversationPolling();
+
+        console.error("Error in finalResult:", error);
+        throw new Error(error.messages)
+    } finally {
+        await storeAndGuardrail(ctx, sessionId, prompt, gatheredResponse, isAdmin, state, userId);
     }
 }

@@ -34,6 +34,7 @@ export default function deepResearchTool(userContextObject) {
                 ...citations,
                 ...metaDatCit
             ]
+            ctx.citations = citations
             socket.emitSearchUrls(citations);
 
             console.log("emitted search urls", citations)

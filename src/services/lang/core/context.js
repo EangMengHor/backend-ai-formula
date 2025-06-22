@@ -1,14 +1,11 @@
 
-/* 
-
+/*
 1. file data
 2. attached workflow
 3. ARcs knowledge base
 4. chat memory
 5. attached internal knowledge
 6. user context 
-
-
 */
 
 import { defaultKnowledge } from "../../../../defaultKnowledge/default1.js";
@@ -35,6 +32,7 @@ import { createAgenticAutomationTool } from "../tools/createAgenticAutomation.js
 import deepResearchTool from "../tools/deepResearchTool.js";
 import fileDataTool from "../tools/fileDataSearchTool.js";
 import { createFinancialModelTool } from "../tools/financialModelTool.js";
+// import getKnowledgeGraph from "../tools/getKnowledgeGraph.js";
 import quickSearchTool from "../tools/quickSearchTool.js";
 import vectorStoreDataTool from "../tools/vectorStoreDataTool.js";
 import { validatorAgent } from "../validatorAgent.js";
@@ -49,7 +47,8 @@ export class userContext {
         prompt = "",
         workflowId = -1, // Default to -1 if not provided
         isAdmin = false,
-        modeConfig = {}
+        modeConfig = {},
+        conversationId = null, // Optional conversation ID
     }) {
 
         if (!userId || !socket) {
@@ -78,7 +77,9 @@ export class userContext {
         this.cotVData = ""
         this.cotFileData = ""
         this.swarmCitations = []
-        // load tools
+        this.controller = new AbortController();
+        this.conversationId = conversationId || this.socket.conversationId; // Use provided conversation ID or socket's conversation ID
+        this.abortSSEPolling()
 
         /*      
         ==================User Context Data========================
@@ -109,10 +110,38 @@ export class userContext {
     wrapUserContext(fn) {
         // Returns a function that, when called, passes the userContext instance and any arguments to fn
         return (...args) => {
+            if (this.controller.signal.aborted) {
+                console.log("SSE polling aborted, skipping function execution");
+                return;
+            }
             return fn(this, ...args);
         };
     }
 
+    abortSSEPolling() {
+
+        // poll redis
+        const redisKey = `conversation:${this.conversationId}`;
+        const abortPollingInterval = setInterval(async () => {
+            const redisData = await getRedisData(redisKey);
+            console.log(redisKey, "Polling Redis for abort signal", redisData);
+            if (redisData && redisData.isCompleted) {
+                clearInterval(abortPollingInterval);
+            }
+            if (redisData && redisData.isAbort) {
+                clearInterval(abortPollingInterval);
+                this.controller.abort();
+                this.socket.emit("successAbort", {
+                    isSuccess: true,
+                })
+                this.socket.emitFinish();
+                console.log("SSE aborted by user");
+
+                return;
+            }
+        }, 1000); // Poll every second
+
+    }
     async compileUserContext() {
         /* ---------- helper to time one async function ---------- */
         const timeIt = async (label, fn) => {
@@ -185,6 +214,7 @@ export class userContext {
             deepResearchTool,
             createAgenticAutomationTool,
             createFinancialModelTool,
+            // getKnowledgeGraph
         ]
         if (this.isFileData) {
             wrappingFn = [
@@ -337,12 +367,16 @@ export class userContext {
         try {
             this.socket.emitLoadingStatus("Analyzing ARX Knowledge");
 
-            this.knowledgeData = await knowledgeModule(
-                this.sessionId,
-                this.prompt,
-                this.processedChatHistory,
-                this.socket
-            );
+            // this.knowledgeData = await knowledgeModule(
+            //     this.sessionId,
+            //     this.prompt,
+            //     this.processedChatHistory,
+            //     this.socket
+            // );
+            this.knowledgeData = {
+                knowledgeGraphStr: "no data",
+                vectorData: "no data",
+            }
             return knowledgeDataPrefix + JSON.stringify(this.knowledgeData) || "no knowledge data, continue without knowledge data";
         } catch (error) {
             this.errorEvent(errorMsg + "Can't Access Knowledge Data : " + error, false);

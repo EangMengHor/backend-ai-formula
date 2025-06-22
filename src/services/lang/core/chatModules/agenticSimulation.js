@@ -30,7 +30,6 @@ export async function swarmRunner(ctx, state) {
     const isAutoSwarm = ctx.modeConfig.isAutoSimulation || false; // Define missing variable
     const sessionId = ctx.sessionId; // Define missing variable
     const nameAndIds = []
-    console.clear()
     console.log("Starting Simulation", ctx)
     // Create a logging function for tracking agent progress
     const logAgentProgress = (agentName, status, details = {}) => {
@@ -40,8 +39,8 @@ export async function swarmRunner(ctx, state) {
     };
 
     // --- Polling-based Watchdog for hang detection ---
-    // const WATCHDOG_TIMEOUT_MS = 4 * 60 * 1000; // 4 minutes
-    const WATCHDOG_TIMEOUT_MS = 1000; // 4 minutes
+    const WATCHDOG_TIMEOUT_MS = 4 * 60 * 1000; // 4 minutes
+    // const WATCHDOG_TIMEOUT_MS = 30 * 1000; // 4 minutes
     const WATCHDOG_POLL_INTERVAL = 1000; // 1 second
     let lastActivity = Date.now();
     let hangDetected = false;
@@ -59,7 +58,11 @@ export async function swarmRunner(ctx, state) {
             const now = Date.now();
             const diff = now - lastActivity;
             console.log("🔍 Watchdog polling at", new Date().toLocaleTimeString(), "Diff:", diff);
-
+            if (ctx.controller.signal?.aborted) {
+                console.warn("Controller aborted, stopping watchdog");
+                stopWatchdog();
+                return;
+            }
             if (diff > WATCHDOG_TIMEOUT_MS && !hangDetected) {
                 hangDetected = true;
                 stopWatchdog();
@@ -68,15 +71,27 @@ export async function swarmRunner(ctx, state) {
                     message: "Agent execution timed out after 4 minutes of inactivity. Some agents may be stuck or unresponsive.",
                     isBreakage: true
                 });
+                if (ctx.controller && ctx.controller.abort) {
+                    console.warn("Aborting controller due to hang detection");
+                    ctx.controller.abort()
+                    ctx.socket.stopConversationPolling();
+                }
                 return {
                     swarmResponses: [],
                     error: "Agent execution timed out after 4 minutes of inactivity. Some agents may be stuck or unresponsive."
                 };
-
             }
         }, WATCHDOG_POLL_INTERVAL);
     }
-
+    function resetWatchdog() {
+        if (watchdogInterval) {
+            clearInterval(watchdogInterval);
+            console.log("🔄 Watchdog reset at", new Date().toLocaleTimeString())
+            startWatchdog(); // Restart the watchdog
+        } else {
+            console.warn("⚠️ Watchdog was not running, cannot reset.");
+        }
+    }
     function stopWatchdog() {
         if (watchdogInterval) clearInterval(watchdogInterval);
         watchdogInterval = null;
@@ -112,8 +127,10 @@ export async function swarmRunner(ctx, state) {
                 const rawResponse = await superiorPersonaCreatorStructureOp.invoke([
                     new SystemMessage(createAgentPrompt + processedChatHistory + (!isAdmin && restrictedAccessOfSystem)),
                     new HumanMessage(`here are your inputs :user query : ${prompt}|properly define the quantity of the persona based on the depth and complexity of the user's query|minimum is 20 persona and maximum is 150 persona.`),
-                ])
-                ctx.socket.emitAgentCitations(rawResponse)
+                ], {
+                    signal: ctx.controller?.signal,
+                    timeout: 4 * 60 * 1000, // 4 minutes
+                })
                 const superiorPersonaCreator = rawResponse;
 
                 // Validate response
@@ -213,7 +230,10 @@ Input:
 2. Agents: ${JSON.stringify(refinedSuperiorPersona)}
 3. ${knowledgeDataPrefix}: ${JSON.stringify(knowledge) || ""}`,
                 },
-            ])
+            ], {
+                signal: ctx.controller?.signal,
+                timeout: 4 * 60 * 1000, // 4 minutes
+            })
 
             // Validate the response
             if (!swarmSelectorInvoke?.agents || !Array.isArray(swarmSelectorInvoke.agents)) {
@@ -323,6 +343,9 @@ if there is file Data tool present then you must have to use that
 - also use other tools and if you have query about knowledge base given to you`,
                                 },
                             ],
+                        }, {
+                            signal: ctx.controller?.signal,
+                            timeout: 4 * 60 * 1000, // 4 minutes
                         })
                         // Process agent response
                         const res = response.messages
@@ -356,7 +379,7 @@ if there is file Data tool present then you must have to use that
                         // Store result and emit progress
                         const storeRes = await StoreEachAgentRes(data, sessionId);
                         console.log("storeRes", storeRes);
-                        socket.emitSwarmId(storeRes);
+                        await socket.emitSwarmId(storeRes);
 
                         // Update final response context
                         const personaData = getPersonaDataById(
@@ -434,6 +457,8 @@ Agent Response: ${res[0] || "Not Available"}
             agentName: item.title,
         }));
         console.log(ctx.strSimulationContent, "<response", ctx.simulationResp, "<arr of simulation")
+        stopWatchdog(); // Clean up watchdog on error
+
         return {
             swarmResponses: responseData,
             finalResponseContextAn: finalResponseContext,
