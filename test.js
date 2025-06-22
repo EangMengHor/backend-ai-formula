@@ -95,7 +95,6 @@ import { getAutomationsByUserId } from "./src/services/rest/controller/agenticAu
 import { getAllAutomationOfUser } from "./src/db/services/agenticAutomation/getAllAutomationOfUser.js";
 import { getPersonalKnowledgeCollection } from "./src/db/services/personalKnowledge/collection/getPersonalKnowledgeCollection.db.js";
 import quickSearchTool from "./src/services/lang/tools/quickSearchTool.js";
-import { defaultKnowledge } from "./defaultKnowledge/default1.js";
 import { chainOfThoughtsSystemPrompt, knowledgeDataPrefix } from "./src/services/lang/chat/SYSTEM_PROMPT.js";
 import { userContext } from "./src/services/lang/core/context.js";
 // import { futureHouseService } from "./src/services/futureHouseService.js";
@@ -7038,7 +7037,7 @@ const testPassword = "password123123";
 
 // framework and formula knowledge 
 // ${knowledgeDataPrefix}
-// ${JSON.stringify(defaultKnowledge)}
+
 
 // If prior thoughts exist (${cotArr.length}), use them as context to generate the next logical continuation — not as isolated input but as a thinking stream that builds naturally.
 

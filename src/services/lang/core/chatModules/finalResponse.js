@@ -304,7 +304,7 @@ export async function finalResult(ctx, state) {
     }
     logger(ctx, "Final Result Context: ")
     let gatheredResponse = "";
-    
+
     try {
         let finalResponseLLM = openaiLLm(GPT4_1);
         const tools = ctx.initializeAllTools();
@@ -337,6 +337,10 @@ export async function finalResult(ctx, state) {
         systemPromptMessages.push({ role: "human", content: userMessage });
         systemPromptMessages.push({ role: "human", content: ctx.prompt || "" })
         systemPromptMessages.push({ role: "system", content: `for any formula or framework wrap then into $$…$$ and for inline latex wrap then in $..$` })
+        systemPromptMessages.push({
+            role: "system",
+            content: ctx.processedChatHistory || ctx.longerProcessedChatHistory || ""
+        })
         const finalResponseAgent = createReactAgent({
             llm: finalResponseLLM,
             tools: tools,

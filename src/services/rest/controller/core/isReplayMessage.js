@@ -17,8 +17,11 @@ export async function isReplayMessage(req, res) {
             key: replyMessageKey,
         });
         let isCompleted = await getRedisData(`replayExpire:${sessionId}`);
-        console.log("Data from Redis:", data, isCompleted);
-        if (!data || data.length === 0 || isCompleted !== null) {
+        const actualReplay = await getRedisStream({
+            key: `replyMessage:${sessionId}`
+        })
+        console.log("Data from Redis:", data, isCompleted, actualReplay);
+        if (!data && data.length === 0 && isCompleted !== null && actualReplay) {
             return res.status(404).json(
                 new apiError(404, "Not Found", "No replay message found for the given session ID.")
             );
@@ -60,7 +63,7 @@ export async function isReplayMessage(req, res) {
                 }) || []
             ),
             ...data,
-            
+
         ]
 
         return res.status(200).json(
