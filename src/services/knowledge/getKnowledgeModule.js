@@ -406,7 +406,7 @@ async function fetchSubgraph(nodeId, maxDepth) {
     }
 }
 
-export async function maxRecursive(startNodeIds, maxDepth = 3) {
+export async function maxRecursive(startNodeIds, maxDepth = 5) {
     if (!Array.isArray(startNodeIds) || startNodeIds.length === 0) {
         console.warn("Invalid startNodeIds provided.");
         return [];
@@ -715,7 +715,7 @@ export async function getKnowledge(question, context) {
                 ]);
 
             const allSelectedIds = workflowPlanner.ids
-                ? workflowPlanner.ids.map((id) => id.toString()).slice(0, 30)
+                ? workflowPlanner.ids.map((id) => id.toString()).slice(0, 50)
                 : [];
             const allSelectedIdsSet = new Set(allSelectedIds); // Use a Set for efficient lookup
 
@@ -859,7 +859,7 @@ export async function getKnowledge(question, context) {
 
 
 
-            const limit = pLimit(20); // Limit to 5 concurrent requests
+            const limit = pLimit(20); // Limit to 20 concurrent requests
             let vectorResults = await Promise.all(
                 flatFilteredNodes.map((node) =>
                     limit(async () => {
@@ -869,7 +869,7 @@ export async function getKnowledge(question, context) {
                             return null;
                         }
                         try {
-                            const vectorEmbedding = await queryPinecone(name, 10);
+                            const vectorEmbedding = await queryPinecone(name, 30);
                             console.log(`Results for node ${name}:`, vectorEmbedding);
                             return vectorEmbedding;
                         } catch (error) {

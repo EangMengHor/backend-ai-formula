@@ -315,9 +315,6 @@ export default async function handleSSEChat(req, res) {
         }
         console.log("collectionId is ", body.collectionIds);
         let newPrompt = body.prompt;
-
-
-
         if (!req.user.isAdmin) {
             const newEnhancedPrompt = await nonAdminPromptEnhancer(newPrompt, emitter);
             if (newEnhancedPrompt) {

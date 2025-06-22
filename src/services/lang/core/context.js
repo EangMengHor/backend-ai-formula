@@ -1,3 +1,13 @@
+
+/*
+1. file data
+2. attached workflow
+3. ARcs knowledge base
+4. chat memory
+5. attached internal knowledge
+6. user context 
+*/
+
 import { trimMessages } from "../../../chatHistoryTokenLimiter.js";
 import { longMemoryToken, shortMemoryToken } from "../../../constants.js";
 import { noPersonaInsideSuperiorPersonaError } from "../../../content/error.js";
@@ -128,69 +138,84 @@ export class userContext {
 
                 return;
             }
-        }, 1000); // Poll every second
+        }, 1500); // Poll every second
 
     }
     async compileUserContext() {
-        /* ---------- helper to time one async function ---------- */
-        const timeIt = async (label, fn) => {
-            const t0 = Date.now();          // start timestamp (ms)
-            const result = await fn();      // run the async function
-            console.log(`${label.padEnd(20)} ${Date.now() - t0} ms`);
-            return result;
-        };
+        try {
+            /* ---------- helper to time one async function ---------- */
+            const timeIt = async (label, fn) => {
+                const t0 = Date.now();          // start timestamp (ms)
+                const result = await fn();      // run the async function
+                console.log(`${label.padEnd(20)} ${Date.now() - t0} ms`);
+                return result;
+            };
 
-        /* ---------- overall timer ---------- */
-        const overallStart = Date.now();
+            /* ---------- overall timer ---------- */
+            const overallStart = Date.now();
+            const isExploiting = await this.inputGuardrail()
+            console.log(isExploiting, "asdjkaslkdjaslkdjalskd")
+            if (isExploiting == true) {
+                this.socket.emitFinish();
+                this.abortSSEPolling();
+                return {
+                    isExploiting: true,
+                };
+            }
 
-        const [
-            chatMemory,
-            fileData,
-            personalKnowledgeData,
-            workflowData,
-            _, __, ___
-        ] = await Promise.all([
-            timeIt('chatContext', () => this.getUserChatContext()),
-            timeIt('fileData', () => this.getFileData()),
-            timeIt('personalKnowledge', () => this.getUserInternalKnowledge()),
-            timeIt('workflowData', () => this.getWorkflowData()),
-            timeIt('knowledge', () => this.getKnowledge()),
-            timeIt('inputGuardrail', () => this.inputGuardrail()),
-            timeIt('personal profile', () => this.personalProfileDataFn()),
-            timeIt('storeUserChat', () => storeChat(this.sessionId, {
-                type: "human",
-                content: this.prompt || "Nothing Here!",
-            }))
-        ]);
+            const [
+                chatMemory,
+                fileData,
+                personalKnowledgeData,
+                workflowData,
+                _, __, ___
+            ] = await Promise.all([
+                timeIt('chatContext', () => this.getUserChatContext()),
+                timeIt('fileData', () => this.getFileData()),
+                timeIt('personalKnowledge', () => this.getUserInternalKnowledge()),
+                timeIt('workflowData', () => this.getWorkflowData()),
+                timeIt('knowledge', () => this.getKnowledge()),
+                timeIt('personal profile', () => this.personalProfileDataFn()),
+                timeIt('storeUserChat', () => storeChat(this.sessionId, {
+                    type: "human",
+                    content: this.prompt || "Nothing Here!",
+                }))
+            ]);
 
-        console.log("chatMemory", chatMemory);
-        console.log("fileData", fileData);
-        console.log("personalKnowledgeData", personalKnowledgeData);
-        console.log("workflowData", workflowData);
-        console.log("all .this", {
-            userId: this.userId,
-            sessionId: this.sessionId,
-            collectionIds: this.collectionIds,
-            prompt: this.prompt,
-            workflowId: this.workflowId,
-            processedChatHistory: this.processedChatHistory,
-            longerProcessedChatHistory: this.longerProcessedChatHistory,
-            isFileData: this.isFileData,
-            fileDataNamespace: this.fileDataNamespace,
-            personalKnowledgeData: this.personalKnowledgeData,
-            knowledgeData: this.knowledgeData,
-            workflowData: this.workflowData,
-            personalProfile: this.personalProfileData
-        }, `compileUserContext total ${Date.now() - overallStart} ms`)
+            console.log("chatMemory", chatMemory);
+            console.log("fileData", fileData);
+            console.log("personalKnowledgeData", personalKnowledgeData);
+            console.log("workflowData", workflowData);
+            console.log("all .this", {
+                userId: this.userId,
+                sessionId: this.sessionId,
+                collectionIds: this.collectionIds,
+                prompt: this.prompt,
+                workflowId: this.workflowId,
+                processedChatHistory: this.processedChatHistory,
+                longerProcessedChatHistory: this.longerProcessedChatHistory,
+                isFileData: this.isFileData,
+                fileDataNamespace: this.fileDataNamespace,
+                personalKnowledgeData: this.personalKnowledgeData,
+                knowledgeData: this.knowledgeData,
+                workflowData: this.workflowData,
+                personalProfile: this.personalProfileData
+            }, `compileUserContext total ${Date.now() - overallStart} ms`)
 
-        return {
-            processedChatHistory: this.processedChatHistory,
-            longerProcessedChatHistory: this.longerProcessedChatHistory,
-            isFileData: this.isFileData,
-            fileDataNamespace: this.fileDataNamespace,
-            personalKnowledgeData: this.personalKnowledgeData,
-            knowledgeData: this.knowledgeData,
-            workflowData: this.workflowData
+            return {
+                processedChatHistory: this.processedChatHistory,
+                longerProcessedChatHistory: this.longerProcessedChatHistory,
+                isFileData: this.isFileData,
+                fileDataNamespace: this.fileDataNamespace,
+                personalKnowledgeData: this.personalKnowledgeData,
+                knowledgeData: this.knowledgeData,
+                workflowData: this.workflowData
+            }
+        } catch (error) {
+            console.error("Error in compileUserContext:", error);
+            this.errorEvent(errorMsg + "Can't Compile User Context : " + error, false);
+            this.abortSSEPolling();
+
         }
     }
 
@@ -448,11 +473,16 @@ export class userContext {
                         "None",
                         "Input Guardrail Detected Exploitation or Abuse"
                     );
-                    return;
+                    return true; // Return true to indicate exploitation detected
                 }
+                return false;
             } catch (error) {
                 this.errorEvent(errorMsg + "Input Guardrail Error : " + error, false);
+                return true
             }
+        }
+        else {
+            return false; // If the user is an admin, skip the input guardrail check
         }
     }
 

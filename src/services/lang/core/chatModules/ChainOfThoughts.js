@@ -1,7 +1,7 @@
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { GPT4_1, GPT4_1_NANO, sonar, sonarPro } from "../../llmModels.js";
 import { openaiLLm, perplexityLLm } from "../../llms.js";
-import { chainOfThoughtsSystemPrompt, chatMemoryDataPrefix, currentDatePrompt, knowledgeDataPrefix } from "../../chat/SYSTEM_PROMPT.js";
+import { chainOfThoughtsSystemPrompt, chatMemoryDataPrefix, currentDatePrompt, knowledgeDataPrefix, restrictedAccessOfSystem } from "../../chat/SYSTEM_PROMPT.js";
 import { queryPinecone } from "../../../pineconeStore.js";
 import sanitizeUnicode from "../../../../libs/sanitizer.js";
 import { fileDataVector, textAda002 } from "../../../../constants.js";
@@ -295,6 +295,7 @@ and then collect data to provide very superior response to user.
                 new SystemMessage(currentDatePrompt),
                 new SystemMessage(`while using tools like search ,vector db or file data, there has to be layered usage, means after getting the data you have to evaluate the data that if it is enought for user's question or not, if so then continue with that and if not then use the tools in layered manner to progress the user's intent. while not overengineering the plan.`),
                 new SystemMessage(`if you think that query require some more data to be resolved then ask for clerification but never give vauge and inaccurate and low quality response,based on dummy and assumptions.`),
+                new SystemMessage(`${!ctx.isAdmin && restrictedAccessOfSystem}`),
                 new HumanMessage(`
                             <coreFocusPrompt(this data is what you have to work on. if it is greeting or unrelevent message then skip)>${prompt}</coreFocusPrompt>.
                         Existing chain of thoughts: ${cotArr.length > 0 ? cotArr.join(THOUGHT_SEPARATOR) : "none"}

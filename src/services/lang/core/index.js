@@ -4,6 +4,7 @@ import { chainOfThoughts } from "./chatModules/ChainOfThoughts.js";
 import { divertUserIntent } from "./routers.js";
 import { swarmRunner } from "./chatModules/agenticSimulation.js";
 import { finalResult } from "./chatModules/finalResponse.js";
+import { setRedisData } from "../../../db/redis.js";
 
 export async function chatCore(
     prompt,
@@ -40,8 +41,11 @@ export async function chatCore(
             conversationId: socket.conversationId
         })
 
-        await contextObject.compileUserContext();
-
+        const data = await contextObject.compileUserContext();
+        if (data && (data?.isExploiting || false)) {
+            console.log("Exploiting user context, exiting chat workflow.");
+            return;
+        }
         const StateAnnotation = Annotation.Root({
             // Knowledge Base
             knowledge: Annotation, // Object: Knowledge base for the process
@@ -141,9 +145,9 @@ export async function chatCore(
         return { error: "Chat workflow failed" };
     } finally {
         await setRedisData({
-            key: `replayExpire:${req?.body?.sessionId || "defaultSession"}`,
+            key: `replayExpire:${sessionId || "defaultSession"}`,
             value: {
-                sessionId: req?.body?.sessionId || "defaultSession",
+                sessionId: sessionId || "defaultSession",
             },
             expiryInSeconds: 60 * 60 // 1 hour
         })
