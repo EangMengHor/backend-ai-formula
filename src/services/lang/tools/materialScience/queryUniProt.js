@@ -1,7 +1,7 @@
 import { tool } from "@langchain/core/tools";
 import { queryUniProtSchema } from "../../../../Schema.js";
 
-export function     queryUniProt(socket) {
+export function queryUniProt(socket) {
     return tool(
         async function ({ query }) {
             socket.emitLoadingStatus(`Querying UniProt for: ${query}`);
