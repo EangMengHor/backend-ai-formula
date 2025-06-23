@@ -393,16 +393,16 @@ export class userContext {
         try {
             this.socket.emitLoadingStatus("Analyzing ARX Knowledge");
 
-            // this.knowledgeData = await knowledgeModule(
-            //     this.sessionId,
-            //     this.prompt,
-            //     this.processedChatHistory,
-            //     this.socket
-            // );
-            this.knowledgeData = {
-                knowledgeGraphStr: "no data",
-                vectorData: "no data",
-            }
+            this.knowledgeData = await knowledgeModule(
+                this.sessionId,
+                this.prompt,
+                this.processedChatHistory,
+                this.socket
+            );
+            // this.knowledgeData = {
+            //     knowledgeGraphStr: "no data",
+            //     vectorData: "no data",
+            // }
             return knowledgeDataPrefix + JSON.stringify(this.knowledgeData) || "no knowledge data, continue without knowledge data";
         } catch (error) {
             this.errorEvent(errorMsg + "Can't Access Knowledge Data : " + error, false);
