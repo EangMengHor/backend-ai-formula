@@ -28,6 +28,7 @@ import { chatMemoryDataPrefix, knowledgeDataPrefix } from "../chat/SYSTEM_PROMPT
 import { financialModelTool } from "../financialModel/financilaModel.js";
 import { inputGuardrail } from "../guardrails/inputGuardrails.js";
 import { createAgenticAutomationTool } from "../tools/createAgenticAutomation.js";
+import { createVisualizationTool } from "../tools/createVisualizationTool.js";
 import deepResearchTool from "../tools/deepResearchTool.js";
 import fileDataTool from "../tools/fileDataSearchTool.js";
 import { createFinancialModelTool } from "../tools/financialModelTool.js";
@@ -51,7 +52,6 @@ export class userContext {
         modeConfig = {},
         conversationId = null, // Optional conversation ID
     }) {
-
         if (!userId || !socket) {
             throw new Error("userId and socket are required parameters");
         }
@@ -80,7 +80,6 @@ export class userContext {
         this.swarmCitations = []
         this.controller = new AbortController();
         this.conversationId = conversationId || this.socket.conversationId; // Use provided conversation ID or socket's conversation ID
-        this.abortSSEPolling()
 
         /*      
         ==================User Context Data========================
@@ -229,13 +228,14 @@ export class userContext {
 
 
         // functions requires wrapper
+        // dont reorder this 
         let wrappingFn = [
-            vectorStoreDataTool,
             quickSearchTool,
+            vectorStoreDataTool,
             deepResearchTool,
             createAgenticAutomationTool,
-            createFinancialModelTool,
-
+            // createFinancialModelTool,
+            createVisualizationTool
             // getKnowledgeGraph
         ]
         if (this.isFileData) {
@@ -248,9 +248,9 @@ export class userContext {
         this.allTools = wrappingFn.map(fn => fn(this))
 
         return [
+            alphafold,
             ...this.allTools,
             // alphafoldUniProt,
-            alphafold
         ];
     }
 
@@ -393,16 +393,16 @@ export class userContext {
         try {
             this.socket.emitLoadingStatus("Analyzing ARX Knowledge");
 
-            this.knowledgeData = await knowledgeModule(
-                this.sessionId,
-                this.prompt,
-                this.processedChatHistory,
-                this.socket
-            );
-            // this.knowledgeData = {
-            //     knowledgeGraphStr: "no data",
-            //     vectorData: "no data",
-            // }
+            // this.knowledgeData = await knowledgeModule(
+            //     this.sessionId,
+            //     this.prompt,
+            //     this.processedChatHistory,
+            //     this.socket
+            // );
+            this.knowledgeData = {
+                knowledgeGraphStr: "no data",
+                vectorData: "no data",
+            }
             return knowledgeDataPrefix + JSON.stringify(this.knowledgeData) || "no knowledge data, continue without knowledge data";
         } catch (error) {
             this.errorEvent(errorMsg + "Can't Access Knowledge Data : " + error, false);

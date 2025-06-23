@@ -360,3 +360,25 @@ export const expandedFinancialQueryOutput = z.object({
 export const getKnowledgeGraphSchema = z.object({
     query: z.string().describe("The query for which to retrieve the knowledge graph"),
 });
+
+
+
+
+
+export const dataChart = z.object({
+    dataStructure: z.string().describe("JSON parsable data,array of objects"),  // serialized or loosely typed
+    chartConfig: z.string().describe("json parsable array of colors"),
+    name: z.string().describe("name of the visualization"),
+    lable: z.string().describe("label of the visualization"),
+    insights: z.string().describe("insights of the visualization"),
+});
+
+
+export const visualizationToolSchema = z.object({
+    chartRequirement:
+        z.object({
+            prompt: z.string().describe("indepth prompt of what visualization needed, with specification of internet search and file data search if needed"),
+            chartType: z.enum(["bar", "area", "line", "pie", "radar"]),
+
+        }).describe(" charts that you need.")
+})
