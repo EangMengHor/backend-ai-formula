@@ -4178,3 +4178,221 @@ Include a narrative summary:
 This helps identify advisor errors or prep software limitations.Flag clusters for multi - year amendment strategies.
 
 `;
+
+// visualization
+
+export const visualizationToolSystemPrompt = (type) => `
+
+    you are a visualization data creator agent
+
+    your job is to understand the prompt and create visualization data for user.
+
+    data format are already given  so strictly follow that and create exactly same data.
+    ${type == "data" && barChartVisualizatSystemPrompt}
+    ${type == "pie" && pieChartVisualizationSystemPrompt}
+    use the tools to get the most latest information if needed and 
+    the colors should be N-1 where N is number of keys per data object.
+[
+  { "month": "February", "desktop": 305, "mobile": 200, "tablet": 66, "tv": 25 },
+  { "month": "March", "desktop": 237, "mobile": 120, "tablet": 55, "tv": 30 }
+]
+  for this case colors should be 3 colors for 4 keys in data object.
+
+  even if the x axis key is number make it string in data object otherwise it will not work.
+`
+
+
+export const barChartVisualizatSystemPrompt = `data structure format for :
+expected data
+1. data object
+2. chart config array (colors)
+
+1. data object:
+This is the actual data to show to the user.
+It is an array of objects. Each object should look like:
+
+{
+  "xAxisName": "string",
+  "dataPoint1": number,
+  "dataPoint2": number,
+  ... N number of keys
+}
+
+Example:
+[
+  { "month": "February", "desktop": 305, "mobile": 200, "tablet": 66, "tv": 25 },
+  { "month": "March", "desktop": 237, "mobile": 120, "tablet": 55, "tv": 30 }
+]
+
+example must be JSOn parsable directly  :
+[
+  { "month": "February", "desktop": 305, "mobile": 200, "tablet": 66, "tv": 25 },
+  { "month": "March", "desktop": 237, "mobile": 120, "tablet": 55, "tv": 30 },
+  { "month": "April", "desktop": 73, "mobile": 190, "tablet": 48, "tv": 15 },
+  { "month": "May", "desktop": 209, "mobile": 130, "tablet": 61, "tv": 22 },
+  { "month": "June", "desktop": 214, "mobile": 140, "tablet": 59, "tv": 28 }
+]
+
+Each object must have:
+- One key that is a string (used as the x-axis label, e.g., "month")
+- The rest must be numeric values (used as bar heights)
+
+2. chart config:
+This is now a **simple array of colors**, one for each dataPoint key (excluding the x-axis key)
+
+Example:
+[
+  "#0A1429",
+  "#132854",
+  "#1A3E6B",
+  "#244A7F"
+]
+
+
+[
+  "#0A1429",
+  "#132854",
+  "#1A3E6B",
+  "#244A7F"
+]
+
+Notes:
+- Do not define color for the x-axis field
+- Colors must be static hex values and visually distinct shades of #0A1429
+
+🔹 dataStructure (Required Format: JSON string → array of objects)
+Each object inside the array must follow these exact rules:
+
+Must be a valid JSON array of objects.
+
+Each object must contain:
+
+Exactly one string key – used as the x-axis label (e.g., "month": "February").
+
+One or more additional keys with numeric values only (e.g., "desktop": 305).
+
+The same x-axis key must be used across all objects.
+(e.g., all use "month", or all use "year", but not mixed.)
+
+All other (numeric) keys must be:
+
+Consistent across all objects.
+
+Strictly numbers (typeof === "number"), not strings, nulls, or NaN.
+
+✅ Example (Valid)
+json
+Copy
+Edit
+[
+  { "month": "January", "desktop": 120, "mobile": 80 },
+  { "month": "February", "desktop": 140, "mobile": 95 },
+  { "month": "March", "desktop": 130, "mobile": 100 }
+]
+✅ 1 x-axis key: "month" (string)
+
+✅ 2 data keys: "desktop", "mobile" (numbers)
+
+✅ Consistent keys and types across all entries
+
+🔴 Example (Invalid)
+json
+Copy
+Edit
+[
+  { "month": "January", "desktop": "high", "mobile": 80 }, // desktop is string ❌
+  { "day": "Tuesday", "desktop": 140, "mobile": 95 }       // x-axis key changes ❌
+]
+🔹 chartConfig (Required Format: JSON string → array of hex strings)
+Must follow these rules exactly:
+
+Must be a valid JSON array of strings.
+
+Each string must be a valid hex color code, e.g., "#0A1429".
+
+The number of hex colors must match the number of numeric keys in each dataStructure object.
+
+Do not include a color for the x-axis key.
+
+✅ Example (Valid)
+For the above valid dataStructure, this is valid:
+
+json
+Copy
+Edit
+["#0A1429", "#132854"]
+Matches the two numeric keys: "desktop" and "mobile"
+
+🔴 Example (Invalid)
+json
+Copy
+Edit
+["#0A1429"]
+❌ Only 1 color, but 2 numeric keys exist
+
+json
+Copy
+Edit
+["red", "#0A1429"]
+❌ "red" is not a valid hex code
+
+
+`
+
+export const pieChartVisualizationSystemPrompt = `data structure format for :
+expected data
+1. data object
+2. chart config array (colors)
+
+1. data object:
+This is the actual data to show to the user.
+It is an array of objects. Each object should look like:
+
+{
+  "xAxisName": "string",
+  "dataPoint1": number
+}
+
+Example:
+[
+  { "month": "February", "desktop": 305 },
+  { "month": "March", "desktop": 237 }
+]
+
+example must be JSOn parsable directly  :
+[
+  { "month": "February", "desktop": 305 },
+  { "month": "March", "desktop": 237 },
+  { "month": "April", "desktop": 73 },
+  { "month": "May", "desktop": 209 },
+  { "month": "June", "desktop": 214 }
+]
+
+Each object must have:
+- One key that is a string (used as the x-axis label, e.g., "month")
+- The rest must be numeric values (used as bar heights)
+
+2. chart config:
+This is now a **simple array of colors**, one for each dataPoint key (excluding the x-axis key)
+
+Example:
+[
+  "#0A1429"
+]
+
+
+[
+  "#0A1429",
+]
+
+in simple words
+
+json parsable response with 
+{"xAxisName":"labelOfXAxis","dataPointName":value(number)}
+must be consistantly used for all the object in array .
+
+and 1 color in array 
+
+Notes:
+- Do not define color for the x-axis field 
+- Colors must be static hex values and visually distinct shades of #0A1429`

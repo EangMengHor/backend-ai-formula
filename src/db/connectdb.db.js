@@ -17,7 +17,6 @@ export async function getSupabaseClient() {
         auth: {
             persistSession: true,
         },
-       
     });
     return supabaseClient;
 }
