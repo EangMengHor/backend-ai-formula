@@ -10,7 +10,7 @@ const auth = Router();
 
 auth.route("/login").post(loginController);
 // use n8n private registrar to register
-auth.route("/register").post(jwtMiddleware, registerController);
+auth.route("/register").post(registerController);
 
 auth.route("/logout").get(logoutController);
 auth.route("/refresh").post(refreshAccessTokenController);

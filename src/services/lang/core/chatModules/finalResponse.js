@@ -345,6 +345,14 @@ export async function finalResult(ctx, state) {
             llm: finalResponseLLM,
             tools: tools,
         });
+
+
+        if (!ctx?.isAdmin) {
+            systemPromptMessages.push({
+                role: "system",
+                content: restrictedAccessOfSystem
+            });
+        }
         systemPromptMessages.push({
             role: "system",
             content: `agent testing feedback: after regirouse testing of you as ai agent there are some feedback points that are concluded after testing your response and quality. you have to perform more well and as expected 
