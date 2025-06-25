@@ -48,7 +48,9 @@ export async function swarmRunner(ctx, state) {
         if (!prompt) {
             throw new Error("Missing prompt in context");
         }
-
+        console.clear()
+        console.log(isAutoSwarm &&
+            (workflowId == null || workflowId == -1 || workflowData.personaList?.length === 0), "asdjo1093i2u4091328709odjlksas")
         if (
             isAutoSwarm &&
             (workflowId == null || workflowId == -1 || workflowData.personaList?.length === 0)
