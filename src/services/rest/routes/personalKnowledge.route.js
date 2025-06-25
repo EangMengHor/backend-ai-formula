@@ -14,14 +14,10 @@ import { getUserPersonalKnowledgeCollection } from "../../../db/services/persona
 import API_ENDPOINT from "../../../../constants/API_ENDPOINT.js";
 import { tokenCheckAndShrink } from "../controller/personalKnowledge/tokenCheckAndShrink.js";
 import {
-    queryVectorStore, 
     startProcessingKnowledge, 
     getProcessingProgress,
     cancelProcessingJob,
     getCollectionVectorStats,
-    getKnowledgeJobDetails,
-    testFirecrawlScraping,
-    testFirecrawlConnection
 } from "../controller/personalKnowledge/vectorStoreScraper.js";
 
 const personalKnowledgeRoute = Router();
@@ -87,14 +83,6 @@ personalKnowledgeRoute.route("/tokenCheckAndShrink").post(tokenCheckAndShrink)
 personalKnowledgeRoute.route("/start-processing-knowledge").post(startProcessingKnowledge);
 personalKnowledgeRoute.route("/progress-update-knowledge/:jobId").get(getProcessingProgress);
 personalKnowledgeRoute.route("/cancel-processing-knowledge/:jobId").post(cancelProcessingJob);
-
-// Testing and data retrieval APIs for scraped content
-personalKnowledgeRoute.route("/query-vector-store").post(queryVectorStore);
 personalKnowledgeRoute.route("/vector-stats/:userId/:collectionId").get(getCollectionVectorStats);
-personalKnowledgeRoute.route("/job-details/:jobId").get(getKnowledgeJobDetails);
-
-// New test endpoints
-personalKnowledgeRoute.route("/test-firecrawl-scraping").post(testFirecrawlScraping);
-personalKnowledgeRoute.route("/test-firecrawl-connection").get(testFirecrawlConnection);
 
 export { personalKnowledgeRoute };
