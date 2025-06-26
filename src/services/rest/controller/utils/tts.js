@@ -14,33 +14,69 @@ function splitTextIntoChunks(text, maxChunkLength = 500) {
               .replace(/`([^`]+)`/g, '$1') // Remove inline code
               .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // Convert markdown links to text
               .replace(/#{1,6}\s+/g, '') // Remove markdown headers
+              .replace(/^\s*[-*+]\s+/gm, '') // Remove bullet points
+              .replace(/^\s*\d+\.\s+/gm, '') // Remove numbered lists
+              .replace(/\n\s*\n/g, '\n') // Replace multiple newlines with single newline
+              .replace(/\s+/g, ' ') // Replace multiple spaces with single space
               .trim();
     
     if (text.length <= maxChunkLength) return [text];
     
     const chunks = [];
     let currentChunk = "";
+    let position = 0;
     
-    // Try to split by sentences first
-    const sentences = text.split(/(?<=[.!?])\s+/);
-    
-    for (const sentence of sentences) {
-        const trimmedSentence = sentence.trim();
-        if (!trimmedSentence) continue;
+    // Process text character by character to maintain order
+    while (position < text.length) {
+        // Find the next sentence boundary within the chunk limit
+        let chunkEnd = Math.min(position + maxChunkLength, text.length);
         
-        if ((currentChunk + " " + trimmedSentence).length > maxChunkLength) {
-            if (currentChunk.trim()) {
-                chunks.push(currentChunk.trim());
+        // If we're not at the end of the text, try to find a sentence boundary
+        if (chunkEnd < text.length) {
+            // Look backwards from the chunk limit to find a sentence ending
+            let sentenceEnd = -1;
+            for (let i = chunkEnd; i > position; i--) {
+                if (text[i - 1].match(/[.!?]/)) {
+                    // Check if there's whitespace after the punctuation
+                    if (i < text.length && text[i].match(/\s/)) {
+                        sentenceEnd = i;
+                        break;
+                    }
+                }
             }
-            currentChunk = trimmedSentence;
-        } else {
-            currentChunk += (currentChunk ? " " : "") + trimmedSentence;
+            
+            // If we found a sentence boundary, use it
+            if (sentenceEnd > position) {
+                chunkEnd = sentenceEnd;
+            }
+            // Otherwise, look for word boundary
+            else {
+                for (let i = chunkEnd; i > position; i--) {
+                    if (text[i - 1].match(/\s/)) {
+                        chunkEnd = i;
+                        break;
+                    }
+                }
+            }
+        }
+        
+        // Extract the chunk
+        const chunk = text.slice(position, chunkEnd).trim();
+        
+        if (chunk) {
+            chunks.push(chunk);
+            console.log(`Created chunk ${chunks.length}: "${chunk.substring(0, 50)}..."`);
+        }
+        
+        position = chunkEnd;
+        
+        // Skip any whitespace at the beginning of the next chunk
+        while (position < text.length && text[position].match(/\s/)) {
+            position++;
         }
     }
     
-    if (currentChunk.trim()) {
-        chunks.push(currentChunk.trim());
-    }
+    console.log(`Text splitting complete. Created ${chunks.length} chunks maintaining original order`);
     
     return chunks.length > 0 ? chunks : [text];
 }
@@ -50,8 +86,8 @@ export async function ttsStream(req, res) {
         const {
             text,
             voice = "alloy", // default voice (11 built‑in voices available)
-            model = "tts-1", // use standard model for lower latency
-            response_format = "mp3",  // mp3 for better compatibility
+            model = "gpt-4o-mini-tts", // use standard model for lower latency
+            response_format = "wav",  // wav for better compatibility
             speed = 1.0 // playback speed
         } = req.body;
 
@@ -105,6 +141,13 @@ export async function ttsStream(req, res) {
         const chunks = splitTextIntoChunks(cleanText, chunkSize);
 
         console.log(`TTS processing ${chunks.length} chunks for ${isVoiceInterface ? 'voice interface' : 'regular'} request`);
+        console.log(`Original text length: ${cleanText.length}`);
+        console.log(`First 200 chars of original: ${cleanText.substring(0, 200)}`);
+        
+        // Log all chunks to verify order
+        chunks.forEach((chunk, index) => {
+            console.log(`Chunk ${index + 1}/${chunks.length}: ${chunk.substring(0, 100)}...`);
+        });
 
         for (let i = 0; i < chunks.length; i++) {
             const chunk = chunks[i];
