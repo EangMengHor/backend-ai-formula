@@ -86,8 +86,8 @@ export async function ttsStream(req, res) {
         const {
             text,
             voice = "alloy", // default voice (11 built‑in voices available)
-            model = "tts-1", // use standard model for lower latency
-            response_format = "mp3",  // mp3 for better compatibility
+            model = "gpt-4o-mini-tts", // use standard model for lower latency
+            response_format = "wav",  // wav for better compatibility
             speed = 1.0 // playback speed
         } = req.body;
 
