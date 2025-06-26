@@ -2,29 +2,39 @@ import envVariables from "../../../../envConfig.js";
 
 export async function newSession(req, res) {
     try {
-        const MODEL = 'gpt-4o-realtime-preview';
-
-        const openaiRes = await fetch('https://api.openai.com/v1/realtime/sessions', {
+        const response = await fetch('https://api.openai.com/v1/realtime/sessions', {
             method: 'POST',
             headers: {
                 Authorization: `Bearer ${envVariables.OPENAI_API_KEY}`,
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify({
-                "model": MODEL,
-                "modalities": ["audio", "text"],
-                "instructions": "You are a friendly assistant."
-            })
+                model: 'gpt-4o-realtime-preview-2024-12-17',
+                voice: 'alloy',
+                modalities: ['audio', 'text'],
+                instructions: "You are a helpful AI assistant. Respond naturally and conversationally. Keep responses concise and engaging. Speak and respond in the language of the user.",
+                tool_choice: 'auto',
+            }),
         });
 
-        if (!openaiRes.ok) {
-            return res.status(openaiRes.status).send(await openaiRes.text());
+        if (!response.ok) {
+            const errorText = await response.text();
+            console.error('OpenAI API Error:', errorText);
+            return res.status(response.status).json({
+                error: 'Failed to create session',
+                details: errorText
+            });
         }
 
-        const { id, client_secret, expires } = await openaiRes.json();
-        res.json({ session_id: id, client_secret, expires });
-    } catch (e) {
-        console.error(e);
-        res.status(500).send('failed to create session');
+        const data = await response.json();
+        
+        // Return the complete session data
+        res.json(data);
+    } catch (error) {
+        console.error('Session creation error:', error);
+        res.status(500).json({
+            error: 'Internal server error',
+            message: error.message
+        });
     }
 }
