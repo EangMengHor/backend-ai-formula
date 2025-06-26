@@ -22,7 +22,8 @@ import { auth } from "./src/services/rest/routes/auth.route.js";
 import { comparePassword } from "./src/db/services/auth/becrypt.js";
 import { decodeAccessToken } from "./src/auth/token.js";
 import { agenticAutomationRouter } from "./src/services/rest/routes/agenticAutomation.route.js";
-import utlity from "./src/services/rest/routes/utilitys.route.js";
+import voiceToVoiceRouter from "./src/services/rest/routes/voiceToVoice.routes.js";
+import utility from "./src/services/rest/routes/utilitys.route.js";
 import sidebar from "./src/services/rest/routes/sidebar.route.js";
 
 // Initialize Express application
@@ -154,7 +155,9 @@ app.use("/api/automation", agenticAutomationRouter);
 
 app.use("/api/auth", auth);
 
-app.use("/api/utils", utlity)
+app.use("/api/voiceToVoice", voiceToVoiceRouter);
+
+app.use("/api/utils", utility)
 
 app.get("/test-cors", (req, res) => {
     res.setHeader("Access-Control-Allow-Origin", req.headers.origin);
