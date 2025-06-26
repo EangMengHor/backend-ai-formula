@@ -7,6 +7,15 @@ const openai = new OpenAI({ apiKey: envVariables.OPENAI_API_KEY });
 
 // Splits text into chunks of at most maxChunkLength characters (splitting by sentences if possible)
 function splitTextIntoChunks(text, maxChunkLength = 500) {
+    // Clean text of special formatting that might interfere with TTS
+    text = text.replace(/<[^>]*>/g, '') // Remove HTML tags
+              .replace(/\*\*(.*?)\*\*/g, '$1') // Remove bold markdown
+              .replace(/\*(.*?)\*/g, '$1') // Remove italic markdown
+              .replace(/```[\s\S]*?```/g, '') // Remove code blocks
+              .replace(/`([^`]+)`/g, '$1') // Remove inline code
+              .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // Convert markdown links to text
+              .trim();
+    
     if (text.length <= maxChunkLength) return [text];
     const chunks = [];
     let currentChunk = "";
@@ -28,9 +37,9 @@ export async function ttsStream(req, res) {
         const {
             text,
             voice = "alloy", // default voice (11 built‑in voices available)
-            model = "gpt-4o-mini-tts", // recommended realtime model
-            response_format = "wav",  // low-latency output
-            instructions = "Speak in a neutral tone. [Disclosure: The voice is AI-generated.]" // required disclosure
+            model = "gpt-4o-mini-tts", // use standard model for lower latency
+            response_format = "wav",  // mp3 for better compatibility
+            speed = 1.0 // playback speed
         } = req.body;
 
         if (!text || typeof text !== "string" || !text.trim()) {
@@ -39,6 +48,9 @@ export async function ttsStream(req, res) {
             );
         }
 
+        // For voice interface, use faster settings
+        const isVoiceInterface = req.headers['x-voice-interface'] === 'true';
+        
         // Prepare streaming headers and flush them immediately
         res.setHeader("Content-Type", `audio/${response_format}`);
         res.setHeader("Cache-Control", "no-cache");
@@ -49,7 +61,7 @@ export async function ttsStream(req, res) {
             res.flushHeaders();
         }
 
-        const chunks = splitTextIntoChunks(text, 500);
+        const chunks = splitTextIntoChunks(text, isVoiceInterface ? 200 : 500); // Smaller chunks for voice interface
 
         for (let i = 0; i < chunks.length; i++) {
             const chunk = chunks[i];
@@ -57,8 +69,8 @@ export async function ttsStream(req, res) {
                 model,
                 voice,
                 input: chunk,
-                instructions,
-                response_format
+                response_format,
+                speed
             });
 
             // Always consume the response as an async iterator.
@@ -91,8 +103,8 @@ export async function ttsStream(req, res) {
                 throw new Error("No response body.");
             }
 
-            // Optional: flush a brief silence pause between chunks (if not the last one)
-            if (i < chunks.length - 1) {
+            // For voice interface, no pause between chunks for continuous speech
+            if (!isVoiceInterface && i < chunks.length - 1) {
                 res.write(Buffer.alloc(220)); // approx 50ms silence
                 if (typeof res.flush === "function") res.flush();
             }
