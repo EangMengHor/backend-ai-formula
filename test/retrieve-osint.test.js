@@ -78,13 +78,13 @@ function showUsage() {
     });
     console.log('');
     console.log('Examples:');
-    console.log('  node retrieve-osint.js query "Elon Musk background"');
-    console.log('  node retrieve-osint.js query "Tesla CEO" osint-session-123 main');
-    console.log('  node retrieve-osint.js session test-1704067200000 fileData');
-    console.log('  node retrieve-osint.js list main');
-    console.log('  node retrieve-osint.js summary');
-    console.log('  node retrieve-osint.js recent 10 main');
-    console.log('  node retrieve-osint.js indexes');
+    console.log('  node test/retrieve-osint.test.js query "Elon Musk background"');
+    console.log('  node test/retrieve-osint.test.js query "Tesla CEO" osint-session-123 main');
+    console.log('  node test/retrieve-osint.test.js session test-1704067200000 fileData');
+    console.log('  node test/retrieve-osint.test.js list main');
+    console.log('  node test/retrieve-osint.test.js summary');
+    console.log('  node test/retrieve-osint.test.js recent 10 main');
+    console.log('  node test/retrieve-osint.test.js indexes');
     console.log('');
 }
 

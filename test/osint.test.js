@@ -60,12 +60,12 @@ function showUsage() {
     console.log('  config  - Show API configuration status');
     console.log('');
     console.log('Examples:');
-    console.log('  node test-osint.js quick "Elon Musk"');
-    console.log('  node test-osint.js quick James Scott      # Multi-word names');
-    console.log('  node test-osint.js full "Tim Cook"');
-    console.log('  node test-osint.js api');
-    console.log('  node test-osint.js gather "Jeff Bezos"');
-    console.log('  node test-osint.js config');
+    console.log('  node test/osint.test.js quick "Elon Musk"');
+    console.log('  node test/osint.test.js quick Mark Zuckerberg      # Multi-word names');
+    console.log('  node test/osint.test.js full "Tim Cook"');
+    console.log('  node test/osint.test.js api');
+    console.log('  node test/osint.test.js gather "Jeff Bezos"');
+    console.log('  node test/osint.test.js config');
     console.log('');
 }
 
