@@ -1,12 +1,13 @@
 import { OpenAIEmbeddings } from "@langchain/openai";
 import envVariables from "../../../envConfig.js";
+import { textAda002 } from "../../../constants.js";
 
 /**
  * Get OpenAI embeddings instance with project configuration
  */
 export function getEmbeddingsInstance() {
     return new OpenAIEmbeddings({
-        model: "text-embedding-ada-002",
+        model: textAda002,
         openAIApiKey: envVariables.OPENAI_API_KEY,
     });
 }

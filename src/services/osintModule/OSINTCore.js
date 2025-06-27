@@ -11,7 +11,7 @@ import { currDateInStr } from "../lang/prompts/arx_system_config.js";
 import { initializeRedis, setRedisData, getRedisData, deleteRedisData, appendRedisData, getRedisStream } from "../../db/redis.js";
 import { v4 as uuidv4 } from "uuid";
 import envVariables from "../../envConfig.js";
-import { newVector, fileDataVector } from "../../constants.js";
+import { newVector, fileDataVector, textAda002 } from "../../constants.js";
 import axios from "axios";
 
 /**
@@ -1501,7 +1501,7 @@ class QueryRetrievalModule {
             const results = await queryPinecone(query, limit, {
                 indexName: this.config.indexName || newVector,
                 namespace: this.config.namespace,
-                embeddingModel: "text-embedding-ada-002"
+                embeddingModel: textAda002
             });
 
             return {
