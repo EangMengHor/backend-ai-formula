@@ -71,6 +71,7 @@ function showUsage() {
     console.log('  summary [namespace] [index]               - Show summary of gathered data');
     console.log('  recent [limit] [index]                    - Show recent intelligence data');
     console.log('  indexes                                   - Show available indexes');
+    console.log('  test                                      - Run a test to gather new OSINT data');
     console.log('');
     console.log('Available Indexes:');
     Object.entries(AVAILABLE_INDEXES).forEach(([key, indexName]) => {
@@ -85,6 +86,7 @@ function showUsage() {
     console.log('  node test/retrieve-osint.test.js summary');
     console.log('  node test/retrieve-osint.test.js recent 10 main');
     console.log('  node test/retrieve-osint.test.js indexes');
+    console.log('  node test/retrieve-osint.test.js test');
     console.log('');
 }
 
@@ -122,6 +124,52 @@ async function showAvailableIndexes() {
         
     } catch (error) {
         log('❌ Failed to list indexes:', 'red');
+        console.error(error.message);
+    }
+}
+
+async function runTestOSINT() {
+    logHeader('Running Test OSINT Data Gathering');
+    
+    try {
+        const osint = new OSINTCore({
+            indexName: newVector, // Use existing main index
+            namespace: `test-osint-${Date.now()}`,
+            userId: "test-user",
+            sessionId: `test-session-${Date.now()}`
+        });
+
+        log('🔍 Gathering fresh OSINT data for testing...', 'cyan');
+        
+        const result = await osint.gatherIntelligence("Tim Cook", {
+            includePersonal: true,
+            includeCompany: true,
+            includeSocial: false,
+            includeContacts: false,
+            includeWebPresence: false,
+            vectorize: true,
+            deepAnalysis: false
+        });
+
+        if (result.success) {
+            log('✅ OSINT data gathering successful!', 'green');
+            console.log(`Session ID: ${result.sessionId}`);
+            console.log(`Sources found: ${result.data.citations.length}`);
+            console.log(`Personal info fields: ${Object.keys(result.data.personalInfo).length}`);
+            console.log(`Company info fields: ${Object.keys(result.data.companyInfo).length}`);
+            
+            if (result.vectorized) {
+                log('📊 Data has been vectorized and stored for retrieval', 'green');
+                console.log('You can now query this data using:');
+                console.log(`  node test/retrieve-osint.test.js query "Tim Cook" ${result.sessionId}`);
+            }
+        } else {
+            log('❌ OSINT data gathering failed:', 'red');
+            console.log(`Error: ${result.error}`);
+        }
+        
+    } catch (error) {
+        log('❌ Test OSINT gathering failed:', 'red');
         console.error(error.message);
     }
 }
@@ -210,9 +258,9 @@ async function queryIntelligence(searchTerms, namespace = null, indexKey = 'main
             log('❌ No results found for your query', 'red');
             console.log('Try:');
             console.log('- Using broader search terms');
-            console.log('- Checking different indexes with: node retrieve-osint.js indexes');
-            console.log('- Checking available namespaces with: node retrieve-osint.js list');
-            console.log('- Running new intelligence gathering with: node test/osint.test.js');
+            console.log('- Checking different indexes with: node test/retrieve-osint.test.js indexes');
+            console.log('- Checking available namespaces with: node test/retrieve-osint.test.js list');
+            console.log('- Running new intelligence gathering with: node test/retrieve-osint.test.js test');
         }
         
         return results;
@@ -224,8 +272,8 @@ async function queryIntelligence(searchTerms, namespace = null, indexKey = 'main
         if (error.message.includes('404')) {
             console.log('');
             log('💡 Index might not exist. Available options:', 'yellow');
-            console.log('- Use a different index: node retrieve-osint.js query "search" namespace main');
-            console.log('- Check available indexes: node retrieve-osint.js indexes');
+            console.log('- Use a different index: node test/retrieve-osint.test.js query "search" namespace main');
+            console.log('- Check available indexes: node test/retrieve-osint.test.js indexes');
         }
         
         return { success: false, error: error.message };
@@ -303,8 +351,8 @@ async function getSessionData(sessionId, indexKey = 'main') {
             log('❌ No data found for this session ID', 'red');
             console.log('Available options:');
             console.log('- Check session ID format');
-            console.log('- Try different index: node retrieve-osint.js session <id> fileData');
-            console.log('- Use: node retrieve-osint.js list - to see available namespaces');
+            console.log('- Try different index: node test/retrieve-osint.test.js session <id> fileData');
+            console.log('- Use: node test/retrieve-osint.test.js list - to see available namespaces');
         }
         
         return results;
@@ -394,8 +442,8 @@ async function listNamespaces(indexKey = 'main') {
         } else {
             log('❌ No namespaces found or index is empty', 'yellow');
             console.log('Try:');
-            console.log('- Using a different index: node retrieve-osint.js list fileData');
-            console.log('- Gathering some intelligence first with: node test/osint.test.js');
+            console.log('- Using a different index: node test/retrieve-osint.test.js list fileData');
+            console.log('- Gathering some intelligence first with: node test/retrieve-osint.test.js test');
         }
         
     } catch (error) {
@@ -405,9 +453,9 @@ async function listNamespaces(indexKey = 'main') {
         if (error.message.includes('404')) {
             console.log('');
             log('💡 Index might not exist. Try:', 'yellow');
-            console.log('- node retrieve-osint.js indexes - to see available indexes');
-            console.log('- node retrieve-osint.js list main - to use main index');
-            console.log('- node retrieve-osint.js list fileData - to use file data index');
+            console.log('- node test/retrieve-osint.test.js indexes - to see available indexes');
+            console.log('- node test/retrieve-osint.test.js list main - to use main index');
+            console.log('- node test/retrieve-osint.test.js list fileData - to use file data index');
         }
     }
 }
@@ -541,8 +589,8 @@ async function showSummary(namespace = null, indexKey = 'main') {
         } else {
             log('❌ No data found', 'yellow');
             console.log('Try:');
-            console.log('- Using a different index: node retrieve-osint.js summary namespace fileData');
-            console.log('- Gathering intelligence first with: node test/osint.test.js');
+            console.log('- Using a different index: node test/retrieve-osint.test.js summary namespace fileData');
+            console.log('- Gathering intelligence first with: node test/retrieve-osint.test.js test');
         }
         
     } catch (error) {
@@ -618,10 +666,14 @@ async function main() {
                 await showAvailableIndexes();
                 break;
                 
+            case 'test':
+                await runTestOSINT();
+                break;
+                
             case 'query':
                 if (!args[1]) {
                     log('❌ Search terms required', 'red');
-                    console.log('Usage: node retrieve-osint.js query "search terms" [namespace] [index]');
+                    console.log('Usage: node test/retrieve-osint.test.js query "search terms" [namespace] [index]');
                     process.exit(1);
                 }
                 await queryIntelligence(args[1], args[2], args[3], args[4] ? parseInt(args[4]) : 10);
@@ -630,7 +682,7 @@ async function main() {
             case 'session':
                 if (!args[1]) {
                     log('❌ Session ID required', 'red');
-                    console.log('Usage: node retrieve-osint.js session <session-id> [index]');
+                    console.log('Usage: node test/retrieve-osint.test.js session <session-id> [index]');
                     process.exit(1);
                 }
                 await getSessionData(args[1], args[2]);

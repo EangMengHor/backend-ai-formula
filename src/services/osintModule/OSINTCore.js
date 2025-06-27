@@ -9,6 +9,7 @@ import { fetchUrlsMetadata } from "../../getMetadataOfUrl.js";
 import { scrapeUrlsWithFirecrawl, researchScrapingConfig } from "../lang/tools/firecrawlConfig.js";
 import { currDateInStr } from "../lang/prompts/arx_system_config.js";
 import envVariables from "../../envConfig.js";
+import { newVector, fileDataVector } from "../../constants.js";
 import axios from "axios";
 import { v4 as uuidv4 } from "uuid";
 
@@ -19,7 +20,7 @@ import { v4 as uuidv4 } from "uuid";
 export class OSINTCore {
     constructor(config = {}) {
         this.config = {
-            indexName: config.indexName || "osint-intelligence",
+            indexName: config.indexName || newVector, // Use existing main index instead of hardcoded one
             namespace: config.namespace || `osint-${Date.now()}`,
             userId: config.userId || null,
             sessionId: config.sessionId || uuidv4(),
@@ -252,9 +253,11 @@ Provide a JSON response with:
      * Gather contact intelligence (emails, phones)
      */
     async gatherContactIntelligence(enhancedQuery) {
+        const primaryIdentifier = enhancedQuery.keyIdentifiers[0] || enhancedQuery.originalQuery;
+        
         const promises = [
-            this.apiModules.snov.findEmails(enhancedQuery.keyIdentifiers[0]),
-            this.apiModules.dehashed.searchCredentials(enhancedQuery.keyIdentifiers[0])
+            this.apiModules.snov.findEmails(primaryIdentifier),
+            this.apiModules.dehashed.searchCredentials(primaryIdentifier)
         ];
 
         const results = await Promise.allSettled(promises);
@@ -271,8 +274,10 @@ Provide a JSON response with:
      * Gather social media intelligence
      */
     async gatherSocialIntelligence(enhancedQuery) {
+        const primaryIdentifier = enhancedQuery.keyIdentifiers[0] || enhancedQuery.originalQuery;
+        
         const promises = [
-            this.apiModules.prospectingToolkit.searchSocial(enhancedQuery.keyIdentifiers[0]),
+            this.apiModules.prospectingToolkit.searchSocial(primaryIdentifier),
             this.apiModules.perplexity.searchSocial(enhancedQuery.expandedQuery)
         ];
 
@@ -601,6 +606,7 @@ class PeoplesDataLabModule {
 class DehashedModule {
     constructor() {
         this.apiKey = envVariables.DEHASHED_API_KEY;
+        this.username = envVariables.DEHASHED_USERNAME || "default";
         this.baseUrl = "https://api.dehashed.com/search";
     }
 
@@ -610,15 +616,41 @@ class DehashedModule {
             return null;
         }
 
+        if (!query || query.trim() === '') {
+            console.warn("Dehashed: No query provided for search");
+            return null;
+        }
+
         try {
+            console.log(`Dehashed: Searching for "${query}"`);
+            
             const response = await axios.get(this.baseUrl, {
-                headers: { 'Authorization': `Basic ${Buffer.from(`${envVariables.DEHASHED_USERNAME}:${this.apiKey}`).toString('base64')}` },
-                params: { query: query }
+                headers: { 
+                    'Authorization': `Basic ${Buffer.from(`${this.username}:${this.apiKey}`).toString('base64')}` 
+                },
+                params: { 
+                    query: query.trim() // Ensure query is not undefined
+                },
+                timeout: 30000 // 30 second timeout
             });
 
+            console.log(`Dehashed: Response status ${response.status}`);
             return this.formatDehashedData(response.data);
         } catch (error) {
-            console.error("Dehashed search failed:", error);
+            if (error.response) {
+                console.error(`Dehashed API Error: ${error.response.status} - ${error.response.statusText}`);
+                console.error('Dehashed Error details:', error.response.data);
+                
+                if (error.response.status === 401) {
+                    console.error("Dehashed: Invalid API key or unauthorized access");
+                } else if (error.response.status === 400) {
+                    console.error("Dehashed: Bad request - check query format");
+                } else if (error.response.status === 403) {
+                    console.error("Dehashed: Forbidden - possibly insufficient credits");
+                }
+            } else {
+                console.error("Dehashed search failed:", error.message);
+            }
             return null;
         }
     }
@@ -654,15 +686,44 @@ class SnovModule {
         }
 
         try {
+            console.log('Snov: Attempting authentication...');
+            
+            // Use the correct Snov API endpoint for getting access token
             const response = await axios.post(`${this.baseUrl}/get-user-id`, {
                 user_id: this.userId,
                 secret: this.secretKey
+            }, {
+                timeout: 30000,
+                headers: {
+                    'Content-Type': 'application/json'
+                }
             });
 
-            this.accessToken = response.data.access_token;
-            return this.accessToken;
+            console.log(`Snov: Authentication response status ${response.status}`);
+            
+            if (response.data && response.data.access_token) {
+                this.accessToken = response.data.access_token;
+                console.log('Snov: Authentication successful');
+                return this.accessToken;
+            } else {
+                console.error('Snov: No access token in response:', response.data);
+                return null;
+            }
         } catch (error) {
-            console.error("Snov authentication failed:", error);
+            if (error.response) {
+                console.error(`Snov API Error: ${error.response.status} - ${error.response.statusText}`);
+                console.error('Snov Error details:', error.response.data);
+                
+                if (error.response.status === 401) {
+                    console.error("Snov: Invalid credentials");
+                } else if (error.response.status === 400) {
+                    console.error("Snov: Bad request - check credentials format");
+                } else if (error.response.status === 404) {
+                    console.error("Snov: Endpoint not found - API may have changed");
+                }
+            } else {
+                console.error("Snov authentication failed:", error.message);
+            }
             return null;
         }
     }
@@ -677,16 +738,29 @@ class SnovModule {
             // Try to extract domain from query, or use query as domain
             const domain = this.extractDomain(query);
             
+            console.log(`Snov: Searching emails for domain "${domain}"`);
+            
             const response = await axios.post(`${this.baseUrl}/get-domain-emails-with-info`, {
                 domain: domain,
                 type: 'all',
                 limit: 100,
                 access_token: accessToken
+            }, {
+                timeout: 30000,
+                headers: {
+                    'Content-Type': 'application/json'
+                }
             });
 
+            console.log(`Snov: Email search response status ${response.status}`);
             return this.formatSnovData(response.data);
         } catch (error) {
-            console.error("Snov email search failed:", error);
+            if (error.response) {
+                console.error(`Snov email search error: ${error.response.status} - ${error.response.statusText}`);
+                console.error('Snov Error details:', error.response.data);
+            } else {
+                console.error("Snov email search failed:", error.message);
+            }
             return null;
         }
     }
@@ -787,14 +861,7 @@ class VectorizationModule {
             
             if (chunks.length === 0) return;
 
-            const pinecone = new Pinecone();
-            const index = pinecone.Index(this.config.indexName);
-
-            const vectorStore = await PineconeStore.fromExistingIndex(this.embeddings, {
-                pineconeIndex: index,
-                namespace: namespace
-            });
-
+            // Use existing queryPinecone infrastructure instead of direct Pinecone calls
             const documents = chunks.map((chunk, i) => ({
                 pageContent: chunk,
                 metadata: {
@@ -805,6 +872,18 @@ class VectorizationModule {
                     timestamp: new Date().toISOString()
                 }
             }));
+
+            // Use the existing Pinecone setup from the project
+            const pinecone = new Pinecone({
+                apiKey: envVariables.PINECONE_API_KEY
+            });
+            
+            const index = pinecone.Index(this.config.indexName);
+
+            const vectorStore = await PineconeStore.fromExistingIndex(this.embeddings, {
+                pineconeIndex: index,
+                namespace: namespace
+            });
 
             await vectorStore.addDocuments(documents);
             console.log(`Stored ${documents.length} intelligence chunks in vector database`);
