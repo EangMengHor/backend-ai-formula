@@ -1,5 +1,5 @@
 import { currDateInStr } from "../../../libs/fun.js";
-import { agenticWorkflowName, deepResearchOnInternet, fileDataSchema, financialModelSchema, getKnowledgeGraphSchema, internetSearch, vectorDatabaseToolItem, visualizationToolSchema } from "../../../Schema.js";
+import { agenticWorkflowName, deepResearchOnInternet, fileDataSchema, financialModelSchema, getKnowledgeGraphSchema, internetSearch, personalKnowledgeToolSchema, vectorDatabaseToolItem, visualizationToolSchema } from "../../../Schema.js";
 
 export const quickSearchToolSchemaDefination = {
     name: "Internet_Quick_Search",
@@ -101,3 +101,9 @@ export const createVisualizationToolSchemaDefination = {
     description: "create wide range of visualization, you just have to pass prompt and chart type(area,bar,line,pie,radar) charts are available. if this request require search data then first perform the search since search data will be directly passed to this tool automatically. so if data is large or small this tool automatically gets whatever is searched by search tool . keep in mind your chat memory is not accessible to this tool so you have pass the data in either prompt or redo the search tool to get the data . otherwise it gives wrong data. so since this tool takes time to generate data you should first answer the user that i am doing this process to keep user engaged and then call this tool. there can be inaccuracy of the returned data so properly analyze and validate that and then only show that ",
     schema: visualizationToolSchema
 }
+
+export const personalKnowledgeToolSchemaDefination = {
+    name: "user_knowledge_block_or_vector_store",
+    description: `this tool is used to get the user personal knowledge block or vector store data ,it contains some attached knowledge user have`,
+    schema: personalKnowledgeToolSchema
+}   

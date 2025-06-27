@@ -130,6 +130,8 @@ app.use(async (req, res, next) => {
 
 // core modules routes
 app.use("/api/core", core);
+// voice to voice
+
 // sidebar routes
 app.use("/api/sidebar", sidebar)
 

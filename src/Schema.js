@@ -382,3 +382,8 @@ export const visualizationToolSchema = z.object({
 
         }).describe(" charts that you need.")
 })
+
+
+export const personalKnowledgeToolSchema = z.object({
+    knowledgeQuery: z.string().describe("this is the query that you want to search in personal knowledge base")
+})
