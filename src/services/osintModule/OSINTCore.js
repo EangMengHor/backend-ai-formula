@@ -224,9 +224,14 @@ Provide a JSON response with:
      * Gather basic intelligence from multiple sources
      */
     async gatherBasicIntelligence(enhancedQuery) {
+        // Extract the primary name for People's Data Lab search
+        const primaryName = enhancedQuery.originalQuery || enhancedQuery.keyIdentifiers[0] || enhancedQuery.expandedQuery;
+        
+        console.log(`🔍 Basic intelligence gathering for: "${primaryName}"`);
+        
         const promises = [
             this.apiModules.perplexity.search(enhancedQuery.expandedQuery),
-            this.apiModules.peoplesDataLab.searchPerson(enhancedQuery.keyIdentifiers[0])
+            this.apiModules.peoplesDataLab.searchPerson(primaryName)
         ];
 
         const results = await Promise.allSettled(promises);
@@ -235,6 +240,10 @@ Provide a JSON response with:
             if (result.status === 'fulfilled' && result.value) {
                 const source = index === 0 ? 'perplexity' : 'peoplesDataLab';
                 this.mergeIntelligenceData(result.value, source);
+                console.log(`✅ ${source} data merged successfully`);
+            } else if (result.status === 'rejected') {
+                const source = index === 0 ? 'perplexity' : 'peoplesDataLab';
+                console.warn(`⚠️ ${source} failed:`, result.reason?.message || 'Unknown error');
             }
         });
     }
@@ -524,18 +533,55 @@ class PeoplesDataLabModule {
             return null;
         }
 
+        if (!name || name.trim() === '') {
+            console.warn("People's Data Lab: No name provided for search");
+            return null;
+        }
+
         try {
-            const response = await axios.get(`${this.baseUrl}/person/search`, {
-                headers: { 'X-Api-Key': this.apiKey },
-                params: {
-                    name: name,
-                    size: 10
-                }
+            console.log(`PDL: Searching for "${name}"`);
+            
+            // Use the correct PDL Person Search API format with structured query
+            const searchQuery = {
+                query: {
+                    bool: {
+                        must: [
+                            {
+                                term: {
+                                    "full_name": name.trim()
+                                }
+                            }
+                        ]
+                    }
+                },
+                size: 10
+            };
+
+            const response = await axios.post(`${this.baseUrl}/person/search`, searchQuery, {
+                headers: { 
+                    'X-Api-Key': this.apiKey,
+                    'Content-Type': 'application/json'
+                },
+                timeout: 30000 // 30 second timeout
             });
 
+            console.log(`PDL: Response status ${response.status}`);
             return this.formatPersonData(response.data);
         } catch (error) {
-            console.error("People's Data Lab search failed:", error);
+            if (error.response) {
+                console.error(`People's Data Lab API Error: ${error.response.status} - ${error.response.statusText}`);
+                console.error('PDL Error details:', error.response.data);
+                
+                if (error.response.status === 401) {
+                    console.error("PDL: Invalid API key or unauthorized access");
+                } else if (error.response.status === 400) {
+                    console.error("PDL: Bad request - check query format");
+                } else if (error.response.status === 403) {
+                    console.error("PDL: Forbidden - possibly insufficient credits");
+                }
+            } else {
+                console.error("People's Data Lab search failed:", error.message);
+            }
             return null;
         }
     }
@@ -591,30 +637,74 @@ class DehashedModule {
  */
 class SnovModule {
     constructor() {
-        this.apiKey = envVariables.SNOV_API_KEY;
+        this.userId = envVariables.SNOV_USER_ID;
+        this.secretKey = envVariables.SNOV_SECRET_KEY;
         this.baseUrl = "https://api.snov.io/v1";
+        this.accessToken = null;
     }
 
-    async findEmails(domain) {
-        if (!this.apiKey) {
-            console.warn("Snov API key not configured");
+    async getAccessToken() {
+        if (!this.userId || !this.secretKey) {
+            console.warn("Snov credentials not configured");
+            return null;
+        }
+
+        if (this.accessToken) {
+            return this.accessToken;
+        }
+
+        try {
+            const response = await axios.post(`${this.baseUrl}/get-user-id`, {
+                user_id: this.userId,
+                secret: this.secretKey
+            });
+
+            this.accessToken = response.data.access_token;
+            return this.accessToken;
+        } catch (error) {
+            console.error("Snov authentication failed:", error);
+            return null;
+        }
+    }
+
+    async findEmails(query) {
+        const accessToken = await this.getAccessToken();
+        if (!accessToken) {
             return null;
         }
 
         try {
+            // Try to extract domain from query, or use query as domain
+            const domain = this.extractDomain(query);
+            
             const response = await axios.post(`${this.baseUrl}/get-domain-emails-with-info`, {
                 domain: domain,
                 type: 'all',
-                limit: 100
-            }, {
-                headers: { 'Authorization': `Bearer ${this.apiKey}` }
+                limit: 100,
+                access_token: accessToken
             });
 
             return this.formatSnovData(response.data);
         } catch (error) {
-            console.error("Snov search failed:", error);
+            console.error("Snov email search failed:", error);
             return null;
         }
+    }
+
+    extractDomain(query) {
+        // If query contains @, extract domain part
+        if (query.includes('@')) {
+            return query.split('@')[1];
+        }
+        
+        // If query looks like a domain
+        if (query.includes('.') && !query.includes(' ')) {
+            return query;
+        }
+        
+        // Otherwise, try to create a reasonable domain guess
+        const cleanQuery = query.toLowerCase().replace(/[^a-z0-9]/g, '');
+        return `${cleanQuery}.com`;
     }
 
     formatSnovData(data) {

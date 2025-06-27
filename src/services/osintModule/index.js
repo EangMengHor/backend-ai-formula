@@ -169,22 +169,29 @@ export const API_KEY_GUIDE = {
         'PERPLEXITY_API_KEY - Required for web search and intelligence gathering',
         'PINECONE_API_KEY - Required for vector storage and retrieval'
     ],
-    optional: [
+    available: [
         'PEOPLES_DATA_LAB_API_KEY - For people search and contact information',
         'DEHASHED_API_KEY - For credential and breach data search',
-        'SNOV_API_KEY - For email finding and verification',
-        'PROSPECTING_TOOLKIT_API_KEY - For social media profile discovery',
-        'FIRECRAWL_API_KEY - For web scraping capabilities'
+        'SNOV_USER_ID - For Snov email finding (with SNOV_SECRET_KEY)',
+        'SNOV_SECRET_KEY - For Snov email finding (with SNOV_USER_ID)',
+        'PROSPECTING_TOOLKIT_API_KEY - For social media profile discovery'
+    ],
+    optional: [
+        'DEHASHED_USERNAME - For Dehashed searches (defaults to "default")',
+        'FIRECRAWL_API_KEY - For web scraping (already configured in system)'
     ],
     setup: `
 Add these to your environment variables:
 export OPENAI_API_KEY="your-openai-key"
 export PERPLEXITY_API_KEY="your-perplexity-key" 
 export PINECONE_API_KEY="your-pinecone-key"
-# Optional APIs
+
+# Available API integrations
 export PEOPLES_DATA_LAB_API_KEY="your-pdl-key"
 export DEHASHED_API_KEY="your-dehashed-key"
-export SNOV_API_KEY="your-snov-key"
+export SNOV_USER_ID="your-snov-user-id"
+export SNOV_SECRET_KEY="your-snov-secret-key"
+export PROSPECTING_TOOLKIT_API_KEY="your-pt-key"
 `
 };
 

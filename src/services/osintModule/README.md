@@ -92,15 +92,21 @@ export PERPLEXITY_API_KEY="your-perplexity-key"
 export PINECONE_API_KEY="your-pinecone-key"
 ```
 
-### Optional API Keys (for enhanced coverage)
+### Available API Keys (for enhanced coverage)
 
 ```bash
 export PEOPLES_DATA_LAB_API_KEY="your-pdl-key"
 export DEHASHED_API_KEY="your-dehashed-key"
-export DEHASHED_USERNAME="your-dehashed-username"
-export SNOV_API_KEY="your-snov-key"
+export SNOV_USER_ID="your-snov-user-id"
+export SNOV_SECRET_KEY="your-snov-secret-key"
 export PROSPECTING_TOOLKIT_API_KEY="your-pt-key"
-export FIRECRAWL_API_KEY="your-firecrawl-key"
+```
+
+### Optional Environment Variables
+
+```bash
+export DEHASHED_USERNAME="your-dehashed-username"  # Optional, defaults to "default"
+export FIRECRAWL_API_KEY="your-firecrawl-key"      # Already configured in main system
 ```
 
 ## API Reference

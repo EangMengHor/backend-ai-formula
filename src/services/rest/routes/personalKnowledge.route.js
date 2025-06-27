@@ -75,10 +75,4 @@ personalKnowledgeRoute.route("/getVectorStoreData/:collectionId").get(getVectorS
 
 personalKnowledgeRoute.route("/tokenCheckAndShrink").post(tokenCheckAndShrink)
 
-// Vector store scraper API routes using Perplexity, Firecrawl, and Pinecone
-personalKnowledgeRoute.route("/start-processing-knowledge").post(startProcessingKnowledge);
-personalKnowledgeRoute.route("/progress-update-knowledge/:jobId").get(getProcessingProgress);
-personalKnowledgeRoute.route("/cancel-processing-knowledge/:jobId").post(cancelProcessingJob);
-personalKnowledgeRoute.route("/vector-stats/:userId/:collectionId").get(getCollectionVectorStats);
-
 export { personalKnowledgeRoute };

@@ -263,6 +263,8 @@ export class OSINTTest {
         const modules = [
             { name: "Perplexity", test: () => this.testPerplexityModule(target) },
             { name: "People's Data Lab", test: () => this.testPeoplesDataLabModule(target) },
+            { name: "Dehashed", test: () => this.testDehashedModule(target) },
+            { name: "Snov", test: () => this.testSnovModule(target) },
             { name: "Web Scraper", test: () => this.testWebScraperModule() }
         ];
 
@@ -310,19 +312,141 @@ export class OSINTTest {
             const peoplesDataLabModule = this.osintInstance.apiModules.peoplesDataLab;
             const result = await peoplesDataLabModule.searchPerson(target);
             
-            // This might return null if API key is not configured, which is acceptable
-            this.addTestResult(
-                "People's Data Lab Module", 
-                true, 
-                result ? "People's Data Lab search successful" : "People's Data Lab API key not configured (expected)",
-                {
-                    hasResult: !!result,
-                    configured: !!peoplesDataLabModule.apiKey
-                }
-            );
-            console.log("✅ People's Data Lab module test completed");
+            if (result && result.personalInfo) {
+                this.addTestResult(
+                    "People's Data Lab Module", 
+                    true, 
+                    "People's Data Lab search successful",
+                    {
+                        hasResult: true,
+                        configured: !!peoplesDataLabModule.apiKey,
+                        dataFound: Object.keys(result.personalInfo).length > 0
+                    }
+                );
+                console.log("✅ People's Data Lab module test passed with data");
+            } else if (!peoplesDataLabModule.apiKey) {
+                this.addTestResult(
+                    "People's Data Lab Module", 
+                    false, 
+                    "People's Data Lab API key not configured",
+                    {
+                        hasResult: false,
+                        configured: false
+                    }
+                );
+                console.log("❌ People's Data Lab API key missing");
+            } else {
+                this.addTestResult(
+                    "People's Data Lab Module", 
+                    true, 
+                    "People's Data Lab configured but no data found for target",
+                    {
+                        hasResult: false,
+                        configured: true
+                    }
+                );
+                console.log("⚠️ People's Data Lab configured but no data found");
+            }
         } catch (error) {
             this.addTestResult("People's Data Lab Module", false, error.message);
+        }
+    }
+
+    /**
+     * Test Dehashed module
+     */
+    async testDehashedModule(target) {
+        try {
+            const dehashedModule = this.osintInstance.apiModules.dehashed;
+            const result = await dehashedModule.searchCredentials(target);
+            
+            if (result && (result.emails || result.phones || result.usernames)) {
+                this.addTestResult(
+                    "Dehashed Module", 
+                    true, 
+                    "Dehashed search successful",
+                    {
+                        hasResult: true,
+                        configured: !!dehashedModule.apiKey,
+                        emailsFound: result.emails?.length || 0,
+                        phonesFound: result.phones?.length || 0,
+                        usernamesFound: result.usernames?.length || 0
+                    }
+                );
+                console.log("✅ Dehashed module test passed with data");
+            } else if (!dehashedModule.apiKey) {
+                this.addTestResult(
+                    "Dehashed Module", 
+                    false, 
+                    "Dehashed API key not configured",
+                    {
+                        hasResult: false,
+                        configured: false
+                    }
+                );
+                console.log("❌ Dehashed API key missing");
+            } else {
+                this.addTestResult(
+                    "Dehashed Module", 
+                    true, 
+                    "Dehashed configured but no data found for target",
+                    {
+                        hasResult: false,
+                        configured: true
+                    }
+                );
+                console.log("⚠️ Dehashed configured but no data found");
+            }
+        } catch (error) {
+            this.addTestResult("Dehashed Module", false, error.message);
+        }
+    }
+
+    /**
+     * Test Snov module
+     */
+    async testSnovModule(target) {
+        try {
+            const snovModule = this.osintInstance.apiModules.snov;
+            const result = await snovModule.findEmails(target);
+            
+            if (result && result.emails && result.emails.length > 0) {
+                this.addTestResult(
+                    "Snov Module", 
+                    true, 
+                    "Snov email search successful",
+                    {
+                        hasResult: true,
+                        configured: !!(snovModule.userId && snovModule.secretKey),
+                        emailsFound: result.emails.length
+                    }
+                );
+                console.log("✅ Snov module test passed with data");
+            } else if (!snovModule.userId || !snovModule.secretKey) {
+                this.addTestResult(
+                    "Snov Module", 
+                    false, 
+                    "Snov credentials not configured",
+                    {
+                        hasResult: false,
+                        configured: false
+                    }
+                );
+                console.log("❌ Snov credentials missing");
+            } else {
+                this.addTestResult(
+                    "Snov Module", 
+                    true, 
+                    "Snov configured but no emails found for target",
+                    {
+                        hasResult: false,
+                        configured: true
+                    }
+                );
+                console.log("⚠️ Snov configured but no emails found");
+            }
+        } catch (error) {
+            this.addTestResult("Snov Module", false, error.message);
         }
     }
 
@@ -461,13 +585,33 @@ export class OSINTTest {
         // Check for API configuration issues
         const apiTests = this.testResults.filter(r => r.testName.includes("Module"));
         const failedApiTests = apiTests.filter(r => !r.passed);
+        const configurationIssues = [];
         
         if (failedApiTests.length > 0) {
-            recommendations.push("Consider configuring additional API keys for better intelligence coverage:");
-            recommendations.push("- PEOPLES_DATA_LAB_API_KEY for people search");
-            recommendations.push("- DEHASHED_API_KEY for credential search");
-            recommendations.push("- SNOV_API_KEY for email finding");
-            recommendations.push("- PROSPECTING_TOOLKIT_API_KEY for social media search");
+            failedApiTests.forEach(test => {
+                if (test.details && !test.details.configured) {
+                    if (test.testName.includes("People's Data Lab")) {
+                        configurationIssues.push("- PEOPLES_DATA_LAB_API_KEY for people search");
+                    } else if (test.testName.includes("Dehashed")) {
+                        configurationIssues.push("- DEHASHED_API_KEY for credential search");
+                    } else if (test.testName.includes("Snov")) {
+                        configurationIssues.push("- SNOV_USER_ID and SNOV_SECRET_KEY for email finding");
+                    } else if (test.testName.includes("Prospecting")) {
+                        configurationIssues.push("- PROSPECTING_TOOLKIT_API_KEY for social media search");
+                    }
+                }
+            });
+            
+            if (configurationIssues.length > 0) {
+                recommendations.push("Configure missing API keys for better intelligence coverage:");
+                recommendations.push(...configurationIssues);
+            }
+        }
+        
+        // Check for successful configurations
+        const successfulApiTests = apiTests.filter(r => r.passed && r.details?.configured);
+        if (successfulApiTests.length > 0) {
+            recommendations.push(`✅ Successfully configured APIs: ${successfulApiTests.map(t => t.testName.replace(' Module', '')).join(', ')}`);
         }
 
         return recommendations;
