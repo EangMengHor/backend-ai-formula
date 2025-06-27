@@ -13,12 +13,7 @@ import { deleteUserPersonalKnowledge } from "../controller/personalKnowledge/del
 import { getUserPersonalKnowledgeCollection } from "../../../db/services/personalKnowledge/collection/getUserPersonalKnowledgeCollection.db.js";
 import API_ENDPOINT from "../../../../constants/API_ENDPOINT.js";
 import { tokenCheckAndShrink } from "../controller/personalKnowledge/tokenCheckAndShrink.js";
-import {
-    startProcessingKnowledge, 
-    getProcessingProgress,
-    cancelProcessingJob,
-    getCollectionVectorStats,
-} from "../controller/personalKnowledge/vectorStoreScraper.js";
+import { getVectorStoredata } from "../controller/personalKnowledge/getVectorStoreData.js";
 
 const personalKnowledgeRoute = Router();
 
@@ -76,6 +71,7 @@ personalKnowledgeRoute
     .route(API_ENDPOINT.PERSONAL_KNOWLEDGE.READ_COLLECTION_BY_ID)
     .get(getUserPersonalKnowledgeCollection);
 
+personalKnowledgeRoute.route("/getVectorStoreData/:collectionId").get(getVectorStoredata)
 
 personalKnowledgeRoute.route("/tokenCheckAndShrink").post(tokenCheckAndShrink)
 
