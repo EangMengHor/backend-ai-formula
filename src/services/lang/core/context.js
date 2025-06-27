@@ -36,6 +36,7 @@ import { alphaFoldTool } from "../tools/materialScience/alphafold.js";
 import { queryUniProt } from "../tools/materialScience/queryUniProt.js";
 // import getKnowledgeGraph from "../tools/getKnowledgeGraph.js";
 import quickSearchTool from "../tools/quickSearchTool.js";
+import { userPersonalKnowledgeTool } from "../tools/userPersonalKnowledge.js";
 import vectorStoreDataTool from "../tools/vectorStoreDataTool.js";
 import { validatorAgent } from "../validatorAgent.js";
 const errorMsg = "Error Occured : "
@@ -167,13 +168,13 @@ export class userContext {
             const [
                 chatMemory,
                 fileData,
-                personalKnowledgeData,
+                // personalKnowledgeData,
                 workflowData,
                 _, __, ___
             ] = await Promise.all([
                 timeIt('chatContext', () => this.getUserChatContext()),
                 timeIt('fileData', () => this.getFileData()),
-                timeIt('personalKnowledge', () => this.getUserInternalKnowledge()),
+                // timeIt('personalKnowledge', () => this.getUserInternalKnowledge()),
                 timeIt('workflowData', () => this.getWorkflowData()),
                 timeIt('knowledge', () => this.getKnowledge()),
                 timeIt('personal profile', () => this.personalProfileDataFn()),
@@ -185,7 +186,7 @@ export class userContext {
 
             console.log("chatMemory", chatMemory);
             console.log("fileData", fileData);
-            console.log("personalKnowledgeData", personalKnowledgeData);
+            // console.log("personalKnowledgeData", personalKnowledgeData);
             console.log("workflowData", workflowData);
             console.log("all .this", {
                 userId: this.userId,
@@ -197,7 +198,7 @@ export class userContext {
                 longerProcessedChatHistory: this.longerProcessedChatHistory,
                 isFileData: this.isFileData,
                 fileDataNamespace: this.fileDataNamespace,
-                personalKnowledgeData: this.personalKnowledgeData,
+                // personalKnowledgeData: this.personalKnowledgeData,
                 knowledgeData: this.knowledgeData,
                 workflowData: this.workflowData,
                 personalProfile: this.personalProfileData
@@ -208,7 +209,7 @@ export class userContext {
                 longerProcessedChatHistory: this.longerProcessedChatHistory,
                 isFileData: this.isFileData,
                 fileDataNamespace: this.fileDataNamespace,
-                personalKnowledgeData: this.personalKnowledgeData,
+                // personalKnowledgeData: this.personalKnowledgeData,
                 knowledgeData: this.knowledgeData,
                 workflowData: this.workflowData
             }
@@ -244,7 +245,12 @@ export class userContext {
                 fileDataTool
             ]
         }
-
+        if (this.collectionIds && this.collectionIds.length > 0) {
+            wrappingFn = [
+                userPersonalKnowledgeTool,
+                ...wrappingFn
+            ]
+        }
         this.allTools = wrappingFn.map(fn => fn(this))
 
         return [
@@ -327,8 +333,8 @@ export class userContext {
     // get the user internal knowledge using collectionIds 
     async getUserInternalKnowledge() {
         try {
-
             const collectionIds = this.collectionIds;
+            console.log("collectionIds", collectionIds);
             if (Array.isArray(collectionIds) && collectionIds.length > 0) {
                 let collectionName = []
                 collectionName = await getPersonalKnowledgeCollection(collectionIds);
@@ -379,12 +385,10 @@ export class userContext {
                 personalKnowledgeData: "no personal knowledge data, continue without personal knowledge data",
             };
         } catch (error) {
-
             this.errorEvent(errorMsg + "Can't Access Personal Knowledge Data : " + error, false);
             return {
                 personalKnowledgeData: "no personal knowledge data, continue without personal knowledge data",
             };
-
         }
     }
 
@@ -393,16 +397,16 @@ export class userContext {
         try {
             this.socket.emitLoadingStatus("Analyzing ARX Knowledge");
 
-            this.knowledgeData = await knowledgeModule(
-                this.sessionId,
-                this.prompt,
-                this.processedChatHistory,
-                this.socket
-            );
-            // this.knowledgeData = {
-            //     knowledgeGraphStr: "no data",
-            //     vectorData: "no data",
-            // }
+            // this.knowledgeData = await knowledgeModule(
+            //     this.sessionId,
+            //     this.prompt,
+            //     this.processedChatHistory,
+            //     this.socket
+            // );
+            this.knowledgeData = {
+                knowledgeGraphStr: "no data",
+                vectorData: "no data",
+            }
             return knowledgeDataPrefix + JSON.stringify(this.knowledgeData) || "no knowledge data, continue without knowledge data";
         } catch (error) {
             this.errorEvent(errorMsg + "Can't Access Knowledge Data : " + error, false);

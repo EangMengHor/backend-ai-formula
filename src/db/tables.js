@@ -28,3 +28,10 @@ export const sessionKnowledgeGraph = "sessionKnowledgeGraph"
 export const uploadedFiles = "uploadedFiles"
 
 export const visualization = "visualization"
+
+
+export const personalKnowledgeCollection = "personalKnowledgeCollection"
+
+export const vectorStoreScraperCitations = "vectorStoreScraperCitations"
+
+export const vectorStoreScraperJob = "vectorStoreScraperJob"

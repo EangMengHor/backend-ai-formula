@@ -172,7 +172,7 @@ export async function chainOfThoughts(ctx, state) {
         }
 
         const llm = openaiLLm(GPT4_1, undefined, 190);
-        const maxIteration = 10;
+        const maxIteration = 50;
         let cotArr = []; // use array for thoughts
 
         // tool data
@@ -182,7 +182,6 @@ export async function chainOfThoughts(ctx, state) {
         let fileData = ""
         socket.emitLoadingStatus("Deep Thinking");
         console.log(ctx, "is the context")
-        let gatheredResponse = "";
 
         // ${chainOfThoughtsSystemPrompt}
         while (cotArr.length <= maxIteration) {
@@ -356,8 +355,16 @@ and then collect data to provide very superior response to user.
             }
             else {
                 // No tools used — safe to push as is
-                console.log(cotArr.length, gatheredResponse.includes(END_COT) || cotArr.length === maxIteration - 1, gatheredResponse.includes(END_COT), "< is end cot", cotArr.length === maxIteration - 1, "<cap", "current loop of chain of thoughts")
+                console.log(
+                    "🧠 Chain of Thought Iteration Status:",
+                    "\n- Total CoT Steps:", cotArr.length,
+                    "\n- Includes END_COT:", gatheredResponse.includes(END_COT),
+                    "\n- Reached Max Iterations:", cotArr.length === maxIteration - 1,
+                    "\n- Stopping Condition Met:", gatheredResponse.includes(END_COT) || cotArr.length === maxIteration - 1,
+                    "\n🔁 Current Iteration Context"
+                );
                 if (gatheredResponse.includes(END_COT) || cotArr.length === maxIteration - 1) {
+
                     gatheredResponse = gatheredResponse.replace(END_COT, "").trim();
                     cotArr.push(gatheredResponse);
                     socket.emitLoadingStatus("Deep Thinking Completed !");
