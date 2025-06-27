@@ -402,7 +402,7 @@ export class userContext {
             // this.knowledgeData = {
             //     knowledgeGraphStr: "no data",
             //     vectorData: "no data",
-            // }
+            // } 
             return knowledgeDataPrefix + JSON.stringify(this.knowledgeData) || "no knowledge data, continue without knowledge data";
         } catch (error) {
             this.errorEvent(errorMsg + "Can't Access Knowledge Data : " + error, false);
