@@ -4,6 +4,7 @@
  */
 
 import OSINTCore from './OSINTCore.js';
+import { newVector } from '../../constants.js';
 
 /**
  * Main OSINT class exports
@@ -36,7 +37,7 @@ export function createRedisOSINT(config = {}) {
  */
 export async function quickOSINTSearch(target, options = {}) {
     const osint = new OSINTCore({
-        indexName: "osint-quick",
+        indexName: newVector, // Use existing main index
         namespace: `quick-${Date.now()}`
     });
     
@@ -60,7 +61,7 @@ export async function quickOSINTSearch(target, options = {}) {
  */
 export async function comprehensiveOSINTSearch(target, options = {}) {
     const osint = new OSINTCore({
-        indexName: "osint-comprehensive",
+        indexName: newVector, // Use existing main index instead of "osint-comprehensive"
         namespace: `comprehensive-${Date.now()}`,
         cacheExpiry: 24 * 60 * 60, // 24 hours
         ...options.config
@@ -91,7 +92,7 @@ export async function comprehensiveOSINTSearch(target, options = {}) {
  */
 export async function osintForChat(target, namespace, options = {}) {
     const osint = new OSINTCore({
-        indexName: "osint-chat",
+        indexName: newVector, // Use existing main index
         namespace: namespace,
         cacheExpiry: 12 * 60 * 60, // 12 hours for chat
         ...options
@@ -121,7 +122,7 @@ export async function osintForChat(target, namespace, options = {}) {
  */
 export async function queryOSINTData(query, namespace, limit = 10) {
     const osint = new OSINTCore({
-        indexName: "osint-chat",
+        indexName: newVector, // Use existing main index
         namespace: namespace
     });
     
@@ -137,7 +138,7 @@ export async function queryOSINTData(query, namespace, limit = 10) {
  */
 export async function addOSINTData(textData, metadata, namespace) {
     const osint = new OSINTCore({
-        indexName: "osint-chat",
+        indexName: newVector, // Use existing main index
         namespace: namespace
     });
     

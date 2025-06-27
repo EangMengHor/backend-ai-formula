@@ -570,7 +570,10 @@ Provide:
 4. Risk factors identification
 5. Investigation recommendations`;
 
-            const analysis = await this.apiModules.perplexity.search(analysisPrompt);
+            const analysis = await perplexityLLm(sonarPro).invoke([
+                new SystemMessage("You are an OSINT analysis expert. Provide detailed intelligence analysis."),
+                new HumanMessage(analysisPrompt)
+            ]);
             
             return {
                 analysis: analysis?.content || 'Analysis generation failed',
@@ -942,7 +945,10 @@ Data Summary:
 
 Provide professional intelligence report with executive summary, key findings, confidence assessment, and recommendations.`;
 
-            const report = await this.apiModules.perplexity.search(reportPrompt);
+            const report = await perplexityLLm(sonarPro).invoke([
+                new SystemMessage("You are a professional intelligence analyst. Generate comprehensive OSINT reports."),
+                new HumanMessage(reportPrompt)
+            ]);
             return report?.content || 'Enhanced report generation failed';
         } catch (error) {
             console.error('Enhanced report generation failed:', error);
@@ -1014,22 +1020,28 @@ Provide professional intelligence report with executive summary, key findings, c
             // Use Perplexity for basic personal and company information
             if (options.includePersonal) {
                 const personalQuery = `"${target}" biography background personal information career`;
-                const personalResult = await this.apiModules.perplexity.search(personalQuery);
+                const personalResult = await perplexityLLm(sonarPro).invoke([
+                    new SystemMessage("You are a helpful research assistant. Provide comprehensive and accurate information based on current web sources."),
+                    new HumanMessage(personalQuery)
+                ]);
                 if (personalResult?.content) {
                     result.data.personalInfo = this.extractPersonalInfo(personalResult.content, target);
-                    if (personalResult.citations) {
-                        result.data.citations.push(...personalResult.citations);
+                    if (personalResult.additional_kwargs?.citations) {
+                        result.data.citations.push(...personalResult.additional_kwargs.citations);
                     }
                 }
             }
 
             if (options.includeCompany) {
                 const companyQuery = `"${target}" company organization work employment position`;
-                const companyResult = await this.apiModules.perplexity.search(companyQuery);
+                const companyResult = await perplexityLLm(sonarPro).invoke([
+                    new SystemMessage("You are a helpful research assistant. Provide comprehensive and accurate information based on current web sources."),
+                    new HumanMessage(companyQuery)
+                ]);
                 if (companyResult?.content) {
                     result.data.companyInfo = this.extractCompanyInfo(companyResult.content, target);
-                    if (companyResult.citations) {
-                        result.data.citations.push(...companyResult.citations);
+                    if (companyResult.additional_kwargs?.citations) {
+                        result.data.citations.push(...companyResult.additional_kwargs.citations);
                     }
                 }
             }
@@ -1129,11 +1141,11 @@ class PerplexityModule {
             }
 
             const messages = [
-                { role: "system", content: "You are a helpful research assistant. Provide comprehensive and accurate information based on current web sources." },
-                { role: "user", content: query }
+                new SystemMessage("You are a helpful research assistant. Provide comprehensive and accurate information based on current web sources."),
+                new HumanMessage(query)
             ];
 
-            const response = await perplexityLLm.invoke(messages);
+            const response = await perplexityLLm(sonarPro).invoke(messages);
             
             return {
                 content: response.content || response,
@@ -1277,7 +1289,8 @@ class DehashedModule {
 
             return this.formatDehashedResponse(response.data);
         } catch (error) {
-            console.error("Dehashed search failed:", error);
+            console.warn("Dehashed search failed:", error.message);
+            // Return empty results instead of throwing error
             return { emails: [], phones: [], usernames: [], citations: [] };
         }
     }
@@ -1358,7 +1371,8 @@ class SnovModule {
 
             return { emails: [], citations: [] };
         } catch (error) {
-            console.error("Snov email search failed:", error);
+            console.warn("Snov email search failed:", error.message);
+            // Return empty results instead of throwing error
             return { emails: [], citations: [] };
         }
     }
