@@ -24,7 +24,6 @@ import { decodeAccessToken } from "./src/auth/token.js";
 import { agenticAutomationRouter } from "./src/services/rest/routes/agenticAutomation.route.js";
 import utlity from "./src/services/rest/routes/utilitys.route.js";
 import sidebar from "./src/services/rest/routes/sidebar.route.js";
-import voiceToVoice from "./src/services/rest/routes/voiceToVoice.js";
 
 // Initialize Express application
 const app = express();
@@ -133,7 +132,6 @@ app.use(async (req, res, next) => {
 app.use("/api/core", core);
 // voice to voice
 
-app.use("/voice", voiceToVoice)
 // sidebar routes
 app.use("/api/sidebar", sidebar)
 
