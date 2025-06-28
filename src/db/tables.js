@@ -27,5 +27,6 @@ export const sessionKnowledgeGraph = "sessionKnowledgeGraph"
 
 export const uploadedFiles = "uploadedFiles"
 
+export const visualization = "visualization"
 
 export const vectorStoreScraperJob = "vectorStoreScraperJob";

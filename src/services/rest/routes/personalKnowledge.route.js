@@ -13,6 +13,12 @@ import { deleteUserPersonalKnowledge } from "../controller/personalKnowledge/del
 import { getUserPersonalKnowledgeCollection } from "../../../db/services/personalKnowledge/collection/getUserPersonalKnowledgeCollection.db.js";
 import API_ENDPOINT from "../../../../constants/API_ENDPOINT.js";
 import { tokenCheckAndShrink } from "../controller/personalKnowledge/tokenCheckAndShrink.js";
+import {
+    startProcessingKnowledge, 
+    getProcessingProgress,
+    cancelProcessingJob,
+    getCollectionVectorStats,
+} from "../controller/personalKnowledge/vectorStoreScraper.js";
 
 const personalKnowledgeRoute = Router();
 
@@ -72,5 +78,11 @@ personalKnowledgeRoute
 
 
 personalKnowledgeRoute.route("/tokenCheckAndShrink").post(tokenCheckAndShrink)
+
+// Vector store scraper API routes using Perplexity, Firecrawl, and Pinecone
+personalKnowledgeRoute.route("/start-processing-knowledge").post(startProcessingKnowledge);
+personalKnowledgeRoute.route("/progress-update-knowledge/:jobId").get(getProcessingProgress);
+personalKnowledgeRoute.route("/cancel-processing-knowledge/:jobId").post(cancelProcessingJob);
+personalKnowledgeRoute.route("/vector-stats/:userId/:collectionId").get(getCollectionVectorStats);
 
 export { personalKnowledgeRoute };

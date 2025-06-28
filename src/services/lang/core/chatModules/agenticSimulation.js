@@ -148,7 +148,7 @@ export async function swarmRunner(ctx, state) {
                 }));
 
                 // Validate we have enough agents
-                if (refinedSuperiorPersona.length < 3) {
+                if (refinedSuperiorPersona.length < 1) {
                     throw new Error("Not enough agents were created for a meaningful simulation");
                 }
             } catch (error) {
@@ -404,17 +404,14 @@ Agent Response: ${res[0] || "Not Available"}
                         return { response: compiled || "", id: agent.id };
                     } catch (error) {
                         console.error(`Error in agent ${agent.name}:`, error);
-                        logAgentProgress(agent.name, "failed", { error: error.message });
-                        socket.emit("error", {
-                            message: `An error occurred with agent ${agent.name || "Unknown"}: ${error.message}. Other agents will continue running.`,
-                            isBreakage: false,
-                        });
                         // Return partial data instead of throwing to prevent overall failure
                         return {
                             response: `Error: ${error.message}`,
                             id: agent.id,
                             error: true
                         };
+                    } finally{
+                        updateActivity();
                     }
                 });
 

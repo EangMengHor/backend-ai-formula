@@ -308,7 +308,7 @@ export async function finalResult(ctx, state) {
     try {
         let finalResponseLLM = openaiLLm(GPT4_1);
         const tools = ctx.initializeAllTools();
-
+        console.log(ctx, "19328798127983148374-093827")
         // Build system prompt messages for the agent
         const systemPromptMessages = buildSystemPromptMessages(ctx);
         const userMessage = buildUserMessage(ctx, prompt, isAdmin);
@@ -335,17 +335,30 @@ export async function finalResult(ctx, state) {
 
         systemPromptMessages.push({ role: "system", content: `there is tool called create_new_vector_store_web_scrapper_task when user tell to create new knowledge base or vector base or vector store or create vector store using internet scrapper then refere to that tool` })
         // Add the user message at the end
-        systemPromptMessages.push({ role: "human", content: userMessage });
-        systemPromptMessages.push({ role: "human", content: ctx.prompt || "" })
-        systemPromptMessages.push({ role: "system", content: `for any formula or framework wrap then into $$…$$ and for inline latex wrap then in $..$` })
         systemPromptMessages.push({
             role: "system",
             content: ctx.processedChatHistory || ctx.longerProcessedChatHistory || ""
         })
+        systemPromptMessages.push({
+            role: "system",
+            content: "you have been given access to tool create_visualization_tool ,and it have specific output format . so never try to generate the dummy data for that , otherwise it will show error on user's frontend. only use the data from chat memory other wise call the tool to generate new visualization and use that. never try to generate dummy data for that tool. after you get the data you have to perform data integrity analysis since the visualization data can be manipulated by tool call.- make sure to embed the visualization properly with the text response to give smooth flow to the response. "
+        })
+        systemPromptMessages.push({ role: "human", content: userMessage });
+        systemPromptMessages.push({ role: "human", content: ctx.prompt || "" })
+        systemPromptMessages.push({ role: "system", content: `for any formula or framework wrap then into $$…$$ and for inline latex wrap then in $..$` })
+
         const finalResponseAgent = createReactAgent({
             llm: finalResponseLLM,
             tools: tools,
         });
+
+
+        if (!ctx?.isAdmin) {
+            systemPromptMessages.push({
+                role: "system",
+                content: restrictedAccessOfSystem
+            });
+        }
         systemPromptMessages.push({
             role: "system",
             content: `agent testing feedback: after regirouse testing of you as ai agent there are some feedback points that are concluded after testing your response and quality. you have to perform more well and as expected 

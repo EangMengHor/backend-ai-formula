@@ -35,6 +35,7 @@ export default function quickSearchTool(userContextObject) {
             console.log("emitted search urls", citations)
             ctx.socket.emitSearchUrls(citations);
             ctx.socket.emitLoadingStatus(`Search Completed For ${searchQuery}`)
+            ctx.cotSearchData = (ctx.cotSearchData || "") + perplexityLLM.content || "";
             return {
                 searchResults: perplexityLLM.content,
                 citations: citationMetadata.map(item => ({

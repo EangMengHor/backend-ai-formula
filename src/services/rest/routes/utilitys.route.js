@@ -1,8 +1,10 @@
 import { Router } from "express";
 import { ttsStream } from "../controller/utils/tts.js";
+import { getDataVisualizationController } from "../controller/utils/getDataVisualizationController.js";
 
-const utlity = Router()
+const utility = Router()
 
-utlity.route("/tts").post(ttsStream)
+utility.route("/tts").post(ttsStream)
+utility.route("/getDataVisualizationData").post(getDataVisualizationController)
 
-export default utlity;
+export default utility;

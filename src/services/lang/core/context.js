@@ -28,6 +28,7 @@ import { chatMemoryDataPrefix, knowledgeDataPrefix } from "../chat/SYSTEM_PROMPT
 import { financialModelTool } from "../financialModel/financilaModel.js";
 import { inputGuardrail } from "../guardrails/inputGuardrails.js";
 import { createAgenticAutomationTool } from "../tools/createAgenticAutomation.js";
+import { createVisualizationTool } from "../tools/createVisualizationTool.js";
 import { createNewVectorScrapperJob } from "../tools/createNewVectorScrapperJob.js";
 import deepResearchTool from "../tools/deepResearchTool.js";
 import fileDataTool from "../tools/fileDataSearchTool.js";
@@ -52,7 +53,6 @@ export class userContext {
         modeConfig = {},
         conversationId = null, // Optional conversation ID
     }) {
-
         if (!userId || !socket) {
             throw new Error("userId and socket are required parameters");
         }
@@ -81,7 +81,6 @@ export class userContext {
         this.swarmCitations = []
         this.controller = new AbortController();
         this.conversationId = conversationId || this.socket.conversationId; // Use provided conversation ID or socket's conversation ID
-        this.abortSSEPolling()
 
         /*      
         ==================User Context Data========================
@@ -228,14 +227,15 @@ export class userContext {
 
 
         // functions requires wrapper
+        // dont reorder this 
         let wrappingFn = [
-            vectorStoreDataTool,
             quickSearchTool,
+            vectorStoreDataTool,
             deepResearchTool,
             createAgenticAutomationTool,
             createNewVectorScrapperJob,
-            createFinancialModelTool,
-
+            // createFinancialModelTool,
+            createVisualizationTool
             // getKnowledgeGraph
         ]
         if (this.isFileData) {
@@ -248,9 +248,9 @@ export class userContext {
         this.allTools = wrappingFn.map(fn => fn(this))
 
         return [
+            alphafold,
             ...this.allTools,
             // alphafoldUniProt,
-            alphafold
         ];
     }
 
