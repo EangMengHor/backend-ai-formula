@@ -857,7 +857,7 @@ analyze user's query and for that topic create team of persona or team of expert
 ${agentCapabilityUnderstanding}
 dont create too much agents for simpler and straight forward questions. otherwise it add uncessesary latency to the user's response.
 
-
+- dont over engineer the persona make it under certain limit and focus more on efficiency of persona rather then just creating persona for the sake of it.
 
 ` + currentDatePrompt;
 

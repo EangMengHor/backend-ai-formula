@@ -36,76 +36,10 @@ export async function swarmRunner(ctx, state) {
     const logAgentProgress = (agentName, status, details = {}) => {
         console.log(`Agent: ${agentName} - Status: ${status}`, details);
         socket.emitLoadingStatus(`Agent ${agentName} : ${status} `);
-        updateActivity();
     };
-
-    // --- Polling-based Watchdog for hang detection ---
-    const WATCHDOG_TIMEOUT_MS = 4 * 60 * 1000; // 4 minutes
-    // const WATCHDOG_TIMEOUT_MS = 30 * 1000; // 4 minutes
-    const WATCHDOG_POLL_INTERVAL = 1000; // 1 second
-    let lastActivity = Date.now();
-    let hangDetected = false;
-    let watchdogInterval = null;
-
-    function updateActivity() {
-        lastActivity = Date.now();
-        console.log("✅ Activity updated at", new Date(lastActivity).toLocaleTimeString());
-    }
-
-    function startWatchdog() {
-        updateActivity();
-        hangDetected = false;
-        watchdogInterval = setInterval(() => {
-            const now = Date.now();
-            const diff = now - lastActivity;
-            console.log("🔍 Watchdog polling at", new Date().toLocaleTimeString(), "Diff:", diff);
-            if (ctx.controller.signal?.aborted) {
-                console.warn("Controller aborted, stopping watchdog");
-                stopWatchdog();
-                return;
-            }
-            if (diff > WATCHDOG_TIMEOUT_MS && !hangDetected) {
-                hangDetected = true;
-                stopWatchdog();
-                console.warn("⛔ Agent execution timeout!");
-                socket.emit("error", {
-                    message: "Agent execution timed out after 4 minutes of inactivity. Some agents may be stuck or unresponsive.",
-                    isBreakage: true
-                });
-                if (ctx.controller && ctx.controller.abort) {
-                    console.warn("Aborting controller due to hang detection");
-                    ctx.controller.abort()
-                    ctx.socket.stopConversationPolling();
-                }
-                return {
-                    swarmResponses: [],
-                    error: "Agent execution timed out after 4 minutes of inactivity. Some agents may be stuck or unresponsive."
-                };
-            }
-        }, WATCHDOG_POLL_INTERVAL);
-    }
-    function resetWatchdog() {
-        if (watchdogInterval) {
-            clearInterval(watchdogInterval);
-            console.log("🔄 Watchdog reset at", new Date().toLocaleTimeString())
-            startWatchdog(); // Restart the watchdog
-        } else {
-            console.warn("⚠️ Watchdog was not running, cannot reset.");
-        }
-    }
-    function stopWatchdog() {
-        if (watchdogInterval) clearInterval(watchdogInterval);
-        watchdogInterval = null;
-    }
-
-    // Start watchdog
-    startWatchdog();
-
-    // --- End Watchdog setup ---
 
     try {
         socket.emitLoadingStatus("Waking Agents");
-        updateActivity();
 
         let finalResponseContext = ``;
         let refinedSuperiorPersona = [];
@@ -114,7 +48,9 @@ export async function swarmRunner(ctx, state) {
         if (!prompt) {
             throw new Error("Missing prompt in context");
         }
-
+        console.clear()
+        console.log(isAutoSwarm &&
+            (workflowId == null || workflowId == -1 || workflowData.personaList?.length === 0), "asdjo1093i2u4091328709odjlksas")
         if (
             isAutoSwarm &&
             (workflowId == null || workflowId == -1 || workflowData.personaList?.length === 0)
@@ -123,8 +59,7 @@ export async function swarmRunner(ctx, state) {
             try {
                 socket.emitLoadingStatus("Creating Agents");
                 const superiorPersonaCreatorLLm = openaiLLm(GPT4_1);
-                const superiorPersonaCreatorStructureOp =
-                    superiorPersonaCreatorLLm.withStructuredOutput(superiorPersonaSchema);
+                const superiorPersonaCreatorStructureOp = superiorPersonaCreatorLLm.withStructuredOutput(superiorPersonaSchema);
                 const rawResponse = await superiorPersonaCreatorStructureOp.invoke([
                     new SystemMessage(createAgentPrompt + processedChatHistory + (!isAdmin && restrictedAccessOfSystem)),
                     new HumanMessage(`here are your inputs :user query : ${prompt}|properly define the quantity of the persona based on the depth and complexity of the user's query|minimum is 20 persona and maximum is 150 persona.`),
@@ -224,6 +159,10 @@ export async function swarmRunner(ctx, state) {
                         `,
                 },
                 {
+                    role: "system",
+                    content: `make sure any agent dont get too much input overload,which cause hangout of agent, focus on efficieny and effectiveness of the agents.`
+                },
+                {
                     role: "user",
                     content: `${!isAdmin && restrictedAccessOfSystem}
 Input:
@@ -265,20 +204,12 @@ Input:
 
         // Create multiple threads for each agent
         for (let threadIndex = 0; threadIndex < data.length; threadIndex++) {
-            if (hangDetected) {
-                stopWatchdog();
-                return {
-                    swarmResponses: [],
-                    error: "Execution stopped due to agent hangout timeout."
-                };
-            }
             const thread = data[threadIndex];
             console.log(thread, `thread ${threadIndex + 1}/${totalThreads}`);
 
             // emit with all names
             socket.emitLoadingStatus(`Agents ${thread.items.map((i) => i.name)
                 .join(", ")} are working on their sub-goals (${threadIndex + 1}/${totalThreads})`);
-            updateActivity();
 
             // Set a concurrency limit to avoid resource exhaustion
             const CONCURRENCY_LIMIT = 5;
@@ -286,23 +217,9 @@ Input:
 
             // Process agents in batches to manage concurrency
             for (let i = 0; i < thread.items.length; i += CONCURRENCY_LIMIT) {
-                if (hangDetected) {
-                    stopWatchdog();
-                    return {
-                        swarmResponses: [],
-                        error: "Execution stopped due to agent hangout timeout."
-                    };
-                }
+
                 const batch = thread.items.slice(i, i + CONCURRENCY_LIMIT);
                 const batchPromises = batch.map(async (agent) => {
-                    // Before starting agent, check for hang
-                    if (hangDetected) {
-                        return {
-                            response: "Error: Execution stopped due to agent hangout timeout.",
-                            id: agent.id,
-                            error: true
-                        };
-                    }
                     try {
                         logAgentProgress(agent.name, "started", { goal: agent.goal });
 
@@ -410,15 +327,12 @@ Agent Response: ${res[0] || "Not Available"}
                             id: agent.id,
                             error: true
                         };
-                    } finally{
-                        updateActivity();
                     }
                 });
 
                 // Wait for the current batch to complete
                 const batchResults = await Promise.all(batchPromises);
                 results.push(...batchResults);
-                resetWatchdog(); // Activity after batch
             }
 
             // Process results from this thread
@@ -435,7 +349,6 @@ Agent Response: ${res[0] || "Not Available"}
             // Update thread completion progress
             completedThreads++;
             socket.emitLoadingStatus(`Interactions ${completedThreads}/${totalThreads} completed`);
-            updateActivity();
         }
 
         function getPersonaDataById(personaArr, id) {
@@ -455,7 +368,6 @@ Agent Response: ${res[0] || "Not Available"}
             agentName: item.title,
         }));
         console.log(ctx.strSimulationContent, "<response", ctx.simulationResp, "<arr of simulation")
-        stopWatchdog(); // Clean up watchdog on error
 
         return {
             swarmResponses: responseData,
@@ -467,7 +379,6 @@ Agent Response: ${res[0] || "Not Available"}
             }
         };
     } catch (error) {
-        stopWatchdog(); // Clean up watchdog on error
         console.error("Error in swarmRunner:", error);
         socket.emit("error", {
             message: `Critical error occurred during processing: ${error.message}`,

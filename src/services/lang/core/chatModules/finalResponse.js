@@ -346,7 +346,11 @@ export async function finalResult(ctx, state) {
         systemPromptMessages.push({ role: "human", content: userMessage });
         systemPromptMessages.push({ role: "human", content: ctx.prompt || "" })
         systemPromptMessages.push({ role: "system", content: `for any formula or framework wrap then into $$…$$ and for inline latex wrap then in $..$` })
+        if (ctx.collectionIds && ctx.collectionIds.length > 0) {
 
+            systemPromptMessages.push({ role: "system", content: `user have uploaded ${ctx.collectionIds.length} knowledge blocks ,so use the tool user_knowledge_block_or_vector_store to get the rich data. from user's attached knowledge, always query that if you dont have context , or just take a look it everytime since there can be some data which can be embedded for every response. ` })
+
+        }
         const finalResponseAgent = createReactAgent({
             llm: finalResponseLLM,
             tools: tools,

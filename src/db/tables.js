@@ -29,4 +29,9 @@ export const uploadedFiles = "uploadedFiles"
 
 export const visualization = "visualization"
 
-export const vectorStoreScraperJob = "vectorStoreScraperJob";
+
+export const personalKnowledgeCollection = "personalKnowledgeCollection"
+
+export const vectorStoreScraperCitations = "vectorStoreScraperCitations"
+
+export const vectorStoreScraperJob = "vectorStoreScraperJob"
