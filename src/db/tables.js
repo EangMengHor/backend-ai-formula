@@ -26,3 +26,6 @@ export const automationJobsTable = "automationJobs";
 export const sessionKnowledgeGraph = "sessionKnowledgeGraph"
 
 export const uploadedFiles = "uploadedFiles"
+
+
+export const vectorStoreScraperJob = "vectorStoreScraperJob";

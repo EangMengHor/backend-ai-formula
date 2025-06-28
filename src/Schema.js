@@ -360,3 +360,8 @@ export const expandedFinancialQueryOutput = z.object({
 export const getKnowledgeGraphSchema = z.object({
     query: z.string().describe("The query for which to retrieve the knowledge graph"),
 });
+
+export const createVectorStoreScrapperSchema = z.object({
+    vectorStoreName: z.string().describe("Name of the vector store to create"),
+    task: z.string().describe("Task or purpose of the vector store like what website to scrape , quatity ,urls of any."),
+})

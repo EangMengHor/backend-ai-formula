@@ -1,5 +1,5 @@
 import { currDateInStr } from "../../../libs/fun.js";
-import { agenticWorkflowName, deepResearchOnInternet, fileDataSchema, financialModelSchema, getKnowledgeGraphSchema, internetSearch, vectorDatabaseToolItem } from "../../../Schema.js";
+import { agenticWorkflowName, createVectorStoreScrapperSchema, deepResearchOnInternet, fileDataSchema, financialModelSchema, getKnowledgeGraphSchema, internetSearch, vectorDatabaseToolItem } from "../../../Schema.js";
 
 export const quickSearchToolSchemaDefination = {
     name: "Internet_Quick_Search",
@@ -94,4 +94,10 @@ export const getKnowledgeGraphToolSchemaDefination = {
     name: "get_knowledge_graph",
     description: "Retrieves a textual knowledge graph related to a specific query",
     schema: getKnowledgeGraphSchema
+}
+
+export const createKnowledgeBaseToolSchemaDefiniation = {
+    name: "create_new_vector_store_web_scrapper_task",
+    description: "Use this tool to create a new vector store web scrapper task. This will help you to create a new task for web scrapping and storing the data in vector store. when user refer to 'create new knowledge base' , 'create new vector store' or synonyms related to creating new vector store scrapper task then use this tool",
+    schema: createVectorStoreScrapperSchema
 }

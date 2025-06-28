@@ -333,6 +333,7 @@ export async function finalResult(ctx, state) {
             });
         }
 
+        systemPromptMessages.push({ role: "system", content: `there is tool called create_new_vector_store_web_scrapper_task when user tell to create new knowledge base or vector base or vector store or create vector store using internet scrapper then refere to that tool` })
         // Add the user message at the end
         systemPromptMessages.push({ role: "human", content: userMessage });
         systemPromptMessages.push({ role: "human", content: ctx.prompt || "" })

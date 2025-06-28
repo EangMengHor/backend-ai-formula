@@ -28,6 +28,7 @@ import { chatMemoryDataPrefix, knowledgeDataPrefix } from "../chat/SYSTEM_PROMPT
 import { financialModelTool } from "../financialModel/financilaModel.js";
 import { inputGuardrail } from "../guardrails/inputGuardrails.js";
 import { createAgenticAutomationTool } from "../tools/createAgenticAutomation.js";
+import { createNewVectorScrapperJob } from "../tools/createNewVectorScrapperJob.js";
 import deepResearchTool from "../tools/deepResearchTool.js";
 import fileDataTool from "../tools/fileDataSearchTool.js";
 import { createFinancialModelTool } from "../tools/financialModelTool.js";
@@ -125,7 +126,6 @@ export class userContext {
         const redisKey = `conversation:${this.conversationId}`;
         const abortPollingInterval = setInterval(async () => {
             const redisData = await getRedisData(redisKey);
-            console.log(redisKey, "Polling Redis for abort signal", redisData);
             if (redisData && redisData.isCompleted) {
                 clearInterval(abortPollingInterval);
             }
@@ -136,7 +136,6 @@ export class userContext {
                     isSuccess: true,
                 })
                 this.socket.emitFinish();
-                console.log("SSE aborted by user");
 
                 return;
             }
@@ -234,6 +233,7 @@ export class userContext {
             quickSearchTool,
             deepResearchTool,
             createAgenticAutomationTool,
+            createNewVectorScrapperJob,
             createFinancialModelTool,
 
             // getKnowledgeGraph
@@ -393,16 +393,16 @@ export class userContext {
         try {
             this.socket.emitLoadingStatus("Analyzing ARX Knowledge");
 
-            this.knowledgeData = await knowledgeModule(
-                this.sessionId,
-                this.prompt,
-                this.processedChatHistory,
-                this.socket
-            );
-            // this.knowledgeData = {
-            //     knowledgeGraphStr: "no data",
-            //     vectorData: "no data",
-            // }
+            // this.knowledgeData = await knowledgeModule(
+            //     this.sessionId,
+            //     this.prompt,
+            //     this.processedChatHistory,
+            //     this.socket
+            // );
+            this.knowledgeData = {
+                knowledgeGraphStr: "no data",
+                vectorData: "no data",
+            }
             return knowledgeDataPrefix + JSON.stringify(this.knowledgeData) || "no knowledge data, continue without knowledge data";
         } catch (error) {
             this.errorEvent(errorMsg + "Can't Access Knowledge Data : " + error, false);
