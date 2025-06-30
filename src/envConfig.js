@@ -10,6 +10,7 @@ const requiredEnvVariables = [
     // "LANGSMITH_API_KEY",
     // "LANGSMITH_PROJECT",
     "PERPLEXITY_API_KEY",
+    "FIRECRAWL_API_KEY",
     "ANTHROPIC_API_KEY",
     "SUPABASE_URL",
     "SUPABASE_ANON_KEY",
@@ -49,9 +50,12 @@ requiredEnvVariables.forEach((key) => {
 
 const envVariables = {
     OPENAI_API_KEY: process.env.OPENAI_API_KEY,
+    PINECONE_API_KEY: process.env.PINECONE_API_KEY,
+    PINECONE_ENVIRONMENT: process.env.PINECONE_ENVIRONMENT,
     LANGSMITH_API_KEY: process.env.LANGSMITH_API_KEY,
     LANGSMITH_PROJECT: process.env.LANGSMITH_PROJECT,
     PERPLEXITY_API_KEY: process.env.PERPLEXITY_API_KEY,
+    FIRECRAWL_API_KEY: process.env.FIRECRAWL_API_KEY,
     ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
     SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY,
     SUPABASE_URL: process.env.SUPABASE_URL,

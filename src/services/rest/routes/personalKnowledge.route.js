@@ -14,6 +14,14 @@ import { getUserPersonalKnowledgeCollection } from "../../../db/services/persona
 import API_ENDPOINT from "../../../../constants/API_ENDPOINT.js";
 import { tokenCheckAndShrink } from "../controller/personalKnowledge/tokenCheckAndShrink.js";
 import { getVectorStoredata } from "../controller/personalKnowledge/getVectorStoreData.js";
+import {
+    startProcessingKnowledge,
+    getProcessingProgress,
+    cancelProcessingJob,
+    getCollectionVectorStats,
+    getKnowledgeJobDetails  // Add this import
+} from "../controller/personalKnowledge/vectorStoreScraper.js";
+import { vectorStoreStatusPolling } from "../controller/personalKnowledge/vectorStoreStatusPolling.js";
 
 const personalKnowledgeRoute = Router();
 
@@ -74,5 +82,12 @@ personalKnowledgeRoute
 personalKnowledgeRoute.route("/getVectorStoreData/:collectionId").get(getVectorStoredata)
 
 personalKnowledgeRoute.route("/tokenCheckAndShrink").post(tokenCheckAndShrink)
+
+// Vector store scraper API routes using Perplexity, Firecrawl, and Pinecone
+personalKnowledgeRoute.route("/start-processing-knowledge").post(startProcessingKnowledge);
+personalKnowledgeRoute.route("/progress-update-knowledge/:jobId").get(vectorStoreStatusPolling);
+personalKnowledgeRoute.route("/cancel-processing-knowledge/:jobId").post(cancelProcessingJob);
+personalKnowledgeRoute.route("/vector-stats/:userId/:collectionId").get(getCollectionVectorStats);
+personalKnowledgeRoute.route("/job-details/:jobId").get(getKnowledgeJobDetails); // Add comprehensive job details route
 
 export { personalKnowledgeRoute };

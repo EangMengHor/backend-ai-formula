@@ -35,3 +35,6 @@ export const personalKnowledgeCollection = "personalKnowledgeCollection"
 export const vectorStoreScraperCitations = "vectorStoreScraperCitations"
 
 export const vectorStoreScraperJob = "vectorStoreScraperJob"
+
+export const urlScraperJob = "scrappedUrlJob"
+export const urlScraperCitations = "scrappedUrls"

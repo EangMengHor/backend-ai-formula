@@ -9,6 +9,7 @@ import { exploitationLoggingModule } from "../../../exploitationLoggingModule.js
 import { finalReportGenerationError } from "../../../../content/error.js";
 import sanitizeUnicode from "../../../../libs/sanitizer.js";
 import { setRedisData } from "../../../../db/redis.js";
+import { intentModelToSystemPrompt } from "../../../../constants.js";
 
 // Helper to build the system prompt in a more maintainable and extendable way
 function buildSystemPrompt(ctx) {
@@ -333,6 +334,7 @@ export async function finalResult(ctx, state) {
             });
         }
 
+        systemPromptMessages.push({ role: "system", content: `there is tool called create_new_vector_store_web_scrapper_task when user tell to create new knowledge base or vector base or vector store or create vector store using internet scrapper then refere to that tool` })
         // Add the user message at the end
         systemPromptMessages.push({
             role: "system",
@@ -346,15 +348,17 @@ export async function finalResult(ctx, state) {
         systemPromptMessages.push({ role: "human", content: ctx.prompt || "" })
         systemPromptMessages.push({ role: "system", content: `for any formula or framework wrap then into $$…$$ and for inline latex wrap then in $..$` })
         if (ctx.collectionIds && ctx.collectionIds.length > 0) {
-
             systemPromptMessages.push({ role: "system", content: `user have uploaded ${ctx.collectionIds.length} knowledge blocks ,so use the tool user_knowledge_block_or_vector_store to get the rich data. from user's attached knowledge, always query that if you dont have context , or just take a look it everytime since there can be some data which can be embedded for every response. ` })
-
         }
+
         const finalResponseAgent = createReactAgent({
             llm: finalResponseLLM,
             tools: tools,
         });
-
+        ctx.globalSystemPrompt.map((prompt) => {
+            systemPromptMessages.push(prompt)
+            console.log("global system prompt added", prompt)
+        })
 
         if (!ctx?.isAdmin) {
             systemPromptMessages.push({
@@ -409,7 +413,15 @@ recalibration : you have to provide embedded answer, means your answer must embe
 no one cares about that , answer must be superior and advanced with applied framework and formula. 
             `
         })
-
+        systemPromptMessages.push({
+            role: "system",
+            content: `when you use create_new_vector_store_web_scrapper_task tool then you get the data back you have to use exact this xml to show to frontend :    example
+                    <newVectorStoreJob>
+                        <vsId>"12345"</vsId>
+                        <task>"Scrape data for financial analysis"</task>
+                        <name>"Financial Data Vector Store"</name>
+                    </newVectorStoreJob>`
+        })
         let isGenerating = false;
         console.log(systemPromptMessages)
         console.log("agent citations : ", ctx.swarmCitations)

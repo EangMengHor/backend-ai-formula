@@ -18,7 +18,7 @@ export function openaiLLm(
         apiKey: envVariables.OPENAI_API_KEY,
         temperature: 0.3, // still deterministic but allows topic growth
         topP: 1,
-        frequencyPenalty: 0.0, // don’t penalize repetition too much
+        frequencyPenalty: 0.0, // don't penalize repetition too much
         presencePenalty: 0.3, // actively encourages new content and topic exploration
     };
 
@@ -63,8 +63,7 @@ export function perplexityLLm(
         maxTokens: maxToken,
         timeout: timeout,
         maxRetries: maxRetries || 2,
-        apiKey: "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",
-
+        apiKey: envVariables.PERPLEXITY_API_KEY,
     });
 }
 

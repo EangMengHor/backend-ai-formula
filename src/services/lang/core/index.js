@@ -17,7 +17,8 @@ export async function chatCore(
     socket,
     isAdmin,
     reqUserId,
-    collectionIds
+    collectionIds,
+    intentModel
 ) {
     try {
         // describe user's chat mode preference ("simulation","normal","deep thinking")
@@ -38,7 +39,8 @@ export async function chatCore(
             workflowId: workflowId,
             isAdmin: isAdmin,
             modeConfig,
-            conversationId: socket.conversationId
+            conversationId: socket.conversationId,
+            intentModel: intentModel || [],
         })
 
         const data = await contextObject.compileUserContext();

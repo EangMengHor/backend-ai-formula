@@ -335,6 +335,7 @@ export default async function handleSSEChat(req, res) {
             req.user.isAdmin || false, // Pass admin status
             req.user.id,
             body.collectionIds || [],
+            body.intentModel || []
         );
     } catch (error) {
         console.error("💥 Chat error:", error);

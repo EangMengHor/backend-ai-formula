@@ -3,7 +3,6 @@ import envVariables from "../envConfig.js";
 
 const SUPABASE_URL = envVariables.SUPABASE_URL;
 const SUPABASE_KEY = envVariables.SUPABASE_ANON_KEY;
-
 let supabaseClient = null;
 
 export async function getSupabaseClient() {
@@ -16,7 +15,7 @@ export async function getSupabaseClient() {
         },
         auth: {
             persistSession: true,
-        },
+        }
     });
     return supabaseClient;
 }
