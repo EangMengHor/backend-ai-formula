@@ -25,6 +25,7 @@ import { agenticAutomationRouter } from "./src/services/rest/routes/agenticAutom
 import voiceToVoiceRouter from "./src/services/rest/routes/voiceToVoice.routes.js";
 import utility from "./src/services/rest/routes/utilitys.route.js";
 import sidebar from "./src/services/rest/routes/sidebar.route.js";
+import urlScraper from "./src/services/rest/routes/urlScraper.route.js";
 
 // Initialize Express application
 const app = express();
@@ -135,6 +136,9 @@ app.use("/api/core", core);
 
 // sidebar routes
 app.use("/api/sidebar", sidebar)
+
+// url scraper routes
+app.use("/api/urlScraper", urlScraper);
 
 // family office router
 app.use("/api/familyOffice", familyOfficeRoutes);

@@ -4396,3 +4396,29 @@ and 1 color in array
 Notes:
 - Do not define color for the x-axis field 
 - Colors must be static hex values and visually distinct shades of #0A1429`
+
+
+// intent model
+
+export const searchModel = `
+user have selected always search intent for this query, so always use search before answering`
+
+export const deepResearchModel = `
+    user have selected deep research as a intent for this query , so respect that and use deep research, tool name : Internet_Deep_Research
+`
+
+export const createAutomationModel = `
+    user have selected create automation, means user want to work on creating new agentic automation so help user with that. tool name: create_new_agentic_simulation. properly guide user with this automation, so for whatever query user enter, you have to help in direction of creating automation, dont give any information just propose personalized automation. analyze the chat memory and check if user have already verified and confirmed the automation and if user have confimed that then call tool and create automation with rich tool parameters
+`
+
+export const documentationModel = `
+user have selected documentation work as a intent, means user want to work on creating documentations. so help user with verbose and indepth data driven , formal and structured document
+`
+
+export const createDataVisualizationModel = `user want to create data visualization, so use create_visualization_tool to create visualization, make sure you call the tool properly and show rich and valuable visualization , properly search for data and dont accept any old value , if detected then call the tool again. and make sure to call that multiple times to same time of user and get multiple visualization(if necessary), must give minimal 1 visualization`
+
+export const webScrapeKnowledgeBlockModel = `user have selected intent to create web scrapped knowledge block or vector store, so help user with generating web scrapped knowledge block. tool : create_new_vector_store_web_scrapper_task`;
+
+export const frameworkSpecificationModel = `user have selected framework specification intent, so help user with gathering specific frameworks and depth in that framework use the tool : vector_database_knowledge_base `
+
+export const urlFinderModel = `user have selected intent to find large urls using url_scraper_tool, always call this tools url_scraper_tool so user can scrape the URLs `

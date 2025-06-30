@@ -5,6 +5,10 @@ import { getVectorStoreCitation, } from "../src/db/services/personalKnowledge/ge
 import { getVectorStoreFile } from "../src/db/services/personalKnowledge/getVectorStoreFiles.js";
 import { getVectorStoreJob } from "../src/db/services/personalKnowledge/getVectorStoreJob.js";
 import { queryPinecone } from "../src/services/pineconeStore.js";
+import { storeUrlScraper } from "../src/db/services/urlScraper/storeUrlScraper.js";
+import { getUrlScraperDb } from "../src/db/services/urlScraper/getUrlScraped.js";
+import { pollVectorStoreScrapperStatus } from "../src/db/services/personalKnowledge/pollVectorStoreScrapperStatus.js";
+import { getVectorStoreById } from "../src/db/services/personalKnowledge/getVectorStoreById.db.js";
 
 // console.log(await getPersonalKnowledgeInfo(43))
 
@@ -20,40 +24,9 @@ import { queryPinecone } from "../src/services/pineconeStore.js";
 // console.log()
 
 
-// Use env variable or paste directly
-const redisUrl = process.env.REDIS_CONNECTION_STRING || "rediss://default:AVNS_dWO3YogsEx0gsbAjTW3@redisbullmq-do-user-18273021-0.i.db.ondigitalocean.com:25061";
+// console.log((await getUrlScraperDb(18)).length)
 
-// Create Redis client
-const redis = new Redis(redisUrl, {
-    tls: {}, // Required for `rediss://` to enable secure connection (SSL)
-    connectTimeout: 10000, // 10s timeout for connect test
-});
+// console.log(await getUrlScraperDb(7))
 
-// Test connection
-redis.on("connect", () => {
-    console.log("✅ Connected to Redis!");
-});
-
-redis.on("ready", () => {
-    console.log("🔁 Redis is ready to use.");
-});
-
-redis.on("error", (err) => {
-    console.error("❌ Redis connection error:", err);
-});
-
-redis.on("end", () => {
-    console.log("🚫 Redis connection closed.");
-});
-
-// Optional: Try a simple SET/GET
-(async () => {
-    try {
-        await redis.set("test-key", "hello");
-        const val = await redis.get("test-key");
-        console.log("🧪 Test value from Redis:", val);
-        await redis.quit();
-    } catch (err) {
-        console.error("❌ Redis test failed:", err);
-    }
-})();
+// console.log(await pollVectorStoreScrapperStatus(71))
+console.log(await getVectorStoreById(91))

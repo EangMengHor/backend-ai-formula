@@ -9,7 +9,7 @@
 */
 
 import { trimMessages } from "../../../chatHistoryTokenLimiter.js";
-import { longMemoryToken, shortMemoryToken } from "../../../constants.js";
+import { intentModelToSystemPrompt, longMemoryToken, shortMemoryToken } from "../../../constants.js";
 import { noPersonaInsideSuperiorPersonaError } from "../../../content/error.js";
 import { getRedisData, setRedisData } from "../../../db/redis.js";
 import { getChatData } from "../../../db/services/getChatData.js";
@@ -29,15 +29,17 @@ import { financialModelTool } from "../financialModel/financilaModel.js";
 import { inputGuardrail } from "../guardrails/inputGuardrails.js";
 import { createAgenticAutomationTool } from "../tools/createAgenticAutomation.js";
 import { createVisualizationTool } from "../tools/createVisualizationTool.js";
-import { createNewVectorScrapperJob } from "../tools/createNewVectorScrapperJob.js";
 import deepResearchTool from "../tools/deepResearchTool.js";
 import fileDataTool from "../tools/fileDataSearchTool.js";
 import { createFinancialModelTool } from "../tools/financialModelTool.js";
 import { alphaFoldTool } from "../tools/materialScience/alphafold.js";
 import { queryUniProt } from "../tools/materialScience/queryUniProt.js";
+import { createNewVectorScrapperJob } from "../tools/personalKnowledge/createNewVectorScrapperJob.js";
+import { getUserVectorStore } from "../tools/personalKnowledge/getUserVectorStores.js";
+import { userPersonalKnowledgeTool } from "../tools/personalKnowledge/userPersonalKnowledge.js";
 // import getKnowledgeGraph from "../tools/getKnowledgeGraph.js";
 import quickSearchTool from "../tools/quickSearchTool.js";
-import { userPersonalKnowledgeTool } from "../tools/userPersonalKnowledge.js";
+import UrlScraperTool from "../tools/UrlScraperTool.js";
 import vectorStoreDataTool from "../tools/vectorStoreDataTool.js";
 import { validatorAgent } from "../validatorAgent.js";
 const errorMsg = "Error Occured : "
@@ -53,6 +55,7 @@ export class userContext {
         isAdmin = false,
         modeConfig = {},
         conversationId = null, // Optional conversation ID
+        intentModel = [], // Optional intent model
     }) {
         if (!userId || !socket) {
             throw new Error("userId and socket are required parameters");
@@ -68,7 +71,7 @@ export class userContext {
         this.isAdmin = isAdmin; // Admin status, default to false if not provided
         this.modeConfig = modeConfig
         this.allTools = []
-
+        this.intentModel = intentModel; // Optional intent model, default to empty array if not provided
         // processing states-this states will be filled by wrapped function
         this.citations = [];
         this.gatheredResponse = ""
@@ -82,7 +85,7 @@ export class userContext {
         this.swarmCitations = []
         this.controller = new AbortController();
         this.conversationId = conversationId || this.socket.conversationId; // Use provided conversation ID or socket's conversation ID
-
+        this.globalSystemPrompt = []
         /*      
         ==================User Context Data========================
         */
@@ -105,6 +108,22 @@ export class userContext {
         this.knowledgeData = "no knowledge data, continue without knowledge data";
         //    personal profile
         this.personalProfileData = ""
+
+
+
+        this.intentModel && this.intentModel.length > 0 && this.intentModel.forEach((intent) => {
+            const prompt = intentModelToSystemPrompt.find((item) => item.value === intent);
+            if (!prompt) {
+                console.warn(`No prompt found for intent: ${intent}`);
+                return;
+            }
+            this.globalSystemPrompt.push({
+                role: "system",
+                content: `intent model : ${prompt.prompt}`
+            })
+            console.log(`Added intent model prompt for: ${intent}`);
+        })
+
     }
 
 
@@ -223,7 +242,6 @@ export class userContext {
     initializeAllTools() {
         // TODO: make it wrapper
         // const alphafoldUniProt = queryUniProt(this.socket);
-        const alphafold = alphaFoldTool(this.socket)
 
 
 
@@ -236,7 +254,10 @@ export class userContext {
             createAgenticAutomationTool,
             createNewVectorScrapperJob,
             // createFinancialModelTool,
-            createVisualizationTool
+            createVisualizationTool,
+            getUserVectorStore,
+            UrlScraperTool,
+            alphaFoldTool
             // getKnowledgeGraph
         ]
         if (this.isFileData) {
@@ -253,11 +274,7 @@ export class userContext {
         }
         this.allTools = wrappingFn.map(fn => fn(this))
 
-        return [
-            alphafold,
-            ...this.allTools,
-            // alphafoldUniProt,
-        ];
+        return this.allTools;
     }
 
     //  get the short and long chat history using sessionId

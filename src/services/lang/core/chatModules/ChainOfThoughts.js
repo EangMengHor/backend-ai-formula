@@ -309,10 +309,15 @@ and then collect data to provide very superior response to user.
                         take the full processing load. dont just think about the question, think about the whole process and how to solve it step by step
                         
                         
-                        `)
+                        `),
+                ...([
+                    ...ctx.globalSystemPrompt,
+                    new SystemMessage("this system prompts are the tools that are available to last or final agent. so just think of refining it, since last agent will call tools for this, if needed just collect data and move forward. to last agent so it can start calling tools for selected intent of user as soon as possible")
+                ] || []),
             ], {
                 signal: ctx?.controller?.signal,
             });
+            console.log("Response Stream Started", ctx.globalSystemPrompt);
             let abs = ""
             let gatheredResponse = "";
 

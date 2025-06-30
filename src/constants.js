@@ -1,5 +1,7 @@
 // embedding models
 
+import { createAutomationModel, createDataVisualizationModel, deepResearchModel, documentationModel, frameworkSpecificationModel, searchModel, urlFinderModel, webScrapeKnowledgeBlockModel } from "./services/lang/chat/SYSTEM_PROMPT.js";
+
 export const textAda002 = "text-embedding-ada-002";
 export const textLarge3 = "text-embedding-3-large";
 
@@ -1356,9 +1358,9 @@ continuously adapts to future changes for persistent tax efficiency and complian
 // family office workflows
 
 export const familyOfficeWorkflows = [
-  {
-    id: 1,
-    workflow: `Entity Transaction Reconciliation Workflow 
+    {
+        id: 1,
+        workflow: `Entity Transaction Reconciliation Workflow 
 ● Job Description: Precisely reconcile transactions across LLCs, trusts, and foundations. 
 ● Workflow: 
 1. Pull real-time transactions from accounting APIs [example Plaid, Yodlee, 
@@ -1371,10 +1373,10 @@ QuickBooks, Xero].
 ● Inputs: Bank transactions, GL data, entity records 
 ● Granular Outputs: Transaction matching details (CSV), discrepancy resolution reports 
 (PDF), audit-ready reconciliation logs `,
-  },
-  {
-    id: 2,
-    workflow: `GL Journal Entry Generator Workflow 
+    },
+    {
+        id: 2,
+        workflow: `GL Journal Entry Generator Workflow 
 ● Job Description: Automate the creation and posting of accurate journal entries. 
 ● Workflow: 
 1. Receive reconciled transaction details. 
@@ -1386,10 +1388,10 @@ QuickBooks, Xero].
 ● Inputs: Detailed transaction metadata, account classifications 
 ● Granular Outputs: Automated journal entries (JSON/XLSX), confirmation receipts, 
 archived entry logs `,
-  },
-  {
-    id: 3,
-    workflow: ` Real-Time Cash Flow Monitoring Workflow 
+    },
+    {
+        id: 3,
+        workflow: ` Real-Time Cash Flow Monitoring Workflow 
 ● Job Description: Provide continuous tracking and analysis of liquidity. 
 ● Workflow: 
 1. Extract daily balances from multiple banks. 
@@ -1400,10 +1402,10 @@ archived entry logs `,
 ● Inputs: Daily banking transactions, real-time balances 
 ● Granular Outputs: Live liquidity dashboards (HTML/PNG), detailed daily cash 
 summaries (CSV), liquidity alerts and notifications`,
-  },
-  {
-    id: 4,
-    workflow: `Multi-Entity Cash Flow Forecaster Workflow 
+    },
+    {
+        id: 4,
+        workflow: `Multi-Entity Cash Flow Forecaster Workflow 
 ● Job Description: Project detailed cash flows under diverse scenarios. 
 ● Workflow: 
 1. Compile historical cash flow data. 
@@ -1415,10 +1417,10 @@ summaries (CSV), liquidity alerts and notifications`,
 ● Inputs: Historical cash flow, scheduled financial obligations 
 ● Granular Outputs: Interactive cash flow forecasting models (HTML), scenario-specific 
 risk assessments (XLSX/PDF)`,
-  },
-  {
-    id: 5,
-    workflow: `Budget vs Actual Variance Workflow 
+    },
+    {
+        id: 5,
+        workflow: `Budget vs Actual Variance Workflow 
 ● Job Description: Identify, analyze, and manage deviations from budgets. 
 ● Workflow: 
 1. Import budget and actual spending data. 
@@ -1430,10 +1432,10 @@ risk assessments (XLSX/PDF)`,
 ● Inputs: Budget data, actual expenditures 
 ● Granular Outputs: Comprehensive variance analysis reports (PDF), budget anomaly 
 logs with corrective actions (CSV) `,
-  },
-  {
-    id: 6,
-    workflow: `Asset Allocation Snapshot Workflow 
+    },
+    {
+        id: 6,
+        workflow: `Asset Allocation Snapshot Workflow 
 ● Job Description: Real-time portfolio asset allocation analysis. 
 ● Workflow: 
 1. Retrieve investment holdings. 
@@ -1444,10 +1446,10 @@ logs with corrective actions (CSV) `,
 ● Inputs: Investment portfolios, asset classification guidelines 
 ● Granular Outputs: Detailed asset allocation charts, comprehensive allocation 
 breakdown reports (HTML/PDF)`,
-  },
-  {
-    id: 7,
-    workflow: ` IPS Compliance Checker Workflow 
+    },
+    {
+        id: 7,
+        workflow: ` IPS Compliance Checker Workflow 
 ● Job Description: Continuously validate portfolio compliance with Investment Policy 
 Statements. 
 ● Workflow: 
@@ -1459,10 +1461,10 @@ Statements.
 ● Inputs: Portfolio holdings, IPS documents 
 ● Granular Outputs: Compliance analysis reports (PDF), real-time drift notifications 
 (CSV)`,
-  },
-  {
-    id: 8,
-    workflow: ` Rebalancing Trade Generator Workflow 
+    },
+    {
+        id: 8,
+        workflow: ` Rebalancing Trade Generator Workflow 
 ● Job Description: Generate optimal trades to maintain portfolio targets. 
 ● Workflow: 
 1. Analyze current allocations vs. IPS targets. 
@@ -1473,10 +1475,10 @@ Statements.
 ● Inputs: Current portfolio allocations, rebalancing criteria 
 ● Granular Outputs: Recommended trade instructions, comprehensive rebalancing 
 summary reports (PDF/CSV) `,
-  },
-  {
-    id: 9,
-    workflow: `Public Equity Performance Tracker Workflow 
+    },
+    {
+        id: 9,
+        workflow: `Public Equity Performance Tracker Workflow 
 ● Job Description: Monitor and report equity performance against market benchmarks. 
 ● Workflow: 
 1. Extract historical market and portfolio data. 
@@ -1487,10 +1489,10 @@ summary reports (PDF/CSV) `,
 ● Inputs: Equity historical data, benchmark indices 
 ● Granular Outputs: Performance tracking dashboards (HTML), monthly alpha/beta 
 analytical summaries (PDF)`,
-  },
-  {
-    id: 10,
-    workflow: `Alternative Investment Timeline Tracker 
+    },
+    {
+        id: 10,
+        workflow: `Alternative Investment Timeline Tracker 
 ● Job Description: Track and manage liquidity and timelines for alternative investments. 
 ● Workflow: 
 1. Aggregate investment documents and timelines. 
@@ -1501,10 +1503,10 @@ analytical summaries (PDF)`,
 ● Inputs: Investment documentation, capital call and distribution schedules 
 ● Granular Outputs: Investment liquidity timeline reports (PDF), detailed capital call 
 calendars and alerts (ICS/CSV)`,
-  },
-  {
-    id: 11,
-    workflow: ` Investment Memo Generator Workflow 
+    },
+    {
+        id: 11,
+        workflow: ` Investment Memo Generator Workflow 
 ● Job Description: Automatically draft comprehensive investment memos for new 
 opportunities. 
 ● Workflow: 
@@ -1517,10 +1519,10 @@ opportunities.
 ● Inputs: Detailed opportunity data, market and competitor intelligence, financial forecasts 
 ● Granular Outputs: Detailed investment memo documents (DOCX/PDF), internal review 
 collaboration links`,
-  },
-  {
-    id: 12,
-    workflow: `ESG Score Aggregator Workflow 
+    },
+    {
+        id: 12,
+        workflow: `ESG Score Aggregator Workflow 
 ● Job Description: Compile and track ESG metrics across the investment portfolio. 
 ● Workflow: 
 1. Retrieve ESG scores from multiple providers. 
@@ -1531,10 +1533,10 @@ collaboration links`,
 ● Inputs: ESG data per asset, investment portfolio details 
 ● Granular Outputs: Unified ESG dashboards, ESG alignment and performance reports 
 (PDF/HTML) `,
-  },
-  {
-    id: 13,
-    workflow: `Deal Terms Extractor Workflow 
+    },
+    {
+        id: 13,
+        workflow: `Deal Terms Extractor Workflow 
 ● Job Description: Extract critical terms from investment documents for easy analysis. 
 ● Workflow: 
 1. Automatically scan and parse investment documents. 
@@ -1545,10 +1547,10 @@ collaboration links`,
 ● Inputs: Investment documents, term sheets, agreements 
 ● Granular Outputs: Structured term extraction sheets (CSV/PDF), comprehensive risk 
 summaries`,
-  },
-  {
-    id: 14,
-    workflow: `Historical Deal Comparator Workflow 
+    },
+    {
+        id: 14,
+        workflow: `Historical Deal Comparator Workflow 
 ● Job Description: Compare new investment opportunities with historical benchmarks. 
 ● Workflow: 
 1. Input structured data of new investment opportunities. 
@@ -1559,10 +1561,10 @@ summaries`,
 ● Inputs: Current and historical deal data 
 ● Granular Outputs: Deal comparison analysis, historical benchmarking tables 
 (PDF/XLSX)`,
-  },
-  {
-    id: 15,
-    workflow: ` Liquidity Stress Test Workflow 
+    },
+    {
+        id: 15,
+        workflow: ` Liquidity Stress Test Workflow 
 ● Job Description: Analyze liquidity positions under hypothetical market stress scenarios. 
 ● Workflow: 
 1. Simulate predefined market stress scenarios. 
@@ -1573,10 +1575,10 @@ summaries`,
 ● Inputs: Portfolio composition data, predefined market scenarios 
 ● Granular Outputs: Scenario-based liquidity stress reports, detailed risk analysis tables 
 (PDF/CSV)`,
-  },
-  {
-    id: 16,
-    workflow: `Business Entity Registry Workflow 
+    },
+    {
+        id: 16,
+        workflow: `Business Entity Registry Workflow 
 ● Job Description: Manage comprehensive records of all business entities ensuring 
 compliance. 
 ● Workflow: 
@@ -1588,10 +1590,10 @@ compliance.
 ● Inputs: Entity formation and compliance documents 
 ● Granular Outputs: Detailed entity compliance registries, proactive compliance alerts 
 (CSV/PDF)`,
-  },
-  {
-    id: 17,
-    workflow: `Board Meeting Pack Generator Workflow 
+    },
+    {
+        id: 17,
+        workflow: `Board Meeting Pack Generator Workflow 
 ● Job Description: Automate creation of detailed board meeting materials. 
 ● Workflow: 
 1. Aggregate operational and financial KPIs. 
@@ -1601,10 +1603,10 @@ compliance.
 ● APIs: QuickBooks, Gusto, Salesforce, Google Slides 
 ● Inputs: Current financials, operational metrics, executive summaries 
 ● Granular Outputs: Complete board meeting presentations, KPI digests (PDF/PPTX) `,
-  },
-  {
-    id: 18,
-    workflow: `Cap Table Monitor Workflow 
+    },
+    {
+        id: 18,
+        workflow: `Cap Table Monitor Workflow 
 ● Job Description: Maintain updated capitalization tables and track equity dilution. 
 ● Workflow: 
 1. Integrate equity transaction data. 
@@ -1614,10 +1616,10 @@ compliance.
 ● APIs: Carta, Pulley, Shareworks 
 ● Inputs: Equity issuance data, conversion events, option exercises 
 ● Granular Outputs: Real-time cap table views, dilution analysis models (XLSX/HTML) `,
-  },
-  {
-    id: 19,
-    workflow: ` Intercompany Agreement Tracker Workflow 
+    },
+    {
+        id: 19,
+        workflow: ` Intercompany Agreement Tracker Workflow 
 ● Job Description: Ensure accuracy and compliance of intercompany agreements. 
 ● Workflow: 
 1. Digitize and analyze intercompany contracts. 
@@ -1628,10 +1630,10 @@ compliance.
 ● Inputs: Contractual agreements, terms and conditions 
 ● Granular Outputs: Contract performance tracking, renewal alerts, compliance 
 summaries (CSV/PDF) `,
-  },
-  {
-    id: 20,
-    workflow: `Business Continuity Planner Workflow 
+    },
+    {
+        id: 20,
+        workflow: `Business Continuity Planner Workflow 
 ● Job Description: Develop and maintain thorough business continuity strategies. 
 ● Workflow: 
 1. Analyze critical business operations and dependencies. 
@@ -1642,10 +1644,10 @@ summaries (CSV/PDF) `,
 ● Inputs: Operational risk assessments, critical function data 
 ● Granular Outputs: Detailed business continuity strategies, crisis management 
 checklists (PDF/CSV)`,
-  },
-  {
-    id: 21,
-    workflow: `Executive KPI Dashboard Workflow 
+    },
+    {
+        id: 21,
+        workflow: `Executive KPI Dashboard Workflow 
 ● Job Description: Aggregate and visualize critical executive KPIs. 
 ● Workflow: 
 1. Collect real-time operational and financial KPIs. 
@@ -1655,10 +1657,10 @@ checklists (PDF/CSV)`,
 ● APIs: Salesforce, NetSuite, Tableau, Excel 
 ● Inputs: Real-time KPI metrics, executive performance targets 
 ● Granular Outputs: Executive dashboards (HTML), periodic KPI summary reports (PDF) `,
-  },
-  {
-    id: 22,
-    workflow: `Payroll & HR Audit Workflow 
+    },
+    {
+        id: 22,
+        workflow: `Payroll & HR Audit Workflow 
 ● Job Description: Audit payroll accuracy, compensation compliance, and benefits. 
 ● Workflow: 
 1. Collect payroll and benefits data. 
@@ -1669,10 +1671,10 @@ checklists (PDF/CSV)`,
 ● Inputs: Payroll details, compensation policies, employee records 
 ● Granular Outputs: Payroll audit findings, discrepancy logs, compliance suggestions 
 (CSV/PDF) `,
-  },
-  {
-    id: 23,
-    workflow: `Staff Directory & Roles Workflow 
+    },
+    {
+        id: 23,
+        workflow: `Staff Directory & Roles Workflow 
 ● Job Description: Maintain accurate employee records and organizational structure. 
 ● Workflow: 
 1. Synchronize employee data from HR systems. 
@@ -1683,10 +1685,10 @@ checklists (PDF/CSV)`,
 ● Inputs: Employee databases, role definitions 
 ● Granular Outputs: Interactive organizational charts, detailed staff directories 
 (HTML/CSV)`,
-  },
-  {
-    id: 24,
-    workflow: ` Vendor Management & Onboarding Workflow 
+    },
+    {
+        id: 24,
+        workflow: ` Vendor Management & Onboarding Workflow 
 ● Job Description: Automate and track vendor onboarding and compliance. 
 ● Workflow: 
 1. Collect and validate vendor documentation. 
@@ -1697,10 +1699,10 @@ checklists (PDF/CSV)`,
 ● Inputs: Vendor contracts, compliance documents, approval workflows 
 ● Granular Outputs: Vendor onboarding reports, compliance status dashboards 
 (PDF/HTML)`,
-  },
-  {
-    id: 25,
-    workflow: `Strategic Goal Alignment Workflow 
+    },
+    {
+        id: 25,
+        workflow: `Strategic Goal Alignment Workflow 
 ● Job Description: Ensure daily activities align with strategic business objectives. 
 ● Workflow: 
 1. Track departmental progress towards strategic goals. 
@@ -1710,10 +1712,10 @@ checklists (PDF/CSV)`,
 ● APIs: Asana, Monday.com, Lattice 
 ● Inputs: Defined strategic goals, progress tracking data 
 ● Granular Outputs: Strategic alignment dashboards, goal tracking reports (PDF/HTML)`,
-  },
-  {
-    id: 26,
-    workflow: ` Intercompany Loan Tracker Workflow 
+    },
+    {
+        id: 26,
+        workflow: ` Intercompany Loan Tracker Workflow 
 ● Job Description: Manage and monitor intercompany loans and repayments. 
 ● Workflow: 
 1. Capture intercompany loan transactions. 
@@ -1724,10 +1726,10 @@ checklists (PDF/CSV)`,
 ● Inputs: Loan agreements, repayment schedules 
 ● Granular Outputs: Detailed loan ledgers, payment compliance reports, alerts 
 (XLSX/PDF) `,
-  },
-  {
-    id: 27,
-    workflow: `Regulatory Change Monitor Workflow 
+    },
+    {
+        id: 27,
+        workflow: `Regulatory Change Monitor Workflow 
 ● Job Description: Identify and report regulatory changes affecting the family office. 
 ● Workflow: 
 1. Monitor regulatory updates. 
@@ -1737,10 +1739,10 @@ checklists (PDF/CSV)`,
 ● APIs: Thomson Reuters, LexisNexis 
 ● Inputs: Regulatory updates, legal analyses 
 ● Granular Outputs: Regulatory impact assessments, compliance alerts (PDF/HTML)`,
-  },
-  {
-    id: 28,
-    workflow: ` Filing Deadline Tracker Workflow 
+    },
+    {
+        id: 28,
+        workflow: ` Filing Deadline Tracker Workflow 
 ● Job Description: Track and manage compliance filing deadlines. 
 ● Workflow: 
 1. Aggregate filing schedules. 
@@ -1750,10 +1752,10 @@ checklists (PDF/CSV)`,
 ● APIs: IRS e-Services, FinCEN, state portals 
 ● Inputs: Regulatory filing requirements, compliance calendar 
 ● Granular Outputs: Deadline reminders, filing compliance status reports (iCal/PDF)`,
-  },
-  {
-    id: 29,
-    workflow: `KYC/AML Verification Workflow 
+    },
+    {
+        id: 29,
+        workflow: `KYC/AML Verification Workflow 
 ● Job Description: Perform comprehensive identity verification and AML compliance 
 checks. 
 ● Workflow: 
@@ -1764,10 +1766,10 @@ checks.
 ● APIs: LexisNexis, ComplyAdvantage, Trulioo, OFAC 
 ● Inputs: Identification documents, AML watchlists 
 ● Granular Outputs: Verification reports, watchlist hits and risk summaries (PDF/CSV) `,
-  },
-  {
-    id: 30,
-    workflow: `AML Transaction Monitor Workflow 
+    },
+    {
+        id: 30,
+        workflow: `AML Transaction Monitor Workflow 
 ● Job Description: Monitor transactions for suspicious AML-related activities. 
 ● Workflow: 
 1. Continuously monitor financial transactions. 
@@ -1777,10 +1779,10 @@ checks.
 ● APIs: Chainalysis, Banking APIs, Addepar 
 ● Inputs: Transaction data, AML guidelines 
 ● Granular Outputs: AML alerts, suspicious activity reports (CSV/email notifications)`,
-  },
-  {
-    id: 31,
-    workflow: ` UBO Disclosure Manager Workflow 
+    },
+    {
+        id: 31,
+        workflow: ` UBO Disclosure Manager Workflow 
 ● Job Description: Track and report beneficial ownership information for regulatory 
 compliance. 
 ● Workflow: 
@@ -1792,10 +1794,10 @@ compliance.
 ● Inputs: Ownership records, regulatory thresholds 
 ● Granular Outputs: Beneficial ownership registries, submission confirmations 
 (PDF/CSV) `,
-  },
-  {
-    id: 32,
-    workflow: ` Whistleblower Listener Workflow 
+    },
+    {
+        id: 32,
+        workflow: ` Whistleblower Listener Workflow 
 ● Job Description: Identify internal misconduct through anonymous communications 
 monitoring. 
 ● Workflow: 
@@ -1806,10 +1808,10 @@ monitoring.
 ● APIs: Slack, Gmail, Microsoft Teams 
 ● Inputs: Communication logs, anonymous reporting tools 
 ● Granular Outputs: Risk detection reports, compliance alerts (PDF/HTML) `,
-  },
-  {
-    id: 33,
-    workflow: `Compliance Policy Tracker Workflow 
+    },
+    {
+        id: 33,
+        workflow: `Compliance Policy Tracker Workflow 
 ● Job Description: Monitor adherence to internal compliance policies. 
 ● Workflow: 
 1. Regularly review employee activities against compliance policies. 
@@ -1820,10 +1822,10 @@ monitoring.
 ● Inputs: Policy documents, employee activity logs 
 ● Granular Outputs: Compliance violation logs, detailed policy adherence reports 
 (CSV/PDF) `,
-  },
-  {
-    id: 34,
-    workflow: `Cyber Risk & Security Audit Workflow 
+    },
+    {
+        id: 34,
+        workflow: `Cyber Risk & Security Audit Workflow 
 ● Job Description: Conduct continuous cybersecurity risk assessments. 
 ● Workflow: 
 1. Monitor IT systems for vulnerabilities. 
@@ -1833,10 +1835,10 @@ monitoring.
 ● APIs: CrowdStrike Falcon, Okta, Microsoft Defender 
 ● Inputs: Security configurations, vulnerability data 
 ● Granular Outputs: Security risk assessment reports, remediation checklists (PDF/CSV)`,
-  },
-  {
-    id: 35,
-    workflow: ` Regulatory Form Preparer Workflow 
+    },
+    {
+        id: 35,
+        workflow: ` Regulatory Form Preparer Workflow 
 ● Job Description: Automate preparation and filing of routine regulatory forms. 
 ● Workflow: 
 1. Populate regulatory forms using structured data. 
@@ -1846,10 +1848,10 @@ monitoring.
 ● APIs: IRS e-Services, FinCEN e-Filing, DocuSign 
 ● Inputs: Regulatory filing data, submission guidelines 
 ● Granular Outputs: Filled regulatory forms, submission confirmations (PDF/CSV)`,
-  },
-  {
-    id: 36,
-    workflow: `Cross-Border Compliance Workflow 
+    },
+    {
+        id: 36,
+        workflow: `Cross-Border Compliance Workflow 
 ● Job Description: Ensure compliance with international tax reporting and disclosure 
 obligations. 
 ● Workflow: 
@@ -1860,10 +1862,10 @@ obligations.
 ● APIs: CRS reporting, FATCA compliance 
 ● Inputs: International banking records, asset details 
 ● Granular Outputs: International compliance reports, disclosure summaries (Excel/PDF)`,
-  },
-  {
-    id: 37,
-    workflow: `Will Registry & Estate Document Centralization Workflow 
+    },
+    {
+        id: 37,
+        workflow: `Will Registry & Estate Document Centralization Workflow 
 ● Job Description: Centralize and manage critical estate documents. 
 ● Workflow: 
 1. Collect and index wills and estate documents. 
@@ -1874,10 +1876,10 @@ obligations.
 ● Inputs: Estate documentation, legal compliance criteria 
 ● Granular Outputs: Centralized estate document registries, compliance status reports 
 (CSV/PDF)`,
-  },
-  {
-    id: 38,
-    workflow: ` Trust Structure & Fiduciary Oversight Mapper Workflow 
+    },
+    {
+        id: 38,
+        workflow: ` Trust Structure & Fiduciary Oversight Mapper Workflow 
 ● Job Description: Map fiduciary duties and trust structures clearly and comprehensively. 
 ● Workflow: 
 1. Visualize trust hierarchies and fiduciary roles. 
@@ -1887,10 +1889,10 @@ obligations.
 ● APIs: TrustDocs, LegalZoom, Visio 
 ● Inputs: Trust documentation, fiduciary activity records 
 ● Granular Outputs: Fiduciary responsibility charts, compliance summaries (HTML/PNG) `,
-  },
-  {
-    id: 39,
-    workflow: ` POA and Health Directive Tracker Workflow 
+    },
+    {
+        id: 39,
+        workflow: ` POA and Health Directive Tracker Workflow 
 ● Job Description: Manage validity and updates of health directives and powers of 
 attorney. 
 ● Workflow: 
@@ -1901,10 +1903,10 @@ attorney.
 ● APIs: Dropbox, HelloSign, state registries 
 ● Inputs: Directive and POA documents, jurisdictional rules 
 ● Granular Outputs: Directive validity reports, update alerts (PDF/CSV)`,
-  },
-  {
-    id: 40,
-    workflow: `. Estate Tax Forecasting & Simulator Workflow 
+    },
+    {
+        id: 40,
+        workflow: `. Estate Tax Forecasting & Simulator Workflow 
 ● Job Description: Forecast and simulate estate tax scenarios. 
 ● Workflow: 
 1. Model estate tax exposure under various scenarios. 
@@ -1914,10 +1916,10 @@ attorney.
 ● APIs: IRS, state revenue departments 
 ● Inputs: Asset valuations, estate structures 
 ● Granular Outputs: Estate tax forecasts, detailed scenario analyses (PDF/XLSX)`,
-  },
-  {
-    id: 41,
-    workflow: `Digital Asset Inventory & Planning Workflow 
+    },
+    {
+        id: 41,
+        workflow: `Digital Asset Inventory & Planning Workflow 
 ● Job Description: Inventory and manage digital assets, including cryptocurrencies and 
 online accounts. 
 ● Workflow: 
@@ -1928,10 +1930,10 @@ online accounts.
 ● APIs: Coinbase, LastPass, Google 
 ● Inputs: Digital asset details, access credentials 
 ● Granular Outputs: Digital asset registries, legacy transfer instructions (CSV/PDF) `,
-  },
-  {
-    id: 42,
-    workflow: `. Lifetime Gifting & GST Planning Workflow 
+    },
+    {
+        id: 42,
+        workflow: `. Lifetime Gifting & GST Planning Workflow 
 ● Job Description: Strategize lifetime gifting and manage generation-skipping transfer 
 (GST) tax planning. 
 ● Workflow: 
@@ -1942,10 +1944,10 @@ online accounts.
 ● APIs: IRS guidelines, family financial systems 
 ● Inputs: Gifting records, tax regulations 
 ● Granular Outputs: Lifetime gifting analysis, GST optimization plans (PDF/XLSX)`,
-  },
-  {
-    id: 43,
-    workflow: `Insurance Trust Workflow 
+    },
+    {
+        id: 43,
+        workflow: `Insurance Trust Workflow 
 ● Job Description: Monitor and manage Irrevocable Life Insurance Trusts (ILIT). 
 ● Workflow: 
 1. Track insurance policy statuses and premium schedules. 
@@ -1956,10 +1958,10 @@ online accounts.
 ● Inputs: Insurance policies, ILIT documentation 
 ● Granular Outputs: Insurance trust management dashboards, compliance alerts 
 (PDF/CSV) `,
-  },
-  {
-    id: 44,
-    workflow: ` Charitable Planning Workflow 
+    },
+    {
+        id: 44,
+        workflow: ` Charitable Planning Workflow 
 ● Job Description: Develop tax-efficient charitable giving plans. 
 ● Workflow: 
 1. Analyze charitable goals and tax implications. 
@@ -1970,10 +1972,10 @@ online accounts.
 ● Inputs: Charitable giving objectives, financial data 
 ● Granular Outputs: Charitable planning reports, impact and tax benefit analyses 
 (PDF/HTML)`,
-  },
-  {
-    id: 45,
-    workflow: `Inheritance Scenario & Succession Planning Workflow 
+    },
+    {
+        id: 45,
+        workflow: `Inheritance Scenario & Succession Planning Workflow 
 ● Job Description: Model inheritance scenarios and succession planning. 
 ● Workflow: 
 1. Simulate multiple inheritance scenarios. 
@@ -1983,10 +1985,10 @@ online accounts.
 ● APIs: Estate planning software, HR management 
 ● Inputs: Asset distributions, succession targets 
 ● Granular Outputs: Succession scenario analyses, detailed transition plans (PDF/XLSX)`,
-  },
-  {
-    id: 46,
-    workflow: ` Asset Titling Workflow 
+    },
+    {
+        id: 46,
+        workflow: ` Asset Titling Workflow 
 ● Job Description: Ensure proper titling of assets for optimal estate management. 
 ● Workflow: 
 1. Audit current asset titles against trust documents. 
@@ -1996,10 +1998,10 @@ online accounts.
 ● APIs: Real estate registries, brokerage APIs 
 ● Inputs: Asset ownership documentation 
 ● Granular Outputs: Asset titling audit reports, retitling action trackers (PDF/CSV)`,
-  },
-  {
-    id: 47,
-    workflow: `Spousal Protection Planner Workflow 
+    },
+    {
+        id: 47,
+        workflow: `Spousal Protection Planner Workflow 
 ● Job Description: Develop financial protection strategies for surviving spouses. 
 ● Workflow: 
 1. Assess current financial protections. 
@@ -2009,10 +2011,10 @@ online accounts.
 ● APIs: Trust documentation, insurance APIs 
 ● Inputs: Financial statements, survivor benefit policies 
 ● Granular Outputs: Spousal protection plans, survivorship scenario reports (PDF)`,
-  },
-  {
-    id: 48,
-    workflow: `Heir Communication Workflow 
+    },
+    {
+        id: 48,
+        workflow: `Heir Communication Workflow 
 ● Job Description: Prepare and distribute clear estate planning communications to heirs. 
 ● Workflow: 
 1. Compile personalized estate details. 
@@ -2023,10 +2025,10 @@ online accounts.
 ● Inputs: Estate planning documents, heir profiles 
 ● Granular Outputs: Personalized heir briefing packets, engagement tracking reports 
 (PDF/CSV)`,
-  },
-  {
-    id: 49,
-    workflow: `Fiduciary Oversight Workflow 
+    },
+    {
+        id: 49,
+        workflow: `Fiduciary Oversight Workflow 
 ● Job Description: Monitor trustee activities for compliance and fiduciary responsibilities. 
 ● Workflow: 
 1. Track trustee actions and compliance. 
@@ -2036,10 +2038,10 @@ online accounts.
 ● APIs: Trust accounting, compliance tracking 
 ● Inputs: Trustee activity logs 
 ● Granular Outputs: Fiduciary compliance reports, oversight dashboards (PDF/CSV)`,
-  },
-  {
-    id: 50,
-    workflow: ` Estate Document Centralization & Indexing Workflow 
+    },
+    {
+        id: 50,
+        workflow: ` Estate Document Centralization & Indexing Workflow 
 ● Job Description: Efficiently centralize and index critical estate planning documents. 
 ● Workflow: 
 1. Aggregate and index all estate documents. 
@@ -2050,10 +2052,10 @@ online accounts.
 ● Inputs: Estate documents, compliance criteria 
 ● Granular Outputs: Estate document indexes, completeness and compliance 
 dashboards (HTML/CSV) `,
-  },
-  {
-    id: 51,
-    workflow: `Business Plan Analysis Workflow 
+    },
+    {
+        id: 51,
+        workflow: `Business Plan Analysis Workflow 
 Job Description: 
 Conduct comprehensive evaluations of startup business plans with a focus on financial 
 integrity, market credibility, and investor-readiness clarity. 
@@ -2082,10 +2084,10 @@ Tags:
 Investment, Planning, Forecast, Clarity, Market, Financials 
 Top Advisors Referenced: 
 McKinsey & Company, Bain & Company, EY-Parthenon`,
-  },
-  {
-    id: 52,
-    workflow: `Business Plan Analysis Workflow 
+    },
+    {
+        id: 52,
+        workflow: `Business Plan Analysis Workflow 
 Job Description: 
 Conduct comprehensive evaluations of startup business plans focusing on clarity, financial 
 soundness, and investor relevance. 
@@ -2103,10 +2105,10 @@ Granular Outputs:
 ● Indexed Document Map (HTML) 
 ● Clarity Scorecard (PDF) 
 ● Sensitivity Analysis Sheet (Excel)`,
-  },
-  {
-    id: 53,
-    workflow: `Pitch Deck Review Workflow 
+    },
+    {
+        id: 53,
+        workflow: `Pitch Deck Review Workflow 
 Job Description: 
 Assess the investor-readiness and storytelling effectiveness of startup pitch decks. 
 Workflow: 
@@ -2121,10 +2123,10 @@ Pitch deck (PDF/PPT), startup sector tags
 Granular Outputs: 
 ● Clarity Scorecard (PDF) 
 ● Opportunity Gap Analysis (HTML)`,
-  },
-  {
-    id: 54,
-    workflow: `Financial Model Validation Workflow 
+    },
+    {
+        id: 54,
+        workflow: `Financial Model Validation Workflow 
 Job Description: 
 Review and test the robustness of startup financial models against assumptions and market 
 norms. 
@@ -2140,10 +2142,10 @@ Financial model spreadsheet, cap table data
 Granular Outputs: 
 ● Sensitivity Analysis Sheet (Excel) 
 ● Valuation Consistency Score (PDF)`,
-  },
-  {
-    id: 55,
-    workflow: `Private Placement Memorandum (PPM) Review Workflow 
+    },
+    {
+        id: 55,
+        workflow: `Private Placement Memorandum (PPM) Review Workflow 
 Job Description: 
 Verify legal completeness and risk transparency of PPM documents. 
 Workflow: 
@@ -2158,10 +2160,10 @@ PPM document, investor disclosure framework
 Granular Outputs: 
 ● Disclosure Checklist (CSV) 
 ● Risk Flag Tracker (PDF) `,
-  },
-  {
-    id: 56,
-    workflow: ` Subscription Agreement Compliance Workflow 
+    },
+    {
+        id: 56,
+        workflow: ` Subscription Agreement Compliance Workflow 
 Job Description: 
 Ensure completeness and regulatory compliance of investor subscription agreements. 
 Workflow: 
@@ -2176,10 +2178,10 @@ Subscription agreement, investor ID data
 Granular Outputs: 
 ● Clause Matrix (Excel) 
 ● Compliance Record (PDF) `,
-  },
-  {
-    id: 57,
-    workflow: `Form S-1 SEC Filing Workflow 
+    },
+    {
+        id: 57,
+        workflow: `Form S-1 SEC Filing Workflow 
 Job Description: 
 Validate IPO disclosures against SEC public offering requirements. 
 Workflow: 
@@ -2194,10 +2196,10 @@ Form S-1, company offering narrative
 Granular Outputs: 
 ● Filing Summary Report (HTML) 
 ● Disclosure Gaps Table (CSV)`,
-  },
-  {
-    id: 58,
-    workflow: `10-K Annual Report Review Workflow 
+    },
+    {
+        id: 58,
+        workflow: `10-K Annual Report Review Workflow 
 Job Description: 
 Analyze annual filings and benchmark financial performance. 
 Workflow: 
@@ -2212,10 +2214,10 @@ Inputs:
 Granular Outputs: 
 ● Annual Tracker (PDF) 
 ● Benchmark Report (CSV)`,
-  },
-  {
-    id: 59,
-    workflow: `10-Q Quarterly Report Workflow 
+    },
+    {
+        id: 59,
+        workflow: `10-Q Quarterly Report Workflow 
 Job Description: 
 Compare quarterly actuals to forecast and flag variances. 
 Workflow: 
@@ -2230,10 +2232,10 @@ Inputs:
 Granular Outputs: 
 ● Quarterly Delta Report (PDF) 
 ● Variance Dashboard (XLSX)`,
-  },
-  {
-    id: 60,
-    workflow: `8-K Event Filing Workflow 
+    },
+    {
+        id: 60,
+        workflow: `8-K Event Filing Workflow 
 Job Description: 
 Track and interpret material events reported via Form 8-K. 
 Workflow: 
@@ -2248,10 +2250,10 @@ Inputs:
 Granular Outputs: 
 ● Material Event Tracker (PDF) 
 ● Impact Map (CSV)`,
-  },
-  {
-    id: 61,
-    workflow: `SEC Comment Letter Response Workflow 
+    },
+    {
+        id: 61,
+        workflow: `SEC Comment Letter Response Workflow 
 Job Description: 
 Analyze and assess responses to SEC comment letters. 
 Workflow: 
@@ -2266,10 +2268,10 @@ SEC letters and response documents
 Granular Outputs: 
 ● Comment Summary Log (PDF) 
 ● Language Risk Report (CSV)`,
-  },
-  {
-    id: 62,
-    workflow: `Form D Compliance Workflow 
+    },
+    {
+        id: 62,
+        workflow: `Form D Compliance Workflow 
 Job Description: 
 Validate Reg D filings for eligibility and disclosure alignment. 
 Workflow: 
@@ -2284,10 +2286,10 @@ Form D, investor qualification data
 Granular Outputs: 
 ● Filing Status Tracker (PDF) 
 ● Compliance Summary Table (CSV)`,
-  },
-  {
-    id: 63,
-    workflow: `Confidential Information Memorandum (CIM) Workflow 
+    },
+    {
+        id: 63,
+        workflow: `Confidential Information Memorandum (CIM) Workflow 
 Job Description: 
 Extract and organize detailed business insights for investor diligence. 
 Workflow: 
@@ -2303,10 +2305,10 @@ Granular Outputs:
 ● Indexed Document Map (HTML) 
 ● Memo Draft (DOCX) 
 ● DD Folder Summary (PDF)`,
-  },
-  {
-    id: 64,
-    workflow: `Due Diligence Questionnaire (DDQ) Compliance Workflow 
+    },
+    {
+        id: 64,
+        workflow: `Due Diligence Questionnaire (DDQ) Compliance Workflow 
 Job Description: 
 Streamline verification and compliance of DDQ responses. 
 Workflow: 
@@ -2321,10 +2323,10 @@ DDQ, compliance checklist, KYC inputs
 Granular Outputs: 
 ● KYC Compliance Record (PDF) 
 ● DDQ Risk Summary (CSV)`,
-  },
-  {
-    id: 65,
-    workflow: `Data Room Integrity Workflow 
+    },
+    {
+        id: 65,
+        workflow: `Data Room Integrity Workflow 
 Job Description: 
 Validate and structure deal documents for virtual data rooms (VDR). 
 Workflow: 
@@ -2339,10 +2341,10 @@ Deal documents, folder structure
 Granular Outputs: 
 ● Data Room Index (HTML) 
 ● Missing Items Report (CSV)`,
-  },
-  {
-    id: 66,
-    workflow: `Limited Partnership Agreement (LPA) Analysis Workflow 
+    },
+    {
+        id: 66,
+        workflow: `Limited Partnership Agreement (LPA) Analysis Workflow 
 Job Description: 
 Deconstruct fund agreements to map rights and economic structures. 
 Workflow: 
@@ -2357,10 +2359,10 @@ LPA document, entity ownership data
 Granular Outputs: 
 ● Clause Matrix (Excel) 
 ● UBO Disclosure (CSV)`,
-  },
-  {
-    id: 67,
-    workflow: `Operating Agreement Review Workflow 
+    },
+    {
+        id: 67,
+        workflow: `Operating Agreement Review Workflow 
 Job Description: 
 Analyze LLC governance structures and CTA compliance. 
 Workflow: 
@@ -2375,10 +2377,10 @@ LLC operating agreement, ownership ledger
 Granular Outputs: 
 ● Entity Governance Matrix (PDF) 
 ● Ownership Ledger (CSV)`,
-  },
-  {
-    id: 68,
-    workflow: `Shareholders' Agreement Evaluation Workflow 
+    },
+    {
+        id: 68,
+        workflow: `Shareholders' Agreement Evaluation Workflow 
 Job Description: 
 Assess alignment of equity agreements with compliance and investor rights. 
 Workflow: 
@@ -2393,10 +2395,10 @@ Shareholders’ agreement, internal compliance playbook
 Granular Outputs: 
 ● Voting Rights Report (PDF) 
 ● Clause Summary Table (CSV)`,
-  },
-  {
-    id: 69,
-    workflow: ` Investment Management Agreement (IMA) Workflow 
+    },
+    {
+        id: 69,
+        workflow: ` Investment Management Agreement (IMA) Workflow 
 Job Description: 
 Review IMAs for benchmark fit, performance terms, and IPS alignment. 
 Workflow: 
@@ -2411,10 +2413,10 @@ IMA document, IPS policy
 Granular Outputs: 
 ● Fee Structure Summary (PDF) 
 ● Compliance Risk Log (CSV) `,
-  },
-  {
-    id: 70,
-    workflow: `Term Sheet / LOI Deal Workflow 
+    },
+    {
+        id: 70,
+        workflow: `Term Sheet / LOI Deal Workflow 
 Job Description: 
 Extract and benchmark term sheet details for early-stage deals. 
 Workflow: 
@@ -2430,10 +2432,10 @@ Granular Outputs:
 ● Term Sheet Extract (CSV) 
 ● Benchmark Table (XLSX) 
 ● Legal Risk Summary (PDF)`,
-  },
-  {
-    id: 71,
-    workflow: ` Purchase Agreement Risk Workflow (SPA/APA) 
+    },
+    {
+        id: 71,
+        workflow: ` Purchase Agreement Risk Workflow (SPA/APA) 
 Job Description: 
 Review representations and warranties in M&A contracts. 
 Workflow: 
@@ -2448,10 +2450,10 @@ SPA/APA documents
 Granular Outputs: 
 ● Contract Clause Matrix (Excel) 
 ● Risk Clause Tracker (PDF) `,
-  },
-  {
-    id: 72,
-    workflow: `Debt Financing Analysis Workflow 
+    },
+    {
+        id: 72,
+        workflow: `Debt Financing Analysis Workflow 
 Job Description: 
 Model debt terms and simulate stress scenarios for financing deals. 
 Workflow: 
@@ -2466,10 +2468,10 @@ Debt agreements, financial projections
 Granular Outputs: 
 ● Debt Term Summary (PDF) 
 ● Stress Test Matrix (CSV)`,
-  },
-  {
-    id: 73,
-    workflow: `K-1 Tax Workflow 
+    },
+    {
+        id: 73,
+        workflow: `K-1 Tax Workflow 
 Job Description: 
 Automate extraction and tax prep for partnership Schedule K-1s. 
 Workflow: 
@@ -2484,10 +2486,10 @@ K-1 forms, partnership agreements
 Granular Outputs: 
 ● Partner Allocation Ledger (CSV) 
 ● Filing Summary Packet (PDF)`,
-  },
-  {
-    id: 74,
-    workflow: `Form ADV Filing Workflow 
+    },
+    {
+        id: 74,
+        workflow: `Form ADV Filing Workflow 
 Job Description: 
 Ensure consistency and completeness of RIA registration documents. 
 Workflow: 
@@ -2502,10 +2504,10 @@ ADV Part I and II, advisory agreements
 Granular Outputs: 
 ● ADV Filing Compliance Log (PDF) 
 ● Advisory Service Matrix (CSV)`,
-  },
-  {
-    id: 75,
-    workflow: `AML / KYC Compliance Workflow 
+    },
+    {
+        id: 75,
+        workflow: `AML / KYC Compliance Workflow 
 Job Description: 
 Run identity and financial crime checks on investor data. 
 Workflow: 
@@ -2520,10 +2522,10 @@ Investor ID and financial source documentation
 Granular Outputs: 
 ● KYC Record (PDF) 
 ● AML Flag Log (CSV)`,
-  },
-  {
-    id: 76,
-    workflow: `FATCA/CRS Cross-Border Workflow 
+    },
+    {
+        id: 76,
+        workflow: `FATCA/CRS Cross-Border Workflow 
 Job Description: 
 Verify global tax compliance for international investors. 
 Workflow: 
@@ -2538,10 +2540,10 @@ FATCA/CRS forms, investor asset data
 Granular Outputs: 
 ● FATCA/CRS Disclosure Packet (PDF) 
 ● Cross-Border Risk Assessment (XLSX)`,
-  },
-  {
-    id: 77,
-    workflow: ` Real Estate Agreement Workflow 
+    },
+    {
+        id: 77,
+        workflow: ` Real Estate Agreement Workflow 
 Job Description: 
 Validate property purchase/sale documents and forecast tax impacts. 
 Workflow: 
@@ -2556,10 +2558,10 @@ Real estate agreements, deed records
 Granular Outputs: 
 ● Real Estate Compliance Report (PDF) 
 ● Term Sheet Summary (CSV)`,
-  },
-  {
-    id: 78,
-    workflow: `Lease Agreement Risk Workflow 
+    },
+    {
+        id: 78,
+        workflow: `Lease Agreement Risk Workflow 
 Job Description: 
 Track financial exposure and risk across lease contracts. 
 Workflow: 
@@ -2574,10 +2576,10 @@ Lease agreements, portfolio schedule
 Granular Outputs: 
 ● Lease Risk Summary (PDF) 
 ● Obligation Tracker (CSV)`,
-  },
-  {
-    id: 79,
-    workflow: ` Insurance Policy Risk Workflow 
+    },
+    {
+        id: 79,
+        workflow: ` Insurance Policy Risk Workflow 
 Job Description: 
 Analyze risk coverage, policy lapses, and premium gaps. 
 Workflow: 
@@ -2592,10 +2594,10 @@ Insurance contracts, asset inventory
 Granular Outputs: 
 ● Coverage Summary Report (PDF) 
 ● Renewal Checklist (CSV)`,
-  },
-  {
-    id: 80,
-    workflow: `Patent Analysis Workflow 
+    },
+    {
+        id: 80,
+        workflow: `Patent Analysis Workflow 
 Job Description: 
 Validate patent coverage and assess commercialization strength. 
 Workflow: 
@@ -2610,10 +2612,10 @@ Patent certificates, filing documents
 Granular Outputs: 
 ● Patent Ledger (CSV) 
 ● IP Strength Summary (PDF)`,
-  },
-  {
-    id: 81,
-    workflow: `Trademark Validation Workflow 
+    },
+    {
+        id: 81,
+        workflow: `Trademark Validation Workflow 
 Job Description: 
 Assess legal validity and brand protection status of trademarks. 
 Workflow: 
@@ -2628,10 +2630,10 @@ Trademark registration docs
 Granular Outputs: 
 ● Trademark Ownership Log (CSV) 
 ● Conflict Check Report (PDF)`,
-  },
-  {
-    id: 82,
-    workflow: `Licensing Agreement Review Workflow 
+    },
+    {
+        id: 82,
+        workflow: `Licensing Agreement Review Workflow 
 Job Description: 
 Evaluate revenue share terms and enforcement clauses in IP licensing deals. 
 Workflow: 
@@ -2646,12 +2648,12 @@ Licensing agreements, royalty models
 Granular Outputs: 
 ● Licensing Matrix (Excel) 
 ● Risk Clause Report (PDF)`,
-  },
-  {
-    id: 83,
-    workflow: tax,
-    // workflow:"hello"
-  },
+    },
+    {
+        id: 83,
+        workflow: tax,
+        // workflow:"hello"
+    },
 ];
 
 export const taxDocument = `Comprehensive Tax Savings and Refund Opportunities (Form 1040 Analysis)
@@ -4249,397 +4251,431 @@ ${taxDocument}
 `;
 
 export const adasda = [
-  {
-    search_results: [
-      {
-        title: "Trump's 2025 Executive Orders - Holland & Knight",
-        url: "https://www.hklaw.com/en/general-pages/trumps-2025-executive-orders-chart",
-        date: null,
-      },
-      {
-        title: "Project 2025, Explained | American Civil Liberties Union",
-        url: "https://www.aclu.org/project-2025-explained",
-        date: null,
-      },
-      {
-        title: "Tracking the Trump Administration's Harmful Executive Actions",
-        url: "http://cohen.house.gov/TrumpAdminTracker",
-        date: null,
-      },
-      {
-        title: "How Trump's Early Actions Compare to Project 2025",
-        url: "https://www.insidehighered.com/news/government/politics-elections/2025/04/15/how-trumps-early-actions-compare-project-2025",
-        date: "2025-04-15",
-      },
-      {
-        title: "Project 2025 - Wikipedia",
-        url: "https://en.wikipedia.org/wiki/Project_2025",
-        date: null,
-      },
-      {
-        title:
-          "Litigation Tracker: Legal Challenges to Trump Administration Actions",
-        url: "https://www.justsecurity.org/107087/tracker-litigation-legal-challenges-trump-administration/",
-        date: null,
-      },
-      {
-        title:
-          "[PDF] Impact 2024: How Donald Trump's Reelection Could Amplify Inter ...",
-        url: "https://cascadeinstitute.org/wp-content/uploads/2024/10/Impact-2024-How-Donald-Trumps-Reelection-Could-Amplify-Inter-systemic-Risk-2.pdf",
-        date: "2024-10-03",
-      },
-      {
-        title: "Tracking Trump Administration Litigation",
-        url: "https://www.lawfaremedia.org/projects-series/trials-of-the-trump-administration/tracking-trump-administration-litigation",
-        date: null,
-      },
-    ],
-    response:
-      "Recent high-impact actions by Donald Trump include:\n\n- **Political Domain**: Trump's attempt to end birthright citizenship via executive order, which was blocked by a federal judge due to its likely unconstitutionality[3]. Additionally, his administration's efforts to dismantle the asylum system and implement mass deportations align with Project 2025 proposals[2][3].\n\n- **Legal Domain**: His use of the Alien Enemies Act to facilitate summary deportations has been challenged in court, with the U.S. Supreme Court intervening to block removals while litigation proceeds[6].\n\n- **Financial Domain**: Trump's administration has significantly reduced USAID programs, potentially impacting global stability and humanitarian aid[3].\n\nThese actions contribute to systemic risk by increasing volatility and potential for cascading effects, especially in immigration and international relations.",
-  },
-  {
-    search_results: [
-      {
-        title: "Trump's 2025 Executive Orders - Holland & Knight",
-        url: "https://www.hklaw.com/en/general-pages/trumps-2025-executive-orders-chart",
-        date: null,
-      },
-      {
-        title: "2025 Donald J. Trump Executive Orders - Federal Register",
-        url: "https://www.federalregister.gov/presidential-documents/executive-orders/donald-trump/2025",
-        date: null,
-      },
-      {
-        title: "Tracking the Trump Administration's Harmful Executive Actions",
-        url: "http://cohen.house.gov/TrumpAdminTracker",
-        date: null,
-      },
-      {
-        title: "Fact Sheet: President Donald J. Trump Declares National ...",
-        url: "https://www.whitehouse.gov/fact-sheets/2025/04/fact-sheet-president-donald-j-trump-declares-national-emergency-to-increase-our-competitive-edge-protect-our-sovereignty-and-strengthen-our-national-and-economic-security/",
-        date: "2025-04-02",
-      },
-      {
-        title:
-          "How Trump's policies and Project 2025 proposals match up after first ...",
-        url: "https://www.cbsnews.com/news/trump-project-2025-first-100-days/",
-        date: "2025-04-29",
-      },
-      {
-        title: "STOP Trump's anti-democracy Project 2025 agenda - Common Cause",
-        url: "https://www.commoncause.org/actions/stop-trumps-anti-democracy-project-2025-agenda-2/",
-        date: null,
-      },
-      {
-        title:
-          "Overview of Trump's Executive Actions and Considerations for ...",
-        url: "https://www.skadden.com/insights/publications/executive-briefing/overview-of-trumps-executive-actions",
-        date: "2025-02-03",
-      },
-      {
-        title: "Project 2025, Explained | American Civil Liberties Union",
-        url: "https://www.aclu.org/project-2025-explained",
-        date: null,
-      },
-    ],
-    response:
-      'Recent high-risk actions by Donald Trump include:\n\n- **Political:** Implementing Project 2025, which involves stripping civil servants of employment protections and potentially installing partisan loyalists, and creating an "Election Crimes Branch"[5][6].\n- **Legal:** Declaring a national emergency to impose tariffs under IEEPA, affecting trade relations globally[4].\n- **Financial:** Imposing tariffs to address trade deficits, which could impact manufacturing and supply chains[4].\n\nThese actions can be identified through official documents and news outlets, verified through legal analyses, and contextualized by considering their impact on governance, economy, and international relations.',
-  },
-  {
-    search_results: [
-      {
-        title: "Trump's 2025 Executive Orders - Holland & Knight",
-        url: "https://www.hklaw.com/en/general-pages/trumps-2025-executive-orders-chart",
-        date: null,
-      },
-      {
-        title: "2025 Donald J. Trump Executive Orders - Federal Register",
-        url: "https://www.federalregister.gov/presidential-documents/executive-orders/donald-trump/2025",
-        date: null,
-      },
-      {
-        title: "Tracking the Trump Administration's Harmful Executive Actions",
-        url: "http://cohen.house.gov/TrumpAdminTracker",
-        date: null,
-      },
-      {
-        title: "Fact Sheet: President Donald J. Trump Declares National ...",
-        url: "https://www.whitehouse.gov/fact-sheets/2025/04/fact-sheet-president-donald-j-trump-declares-national-emergency-to-increase-our-competitive-edge-protect-our-sovereignty-and-strengthen-our-national-and-economic-security/",
-        date: "2025-04-02",
-      },
-      {
-        title:
-          "How Trump's policies and Project 2025 proposals match up after first ...",
-        url: "https://www.cbsnews.com/news/trump-project-2025-first-100-days/",
-        date: "2025-04-29",
-      },
-      {
-        title:
-          "Trump's Sovereign Wealth Fund Brings High Stakes and Serious Risks",
-        url: "https://carnegieendowment.org/research/2025/04/trumps-sovereign-wealth-fund-brings-high-stakes-and-serious-risks?lang=en",
-        date: "2025-04-03",
-      },
-      {
-        title:
-          "Trump's Executive Orders: An Actuarial View of Risks, Opportunities ...",
-        url: "https://www.garp.org/risk-intelligence/culture-governance/trumps-executive-orders-250411",
-        date: "2025-04-11",
-      },
-      {
-        title: "Project 2025, Explained | American Civil Liberties Union",
-        url: "https://www.aclu.org/project-2025-explained",
-        date: null,
-      },
-    ],
-    response:
-      "To conduct a comprehensive risk assessment for recent high-risk actions by Donald Trump across political, legal, and financial domains, consider the following steps:\n\n1. **Data Accuracy**: Evaluate the reliability of data used to inform risk assessments, ensuring it is accurate and up-to-date.\n\n2. **Predictive Scenario Analysis**: Analyze potential outcomes of each action, considering factors like economic tariffs, legal challenges, and political backlash.\n\n3. **Adaptability**: Assess how well each action can adapt to changing circumstances, such as shifts in global trade policies or legal rulings.\n\n**Informing Risk Ratings**:\n- **Qualitative Ratings**: Evaluate the potential impact on political stability, legal compliance, and financial markets.\n- **Quantitative Ratings**: Assign numerical scores based on the likelihood and potential magnitude of each risk.\n\nThis approach allows for a balanced evaluation of risks in volatile environments.",
-  },
-  {
-    search_results: [
-      {
-        title:
-          "Timeline of Donald Trump's second presidency (2025 Q1) - Wikipedia",
-        url: "https://en.wikipedia.org/wiki/Timeline_of_Donald_Trump's_second_presidency_(2025_Q1)",
-        date: null,
-      },
-      {
-        title:
-          "Donald J. Trump Event Timeline | The American Presidency Project",
-        url: "https://www.presidency.ucsb.edu/documents/donald-j-trump-event-timeline",
-        date: null,
-      },
-      {
-        title: "Trump's 2025 Executive Orders - Holland & Knight",
-        url: "https://www.hklaw.com/en/general-pages/trumps-2025-executive-orders-chart",
-        date: null,
-      },
-      {
-        title: "Second presidency of Donald Trump - Wikipedia",
-        url: "https://en.wikipedia.org/wiki/Second_presidency_of_Donald_Trump",
-        date: null,
-      },
-      {
-        title: "2025 Donald J. Trump Executive Orders - Federal Register",
-        url: "https://www.federalregister.gov/presidential-documents/executive-orders/donald-trump/2025",
-        date: null,
-      },
-      {
-        title: "The Trump Trials | Lawfare",
-        url: "https://www.lawfaremedia.org/projects-series/the-trump-trials",
-        date: null,
-      },
-      {
-        title: "Donald Trump - Wikipedia",
-        url: "https://en.wikipedia.org/wiki/Donald_Trump",
-        date: null,
-      },
-      {
-        title:
-          "Timeline of the Donald Trump presidency (2025 Q1) (Lucyandanny)",
-        url: "https://althistory.fandom.com/wiki/Timeline_of_the_Donald_Trump_presidency_(2025_Q1)_(Lucyandanny)",
-        date: null,
-      },
-    ],
-    response:
-      "To construct a comprehensive chronological timeline of Donald Trump's most recent high-risk political, legal, and financial actions that effectively identifies escalation or de-escalation patterns, follow these key steps:\n\n## Constructing the Timeline\n\n- **Collect Verified Key Events**: Gather data from detailed, authoritative sources such as federal indictment dates, court rulings, executive orders, legislative actions, and significant business or financial developments. For Trump, these include multiple federal and state indictments (e.g., July-August 2023 indictments for classified documents and election interference), trial outcomes (e.g., May 2024 guilty verdict on hush-money charges), and executive actions starting from his second presidential term in January 2025 with mass pardons and numerous executive orders[2][4][6].\n\n- **Organize Events Chronologically**: Arrange all incidents, rulings, and political actions by date to observe the sequence and timing of developments clearly. For example, indictments in 2023, Supreme Court rulings in 2024, legislative and executive actions in early 2025[2][4].\n\n- **Categorize by Type and Risk Level**: Differentiate the timeline entries into political (executive orders, legislation), legal (indictments, trials, appeals), and financial (business investigations, tariffs, market impacts) categories. Highlight those with high risk such as criminal indictments or controversial executive policies that provoke market or political instability[2][4][7].\n\n- **Note Contextual Outcomes**: Include outcomes like court dismissals, appeals, convictions, and political consequences (e.g., market crashes following tariff wars) to signal whether actions escalate or de-escalate risk levels[2][4][6].\n\n## Informing Monitoring Strategies\n\n- **Identify Escalation/De-escalation Patterns**: The timeline reveals patterns of rapid legal challenges (multiple indictments from mid-2023 onward), executive assertiveness (140+ executive orders in early 2025), and intermittent court rulings limiting or dismissing charges—indicating alternating phases of legal risk escalation and partial de-escalation[2][4][6].\n\n- **Dynamic Compliance and Risk Management**: Continuous monitoring based on the timeline should prioritize tracking impending court decisions, new indictments, executive policy announcements, and market reactions. Adjust compliance protocols and risk assessments promptly as new legal rulings or executive actions emerge.\n\n- **Scenario Planning and Early Warning**: Use the timeline to project potential future escalations (e.g., pending appeals, policy rollouts) and prepare early interventions or response strategies for government agencies, businesses, or stakeholders affected by Trump’s actions and their legal-political ramifications.\n\nIn summary, a well-structured chronological timeline combining verified legal indictments, political decisions, and financial impacts informs dynamic, responsive compliance and risk management by highlighting when risks intensify or recede, guiding targeted monitoring and strategic planning efforts[2][4][6].",
-  },
-  {
-    search_results: [
-      {
-        title:
-          "Fact Sheet: President Donald J. Trump Ends the Taxpayer Subsidization of Biased Media",
-        url: "https://www.whitehouse.gov/fact-sheets/2025/05/fact-sheet-president-donald-j-trump-ends-the-taxpayer-subsidization-of-biased-media/",
-        date: "2025-04-30",
-      },
-      {
-        title:
-          "How Trump's policies and Project 2025 proposals match up after first ...",
-        url: "https://www.cbsnews.com/news/trump-project-2025-first-100-days/",
-        date: "2025-04-29",
-      },
-      {
-        title:
-          "Press Secretary Karoline Leavitt Briefs Members of the Media, May ...",
-        url: "https://www.youtube.com/watch?v=-8tKKyrCmSY",
-        date: "2025-05-29",
-      },
-      {
-        title:
-          "News About the Trump Administration: Most Americans Say They ...",
-        url: "https://www.pewresearch.org/journalism/2025/03/31/most-americans-say-they-are-tuned-in-to-news-about-the-trump-administration/",
-        date: "2025-03-31",
-      },
-      {
-        title:
-          "Fact Sheet: President Donald J. Trump Secures Historic $600 Billion Investment Commitment in Saudi Arabia",
-        url: "https://www.whitehouse.gov/fact-sheets/2025/05/fact-sheet-president-donald-j-trump-secures-historic-600-billion-investment-commitment-in-saudi-arabia/",
-        date: null,
-      },
-      {
-        title:
-          "Litigation Tracker: Legal Challenges to Trump Administration Actions",
-        url: "https://www.justsecurity.org/107087/tracker-litigation-legal-challenges-trump-administration/",
-        date: null,
-      },
-      {
-        title: "False or misleading statements by Donald Trump - Wikipedia",
-        url: "https://en.wikipedia.org/wiki/False_or_misleading_statements_by_Donald_Trump",
-        date: null,
-      },
-      {
-        title: "Trump's 2025 Executive Orders - Holland & Knight",
-        url: "https://www.hklaw.com/en/general-pages/trumps-2025-executive-orders-chart",
-        date: null,
-      },
-    ],
-    response:
-      "To accurately identify, verify, and support claims regarding Donald Trump's recent moves, consider the following sources:\n\n1. **News Outlets:**\n   - **White House Fact Sheets** for official announcements.\n   - **CBS News** and **Pew Research Center** for balanced analysis.\n   - **Politico** and **Just Security** for in-depth legal and political insights.\n\n2. **Legal Documents:**\n   - **Just Security** for litigation trackers and court decisions.\n   - **Supreme Court** and **Federal Court** records.\n\n3. **Financial Analyses:**\n   - **White House Fact Sheets** for economic initiatives.\n   - **CNBC** and **Bloomberg** for financial news and analysis.\n\n**Evaluation Criteria:**\n- **Credibility:** Check the source's reputation and expertise.\n- **Recency:** Look for recent updates to ensure current information.\n- **Traceability:** Verify the source's basis in fact and data.",
-  },
-  {
-    search_results: [
-      {
-        title: "Trump's 2025 Executive Orders - Holland & Knight",
-        url: "https://www.hklaw.com/en/general-pages/trumps-2025-executive-orders-chart",
-        date: null,
-      },
-      {
-        title: "2025 Donald J. Trump Executive Orders - Federal Register",
-        url: "https://www.federalregister.gov/presidential-documents/executive-orders/donald-trump/2025",
-        date: null,
-      },
-      {
-        title: "Tracking the Trump Administration's Harmful Executive Actions",
-        url: "http://cohen.house.gov/TrumpAdminTracker",
-        date: null,
-      },
-      {
-        title: "Fact Sheet: President Donald J. Trump Declares National ...",
-        url: "https://www.whitehouse.gov/fact-sheets/2025/04/fact-sheet-president-donald-j-trump-declares-national-emergency-to-increase-our-competitive-edge-protect-our-sovereignty-and-strengthen-our-national-and-economic-security/",
-        date: "2025-04-02",
-      },
-      {
-        title:
-          "How Trump's policies and Project 2025 proposals match up after first ...",
-        url: "https://www.cbsnews.com/news/trump-project-2025-first-100-days/",
-        date: "2025-04-29",
-      },
-      {
-        title:
-          "The economic & regulatory implications of Trump's 2024 election ...",
-        url: "https://www.thomsonreuters.com/en-us/posts/government/trump-economic-regulatory-implications/",
-        date: "2024-11-06",
-      },
-      {
-        title: "Project 2025, Explained | American Civil Liberties Union",
-        url: "https://www.aclu.org/project-2025-explained",
-        date: null,
-      },
-      {
-        title:
-          "[PDF] Impact 2024: How Donald Trump's Reelection Could Amplify Inter ...",
-        url: "https://cascadeinstitute.org/wp-content/uploads/2024/10/Impact-2024-How-Donald-Trumps-Reelection-Could-Amplify-Inter-systemic-Risk-2.pdf",
-        date: "2024-10-03",
-      },
-    ],
-    response:
-      "Recent high-risk actions by Donald Trump—such as sweeping executive orders, sudden regulatory rollbacks, broad tariff impositions, and moves to expand executive power—have both short-term and long-term effects on stability across multiple systems.\n\n**Political Systems**\n- **Short-term:** Increased polarization; legislative gridlock as Congress and state governments oppose or litigate executive actions[3][5][8].\n- **Long-term:** Erosion of institutional trust, centralization of authority in the executive, and potential weakening of civil service protections[5][7][8].\n\n**Legal Systems**\n- **Short-term:** Surge in lawsuits challenging new policies (e.g., environmental rollbacks, immigration enforcement)[3][5].\n- **Long-term:** Legal uncertainty, conflicting court rulings, and possible undermining of established legal norms and checks[3][8].\n\n**Financial Systems**\n- **Short-term:** Market volatility as tariffs and policy shifts create uncertainty; temporary spikes in cryptocurrency and select equity markets[4][6][8].\n- **Long-term:** Unpredictability in regulatory compliance, reduced business investment due to policy instability, and possible supply chain disruptions[4][6][8].\n\n**Cascading Effects**\n- **Regulatory Compliance:** Frequent policy changes and litigation create confusion, raising costs for businesses and agencies[3][6][8].\n- **Market Sentiment:** Sentiment may fluctuate sharply, driven by both short-term optimism (e.g., crypto gains) and long-term uncertainty about governance and policy direction[6][8].\n- **Governance Structures:** Risk of weakened democratic norms, reduced civil service expertise, and increased executive overreach, raising systemic risk for governance stability[5][7][8].",
-  },
-  {
-    search_results: [
-      {
-        title: "Adaptive Risk Management as the Backbone of Adaptive Strategy",
-        url: "https://www.sapta.io/adaptive-risk-management/",
-        date: "2024-08-07",
-      },
-      {
-        title: "Adaptive Risk Model (ARM) | Cybersecurity Risk Management",
-        url: "https://www.cyturus.com/arm/",
-        date: null,
-      },
-      {
-        title: "Help dynamically mitigate risks with Adaptive Protection",
-        url: "https://learn.microsoft.com/en-us/purview/insider-risk-management-adaptive-protection",
-        date: "2025-03-21",
-      },
-      {
-        title:
-          "Mitigating Model Risk in AI: Advancing an MRM Framework for AI ...",
-        url: "https://www.chartis-research.com/artificial-intelligence-ai/7947296/mitigating-model-risk-in-ai-advancing-an-mrm-framework-for-aiml-models-at-financial-institutions",
-        date: "2025-01-22",
-      },
-      {
-        title: "Adaptive Resilience Model - Risk Management and Financial ...",
-        url: "https://www.board.com/solutions-showcase/adaptive-resilience-model-risk-management-financial-planning",
-        date: null,
-      },
-      {
-        title:
-          "[PDF] A framework for adaptive risk management in the planning, design ...",
-        url: "http://redteamprojects.com/wp-content/uploads/2017/02/Rice-C-Adaptive-Project-Risk-Management-Framework-2016.pdf",
-        date: null,
-      },
-      {
-        title: "Integrated Risk Assessments (IRA)",
-        url: "https://therisk.global/guide/integrated-risk-assessments-ira/",
-        date: null,
-      },
-      {
-        title: "ERP Insights | What is the Adaptive Security Model? - Pathlock",
-        url: "https://pathlock.com/learn/pathlock-insights-adaptive-security-model/",
-        date: "2021-11-29",
-      },
-    ],
-    response:
-      "To effectively monitor high-risk actions by political, legal, and financial actors, and to optimize adaptive analytical models for dynamic risk mitigation and compliance adjustments, consider the following:\n\n**Effective Indicators and Data Streams:**\n- **Behavioral Anomalies**: Monitor unusual patterns in transactions, communications, or policy changes.\n- **Policy and Regulatory Updates**: Track changes in laws and regulations.\n- **Financial Trends**: Analyze market movements and anomalies in financial reporting.\n\n**Scenario Triggers:**\n- **Political Elections**: Anticipate potential shifts in policy.\n- **Economic Downturns**: Prepare for increased regulatory scrutiny.\n- **Legal Precedents**: React to significant court rulings affecting financial practices.\n\n**Optimizing Adaptive Models:**\n- **Machine Learning (ML) and AI**: Use ML to predict risks and AI for real-time analysis[1][2].\n- **Real-Time Data Analytics**: Implement continuous monitoring for timely responses[1].\n- **Multi-Source Data Fusion**: Combine different data streams to get a holistic view of risks[7].",
-  },
-  {
-    search_results: [
-      {
-        title: "Tracking the Trump Administration's Harmful Executive Actions",
-        url: "http://cohen.house.gov/TrumpAdminTracker",
-        date: null,
-      },
-      {
-        title: "Trump's 2025 Executive Orders - Holland & Knight",
-        url: "https://www.hklaw.com/en/general-pages/trumps-2025-executive-orders-chart",
-        date: null,
-      },
-      {
-        title:
-          "President Trump's First 100 Days: Attacks on Human Rights, Cruelty ...",
-        url: "https://www.amnesty.org/en/latest/news/2025/04/president-trumps-first-100-days-attacks-on-human-rights/",
-        date: "2025-04-30",
-      },
-      {
-        title: "2025 Donald J. Trump Executive Orders - Federal Register",
-        url: "https://www.federalregister.gov/presidential-documents/executive-orders/donald-trump/2025",
-        date: null,
-      },
-      {
-        title:
-          "How Trump's policies and Project 2025 proposals match up after first ...",
-        url: "https://www.cbsnews.com/news/trump-project-2025-first-100-days/",
-        date: "2025-04-29",
-      },
-      {
-        title: "[PDF] FUTURE IMPLICATIONS OF EMERGING DISRUPTIVE ...",
-        url: "https://cyber.army.mil/Portals/3/Documents/Threatcasting/wmds/Threatcasting_WMDs.pdf?ver=gkwNCrMNUKGK4ojCdMCPTg%3D%3D",
-        date: "2022-04-29",
-      },
-      {
-        title: "Fact Sheet: President Donald J. Trump Declares National ...",
-        url: "https://www.whitehouse.gov/fact-sheets/2025/04/fact-sheet-president-donald-j-trump-declares-national-emergency-to-increase-our-competitive-edge-protect-our-sovereignty-and-strengthen-our-national-and-economic-security/",
-        date: "2025-04-02",
-      },
-      {
-        title:
-          "[PDF] Cyber Security Politics; Socio-Technological Transformations and ...",
-        url: "https://library.oapen.org/bitstream/id/20a53302-dee5-4834-9d98-8f9c07f0a602/9781000567113.pdf",
-        date: null,
-      },
-    ],
-    response:
-      'Recent risky actions taken by Donald Trump across political, legal, and financial spheres reveal several emerging patterns, cross-domain correlations, and novel insights that can inform adaptive risk assessment and mitigation strategies:\n\n## Emerging Patterns and Cross-Domain Correlations\n\n- **Aggressive Executive Orders with Legal Pushback**  \n  Trump’s administration has pursued sweeping executive orders—such as rollbacks on environmental protections, law enforcement empowerment, immigration crackdowns, and tariffs—often provoking immediate legal challenges and injunctions from states, advocacy groups, and courts[1][2][7]. This shows a pattern of politically bold, high-impact actions that increase legal risk and regulatory uncertainty, necessitating agile legal and policy monitoring.\n\n- **Interconnected Political, Environmental, and Economic Risks**  \n  Actions like withdrawing from the Paris Climate Accord, slashing clean energy funding, and imposing broad tariffs illustrate how political decisions cascade across environmental and economic domains, influencing international relations, domestic industries, and regulatory landscapes simultaneously[1][7]. This cross-domain impact increases systemic risks that require integrated, multi-sectoral risk frameworks.\n\n- **Undermining Institutional Norms and Accountability**  \n  Orders reinstating "Schedule F" to strip civil servants of protections and empowering prosecutors against local officials obstructing law enforcement indicate efforts to reshuffle bureaucratic norms and accountability structures, raising risks of institutional friction and governance instability[2][5].\n\n- **Use of Emergency Powers and Broad Authorities**  \n  Invoking IEEPA to impose sweeping tariffs reflects tactical use of broad executive powers to address economic priorities, but such expansive authority raises geopolitical and market risks, particularly in trade relations[7].\n\n## Novel Insights\n\n- **Strategic Ambiguity as a Risk Amplifier**  \n  The combination of rapid policy reversals and legal battles creates strategic ambiguity, complicating stakeholders’ ability to predict enforcement and regulatory environments. This ambiguity, amplified by political polarization, escalates operational and reputational risks across sectors.\n\n- **Fragmentation and Polarization Fuel Escalating Risks**  \n  Actions targeting sanctuary cities, immigration policy, and environmental regulations deepen political and social fragmentation, potentially triggering cascading legal and political conflicts that can disrupt governance and economic stability[2][3].\n\n- **Cross-Domain Risk Synergies**  \n  Political decisions supporting law enforcement expansion alongside trade tariffs and environmental deregulation create synergistic risks—e.g., economic retaliation affecting employment and public welfare, legal challenges draining government resources, and increased societal tensions—all demanding a holistic risk assessment approach.\n\n## Adaptive Strategies for Ongoing Risk Assessment and Mitigation\n\n- **Integrated Cross-Sector Risk Monitoring**  \n  Risk frameworks should simultaneously track political, legal, economic, and environmental developments to detect emergent systemic vulnerabilities due to cross-domain policy impacts.\n\n- **Legal Contingency Planning**  \n  Organizations and governments should prepare for protracted legal disputes and injunctions as part of scenario planning, emphasizing flexibility in operations during regulatory flux.\n\n- **Stakeholder Engagement and Communication**  \n  Transparent, proactive communication with diverse stakeholders can help manage reputational and operational risks linked to politically contentious policies.\n\n- **Scenario-Based Strategic Planning**  \n  Incorporate scenarios involving regulatory rollbacks, trade disruptions, and institutional restructuring to stress-test resilience and response capabilities.\n\n- **Technological and Analytical Enhancements**  \n  Utilize advanced data analytics and AI tools to rapidly interpret policy changes and simulate their cascading effects across sectors and geographies, aiding timely decision-making.\n\nIn summary, Donald Trump’s recent risky actions reveal a pattern of politically bold but legally and institutionally disruptive moves with complex cross-domain impacts. Effective adaptation requires integrated, anticipatory risk frameworks combining legal, political, economic, and social dimensions to mitigate cascading uncertainties and escalating conflicts[1][2][5][7].',
-  },
+    {
+        search_results: [
+            {
+                title: "Trump's 2025 Executive Orders - Holland & Knight",
+                url: "https://www.hklaw.com/en/general-pages/trumps-2025-executive-orders-chart",
+                date: null,
+            },
+            {
+                title: "Project 2025, Explained | American Civil Liberties Union",
+                url: "https://www.aclu.org/project-2025-explained",
+                date: null,
+            },
+            {
+                title: "Tracking the Trump Administration's Harmful Executive Actions",
+                url: "http://cohen.house.gov/TrumpAdminTracker",
+                date: null,
+            },
+            {
+                title: "How Trump's Early Actions Compare to Project 2025",
+                url: "https://www.insidehighered.com/news/government/politics-elections/2025/04/15/how-trumps-early-actions-compare-project-2025",
+                date: "2025-04-15",
+            },
+            {
+                title: "Project 2025 - Wikipedia",
+                url: "https://en.wikipedia.org/wiki/Project_2025",
+                date: null,
+            },
+            {
+                title:
+                    "Litigation Tracker: Legal Challenges to Trump Administration Actions",
+                url: "https://www.justsecurity.org/107087/tracker-litigation-legal-challenges-trump-administration/",
+                date: null,
+            },
+            {
+                title:
+                    "[PDF] Impact 2024: How Donald Trump's Reelection Could Amplify Inter ...",
+                url: "https://cascadeinstitute.org/wp-content/uploads/2024/10/Impact-2024-How-Donald-Trumps-Reelection-Could-Amplify-Inter-systemic-Risk-2.pdf",
+                date: "2024-10-03",
+            },
+            {
+                title: "Tracking Trump Administration Litigation",
+                url: "https://www.lawfaremedia.org/projects-series/trials-of-the-trump-administration/tracking-trump-administration-litigation",
+                date: null,
+            },
+        ],
+        response:
+            "Recent high-impact actions by Donald Trump include:\n\n- **Political Domain**: Trump's attempt to end birthright citizenship via executive order, which was blocked by a federal judge due to its likely unconstitutionality[3]. Additionally, his administration's efforts to dismantle the asylum system and implement mass deportations align with Project 2025 proposals[2][3].\n\n- **Legal Domain**: His use of the Alien Enemies Act to facilitate summary deportations has been challenged in court, with the U.S. Supreme Court intervening to block removals while litigation proceeds[6].\n\n- **Financial Domain**: Trump's administration has significantly reduced USAID programs, potentially impacting global stability and humanitarian aid[3].\n\nThese actions contribute to systemic risk by increasing volatility and potential for cascading effects, especially in immigration and international relations.",
+    },
+    {
+        search_results: [
+            {
+                title: "Trump's 2025 Executive Orders - Holland & Knight",
+                url: "https://www.hklaw.com/en/general-pages/trumps-2025-executive-orders-chart",
+                date: null,
+            },
+            {
+                title: "2025 Donald J. Trump Executive Orders - Federal Register",
+                url: "https://www.federalregister.gov/presidential-documents/executive-orders/donald-trump/2025",
+                date: null,
+            },
+            {
+                title: "Tracking the Trump Administration's Harmful Executive Actions",
+                url: "http://cohen.house.gov/TrumpAdminTracker",
+                date: null,
+            },
+            {
+                title: "Fact Sheet: President Donald J. Trump Declares National ...",
+                url: "https://www.whitehouse.gov/fact-sheets/2025/04/fact-sheet-president-donald-j-trump-declares-national-emergency-to-increase-our-competitive-edge-protect-our-sovereignty-and-strengthen-our-national-and-economic-security/",
+                date: "2025-04-02",
+            },
+            {
+                title:
+                    "How Trump's policies and Project 2025 proposals match up after first ...",
+                url: "https://www.cbsnews.com/news/trump-project-2025-first-100-days/",
+                date: "2025-04-29",
+            },
+            {
+                title: "STOP Trump's anti-democracy Project 2025 agenda - Common Cause",
+                url: "https://www.commoncause.org/actions/stop-trumps-anti-democracy-project-2025-agenda-2/",
+                date: null,
+            },
+            {
+                title:
+                    "Overview of Trump's Executive Actions and Considerations for ...",
+                url: "https://www.skadden.com/insights/publications/executive-briefing/overview-of-trumps-executive-actions",
+                date: "2025-02-03",
+            },
+            {
+                title: "Project 2025, Explained | American Civil Liberties Union",
+                url: "https://www.aclu.org/project-2025-explained",
+                date: null,
+            },
+        ],
+        response:
+            'Recent high-risk actions by Donald Trump include:\n\n- **Political:** Implementing Project 2025, which involves stripping civil servants of employment protections and potentially installing partisan loyalists, and creating an "Election Crimes Branch"[5][6].\n- **Legal:** Declaring a national emergency to impose tariffs under IEEPA, affecting trade relations globally[4].\n- **Financial:** Imposing tariffs to address trade deficits, which could impact manufacturing and supply chains[4].\n\nThese actions can be identified through official documents and news outlets, verified through legal analyses, and contextualized by considering their impact on governance, economy, and international relations.',
+    },
+    {
+        search_results: [
+            {
+                title: "Trump's 2025 Executive Orders - Holland & Knight",
+                url: "https://www.hklaw.com/en/general-pages/trumps-2025-executive-orders-chart",
+                date: null,
+            },
+            {
+                title: "2025 Donald J. Trump Executive Orders - Federal Register",
+                url: "https://www.federalregister.gov/presidential-documents/executive-orders/donald-trump/2025",
+                date: null,
+            },
+            {
+                title: "Tracking the Trump Administration's Harmful Executive Actions",
+                url: "http://cohen.house.gov/TrumpAdminTracker",
+                date: null,
+            },
+            {
+                title: "Fact Sheet: President Donald J. Trump Declares National ...",
+                url: "https://www.whitehouse.gov/fact-sheets/2025/04/fact-sheet-president-donald-j-trump-declares-national-emergency-to-increase-our-competitive-edge-protect-our-sovereignty-and-strengthen-our-national-and-economic-security/",
+                date: "2025-04-02",
+            },
+            {
+                title:
+                    "How Trump's policies and Project 2025 proposals match up after first ...",
+                url: "https://www.cbsnews.com/news/trump-project-2025-first-100-days/",
+                date: "2025-04-29",
+            },
+            {
+                title:
+                    "Trump's Sovereign Wealth Fund Brings High Stakes and Serious Risks",
+                url: "https://carnegieendowment.org/research/2025/04/trumps-sovereign-wealth-fund-brings-high-stakes-and-serious-risks?lang=en",
+                date: "2025-04-03",
+            },
+            {
+                title:
+                    "Trump's Executive Orders: An Actuarial View of Risks, Opportunities ...",
+                url: "https://www.garp.org/risk-intelligence/culture-governance/trumps-executive-orders-250411",
+                date: "2025-04-11",
+            },
+            {
+                title: "Project 2025, Explained | American Civil Liberties Union",
+                url: "https://www.aclu.org/project-2025-explained",
+                date: null,
+            },
+        ],
+        response:
+            "To conduct a comprehensive risk assessment for recent high-risk actions by Donald Trump across political, legal, and financial domains, consider the following steps:\n\n1. **Data Accuracy**: Evaluate the reliability of data used to inform risk assessments, ensuring it is accurate and up-to-date.\n\n2. **Predictive Scenario Analysis**: Analyze potential outcomes of each action, considering factors like economic tariffs, legal challenges, and political backlash.\n\n3. **Adaptability**: Assess how well each action can adapt to changing circumstances, such as shifts in global trade policies or legal rulings.\n\n**Informing Risk Ratings**:\n- **Qualitative Ratings**: Evaluate the potential impact on political stability, legal compliance, and financial markets.\n- **Quantitative Ratings**: Assign numerical scores based on the likelihood and potential magnitude of each risk.\n\nThis approach allows for a balanced evaluation of risks in volatile environments.",
+    },
+    {
+        search_results: [
+            {
+                title:
+                    "Timeline of Donald Trump's second presidency (2025 Q1) - Wikipedia",
+                url: "https://en.wikipedia.org/wiki/Timeline_of_Donald_Trump's_second_presidency_(2025_Q1)",
+                date: null,
+            },
+            {
+                title:
+                    "Donald J. Trump Event Timeline | The American Presidency Project",
+                url: "https://www.presidency.ucsb.edu/documents/donald-j-trump-event-timeline",
+                date: null,
+            },
+            {
+                title: "Trump's 2025 Executive Orders - Holland & Knight",
+                url: "https://www.hklaw.com/en/general-pages/trumps-2025-executive-orders-chart",
+                date: null,
+            },
+            {
+                title: "Second presidency of Donald Trump - Wikipedia",
+                url: "https://en.wikipedia.org/wiki/Second_presidency_of_Donald_Trump",
+                date: null,
+            },
+            {
+                title: "2025 Donald J. Trump Executive Orders - Federal Register",
+                url: "https://www.federalregister.gov/presidential-documents/executive-orders/donald-trump/2025",
+                date: null,
+            },
+            {
+                title: "The Trump Trials | Lawfare",
+                url: "https://www.lawfaremedia.org/projects-series/the-trump-trials",
+                date: null,
+            },
+            {
+                title: "Donald Trump - Wikipedia",
+                url: "https://en.wikipedia.org/wiki/Donald_Trump",
+                date: null,
+            },
+            {
+                title:
+                    "Timeline of the Donald Trump presidency (2025 Q1) (Lucyandanny)",
+                url: "https://althistory.fandom.com/wiki/Timeline_of_the_Donald_Trump_presidency_(2025_Q1)_(Lucyandanny)",
+                date: null,
+            },
+        ],
+        response:
+            "To construct a comprehensive chronological timeline of Donald Trump's most recent high-risk political, legal, and financial actions that effectively identifies escalation or de-escalation patterns, follow these key steps:\n\n## Constructing the Timeline\n\n- **Collect Verified Key Events**: Gather data from detailed, authoritative sources such as federal indictment dates, court rulings, executive orders, legislative actions, and significant business or financial developments. For Trump, these include multiple federal and state indictments (e.g., July-August 2023 indictments for classified documents and election interference), trial outcomes (e.g., May 2024 guilty verdict on hush-money charges), and executive actions starting from his second presidential term in January 2025 with mass pardons and numerous executive orders[2][4][6].\n\n- **Organize Events Chronologically**: Arrange all incidents, rulings, and political actions by date to observe the sequence and timing of developments clearly. For example, indictments in 2023, Supreme Court rulings in 2024, legislative and executive actions in early 2025[2][4].\n\n- **Categorize by Type and Risk Level**: Differentiate the timeline entries into political (executive orders, legislation), legal (indictments, trials, appeals), and financial (business investigations, tariffs, market impacts) categories. Highlight those with high risk such as criminal indictments or controversial executive policies that provoke market or political instability[2][4][7].\n\n- **Note Contextual Outcomes**: Include outcomes like court dismissals, appeals, convictions, and political consequences (e.g., market crashes following tariff wars) to signal whether actions escalate or de-escalate risk levels[2][4][6].\n\n## Informing Monitoring Strategies\n\n- **Identify Escalation/De-escalation Patterns**: The timeline reveals patterns of rapid legal challenges (multiple indictments from mid-2023 onward), executive assertiveness (140+ executive orders in early 2025), and intermittent court rulings limiting or dismissing charges—indicating alternating phases of legal risk escalation and partial de-escalation[2][4][6].\n\n- **Dynamic Compliance and Risk Management**: Continuous monitoring based on the timeline should prioritize tracking impending court decisions, new indictments, executive policy announcements, and market reactions. Adjust compliance protocols and risk assessments promptly as new legal rulings or executive actions emerge.\n\n- **Scenario Planning and Early Warning**: Use the timeline to project potential future escalations (e.g., pending appeals, policy rollouts) and prepare early interventions or response strategies for government agencies, businesses, or stakeholders affected by Trump’s actions and their legal-political ramifications.\n\nIn summary, a well-structured chronological timeline combining verified legal indictments, political decisions, and financial impacts informs dynamic, responsive compliance and risk management by highlighting when risks intensify or recede, guiding targeted monitoring and strategic planning efforts[2][4][6].",
+    },
+    {
+        search_results: [
+            {
+                title:
+                    "Fact Sheet: President Donald J. Trump Ends the Taxpayer Subsidization of Biased Media",
+                url: "https://www.whitehouse.gov/fact-sheets/2025/05/fact-sheet-president-donald-j-trump-ends-the-taxpayer-subsidization-of-biased-media/",
+                date: "2025-04-30",
+            },
+            {
+                title:
+                    "How Trump's policies and Project 2025 proposals match up after first ...",
+                url: "https://www.cbsnews.com/news/trump-project-2025-first-100-days/",
+                date: "2025-04-29",
+            },
+            {
+                title:
+                    "Press Secretary Karoline Leavitt Briefs Members of the Media, May ...",
+                url: "https://www.youtube.com/watch?v=-8tKKyrCmSY",
+                date: "2025-05-29",
+            },
+            {
+                title:
+                    "News About the Trump Administration: Most Americans Say They ...",
+                url: "https://www.pewresearch.org/journalism/2025/03/31/most-americans-say-they-are-tuned-in-to-news-about-the-trump-administration/",
+                date: "2025-03-31",
+            },
+            {
+                title:
+                    "Fact Sheet: President Donald J. Trump Secures Historic $600 Billion Investment Commitment in Saudi Arabia",
+                url: "https://www.whitehouse.gov/fact-sheets/2025/05/fact-sheet-president-donald-j-trump-secures-historic-600-billion-investment-commitment-in-saudi-arabia/",
+                date: null,
+            },
+            {
+                title:
+                    "Litigation Tracker: Legal Challenges to Trump Administration Actions",
+                url: "https://www.justsecurity.org/107087/tracker-litigation-legal-challenges-trump-administration/",
+                date: null,
+            },
+            {
+                title: "False or misleading statements by Donald Trump - Wikipedia",
+                url: "https://en.wikipedia.org/wiki/False_or_misleading_statements_by_Donald_Trump",
+                date: null,
+            },
+            {
+                title: "Trump's 2025 Executive Orders - Holland & Knight",
+                url: "https://www.hklaw.com/en/general-pages/trumps-2025-executive-orders-chart",
+                date: null,
+            },
+        ],
+        response:
+            "To accurately identify, verify, and support claims regarding Donald Trump's recent moves, consider the following sources:\n\n1. **News Outlets:**\n   - **White House Fact Sheets** for official announcements.\n   - **CBS News** and **Pew Research Center** for balanced analysis.\n   - **Politico** and **Just Security** for in-depth legal and political insights.\n\n2. **Legal Documents:**\n   - **Just Security** for litigation trackers and court decisions.\n   - **Supreme Court** and **Federal Court** records.\n\n3. **Financial Analyses:**\n   - **White House Fact Sheets** for economic initiatives.\n   - **CNBC** and **Bloomberg** for financial news and analysis.\n\n**Evaluation Criteria:**\n- **Credibility:** Check the source's reputation and expertise.\n- **Recency:** Look for recent updates to ensure current information.\n- **Traceability:** Verify the source's basis in fact and data.",
+    },
+    {
+        search_results: [
+            {
+                title: "Trump's 2025 Executive Orders - Holland & Knight",
+                url: "https://www.hklaw.com/en/general-pages/trumps-2025-executive-orders-chart",
+                date: null,
+            },
+            {
+                title: "2025 Donald J. Trump Executive Orders - Federal Register",
+                url: "https://www.federalregister.gov/presidential-documents/executive-orders/donald-trump/2025",
+                date: null,
+            },
+            {
+                title: "Tracking the Trump Administration's Harmful Executive Actions",
+                url: "http://cohen.house.gov/TrumpAdminTracker",
+                date: null,
+            },
+            {
+                title: "Fact Sheet: President Donald J. Trump Declares National ...",
+                url: "https://www.whitehouse.gov/fact-sheets/2025/04/fact-sheet-president-donald-j-trump-declares-national-emergency-to-increase-our-competitive-edge-protect-our-sovereignty-and-strengthen-our-national-and-economic-security/",
+                date: "2025-04-02",
+            },
+            {
+                title:
+                    "How Trump's policies and Project 2025 proposals match up after first ...",
+                url: "https://www.cbsnews.com/news/trump-project-2025-first-100-days/",
+                date: "2025-04-29",
+            },
+            {
+                title:
+                    "The economic & regulatory implications of Trump's 2024 election ...",
+                url: "https://www.thomsonreuters.com/en-us/posts/government/trump-economic-regulatory-implications/",
+                date: "2024-11-06",
+            },
+            {
+                title: "Project 2025, Explained | American Civil Liberties Union",
+                url: "https://www.aclu.org/project-2025-explained",
+                date: null,
+            },
+            {
+                title:
+                    "[PDF] Impact 2024: How Donald Trump's Reelection Could Amplify Inter ...",
+                url: "https://cascadeinstitute.org/wp-content/uploads/2024/10/Impact-2024-How-Donald-Trumps-Reelection-Could-Amplify-Inter-systemic-Risk-2.pdf",
+                date: "2024-10-03",
+            },
+        ],
+        response:
+            "Recent high-risk actions by Donald Trump—such as sweeping executive orders, sudden regulatory rollbacks, broad tariff impositions, and moves to expand executive power—have both short-term and long-term effects on stability across multiple systems.\n\n**Political Systems**\n- **Short-term:** Increased polarization; legislative gridlock as Congress and state governments oppose or litigate executive actions[3][5][8].\n- **Long-term:** Erosion of institutional trust, centralization of authority in the executive, and potential weakening of civil service protections[5][7][8].\n\n**Legal Systems**\n- **Short-term:** Surge in lawsuits challenging new policies (e.g., environmental rollbacks, immigration enforcement)[3][5].\n- **Long-term:** Legal uncertainty, conflicting court rulings, and possible undermining of established legal norms and checks[3][8].\n\n**Financial Systems**\n- **Short-term:** Market volatility as tariffs and policy shifts create uncertainty; temporary spikes in cryptocurrency and select equity markets[4][6][8].\n- **Long-term:** Unpredictability in regulatory compliance, reduced business investment due to policy instability, and possible supply chain disruptions[4][6][8].\n\n**Cascading Effects**\n- **Regulatory Compliance:** Frequent policy changes and litigation create confusion, raising costs for businesses and agencies[3][6][8].\n- **Market Sentiment:** Sentiment may fluctuate sharply, driven by both short-term optimism (e.g., crypto gains) and long-term uncertainty about governance and policy direction[6][8].\n- **Governance Structures:** Risk of weakened democratic norms, reduced civil service expertise, and increased executive overreach, raising systemic risk for governance stability[5][7][8].",
+    },
+    {
+        search_results: [
+            {
+                title: "Adaptive Risk Management as the Backbone of Adaptive Strategy",
+                url: "https://www.sapta.io/adaptive-risk-management/",
+                date: "2024-08-07",
+            },
+            {
+                title: "Adaptive Risk Model (ARM) | Cybersecurity Risk Management",
+                url: "https://www.cyturus.com/arm/",
+                date: null,
+            },
+            {
+                title: "Help dynamically mitigate risks with Adaptive Protection",
+                url: "https://learn.microsoft.com/en-us/purview/insider-risk-management-adaptive-protection",
+                date: "2025-03-21",
+            },
+            {
+                title:
+                    "Mitigating Model Risk in AI: Advancing an MRM Framework for AI ...",
+                url: "https://www.chartis-research.com/artificial-intelligence-ai/7947296/mitigating-model-risk-in-ai-advancing-an-mrm-framework-for-aiml-models-at-financial-institutions",
+                date: "2025-01-22",
+            },
+            {
+                title: "Adaptive Resilience Model - Risk Management and Financial ...",
+                url: "https://www.board.com/solutions-showcase/adaptive-resilience-model-risk-management-financial-planning",
+                date: null,
+            },
+            {
+                title:
+                    "[PDF] A framework for adaptive risk management in the planning, design ...",
+                url: "http://redteamprojects.com/wp-content/uploads/2017/02/Rice-C-Adaptive-Project-Risk-Management-Framework-2016.pdf",
+                date: null,
+            },
+            {
+                title: "Integrated Risk Assessments (IRA)",
+                url: "https://therisk.global/guide/integrated-risk-assessments-ira/",
+                date: null,
+            },
+            {
+                title: "ERP Insights | What is the Adaptive Security Model? - Pathlock",
+                url: "https://pathlock.com/learn/pathlock-insights-adaptive-security-model/",
+                date: "2021-11-29",
+            },
+        ],
+        response:
+            "To effectively monitor high-risk actions by political, legal, and financial actors, and to optimize adaptive analytical models for dynamic risk mitigation and compliance adjustments, consider the following:\n\n**Effective Indicators and Data Streams:**\n- **Behavioral Anomalies**: Monitor unusual patterns in transactions, communications, or policy changes.\n- **Policy and Regulatory Updates**: Track changes in laws and regulations.\n- **Financial Trends**: Analyze market movements and anomalies in financial reporting.\n\n**Scenario Triggers:**\n- **Political Elections**: Anticipate potential shifts in policy.\n- **Economic Downturns**: Prepare for increased regulatory scrutiny.\n- **Legal Precedents**: React to significant court rulings affecting financial practices.\n\n**Optimizing Adaptive Models:**\n- **Machine Learning (ML) and AI**: Use ML to predict risks and AI for real-time analysis[1][2].\n- **Real-Time Data Analytics**: Implement continuous monitoring for timely responses[1].\n- **Multi-Source Data Fusion**: Combine different data streams to get a holistic view of risks[7].",
+    },
+    {
+        search_results: [
+            {
+                title: "Tracking the Trump Administration's Harmful Executive Actions",
+                url: "http://cohen.house.gov/TrumpAdminTracker",
+                date: null,
+            },
+            {
+                title: "Trump's 2025 Executive Orders - Holland & Knight",
+                url: "https://www.hklaw.com/en/general-pages/trumps-2025-executive-orders-chart",
+                date: null,
+            },
+            {
+                title:
+                    "President Trump's First 100 Days: Attacks on Human Rights, Cruelty ...",
+                url: "https://www.amnesty.org/en/latest/news/2025/04/president-trumps-first-100-days-attacks-on-human-rights/",
+                date: "2025-04-30",
+            },
+            {
+                title: "2025 Donald J. Trump Executive Orders - Federal Register",
+                url: "https://www.federalregister.gov/presidential-documents/executive-orders/donald-trump/2025",
+                date: null,
+            },
+            {
+                title:
+                    "How Trump's policies and Project 2025 proposals match up after first ...",
+                url: "https://www.cbsnews.com/news/trump-project-2025-first-100-days/",
+                date: "2025-04-29",
+            },
+            {
+                title: "[PDF] FUTURE IMPLICATIONS OF EMERGING DISRUPTIVE ...",
+                url: "https://cyber.army.mil/Portals/3/Documents/Threatcasting/wmds/Threatcasting_WMDs.pdf?ver=gkwNCrMNUKGK4ojCdMCPTg%3D%3D",
+                date: "2022-04-29",
+            },
+            {
+                title: "Fact Sheet: President Donald J. Trump Declares National ...",
+                url: "https://www.whitehouse.gov/fact-sheets/2025/04/fact-sheet-president-donald-j-trump-declares-national-emergency-to-increase-our-competitive-edge-protect-our-sovereignty-and-strengthen-our-national-and-economic-security/",
+                date: "2025-04-02",
+            },
+            {
+                title:
+                    "[PDF] Cyber Security Politics; Socio-Technological Transformations and ...",
+                url: "https://library.oapen.org/bitstream/id/20a53302-dee5-4834-9d98-8f9c07f0a602/9781000567113.pdf",
+                date: null,
+            },
+        ],
+        response:
+            'Recent risky actions taken by Donald Trump across political, legal, and financial spheres reveal several emerging patterns, cross-domain correlations, and novel insights that can inform adaptive risk assessment and mitigation strategies:\n\n## Emerging Patterns and Cross-Domain Correlations\n\n- **Aggressive Executive Orders with Legal Pushback**  \n  Trump’s administration has pursued sweeping executive orders—such as rollbacks on environmental protections, law enforcement empowerment, immigration crackdowns, and tariffs—often provoking immediate legal challenges and injunctions from states, advocacy groups, and courts[1][2][7]. This shows a pattern of politically bold, high-impact actions that increase legal risk and regulatory uncertainty, necessitating agile legal and policy monitoring.\n\n- **Interconnected Political, Environmental, and Economic Risks**  \n  Actions like withdrawing from the Paris Climate Accord, slashing clean energy funding, and imposing broad tariffs illustrate how political decisions cascade across environmental and economic domains, influencing international relations, domestic industries, and regulatory landscapes simultaneously[1][7]. This cross-domain impact increases systemic risks that require integrated, multi-sectoral risk frameworks.\n\n- **Undermining Institutional Norms and Accountability**  \n  Orders reinstating "Schedule F" to strip civil servants of protections and empowering prosecutors against local officials obstructing law enforcement indicate efforts to reshuffle bureaucratic norms and accountability structures, raising risks of institutional friction and governance instability[2][5].\n\n- **Use of Emergency Powers and Broad Authorities**  \n  Invoking IEEPA to impose sweeping tariffs reflects tactical use of broad executive powers to address economic priorities, but such expansive authority raises geopolitical and market risks, particularly in trade relations[7].\n\n## Novel Insights\n\n- **Strategic Ambiguity as a Risk Amplifier**  \n  The combination of rapid policy reversals and legal battles creates strategic ambiguity, complicating stakeholders’ ability to predict enforcement and regulatory environments. This ambiguity, amplified by political polarization, escalates operational and reputational risks across sectors.\n\n- **Fragmentation and Polarization Fuel Escalating Risks**  \n  Actions targeting sanctuary cities, immigration policy, and environmental regulations deepen political and social fragmentation, potentially triggering cascading legal and political conflicts that can disrupt governance and economic stability[2][3].\n\n- **Cross-Domain Risk Synergies**  \n  Political decisions supporting law enforcement expansion alongside trade tariffs and environmental deregulation create synergistic risks—e.g., economic retaliation affecting employment and public welfare, legal challenges draining government resources, and increased societal tensions—all demanding a holistic risk assessment approach.\n\n## Adaptive Strategies for Ongoing Risk Assessment and Mitigation\n\n- **Integrated Cross-Sector Risk Monitoring**  \n  Risk frameworks should simultaneously track political, legal, economic, and environmental developments to detect emergent systemic vulnerabilities due to cross-domain policy impacts.\n\n- **Legal Contingency Planning**  \n  Organizations and governments should prepare for protracted legal disputes and injunctions as part of scenario planning, emphasizing flexibility in operations during regulatory flux.\n\n- **Stakeholder Engagement and Communication**  \n  Transparent, proactive communication with diverse stakeholders can help manage reputational and operational risks linked to politically contentious policies.\n\n- **Scenario-Based Strategic Planning**  \n  Incorporate scenarios involving regulatory rollbacks, trade disruptions, and institutional restructuring to stress-test resilience and response capabilities.\n\n- **Technological and Analytical Enhancements**  \n  Utilize advanced data analytics and AI tools to rapidly interpret policy changes and simulate their cascading effects across sectors and geographies, aiding timely decision-making.\n\nIn summary, Donald Trump’s recent risky actions reveal a pattern of politically bold but legally and institutionally disruptive moves with complex cross-domain impacts. Effective adaptation requires integrated, anticipatory risk frameworks combining legal, political, economic, and social dimensions to mitigate cascading uncertainties and escalating conflicts[1][2][5][7].',
+    },
 ];
 
+export const intentModelToSystemPrompt = [
+    {
+        value: "deep_research",
+        prompt: deepResearchModel
+    },
+    {
+        value: "search_quick",
+        prompt: searchModel
+    },
+    {
+        value: "create_automation",
+        prompt: createAutomationModel
+    },
+    {
+        value: "documentation",
+        prompt: documentationModel
+    },
+    {
+        value: "create_data_visualization",
+        prompt: createDataVisualizationModel
+    },
+    {
+        value: "web_scrape_knowledge_block",
+        prompt: webScrapeKnowledgeBlockModel
+    },
+    {
+        value: "framework_specification",
+        prompt: frameworkSpecificationModel
+    },
+    {
+        value: "url_finder_tool",
+        prompt: urlFinderModel
+    }
+]

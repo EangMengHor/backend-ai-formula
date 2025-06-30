@@ -6,26 +6,18 @@ import { getSupabaseClient } from "../../connectdb.db.js";
 export async function createVectorStoreScraperCitations(jobId, citationData) {
     try {
         const supabase = await getSupabaseClient();
-        
+
         // Handle both simple URL arrays and citation objects with metadata
         const citations = citationData.map(citation => {
-            if (typeof citation === 'string') {
-                // Simple URL string
-                return {
-                    jobId,
-                    citationUrl: citation,
-                    isCompleted: false,
-                    date: null // Will be filled when we get actual citation date from Perplexity
-                };
-            } else {
-                // Citation object with metadata from Perplexity
-                return {
-                    jobId,
-                    citationUrl: citation.url || citation.citationUrl,
-                    isCompleted: false,
-                    date: citation.date || citation.publishDate || null // Use date from Perplexity citations
-                };
-            }
+            // Simple URL string
+            return {
+                jobId,
+                citationUrl: citation?.url,
+                title: citation?.title || "",
+                description: citation?.description || "",
+
+            };
+
         });
 
         const { data, error } = await supabase
@@ -51,14 +43,14 @@ export async function createVectorStoreScraperCitations(jobId, citationData) {
 export async function updateCitationCompletion(citationId, isCompleted = true, citationDate = null) {
     try {
         const supabase = await getSupabaseClient();
-        
+
         const updateData = { isCompleted };
-        
+
         // Only update date if it's provided and we don't already have one
         if (citationDate) {
             updateData.date = citationDate;
         }
-        
+
         const { data, error } = await supabase
             .from("vectorStoreScraperCitations")
             .update(updateData)
@@ -90,7 +82,7 @@ export async function updateCitationsByUrls(jobId, completedUrls, failedUrls = [
         if (completedUrls.length > 0) {
             const { data: completedData, error: completedError } = await supabase
                 .from("vectorStoreScraperCitations")
-                .update({ 
+                .update({
                     isCompleted: true
                     // Don't update date here - preserve the original date from Perplexity citations
                 })
@@ -109,7 +101,7 @@ export async function updateCitationsByUrls(jobId, completedUrls, failedUrls = [
         if (failedUrls.length > 0) {
             const { data: failedData, error: failedError } = await supabase
                 .from("vectorStoreScraperCitations")
-                .update({ 
+                .update({
                     isCompleted: false
                     // Don't update date here - preserve the original date from Perplexity citations
                 })
@@ -137,7 +129,7 @@ export async function updateCitationsByUrls(jobId, completedUrls, failedUrls = [
 export async function getCitationsForJob(jobId) {
     try {
         const supabase = await getSupabaseClient();
-        
+
         const { data, error } = await supabase
             .from("vectorStoreScraperCitations")
             .select("*")
@@ -162,7 +154,7 @@ export async function getCitationsForJob(jobId) {
 export async function getCitationStatsForJob(jobId) {
     try {
         const supabase = await getSupabaseClient();
-        
+
         const { data, error } = await supabase
             .from("vectorStoreScraperCitations")
             .select("isCompleted")
@@ -193,7 +185,7 @@ export async function getCitationStatsForJob(jobId) {
 export async function checkUrlRecentlyProcessed(citationUrl, hoursSince = 24) {
     try {
         const supabase = await getSupabaseClient();
-        
+
         const { data, error } = await supabase
             .from("vectorStoreScraperCitations")
             .select("id, created_at, isCompleted")
@@ -207,11 +199,11 @@ export async function checkUrlRecentlyProcessed(citationUrl, hoursSince = 24) {
             return { success: false, error: error.message };
         }
 
-        return { 
-            success: true, 
-            data: { 
+        return {
+            success: true,
+            data: {
                 recentlyProcessed: data.length > 0,
-                lastProcessed: data[0] || null 
+                lastProcessed: data[0] || null
             }
         };
     } catch (error) {
@@ -226,7 +218,7 @@ export async function checkUrlRecentlyProcessed(citationUrl, hoursSince = 24) {
 export async function getTopPerformingCitations(limit = 50, days = 30) {
     try {
         const supabase = await getSupabaseClient();
-        
+
         const { data, error } = await supabase
             .from("vectorStoreScraperCitations")
             .select("citationUrl, isCompleted")
@@ -251,7 +243,7 @@ export async function getTopPerformingCitations(limit = 50, days = 30) {
 
         // Sort by success count
         const topDomains = Object.entries(domainStats)
-            .sort(([,a], [,b]) => b - a)
+            .sort(([, a], [, b]) => b - a)
             .slice(0, limit)
             .map(([domain, count]) => ({ domain, successCount: count }));
 

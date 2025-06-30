@@ -288,7 +288,7 @@ export const expandedSectionResponse = z.object({
     expandedSections: z
         .array(z.string())
         .describe(
-            "this are list of expanded sections that we need ,min 2 and max 10 and each must not be very small and 1 liner they must be group of paragraph"
+            "this are list of expanded sections that we need ,min 2 and max 10 and each must not be very small and 1 liner they must be group."
         ),
 });
 
@@ -364,6 +364,7 @@ export const getKnowledgeGraphSchema = z.object({
 export const createVectorStoreScrapperSchema = z.object({
     vectorStoreName: z.string().describe("Name of the vector store to create"),
     task: z.string().describe("Task or purpose of the vector store like what website to scrape , quatity ,urls of any."),
+    numOfUrls: z.number().describe("Number of URLs to scrape for the vector store (1-1000)"),
 })
 
 
@@ -392,3 +393,19 @@ export const visualizationToolSchema = z.object({
 export const personalKnowledgeToolSchema = z.object({
     knowledgeQuery: z.string().describe("this is the query that you want to search in personal knowledge base")
 })
+
+// nothing is needed  : get tool
+export const userVectorStoreGetter = z.object({})
+
+export const expandSchema = (num) => {
+    return z.object({
+        expandedQueries: z.array(z.string()).describe(`this is the list of expanded queries that you want to generate for the financial model, it should be well thoughted and should include all the sections that are required to complete the task and goal of the financial model, specifically give ${num} queries with different aspects and angles of the query. no more or less`)
+    })
+}
+
+export const urlScraperSchema = z.object({
+    numOfUrls: z
+        .number()
+        .describe("Number of URLs to scrape from the web it can be 1-1000"),
+    name: z.string().describe("Name of the URL scraping task"),
+});

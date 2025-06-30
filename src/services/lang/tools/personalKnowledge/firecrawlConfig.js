@@ -1,12 +1,12 @@
 import axios from "axios";
-import envVariables from "../../../envConfig.js";
+import envVariables from "../../../../envConfig.js";
 
 /**
  * Direct Firecrawl API call (matches N8N working implementation)
  */
 async function callFirecrawlAPI(url, config = {}) {
     const firecrawlApiKey = envVariables.FIRECRAWL_API_KEY;
-    
+
     if (!firecrawlApiKey) {
         throw new Error("FIRECRAWL_API_KEY environment variable is not set");
     }
@@ -81,9 +81,9 @@ export const minimalScrapingConfig = {
 export async function testSingleUrlScraping(url) {
     try {
         console.log(`🧪 Testing single URL scraping: ${url}`);
-        
+
         const result = await callFirecrawlAPI(url, minimalScrapingConfig);
-        
+
         if (result.success && result.data) {
             console.log(`✅ Test successful for ${url}`);
             return { success: true, data: result.data };
@@ -106,7 +106,9 @@ export async function scrapeUrlsWithFirecrawlParallel(urls, config = defaultScra
         batchSize = 5,
         maxRetries = 2,
         retryDelay = 2000,
-        timeoutPerUrl = 60000
+        timeoutPerUrl = 60000,
+        onUrlStart = null,
+        onUrlComplete = null
     } = options;
 
     const scrapedData = [];
@@ -133,7 +135,12 @@ export async function scrapeUrlsWithFirecrawlParallel(urls, config = defaultScra
         const startTime = Date.now();
         let success = false;
         let lastError = null;
-        
+
+        // Notify URL processing started
+        if (typeof onUrlStart === 'function') {
+            await onUrlStart(url);
+        }
+
         // Skip obviously problematic URLs
         if (url.includes('youtube.com') || url.includes('youtu.be')) {
             errors.push({
@@ -143,9 +150,14 @@ export async function scrapeUrlsWithFirecrawlParallel(urls, config = defaultScra
                 processingTimeMs: 0
             });
             completed++;
+
+            // Notify URL processing completed (with failure)
+            if (typeof onUrlComplete === 'function') {
+                await onUrlComplete(url, false, "YouTube URLs are not supported by Firecrawl");
+            }
             return;
         }
-        
+
         for (let retry = 0; retry <= maxRetries && !success; retry++) {
             // Check timeout per URL
             if (Date.now() - startTime > timeoutPerUrl) {
@@ -158,7 +170,7 @@ export async function scrapeUrlsWithFirecrawlParallel(urls, config = defaultScra
                     console.log(`🔄 Retry ${retry}/${maxRetries} for ${new URL(url).hostname}`);
                     await new Promise(resolve => setTimeout(resolve, retryDelay * retry));
                 }
-                
+
                 // Progressive config simplification for retries
                 let currentConfig = config;
                 if (retry === 1) {
@@ -168,7 +180,7 @@ export async function scrapeUrlsWithFirecrawlParallel(urls, config = defaultScra
                     currentConfig = minimalScrapingConfig;
                     console.log(`📝 Using minimal config for retry ${retry}`);
                 }
-                
+
                 // Direct API call (matches N8N implementation)
                 const scrapeResult = await callFirecrawlAPI(url, currentConfig);
 
@@ -176,7 +188,7 @@ export async function scrapeUrlsWithFirecrawlParallel(urls, config = defaultScra
                     // Extract content using the same approach as N8N
                     let content = "";
                     let title = "";
-                    
+
                     // Try different content extraction methods
                     if (scrapeResult.data.markdown) {
                         content = scrapeResult.data.markdown;
@@ -187,16 +199,16 @@ export async function scrapeUrlsWithFirecrawlParallel(urls, config = defaultScra
                     } else if (scrapeResult.data.content) {
                         content = scrapeResult.data.content;
                     }
-                    
+
                     // Try different title extraction methods
                     if (scrapeResult.data.metadata?.title) {
                         title = scrapeResult.data.metadata.title;
                     } else if (scrapeResult.data.title) {
                         title = scrapeResult.data.title;
                     }
-                    
+
                     console.log(`📄 Extracted content for ${url}: ${content.length} chars, title: "${title}"`);
-                    
+
                     // Content validation and cleaning
                     if (content && content.length > 50) {
                         const cleanedContent = content
@@ -205,7 +217,7 @@ export async function scrapeUrlsWithFirecrawlParallel(urls, config = defaultScra
                             .replace(/\[.*?\]\(javascript:.*?\)/g, '')
                             .replace(/\[.*?\]\(#.*?\)/g, '')
                             .trim();
-                        
+
                         if (cleanedContent.length > 50) {
                             const result = {
                                 url,
@@ -226,17 +238,17 @@ export async function scrapeUrlsWithFirecrawlParallel(urls, config = defaultScra
                                     rawResponse: scrapeResult.data
                                 },
                             };
-                            
+
                             scrapedData.push(result);
                             success = true;
-                            
+
                             console.log(`✅ Successfully scraped ${url} (${cleanedContent.length} chars, attempt ${retry + 1})`);
-                            
+
                             // Update progress
                             completed++;
                             if (completed % batchSize === 0 || completed === urls.length) {
-                                console.log(`📈 Progress: ${completed}/${urls.length} URLs processed (${((completed/urls.length)*100).toFixed(1)}%)`);
-                                
+                                console.log(`📈 Progress: ${completed}/${urls.length} URLs processed (${((completed / urls.length) * 100).toFixed(1)}%)`);
+
                                 if (onProgress) {
                                     await onProgress({
                                         currentIndex: completed - 1,
@@ -260,9 +272,9 @@ export async function scrapeUrlsWithFirecrawlParallel(urls, config = defaultScra
             } catch (error) {
                 lastError = error;
                 console.error(`❌ Error scraping ${url} (attempt ${retry + 1}):`, error.message);
-                
+
                 // Quick fail for certain errors
-                if (error.response?.status === 404 || 
+                if (error.response?.status === 404 ||
                     error.response?.status === 403 ||
                     error.message.includes('Invalid URL') ||
                     error.message.includes('ENOTFOUND') ||
@@ -270,7 +282,7 @@ export async function scrapeUrlsWithFirecrawlParallel(urls, config = defaultScra
                     console.log(`🚫 Permanent error detected, skipping retries for ${url}`);
                     break;
                 }
-                
+
                 // Retry for temporary issues
                 if (retry < maxRetries && (
                     error.code === 'ECONNRESET' ||
@@ -283,7 +295,7 @@ export async function scrapeUrlsWithFirecrawlParallel(urls, config = defaultScra
                 break;
             }
         }
-        
+
         if (!success && lastError) {
             errors.push({
                 url,
@@ -293,6 +305,11 @@ export async function scrapeUrlsWithFirecrawlParallel(urls, config = defaultScra
             });
             completed++;
             console.warn(`❌ Failed to scrape ${url} after ${maxRetries + 1} attempts: ${lastError.message}`);
+        }
+
+        // Notify URL processing completed (with success or failure)
+        if (typeof onUrlComplete === 'function') {
+            await onUrlComplete(url, success, success ? null : (lastError ? lastError.message : "Failed to scrape"));
         }
     };
 
@@ -307,14 +324,14 @@ export async function scrapeUrlsWithFirecrawlParallel(urls, config = defaultScra
     for (let batchIndex = 0; batchIndex < batches.length; batchIndex++) {
         const batch = batches[batchIndex];
         console.log(`📦 Processing batch ${batchIndex + 1}/${batches.length} (${batch.length} URLs)`);
-        
-        const batchPromises = batch.map((url, localIndex) => 
+
+        const batchPromises = batch.map((url, localIndex) =>
             scrapeWorker(url, batchIndex * concurrencyLimit + localIndex)
         );
-        
+
         // Wait for current batch to complete before starting next batch
         await Promise.all(batchPromises);
-        
+
         // Add delay between batches to avoid rate limiting
         if (batchIndex < batches.length - 1) {
             console.log(`⏳ Waiting 2 seconds before next batch...`);
@@ -331,7 +348,7 @@ export async function scrapeUrlsWithFirecrawlParallel(urls, config = defaultScra
     console.log(`  • Failed: ${errors.length}`);
     console.log(`  • Success rate: ${((scrapedData.length / urls.length) * 100).toFixed(1)}%`);
     console.log(`  • Total content size: ${scrapedData.reduce((sum, item) => sum + item.content.length, 0)} characters`);
-    
+
     return scrapedData;
 }
 
@@ -343,7 +360,7 @@ export async function scrapeUrlsWithFirecrawl(urls, config = defaultScrapingConf
     if (urls.length < 5) {
         return scrapeUrlsSequential(urls, config, onProgress);
     }
-    
+
     // For larger batches, automatically use parallel processing
     console.log(`🔄 Automatically switching to parallel processing for ${urls.length} URLs`);
     return scrapeUrlsWithFirecrawlParallel(urls, config, onProgress);
@@ -356,20 +373,20 @@ async function scrapeUrlsSequential(urls, config = defaultScrapingConfig, onProg
     const scrapedData = [];
     const maxRetries = 2;
     const retryDelay = 3000;
-    
+
     console.log(`🔄 Starting sequential scraping of ${urls.length} URLs`);
-    
+
     for (let i = 0; i < urls.length; i++) {
         const url = urls[i];
         let success = false;
         let lastError = null;
-        
+
         // Skip YouTube URLs
         if (url.includes('youtube.com') || url.includes('youtu.be')) {
             console.log(`🚫 Skipping YouTube URL: ${url}`);
             continue;
         }
-        
+
         // Update progress if callback provided
         if (onProgress) {
             await onProgress({
@@ -379,16 +396,16 @@ async function scrapeUrlsSequential(urls, config = defaultScrapingConfig, onProg
                 hostname: new URL(url).hostname
             });
         }
-        
+
         for (let retry = 0; retry <= maxRetries && !success; retry++) {
             try {
                 if (retry > 0) {
                     console.log(`🔄 Retry ${retry}/${maxRetries} for ${url}`);
                     await new Promise(resolve => setTimeout(resolve, retryDelay * retry));
                 }
-                
+
                 console.log(`🔍 Scraping: ${url}`);
-                
+
                 // Try different configurations on retries
                 let currentConfig = config;
                 if (retry === 1) {
@@ -398,13 +415,13 @@ async function scrapeUrlsSequential(urls, config = defaultScrapingConfig, onProg
                     currentConfig = minimalScrapingConfig;
                     console.log(`📝 Using minimal config for retry ${retry}`);
                 }
-                
+
                 const scrapeResult = await callFirecrawlAPI(url, currentConfig);
 
                 if (scrapeResult.success && scrapeResult.data) {
                     let content = scrapeResult.data.markdown || scrapeResult.data.html || scrapeResult.data.text || scrapeResult.data.content || "";
                     let title = scrapeResult.data.metadata?.title || scrapeResult.data.title || "";
-                    
+
                     if (content && content.length > 50) {
                         const cleanedContent = content
                             .replace(/\n{3,}/g, '\n\n')
@@ -412,7 +429,7 @@ async function scrapeUrlsSequential(urls, config = defaultScrapingConfig, onProg
                             .replace(/\[.*?\]\(javascript:.*?\)/g, '')
                             .replace(/\[.*?\]\(#.*?\)/g, '')
                             .trim();
-                        
+
                         if (cleanedContent.length > 50) {
                             scrapedData.push({
                                 url,
@@ -445,7 +462,7 @@ async function scrapeUrlsSequential(urls, config = defaultScrapingConfig, onProg
             } catch (error) {
                 lastError = error;
                 console.error(`❌ Error scraping ${url} (attempt ${retry + 1}):`, error.message);
-                
+
                 if (retry < maxRetries && (
                     error.code === 'ECONNRESET' ||
                     error.code === 'ETIMEDOUT' ||
@@ -456,18 +473,18 @@ async function scrapeUrlsSequential(urls, config = defaultScrapingConfig, onProg
                 }
             }
         }
-        
+
         if (!success && lastError) {
             console.warn(`❌ Failed to scrape ${url} after ${maxRetries + 1} attempts: ${lastError.message}`);
         }
     }
-    
+
     console.log(`\n📊 Sequential Scraping Summary:`);
     console.log(`  • URLs attempted: ${urls.length}`);
     console.log(`  • Successfully scraped: ${scrapedData.length}`);
     console.log(`  • Success rate: ${((scrapedData.length / urls.length) * 100).toFixed(1)}%`);
     console.log(`  • Total content size: ${scrapedData.reduce((sum, item) => sum + item.content.length, 0)} characters`);
-    
+
     return scrapedData;
 }
 

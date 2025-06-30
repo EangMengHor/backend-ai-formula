@@ -2,10 +2,22 @@ import { tool } from "@langchain/core/tools";
 import { alphafoldToolSchame } from "../../../../Schema.js";
 import { getAlphafoldData } from "../../../alphafold.js";
 import { alphaFoldOutputPrompt } from "../../chat/SYSTEM_PROMPT.js";
+import { alphafoldUniProtToolSchemaDefination } from "../toolSchemaDefination.js";
 
-export function alphaFoldTool(socket) {
-    return tool(
-        async function ({ uniProtId }) {
+export function alphaFoldTool(userContextObject) {
+
+
+    if (!userContextObject || !userContextObject.wrapUserContext) {
+        throw new Error("AlphaFold tool is not available in the user context.");
+    }
+
+    const wrappedAlphaFoldTool = userContextObject.wrapUserContext(
+        async function (ctx, props) {
+            const socket = ctx.socket;
+            const uniProtId = props.uniProtId
+            if (!uniProtId) {
+                throw new Error("UniProt ID is required to query AlphaFold.");
+            }
             try {
                 socket.emitLoadingStatus(`Querying AlphaFold for UniProt ID: ${uniProtId}`);
 
@@ -14,7 +26,7 @@ export function alphaFoldTool(socket) {
 
                 return {
                     status: "Success",
-                    data,
+                    data: JSON.stringify(data, null, 2),
                     outputFormatter: `follow this format when presenting or outputting the data : ${alphaFoldOutputPrompt}`,
                     uniProtForOutput: uniProtId
                 };
@@ -24,12 +36,13 @@ export function alphaFoldTool(socket) {
                     error: `Failed to query AlphaFold: ${error.message} : Uni prot : ${uniProtId}`,
                 }
             }
-        },
-        {
-            name: "alphafold_tool",
-            description: `This tool is used to query the AlphaFold database for protein structure predictions.
-        It can be used to retrieve predicted protein structures based on UniProt IDs or other identifiers.dont just use this as a retriever of the model, use this to solve the actual problem that user define, user will never directly say to use this too, you have to use your intelligence to identify and use this tool as a general purpose tool to solve the problem that user define. this is light weight tool so calling this will give your good data. this tool will give you 3D model files ,and other large amount of protein data. `,
-            schema: alphafoldToolSchame
         }
+    )
+
+
+
+    return tool(
+        wrappedAlphaFoldTool,
+        alphafoldUniProtToolSchemaDefination
     )
 }

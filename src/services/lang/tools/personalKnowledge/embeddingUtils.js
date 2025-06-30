@@ -1,5 +1,5 @@
 import { OpenAIEmbeddings } from "@langchain/openai";
-import envVariables from "../../../envConfig.js";
+import envVariables from "../../../../envConfig.js";
 
 /**
  * Get OpenAI embeddings instance with project configuration

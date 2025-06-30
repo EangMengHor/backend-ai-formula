@@ -1,5 +1,5 @@
 import { currDateInStr } from "../../../libs/fun.js";
-import { agenticWorkflowName, createVectorStoreScrapperSchema, deepResearchOnInternet, fileDataSchema, financialModelSchema, getKnowledgeGraphSchema, internetSearch, personalKnowledgeToolSchema, vectorDatabaseToolItem, visualizationToolSchema } from "../../../Schema.js";
+import { agenticWorkflowName, alphafoldToolSchame, createVectorStoreScrapperSchema, deepResearchOnInternet, fileDataSchema, financialModelSchema, getKnowledgeGraphSchema, internetSearch, personalKnowledgeToolSchema, urlScraperSchema, userVectorStoreGetter, vectorDatabaseToolItem, visualizationToolSchema } from "../../../Schema.js";
 
 export const quickSearchToolSchemaDefination = {
     name: "Internet_Quick_Search",
@@ -112,4 +112,24 @@ export const personalKnowledgeToolSchemaDefination = {
     name: "user_knowledge_block_or_vector_store",
     description: `this tool is used to get the user personal knowledge block or vector store data ,it contains some attached knowledge user have`,
     schema: personalKnowledgeToolSchema
-}   
+}
+
+export const getUserAvailable = {
+    name: "get_user_available_vector_store_or_knowledge_block",
+    description: `this tool helps to get the all the knowledge blocks or vector store that user has in his account , so if user try to create new vector store then call this tool,to get all the vector store or knowledge block so we can confirm that which knowledge block or vector store user want to use to create new one.`,
+    schema: userVectorStoreGetter
+
+}
+
+export const alphafoldUniProtToolSchemaDefination = {
+    name: "alphafold_tool",
+    description: `This tool is used to query the AlphaFold database for protein structure predictions.
+        It can be used to retrieve predicted protein structures based on UniProt IDs or other identifiers.dont just use this as a retriever of the model, use this to solve the actual problem that user define, user will never directly say to use this too, you have to use your intelligence to identify and use this tool as a general purpose tool to solve the problem that user define. this is light weight tool so calling this will give your good data. this tool will give you 3D model files ,and other large amount of protein data. `,
+    schema: alphafoldToolSchame
+}
+
+export const urlScraperToolSchemaDefination = {
+    name: "url_scraper_tool",
+    description: ` This tool is used to scrape the web for URLs and metadata. It can be used to gather information from various websites and store it in a structured format. This tool is useful for gathering data from the web, such as articles, blog posts, and other online content. when user say i want N  number of URLs then call this tool `,
+    schema: urlScraperSchema
+}

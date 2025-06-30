@@ -1,7 +1,7 @@
 import { tool } from "@langchain/core/tools";
-import { personalKnowledgeToolSchemaDefination } from "./toolSchemaDefination.js";
-import { queryPinecone } from "../../pineconeStore.js";
-import { textAda002 } from "../../../constants.js";
+import { queryPinecone } from "../../../pineconeStore.js";
+import { textAda002 } from "../../../../constants.js";
+import { personalKnowledgeToolSchemaDefination } from "../toolSchemaDefination.js";
 
 export function userPersonalKnowledgeTool(userContext) {
     if (!userContext || !userContext.userId) {
@@ -22,15 +22,13 @@ export function userPersonalKnowledgeTool(userContext) {
                     }
                 }
 
-
-
                 const data = collectionIds.map((collectionId) => {
                     return queryPinecone(prop.knowledgeQuery, 200, {
                         indexName: "ai-formula-session-001",
                         namespace: `${collectionId}VDB`,
                         embeddingModel: textAda002
                     })
-                })
+                });
 
                 const results = await Promise.all(data);
                 const flattedResults = results.flat();

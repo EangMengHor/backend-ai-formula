@@ -1,7 +1,8 @@
 import { tool } from "@langchain/core/tools";
-import { createKnowledgeBaseToolSchemaDefiniation } from "./toolSchemaDefination.js";
-import { dbCreateNewVectorStoreScrapperJob } from "../../../db/services/createVectorStoreScrapper/createNewVectorStoreJob.js";
-import { createUserPersonalKnowledgeDb } from "../../../db/services/personalKnowledge/createUserPersonalKnowledge.db.js";
+import { dbCreateNewVectorStoreScrapperJob } from "../../../../db/services/createVectorStoreScrapper/createNewVectorStoreJob.js";
+import { createUserPersonalKnowledgeDb } from "../../../../db/services/personalKnowledge/createUserPersonalKnowledge.db.js";
+import { createKnowledgeBaseToolSchemaDefiniation } from "../toolSchemaDefination.js";
+import { vectorStoreScrapperFC } from "../../../rest/controller/personalKnowledge/vectorStoreScrapperFC.js";
 
 export function createNewVectorScrapperJob(userContextObject) {
     console.log("createNewVectorScrapperJob called with userContextObject:", userContextObject);
@@ -18,7 +19,7 @@ export function createNewVectorScrapperJob(userContextObject) {
                 console.log("createNewVectorScrapperJobFn called with ctx:", ctx, "props:", props);
 
                 const socket = ctx.socket;
-                const { vectorStoreName, task } = props;
+                const { vectorStoreName, task, numOfUrls } = props;
                 socket.emitLoadingStatus("Creating New Vector Scrapper Job" + vectorStoreName);
 
                 console.log("Attempting to create new vector store for user:", ctx.userId, "with name:", vectorStoreName);
@@ -41,7 +42,12 @@ export function createNewVectorScrapperJob(userContextObject) {
                     vectorStoreId: newVectorStore.id,
                     reasoning: ""
                 })
-
+                const startProcess = vectorStoreScrapperFC({
+                    jobId: newJob.id,
+                    query: task,
+                    collectionId: newVectorStore.id,
+                    numOfUrl: numOfUrls || 500 // Default to 500 if not provided
+                })
                 if (!newJob) {
                     console.error("Error occurred while creating new vector scrapper job for user:", ctx.userId);
                     return {
@@ -54,17 +60,30 @@ export function createNewVectorScrapperJob(userContextObject) {
                 return {
                     status: `successfully created new vector store named ${vectorStoreName} in your account (check that ) and job with id ${newJob.id} and it is started to scrape the knowledge.`,
                     presentation: `you have to include the following text block into the response and frontend will automatically parse that 
-                 <newVectorStoreJob>
-                    <vsId>${newJob.id}</vsId>
-                    <task>${task}</task>
-                    <name>${vectorStoreName}</name>
+                 <newVectorStoreJob> 
+                    <vsId>"${newJob.id}"</vsId>
+                    <task>"${task}"</task>
+                    <name>"${vectorStoreName}"</name>
                 </newVectorStoreJob>
+                    follow exact formula and whatever is in "" use dynamic value
+                it must be accurate and exact otherwise frontend can't detect that. follow exact same format as above.
 
-                it must be accurate and exact otherwise frontend can't detect that.
+                    example
+                    <newVectorStoreJob>
+                        <vsId>"12345"</vsId>
+                        <task>"Scrape data for financial analysis"</task>
+                        <name>"Financial Data Vector Store"</name>
+                    </newVectorStoreJob>
+                    must be exact nothing more nothing less
+
+                    invalid : <vector databasenewVector integration inStoreJob> "89"</vsId research","> 
+
+                    it must match exact data structure
                 `,
                     clerification: `properly clerify 
                 1. knowledge base scrapping is started and it will take some moment to be done
                 2. new vector store is added to your account 
+                3. proper the exact formulat that is provided in au
                 `
                 }
 
