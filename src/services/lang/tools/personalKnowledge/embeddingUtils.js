@@ -1,12 +1,13 @@
 import { OpenAIEmbeddings } from "@langchain/openai";
-import envVariables from "../../../../envConfig.js";
+import envVariables from "../../../envConfig.js";
+import { textAda002 } from "../../../constants.js";
 
 /**
  * Get OpenAI embeddings instance with project configuration
  */
 export function getEmbeddingsInstance() {
     return new OpenAIEmbeddings({
-        model: "text-embedding-ada-002",
+        model: textAda002,
         openAIApiKey: envVariables.OPENAI_API_KEY,
     });
 }
@@ -17,7 +18,7 @@ export function getEmbeddingsInstance() {
 export async function generateEmbeddings(textChunks) {
     const embeddings = getEmbeddingsInstance();
     const embeddingResults = [];
-    
+
     for (const chunk of textChunks) {
         try {
             const embedding = await embeddings.embedQuery(chunk);
@@ -27,7 +28,7 @@ export async function generateEmbeddings(textChunks) {
             throw error;
         }
     }
-    
+
     return embeddingResults;
 }
 
@@ -38,7 +39,7 @@ export function splitIntoChunks(text, maxChunkSize = 8000) {
     const chunks = [];
     const sentences = text.split(/[.!?]+/);
     let currentChunk = "";
-    
+
     for (const sentence of sentences) {
         if ((currentChunk + sentence).length > maxChunkSize && currentChunk.length > 0) {
             chunks.push(currentChunk.trim());
@@ -47,10 +48,10 @@ export function splitIntoChunks(text, maxChunkSize = 8000) {
             currentChunk += sentence + ".";
         }
     }
-    
+
     if (currentChunk.trim().length > 0) {
         chunks.push(currentChunk.trim());
     }
-    
+
     return chunks.filter(chunk => chunk.length > 100); // Only keep substantial chunks
 } 

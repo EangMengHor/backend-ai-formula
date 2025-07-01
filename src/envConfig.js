@@ -92,6 +92,14 @@ const envVariables = {
     // exploitation limits
     SESSION_BLOCK_PER_N_EXPLOITATION:
         process.env.SESSION_BLOCK_PER_N_EXPLOITATION || 5,
+
+    // OSINT Module API Keys
+    PEOPLES_DATA_LAB_API_KEY: process.env.PEOPLES_DATA_LAB_API_KEY,
+    DEHASHED_API_KEY: process.env.DEHASHED_API_KEY,
+    DEHASHED_USERNAME: process.env.DEHASHED_USERNAME || "default", // Optional, using default if not provided
+    SNOV_USER_ID: process.env.SNOV_USER_ID,
+    SNOV_SECRET_KEY: process.env.SNOV_SECRET_KEY,
+    PROSPECTING_TOOLKIT_API_KEY: process.env.PROSPECTING_TOOLKIT_API_KEY,
     USER_BLOCK_PER_N_EXPLOITATION:
         process.env.USER_BLOCK_PER_N_EXPLOITATION || 10,
 
