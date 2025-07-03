@@ -1,18 +1,15 @@
 import { Pinecone } from "@pinecone-database/pinecone";
-import { PineconeStore } from "@langchain/pinecone";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
-import { perplexityLLm, openaiLLm } from "../lang/llms.js";
-import { sonarPro, deepResearch, GPT4_1 } from "../lang/llmModels.js";
+import { perplexityLLm } from "../lang/llms.js";
+import { sonarPro } from "../lang/llmModels.js";
 import { queryPinecone } from "../pineconeStore.js";
-import { getEmbeddingsInstance, splitIntoChunks } from "../lang/tools/embeddingUtils.js";
-import { fetchUrlsMetadata } from "../../getMetadataOfUrl.js";
-import { scrapeUrlsWithFirecrawl, researchScrapingConfig } from "../lang/tools/firecrawlConfig.js";
-import { currDateInStr } from "../lang/prompts/arx_system_config.js";
-import { initializeRedis, setRedisData, getRedisData, deleteRedisData, appendRedisData, getRedisStream } from "../../db/redis.js";
+import { scrapeUrlsWithFirecrawl, researchScrapingConfig } from "../lang/tools/personalKnowledge/firecrawlConfig.js";
+import { initializeRedis, setRedisData, getRedisData, deleteRedisData } from "../../db/redis.js";
 import { v4 as uuidv4 } from "uuid";
 import envVariables from "../../envConfig.js";
-import { newVector, fileDataVector, textAda002 } from "../../constants.js";
+import { newVector, textAda002 } from "../../constants.js";
 import axios from "axios";
+import { splitIntoChunks, getEmbeddingsInstance } from "../lang/tools/personalKnowledge/embeddingUtils.js";
 
 /**
  * OSINT (Open Source Intelligence) Core Class
@@ -33,7 +30,7 @@ export class OSINTCore {
 
         // Initialize Redis
         this.redis = initializeRedis();
-        
+
         // Initialize API modules
         this.apiModules = {
             perplexity: new PerplexityModule(),
@@ -46,10 +43,10 @@ export class OSINTCore {
 
         // Initialize vectorization module
         this.vectorModule = new VectorizationModule(this.config);
-        
+
         // Initialize query retrieval module
         this.queryModule = new QueryRetrievalModule(this.config);
-        
+
         // Job queue and cache keys
         this.keys = {
             cache: (target) => `osint:cache:${this.normalizeTarget(target)}`,
@@ -82,8 +79,7 @@ export class OSINTCore {
      */
     async gatherIntelligence(target, options = {}) {
         const jobId = uuidv4();
-        const normalizedTarget = this.normalizeTarget(target);
-        
+
         console.log(`🚀 Starting enhanced OSINT gathering for: "${target}" (Job: ${jobId})`);
 
         try {
@@ -132,7 +128,7 @@ export class OSINTCore {
         } catch (error) {
             console.error(`❌ Enhanced OSINT gathering failed for "${target}":`, error);
             await this.failJob(jobId, error);
-            
+
             return {
                 success: false,
                 error: error.message,
@@ -188,21 +184,22 @@ export class OSINTCore {
         };
 
         // Phase 1: Basic Intelligence (Core OSINTCore functionality)
-        if (options.includePersonal || options.includeCompany) {
+        // if (options.includePersonal || options.includeCompany) {
+        if (false) {
             await this.updateProgress(jobId, 'Gathering basic intelligence...', completedWeight / totalWeight * 100);
-            
+
             try {
                 const basicResult = await this.gatherBasicIntelligence(target, {
                     includePersonal: options.includePersonal,
                     includeCompany: options.includeCompany
                 });
-
+                console.log("test - Basic intelligence", basicResult)
                 if (basicResult.success) {
                     result.data.personalInfo = { ...result.data.personalInfo, ...basicResult.data.personalInfo };
                     result.data.companyInfo = { ...result.data.companyInfo, ...basicResult.data.companyInfo };
                     result.data.citations.push(...basicResult.data.citations);
                     result.phases[0].completed = true;
-                    result.phases[0].data = { 
+                    result.phases[0].data = {
                         personalFields: Object.keys(basicResult.data.personalInfo).length,
                         companyFields: Object.keys(basicResult.data.companyInfo).length
                     };
@@ -211,14 +208,15 @@ export class OSINTCore {
                 console.error('Phase 1 failed:', error);
                 result.phases[0].error = error.message;
             }
-            
+
             completedWeight += phases[0].weight;
         }
 
         // Phase 2: Enhanced Contact Intelligence
-        if (options.includeContacts) {
+        // if (options.includeContacts) {
+        if (true) {
             await this.updateProgress(jobId, 'Gathering enhanced contact intelligence...', completedWeight / totalWeight * 100);
-            
+
             try {
                 const contactData = await this.gatherEnhancedContacts(target);
                 result.data.emailsPhones.push(...contactData.contacts);
@@ -229,14 +227,14 @@ export class OSINTCore {
                 console.error('Phase 2 failed:', error);
                 result.phases[1].error = error.message;
             }
-            
+
             completedWeight += phases[1].weight;
         }
 
         // Phase 3: Comprehensive Social Intelligence
         if (options.includeSocial) {
             await this.updateProgress(jobId, 'Gathering comprehensive social intelligence...', completedWeight / totalWeight * 100);
-            
+
             try {
                 const socialData = await this.gatherComprehensiveSocial(target);
                 result.data.socialProfiles = { ...result.data.socialProfiles, ...socialData.profiles };
@@ -247,14 +245,14 @@ export class OSINTCore {
                 console.error('Phase 3 failed:', error);
                 result.phases[2].error = error.message;
             }
-            
+
             completedWeight += phases[2].weight;
         }
 
         // Phase 4: Enhanced Web Presence
         if (options.includeWebPresence) {
             await this.updateProgress(jobId, 'Analyzing enhanced web presence...', completedWeight / totalWeight * 100);
-            
+
             try {
                 const webData = await this.gatherEnhancedWebPresence(target);
                 result.data.webPresence.push(...webData.websites);
@@ -265,14 +263,14 @@ export class OSINTCore {
                 console.error('Phase 4 failed:', error);
                 result.phases[3].error = error.message;
             }
-            
+
             completedWeight += phases[3].weight;
         }
 
         // Phase 5: News & Media Intelligence
         if (options.includeNews) {
             await this.updateProgress(jobId, 'Gathering news and media intelligence...', completedWeight / totalWeight * 100);
-            
+
             try {
                 const newsData = await this.gatherNewsIntelligence(target);
                 result.data.newsArticles.push(...newsData.articles);
@@ -283,14 +281,14 @@ export class OSINTCore {
                 console.error('Phase 5 failed:', error);
                 result.phases[4].error = error.message;
             }
-            
+
             completedWeight += phases[4].weight;
         }
 
         // Phase 6: Financial Intelligence
         if (options.includeFinancial) {
             await this.updateProgress(jobId, 'Gathering financial intelligence...', completedWeight / totalWeight * 100);
-            
+
             try {
                 const financialData = await this.gatherFinancialIntelligence(target);
                 result.data.financialData = { ...result.data.financialData, ...financialData.data };
@@ -301,14 +299,14 @@ export class OSINTCore {
                 console.error('Phase 6 failed:', error);
                 result.phases[5].error = error.message;
             }
-            
+
             completedWeight += phases[5].weight;
         }
 
         // Phase 7: Educational Background
         if (options.includeEducation) {
             await this.updateProgress(jobId, 'Gathering educational background...', completedWeight / totalWeight * 100);
-            
+
             try {
                 const educationData = await this.gatherEducationalBackground(target);
                 result.data.educationalBackground = { ...result.data.educationalBackground, ...educationData.data };
@@ -319,14 +317,14 @@ export class OSINTCore {
                 console.error('Phase 7 failed:', error);
                 result.phases[6].error = error.message;
             }
-            
+
             completedWeight += phases[6].weight;
         }
 
         // Phase 8: Deep Analysis & Enrichment
         if (options.deepAnalysis) {
             await this.updateProgress(jobId, 'Performing deep analysis and enrichment...', completedWeight / totalWeight * 100);
-            
+
             try {
                 const analysisData = await this.performEnhancedAnalysis(target, result.data);
                 result.data.metadata.deepAnalysis = analysisData.analysis;
@@ -338,14 +336,14 @@ export class OSINTCore {
                 console.error('Phase 8 failed:', error);
                 result.phases[7].error = error.message;
             }
-            
+
             completedWeight += phases[7].weight;
         }
 
         // Vectorization phase
         if (options.vectorize) {
             await this.updateProgress(jobId, 'Vectorizing gathered intelligence...', 95);
-            
+
             try {
                 await this.vectorizeEnhancedData(result);
                 result.vectorized = true;
@@ -374,30 +372,31 @@ export class OSINTCore {
 
         // Use multiple contact discovery methods
         const contactMethods = [
-            () => this.apiModules.peoplesDataLab.searchPerson(target),
+            // () => this.apiModules.peoplesDataLab.searchPerson(target),
             () => this.apiModules.dehashed.searchCredentials(target),
             () => this.apiModules.snov.findEmails(target),
-            () => this.searchEmailPatterns(target),
-            () => this.searchPhonePatterns(target)
+            () => this.searchEmailPatterns(target), // ?? why this is there what is point, and why pass target
+            () => this.searchPhonePatterns(target) //  ?? why this is there what is point, and why pass target
         ];
 
         const contactResults = await Promise.allSettled(contactMethods.map(method => method()));
+        console.log("test -api call contact ", JSON.stringify(contactResults, null, 2));
 
         contactResults.forEach((result, index) => {
             if (result.status === 'fulfilled' && result.value) {
                 const data = result.value;
                 if (data.emails) {
-                    contacts.push(...data.emails.map(email => ({ 
-                        type: 'email', 
-                        value: email, 
+                    contacts.push(...data.emails.map(email => ({
+                        type: 'email',
+                        value: email,
                         source: this.getContactMethodName(index),
                         confidence: this.calculateContactConfidence(email, 'email')
                     })));
                 }
                 if (data.phones) {
-                    contacts.push(...data.phones.map(phone => ({ 
-                        type: 'phone', 
-                        value: phone, 
+                    contacts.push(...data.phones.map(phone => ({
+                        type: 'phone',
+                        value: phone,
                         source: this.getContactMethodName(index),
                         confidence: this.calculateContactConfidence(phone, 'phone')
                     })));
@@ -407,7 +406,7 @@ export class OSINTCore {
                 }
             }
         });
-
+        console.log("test - all contact", JSON.stringify(contacts, null, 2));
         return { contacts: this.deduplicateContacts(contacts), citations };
     }
 
@@ -420,7 +419,7 @@ export class OSINTCore {
 
         // Enhanced social media discovery using Perplexity search
         const socialPlatforms = [
-            'LinkedIn', 'Twitter', 'Facebook', 'Instagram', 'GitHub', 
+            'LinkedIn', 'Twitter', 'Facebook', 'Instagram', 'GitHub',
             'YouTube', 'TikTok', 'Reddit', 'Medium', 'AngelList'
         ];
 
@@ -428,7 +427,7 @@ export class OSINTCore {
             try {
                 const socialQuery = `"${target}" ${platform.toLowerCase()} profile social media account`;
                 const profileData = await this.apiModules.perplexity.search(socialQuery);
-                
+
                 if (profileData && profileData.content) {
                     const extractedProfiles = this.extractSocialProfilesFromContent(profileData.content, platform);
                     if (extractedProfiles.length > 0) {
@@ -454,20 +453,20 @@ export class OSINTCore {
         try {
             // Use multiple web discovery methods
             const webResult = await this.apiModules.perplexity.searchWebPresence(target);
-            
+
             if (webResult && webResult.citations) {
                 // Enhanced web scraping with better content analysis
                 const scrapedData = await this.apiModules.webScraper.scrapeUrls(
                     webResult.citations.slice(0, 10) // More URLs for comprehensive analysis
                 );
-                
+
                 websites.push(...scrapedData.websites.map(site => ({
                     ...site,
                     relevanceScore: this.calculateRelevanceScore(site.content, target),
                     contentAnalysis: this.analyzeWebContent(site.content),
                     lastUpdated: new Date().toISOString()
                 })));
-                
+
                 citations.push(...webResult.citations);
             }
         } catch (error) {
@@ -488,7 +487,7 @@ export class OSINTCore {
             // Search for news articles and media mentions
             const newsQuery = `"${target}" news articles recent mentions media coverage press`;
             const newsResult = await this.apiModules.perplexity.search(newsQuery);
-            
+
             if (newsResult && newsResult.content) {
                 // Extract and analyze news mentions
                 const newsData = this.extractNewsInformation(newsResult.content, target);
@@ -513,7 +512,7 @@ export class OSINTCore {
             // Search for financial information
             const financialQuery = `"${target}" net worth salary income investments financial wealth assets`;
             const financialResult = await this.apiModules.perplexity.search(financialQuery);
-            
+
             if (financialResult && financialResult.content) {
                 data.financialMentions = this.extractFinancialData(financialResult.content);
                 citations.push(...(financialResult.citations || []));
@@ -536,7 +535,7 @@ export class OSINTCore {
             // Search for educational information
             const educationQuery = `"${target}" education university college degree alma mater academic background`;
             const educationResult = await this.apiModules.perplexity.search(educationQuery);
-            
+
             if (educationResult && educationResult.content) {
                 data.educationalMentions = this.extractEducationalData(educationResult.content);
                 citations.push(...(educationResult.citations || []));
@@ -574,7 +573,7 @@ Provide:
                 new SystemMessage("You are an OSINT analysis expert. Provide detailed intelligence analysis."),
                 new HumanMessage(analysisPrompt)
             ]);
-            
+
             return {
                 analysis: analysis?.content || 'Analysis generation failed',
                 confidence: this.calculateDataConfidence(gatheredData),
@@ -648,11 +647,11 @@ Provide:
             completedAt: new Date().toISOString()
         };
 
-        await setRedisData({
-            key: this.keys.results(jobId),
-            value: completionData,
-            expiryInSeconds: this.config.cacheExpiry
-        });
+        // await setRedisData({
+        //     key: this.keys.results(jobId),
+        //     value: completionData,
+        //     expiryInSeconds: this.config.cacheExpiry
+        // });
 
         this.activeJobs.delete(jobId);
         this.completedJobs.set(jobId, completionData);
@@ -736,7 +735,7 @@ Provide:
 
     calculateContactConfidence(contact, type) {
         let confidence = 0.5;
-        
+
         if (type === 'email') {
             if (contact.includes('@')) confidence += 0.3;
             if (contact.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) confidence += 0.2;
@@ -744,7 +743,7 @@ Provide:
             if (contact.match(/^\+?[\d\s\-\(\)]+$/)) confidence += 0.3;
             if (contact.length >= 10) confidence += 0.2;
         }
-        
+
         return Math.min(confidence, 1.0);
     }
 
@@ -760,18 +759,18 @@ Provide:
 
     calculateRelevanceScore(content, target) {
         if (!content || !target) return 0;
-        
+
         const targetLower = target.toLowerCase();
         const contentLower = content.toLowerCase();
-        
+
         let score = 0;
         if (contentLower.includes(targetLower)) score += 0.5;
-        
+
         const nameParts = targetLower.split(' ');
         nameParts.forEach(part => {
             if (contentLower.includes(part)) score += 0.1;
         });
-        
+
         return Math.min(score, 1.0);
     }
 
@@ -787,9 +786,9 @@ Provide:
     extractNewsInformation(content, target) {
         const articles = [];
         const sentences = content.split('.');
-        
+
         sentences.forEach(sentence => {
-            if (sentence.toLowerCase().includes(target.toLowerCase()) && 
+            if (sentence.toLowerCase().includes(target.toLowerCase()) &&
                 (sentence.includes('news') || sentence.includes('report') || sentence.includes('announced'))) {
                 articles.push({
                     snippet: sentence.trim(),
@@ -798,7 +797,7 @@ Provide:
                 });
             }
         });
-        
+
         return { articles };
     }
 
@@ -808,7 +807,7 @@ Provide:
             salary: /salary.*?\$?[\d,.]+(billion|million|thousand)?/gi,
             investment: /invest(ed|ment).*?\$?[\d,.]+(billion|million|thousand)?/gi
         };
-        
+
         const extracted = {};
         Object.entries(patterns).forEach(([key, pattern]) => {
             const matches = content.match(pattern);
@@ -816,7 +815,7 @@ Provide:
                 extracted[key] = matches;
             }
         });
-        
+
         return extracted;
     }
 
@@ -826,7 +825,7 @@ Provide:
             degree: /(bachelor|master|phd|doctorate).*?(in|of) [a-zA-Z\s]+/gi,
             graduation: /graduat(ed|ion).*?\d{4}/gi
         };
-        
+
         const extracted = {};
         Object.entries(patterns).forEach(([key, pattern]) => {
             const matches = content.match(pattern);
@@ -834,7 +833,7 @@ Provide:
                 extracted[key] = matches;
             }
         });
-        
+
         return extracted;
     }
 
@@ -859,11 +858,11 @@ Provide:
 
     performCrossReferenceAnalysis(gatheredData) {
         const crossRefs = [];
-        
+
         gatheredData.emailsPhones.forEach(contact => {
             if (contact.type === 'email' && contact.value.includes('@')) {
                 const domain = contact.value.split('@')[1];
-                if (gatheredData.companyInfo && 
+                if (gatheredData.companyInfo &&
                     JSON.stringify(gatheredData.companyInfo).toLowerCase().includes(domain.toLowerCase())) {
                     crossRefs.push({
                         type: 'email_company_match',
@@ -873,7 +872,7 @@ Provide:
                 }
             }
         });
-        
+
         return crossRefs;
     }
 
@@ -897,7 +896,7 @@ Provide:
     async vectorizeEnhancedData(result) {
         try {
             const dataToVectorize = this.compileEnhancedData(result.data);
-            
+
             if (dataToVectorize.length > 100) {
                 await this.vectorModule.storeIntelligence(
                     dataToVectorize,
@@ -927,7 +926,7 @@ Provide:
             data.webPresence.map(w => w.content).join('\n\n'),
             data.newsArticles.map(a => a.snippet).join('\n\n')
         ];
-        
+
         return textParts.filter(part => part && part.length > 10).join('\n\n');
     }
 
@@ -1025,7 +1024,8 @@ Provide professional intelligence report with executive summary, key findings, c
                     new HumanMessage(personalQuery)
                 ]);
                 if (personalResult?.content) {
-                    result.data.personalInfo = this.extractPersonalInfo(personalResult.content, target);
+                    // result.data.personalInfo = this.extractPersonalInfo(personalResult.content, target);
+                    result.data.personalInfo = personalResult.content; // Simplified for demo
                     if (personalResult.additional_kwargs?.citations) {
                         result.data.citations.push(...personalResult.additional_kwargs.citations);
                     }
@@ -1039,7 +1039,7 @@ Provide professional intelligence report with executive summary, key findings, c
                     new HumanMessage(companyQuery)
                 ]);
                 if (companyResult?.content) {
-                    result.data.companyInfo = this.extractCompanyInfo(companyResult.content, target);
+                    result.data.companyInfo = companyResult.content;
                     if (companyResult.additional_kwargs?.citations) {
                         result.data.citations.push(...companyResult.additional_kwargs.citations);
                     }
@@ -1062,7 +1062,7 @@ Provide professional intelligence report with executive summary, key findings, c
      */
     extractPersonalInfo(content, target) {
         const personalInfo = {};
-        
+
         // Extract basic information using regex patterns
         const patterns = {
             age: /age (\d+)|(\d+) years old/i,
@@ -1080,7 +1080,7 @@ Provide professional intelligence report with executive summary, key findings, c
 
         // Add target name
         personalInfo.name = target;
-        
+
         return personalInfo;
     }
 
@@ -1089,7 +1089,7 @@ Provide professional intelligence report with executive summary, key findings, c
      */
     extractCompanyInfo(content, target) {
         const companyInfo = {};
-        
+
         // Extract company information using regex patterns
         const patterns = {
             company: /works? at ([^,]+)|employed by ([^,]+)|CEO of ([^,]+)|founder of ([^,]+)/i,
@@ -1103,7 +1103,7 @@ Provide professional intelligence report with executive summary, key findings, c
                 companyInfo[key] = match[1] || match[2] || match[3] || match[0];
             }
         });
-        
+
         return companyInfo;
     }
 
@@ -1146,7 +1146,7 @@ class PerplexityModule {
             ];
 
             const response = await perplexityLLm(sonarPro).invoke(messages);
-            
+
             return {
                 content: response.content || response,
                 citations: this.extractCitations(response.content || response),
@@ -1167,7 +1167,7 @@ class PerplexityModule {
         // Extract URLs from content
         const urlPattern = /https?:\/\/[^\s\)]+/g;
         const urls = content.match(urlPattern) || [];
-        
+
         return urls.map(url => ({
             url: url,
             source: new URL(url).hostname,
@@ -1209,7 +1209,7 @@ class PeoplesDataLabModule {
                     'Content-Type': 'application/json'
                 }
             });
-
+            console.log("test -  PDL")
             return this.formatPDLResponse(response.data);
         } catch (error) {
             console.error("People's Data Lab search failed:", error);
@@ -1226,24 +1226,25 @@ class PeoplesDataLabModule {
         };
 
         if (data.data && data.data.length > 0) {
-            const person = data.data[0];
-            
-            result.personalInfo = {
-                name: person.full_name,
-                location: person.location_name,
-                industry: person.industry,
-                job_title: person.job_title,
-                company: person.job_company_name
-            };
+            console.log(data, data, 'PDL')
+            const person = data.data;
 
-            if (person.emails) {
-                result.emails = person.emails.map(email => email.address).filter(Boolean);
-            }
+            // result.personalInfo = {
+            //     name: person.full_name,
+            //     location: person.location_name,
+            //     industry: person.industry,
+            //     job_title: person.job_title,
+            //     company: person.job_company_name
+            // };
 
-            if (person.phone_numbers) {
-                result.phones = person.phone_numbers.filter(Boolean);
-            }
+            // if (person.emails) {
+            //     result.emails = person.emails.map(email => email.address).filter(Boolean);
+            // }
 
+            // if (person.phone_numbers) {
+            //     result.phones = person.phone_numbers.filter(Boolean);
+            // }
+            result['PDL'] = person;
             result.citations.push({
                 source: "People's Data Lab",
                 type: "people_database",
@@ -1262,35 +1263,39 @@ class DehashedModule {
     constructor() {
         this.apiKey = envVariables.DEHASHED_API_KEY;
         this.username = envVariables.DEHASHED_USERNAME || "default";
-        this.baseUrl = "https://api.dehashed.com/search";
+        this.baseUrl = "https://api.dehashed.com/v2/search";
     }
-
     async searchCredentials(query) {
+        let response = null;
         try {
             if (!this.apiKey) {
-                console.warn("Dehashed API key not configured");
+                console.warn("Dehashed API key not configured properly.");
                 return { emails: [], phones: [], usernames: [], citations: [] };
             }
 
-            const params = new URLSearchParams({
-                query: `name:${query}`,
-                size: 100
-            });
+            const url = 'https://api.dehashed.com/v2/search';
 
-            const response = await axios.get(`${this.baseUrl}?${params}`, {
+            const payload = {
+                query: query,
+                page: 1,
+                size: 10000,
+                regex: false,
+                wildcard: false,
+                de_dupe: false
+            };
+
+            response = await axios.post(url, payload, {
                 headers: {
-                    'Accept': 'application/json'
-                },
-                auth: {
-                    username: this.username,
-                    password: this.apiKey
+                    'Dehashed-Api-Key': this.apiKey,
+                    'Content-Type': 'application/json'
                 }
             });
-
+            
+            console.log("DeHashed v2 response:", response.data);
             return this.formatDehashedResponse(response.data);
+
         } catch (error) {
-            console.warn("Dehashed search failed:", error.message);
-            // Return empty results instead of throwing error
+            console.warn("Dehashed v2 search failed:", error.message, response?.data);
             return { emails: [], phones: [], usernames: [], citations: [] };
         }
     }
@@ -1357,7 +1362,7 @@ class SnovModule {
             });
 
             const response = await axios.get(`${this.baseUrl}/domain-emails-count?${params}`);
-            
+
             if (response.data && response.data.emails) {
                 return {
                     emails: response.data.emails.map(email => email.email),
@@ -1414,7 +1419,7 @@ class WebScraperModule {
     async scrapeUrls(urls) {
         try {
             const websites = [];
-            
+
             for (const url of urls.slice(0, 5)) { // Limit to 5 URLs
                 try {
                     const scrapedData = await scrapeUrlsWithFirecrawl([url], researchScrapingConfig);
@@ -1452,13 +1457,13 @@ class VectorizationModule {
         try {
             // Create chunks
             const chunks = splitIntoChunks(textData, this.config.chunkSize || 8000);
-            
+
             // Get embeddings
             const embeddings = getEmbeddingsInstance();
-            
+
             // Store in Pinecone
             const index = this.pinecone.index(this.config.indexName || newVector);
-            
+
             const vectors = [];
             for (let i = 0; i < chunks.length; i++) {
                 const embedding = await embeddings.embedQuery(chunks[i]);
