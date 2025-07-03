@@ -16,3 +16,7 @@ export const CLAUDE_3_5_haiku = "claude-3-haiku-20240307";
 // gemini
 
 export const GEMINI_2_5_Exp = `google/gemini-2.5-pro-exp-03-25:free`;
+// embedding
+export const embeddingLarge3 = `text-embedding-3-large`
+
+export const embeddingAda2 = `text-embedding-ada-002`;

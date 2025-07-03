@@ -3,6 +3,11 @@ import { PineconeStore } from "@langchain/pinecone";
 import { OpenAIEmbeddings } from "@langchain/openai";
 import envVariables from "../envConfig.js";
 import { textAda002, textLarge3 } from "../constants.js";
+import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
+
+const pinecone = new Pinecone({
+    apiKey: envVariables.PINECONE_API_KEY
+});
 
 export async function queryPinecone(
     query,
@@ -15,7 +20,6 @@ export async function queryPinecone(
     metaData = {}
 ) {
     // Initialize Pinecone client
-    const pinecone = new Pinecone(); // No need to call init separately
 
     // Access the specified index
     const pineconeIndex = pinecone.Index(VDBConfig.indexName);
@@ -81,5 +85,82 @@ export async function deletePineconeDocument(
     } catch (err) {
         // Preserve original message if any
         throw new Error(err?.message || "Failed to delete Pinecone documents");
+    }
+}
+
+export async function addDocuments({
+    documents,
+    embedder,
+    indexName,
+    chunkSize = 1000,
+    chunkOverlap = 200,
+    namespace = null,
+    batchSize = 100
+}) {
+    try {
+        const textSplitter = new RecursiveCharacterTextSplitter({
+            chunkSize,
+            chunkOverlap
+        });
+
+        const allRecords = [];
+
+        for (let docIndex = 0; docIndex < documents.length; docIndex++) {
+            const document = documents[docIndex];
+
+            const chunks = await textSplitter.splitText(document.value);
+            const embeddings = await embedder.embedDocuments(chunks);
+
+            for (let chunkIndex = 0; chunkIndex < chunks.length; chunkIndex++) {
+                const chunkId = `doc_${docIndex}_chunk_${chunkIndex}_${Date.now()}`;
+
+                const record = {
+                    id: chunkId,
+                    values: embeddings[chunkIndex],
+                    metadata: {
+                        ...document.metadata,
+                        text: chunks[chunkIndex],
+                        chunkIndex,
+                        totalChunks: chunks.length,
+                        documentIndex: docIndex,
+                        timestamp: new Date().toISOString()
+                    }
+                };
+
+                allRecords.push(record);
+            }
+        }
+
+        // Upsert in batches
+        for (let i = 0; i < allRecords.length; i += batchSize) {
+            const batch = allRecords.slice(i, i + batchSize);
+            await upsert(batch, namespace);
+
+            if (i + batchSize < allRecords.length) {
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+        }
+
+        console.log(`Successfully added ${allRecords.length} chunks from ${documents.length} documents to Pinecone`);
+
+        // ⬇️ Internal upsert function
+        async function upsert(records, namespace) {
+            try {
+                const index = pinecone.Index(indexName);
+
+                if (namespace) {
+                    await index.namespace(namespace).upsert(records);
+                } else {
+                    await index.upsert(records);
+                }
+            } catch (error) {
+                console.error('Error upserting to Pinecone:', error);
+                throw new Error(`Failed to upsert to Pinecone: ${error.message}`);
+            }
+        }
+
+    } catch (error) {
+        console.error('Error adding documents to Pinecone:', error);
+        throw new Error(`Failed to add documents to Pinecone: ${error.message}`);
     }
 }

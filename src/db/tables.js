@@ -38,3 +38,7 @@ export const vectorStoreScraperJob = "vectorStoreScraperJob"
 
 export const urlScraperJob = "scrappedUrlJob"
 export const urlScraperCitations = "scrappedUrls"
+
+export const osint = "osint";
+
+export const osintAPIDump = "osintAPIDump"
