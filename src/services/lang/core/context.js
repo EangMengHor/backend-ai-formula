@@ -141,7 +141,6 @@ export class userContext {
     }
 
     abortSSEPolling() {
-
         // poll redis
         const redisKey = `conversation:${this.conversationId}`;
         const abortPollingInterval = setInterval(async () => {

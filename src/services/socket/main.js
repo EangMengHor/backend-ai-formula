@@ -91,7 +91,7 @@ class SSEEmitter {
     }
 
     async addToReplyMessage(event, obj) {
-       
+
         await appendRedisData({
             key: setRedisReplyMessageKey(this.sessionId),
             value: {
@@ -206,9 +206,6 @@ class SSEEmitter {
         this.send("successAbort", { message: "Chat session successfully aborted." });
         await this.stopConversationPolling();
     }
-
-
-
     getRandomFallbackTail() {
         const parts = [
             "hang tight",
