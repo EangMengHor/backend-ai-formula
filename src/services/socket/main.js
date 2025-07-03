@@ -23,15 +23,23 @@ class SSEEmitter {
         this.startFallbackMonitor();
         this.conversationId = null;
         this.sessionId = sessionId || null; // Use provided sessionId or null
-        console.log("SSEEmitter initialized with sessionId:", this.sessionId);
         this.res.on("error", () => this.cleanUp());
     }
 
-    send(event, data) {
+    async send(event, data) {
         if (this.res.writableEnded) return;
-        const payload = JSON.stringify(data).replace(/\n/g, "\\n");
+        const wrappedData = {
+            cid: this.conversationId,
+            ...data,
+        }
+        const payload = JSON.stringify(wrappedData).replace(/\n/g, "\\n");
         this.res.write(`event: ${event}\ndata: ${payload}\n\n`);
         this.lastEmitTime = Date.now();
+
+        // store in replay
+        await this.addToReplyMessage(event, wrappedData);
+        // await this.addToReplyMessage("error", { message, isBreakage: true });
+
     }
     emit(event, data) {
         if (this.res.writableEnded) return;
@@ -79,14 +87,11 @@ class SSEEmitter {
         }
         this.send("finalResponse", { content });
 
-        if (content.length > 0) {
-            this.addToReplyMessage("finalResponse", {
-                content: content,
-            })
-        }
+
     }
 
     async addToReplyMessage(event, obj) {
+       
         await appendRedisData({
             key: setRedisReplyMessageKey(this.sessionId),
             value: {
@@ -101,21 +106,16 @@ class SSEEmitter {
     }
     async emitSwarmId(id) {
         this.send("swarmId", { swarmId: id });
-        await this.addToReplyMessage("swarmId", { swarmId: id });
     }
 
     async emitSearchUrls(urls) {
         this.send("searchUrls", { urls: urls });
-        console.log("emitted search urls:", urls);
-        await this.addToReplyMessage("searchUrls", {
-            urls: urls
-        })
+
     }
 
     async emitFinish() {
         this.send("finish", {});
         await this.stopConversationPolling();
-        await this.addToReplyMessage("finish", {});
         this.cleanUp();
         this.res.end();
     }
@@ -148,7 +148,6 @@ class SSEEmitter {
                 const nextStatus = this.queue.shift();
                 this.lastRealStatus = nextStatus;
                 this.send("loadingStatus", { status: nextStatus });
-                this.addToReplyMessage("loadingStatus", { status: nextStatus });
             }
         }, 1500);
     }
@@ -191,20 +190,16 @@ class SSEEmitter {
 
     async emitNextThought(nextThought) {
         this.send("nextThought", { nextThought });
-        this.addToReplyMessage("nextThought", { nextThought });
     }
 
     async emitAgentCitations(agentCitationsObj) {
-        console.log("Emitting agent citations:", agentCitationsObj);
         this.send("agenticCitation", { agentCitations: agentCitationsObj });
-        await this.addToReplyMessage("agenticCitation", { agentCitations: agentCitationsObj });
     }
     async emitConversationId(cId) {
         if (!this.conversationId) {
             this.conversationId = cId;
         }
         this.send("conversationId", { conversationId: this.conversationId });
-        await this.addToReplyMessage("conversationId", { conversationId: this.conversationId });
     }
 
     async emitSuccesAbort() {
@@ -254,7 +249,6 @@ class SSEEmitter {
             },
             expiryInSeconds: 100
         })
-        console.log("Conversation polling stopped for ID:", this.conversationId);
     }
 
     cleanUp() {
@@ -266,7 +260,6 @@ class SSEEmitter {
 
 export default async function handleSSEChat(req, res) {
 
-    console.log("user is ", req.user.isAdmin, " admin and using chat.", req.body);
     res.set({
         "Content-Type": "text/event-stream",
         "Cache-Control": "no-cache, no-transform",
@@ -313,13 +306,11 @@ export default async function handleSSEChat(req, res) {
             res.end();
             return;
         }
-        console.log("collectionId is ", body.collectionIds);
         let newPrompt = body.prompt;
         if (!req.user.isAdmin) {
             const newEnhancedPrompt = await nonAdminPromptEnhancer(newPrompt, emitter);
             if (newEnhancedPrompt) {
                 newPrompt = newEnhancedPrompt;
-                console.log("Enhanced Prompt:", newPrompt);
             }
         }
 

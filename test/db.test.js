@@ -29,4 +29,8 @@ import { getVectorStoreById } from "../src/db/services/personalKnowledge/getVect
 // console.log(await getUrlScraperDb(7))
 
 // console.log(await pollVectorStoreScrapperStatus(71))
-console.log(await getVectorStoreById(91))
+// console.log(await getVectorStoreById(91))
+
+
+
+console.log("Personal Knowledge Tool Output:", await personalKnowledgeTool(null, null));
