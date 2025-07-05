@@ -4,6 +4,7 @@ import { osintSnovDynamicWorkflowTable } from "../../tables.js";
 export async function osintSnovDynamicWorkflow(id, workflow = {}, isError, errorReason = "process stopped") {
     try {
         const supabaseClient = await getSupabaseClient();
+        console.log("Storing  Data in osintSnovDynamicWorkflow with ID:", id, "Workflow:", workflow, "isError:", isError, "errorReason:", errorReason);
         const { data, error } = await supabaseClient
             .from(osintSnovDynamicWorkflowTable)
             .update({

@@ -1,17 +1,8 @@
-
-/*
-1. file data
-2. attached workflow
-3. ARcs knowledge base
-4. chat memory
-5. attached internal knowledge
-6. user context 
-*/
-
 import { trimMessages } from "../../../chatHistoryTokenLimiter.js";
 import { intentModelToSystemPrompt, longMemoryToken, shortMemoryToken } from "../../../constants.js";
 import { noPersonaInsideSuperiorPersonaError } from "../../../content/error.js";
 import { getRedisData, setRedisData } from "../../../db/redis.js";
+import { getChatSessionData } from "../../../db/services/exploitationStore/getChatSessionData.js";
 import { getChatData } from "../../../db/services/getChatData.js";
 import { getFileOfChat } from "../../../db/services/getFilesOfChat.js";
 import { getPersonalKnowledgeCollection } from "../../../db/services/personalKnowledge/collection/getPersonalKnowledgeCollection.db.js";
@@ -23,17 +14,14 @@ import { generateFullProfileParagraph } from "../../../libs/utils.js";
 import { checkUserExploitationModule } from "../../checkUserExploitationModule.js";
 import { exploitationLoggingModule } from "../../exploitationLoggingModule.js";
 import FileUploadKnowledgeModule from "../../fileUploadKnowledge/getFileUploadKnowledgeModule.js";
-import { knowledgeModule } from "../../knowledge/knowledgeModule.js";
 import { chatMemoryDataPrefix, knowledgeDataPrefix } from "../chat/SYSTEM_PROMPT.js";
-import { financialModelTool } from "../financialModel/financilaModel.js";
 import { inputGuardrail } from "../guardrails/inputGuardrails.js";
 import { createAgenticAutomationTool } from "../tools/createAgenticAutomation.js";
 import { createVisualizationTool } from "../tools/createVisualizationTool.js";
 import deepResearchTool from "../tools/deepResearchTool.js";
 import fileDataTool from "../tools/fileDataSearchTool.js";
-import { createFinancialModelTool } from "../tools/financialModelTool.js";
 import { alphaFoldTool } from "../tools/materialScience/alphafold.js";
-import { queryUniProt } from "../tools/materialScience/queryUniProt.js";
+import { createNewOsint } from "../tools/osint.js";
 import { createNewVectorScrapperJob } from "../tools/personalKnowledge/createNewVectorScrapperJob.js";
 import { getUserVectorStore } from "../tools/personalKnowledge/getUserVectorStores.js";
 import { userPersonalKnowledgeTool } from "../tools/personalKnowledge/userPersonalKnowledge.js";
@@ -64,6 +52,8 @@ export class userContext {
         this.userId = userId;
         this.socket = socket;
         this.sessionId = sessionId || null; // Optional session ID
+        this.sessionData = null; // Session data, initialized to null
+        this.osintNamespaces = null;
         this.collectionIds = collectionIds;
         this.collectionName = []
         this.prompt = prompt;
@@ -188,20 +178,22 @@ export class userContext {
                 fileData,
                 // personalKnowledgeData,
                 workflowData,
+                sessionData,
                 _, __, ___
             ] = await Promise.all([
                 timeIt('chatContext', () => this.getUserChatContext()),
                 timeIt('fileData', () => this.getFileData()),
                 // timeIt('personalKnowledge', () => this.getUserInternalKnowledge()),
                 timeIt('workflowData', () => this.getWorkflowData()),
+                timeIt('getUserSessionContext', () => this.getUserSessionContext()),
                 timeIt('knowledge', () => this.getKnowledge()),
                 timeIt('personal profile', () => this.personalProfileDataFn()),
                 timeIt('storeUserChat', () => storeChat(this.sessionId, {
                     type: "human",
                     content: this.prompt || "Nothing Here!",
-                }))
+                })),
             ]);
-
+            console.log("got Session Data", this.sessionData);
             console.log("chatMemory", chatMemory);
             console.log("fileData", fileData);
             // console.log("personalKnowledgeData", personalKnowledgeData);
@@ -270,6 +262,13 @@ export class userContext {
             wrappingFn = [
                 userPersonalKnowledgeTool,
                 ...wrappingFn
+            ]
+        }
+        if (!this.osintNamespaces || this.osintNamespaces == "") {
+            console.log("[context] OSINT namespace is empty, creating new OSINT instance");
+            wrappingFn = [
+                ...wrappingFn,
+                createNewOsint
             ]
         }
         this.allTools = wrappingFn.map(fn => fn(this))
@@ -546,7 +545,38 @@ export class userContext {
     }
 
 
+    async getUserSessionContext() {
+        try {
+            const redisSessionDataKey = `sessionData:${this.sessionId}`;
+            const cachedSessionData = await getRedisData(redisSessionDataKey);
+            if (cachedSessionData) {
+                this.sessionData = cachedSessionData;
+                console.log("cached session data", this.sessionData);
+                return;
+            }
+            const sessionData = await getChatSessionData(this.sessionId);
+            if (sessionData) {
+                this.sessionData = sessionData;
+                console.log("session data", this.sessionData);
+                await setRedisData({
+                    key: `sessionData:${this.sessionId}`,
+                    value: JSON.stringify(sessionData),
+                    expiryInSeconds: 60 * 60 * 24, // 24 hours
+                });
 
+                if (this.sessionData && this.sessionData?.options && this.sessionData?.options?.osint?.osintNamespaces) {
+                    this.osintNamespaces = this.sessionData.options.osint.osintNamespaces;
+                    console.log("osint namespaces", this.osintNamespaces);
+                }
+                console.log(`[context] Session data found for sessionId: ${this.sessionId}`);
+                console.dir(sessionData, { depth: null });
+            }
+        } catch (error) {
+            console.error(`[context] Error fetching session data for sessionId: ${this.sessionId}`, error);
+            this.errorEvent(errorMsg + "Can't Access Session Data : " + error, false);
+            this.sessionData = null; // Set to null if there's an error
+        }
+    }
 
     async errorEvent(error, isBreakage = false) {
         this.socket.emit("error", {

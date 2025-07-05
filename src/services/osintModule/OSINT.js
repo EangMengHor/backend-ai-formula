@@ -9,43 +9,31 @@ import { AddOsintNameSpaceToSession } from "../../db/services/osint/AddOsintName
 import { flattenObjectToText, sanitizeMetadata } from "../../libs/utils.js";
 import { createNewSnovDynamicWorkflow } from "../../db/services/osint/createNewSnovDynamicWorkflow.js";
 import { osintSnovDynamicWorkflow } from "../../db/services/osint/osintSnovDynamicWorkflow.js";
-import { osintSnovDynamicWorkflowTable } from "../../db/tables.js";
-import { getSupabaseClient } from "../../db/connectdb.db.js";
 import { getOsintSnovWorkflow } from "../../db/services/osint/getOsintSnoveWorkflow.js";
+import { deleteRedisData } from "../../db/redis.js";
 function extractTaskHash(resp) {
     return resp?.data?.task_hash        // enrichment / finder endpoints
         ?? resp?.meta?.task_hash        // domain-search family
         ?? resp?.task_hash;             // fallback
 }
-const FIELD_MAP = {
-    name: "full_name",
-    phone: "phone_numbers",
-    email: "emails.address",
-    company: "experience.company.name",
-    location_state: "location_state",
-};
+
 export class OSINT {
     constructor({
         sessionId,
         prompt,
         socket,
-        toolCallData = {
-            name: "john doe",
-            phone: "",
-            email: "",
-            company: "",
-            location_state: "",
-        }
+        osintNamespace = ""
     }) {
         this.sessionId = sessionId;
         this.prompt = prompt;
         this.sessionData;
         this.osintNamespaces = "";
         this.socket = socket;
-        this.toolCallData = toolCallData;
         // Snov.io token management
         this.snovAccessToken = null;
         this.snovTokenExpiry = null;
+        this.workflowId = null
+        this.osintNamespaces = osintNamespace || ""; // Initialize with provided namespace or empty string
         console.log("[OSINT] Constructor called with:", { sessionId, prompt });
     }
 
@@ -60,7 +48,6 @@ export class OSINT {
                 { "apiIntent": "snov:generic-contacts", "value": domain, "isLoading": true, "result": {} },
                 { "apiIntent": "dehashed:domain", "value": domain, "isLoading": true, "result": {} },
                 { "apiIntent": "tavily:web-search", "value": domain, "isLoading": true, "result": {} },
-                { "apiIntent": "firecrawl:scrape", "value": domain, "isLoading": true, "result": {} }
             ],
 
             company: (companyName) => [
@@ -90,7 +77,6 @@ export class OSINT {
 
             username: (username) => [
                 { "apiIntent": "tavily:web-search", "value": `${username} email`, "isLoading": true, "result": {}, "spawn": "email,domain" },
-                { "apiIntent": "firecrawl:scrape", "value": `https://github.com/${username}`, "isLoading": true, "result": {}, "spawn": "email,domain" }
             ]
         };
 
@@ -119,10 +105,10 @@ export class OSINT {
                 isError: false,
                 errorReason: null
             };
-
+            console.log(workflowData, "[osint] creating new one")
             const workflowId = await createNewSnovDynamicWorkflow(workflowData);
             console.log(`[OSINT] Workflow created with ID: ${workflowId}`);
-
+            this.workflowId = workflowId; // Store the workflow ID for later use
             return workflowId;
         } catch (error) {
             console.error("[OSINT] Error creating workflow:", error.message);
@@ -130,19 +116,7 @@ export class OSINT {
         }
     }
 
-    /* ---------------------------------------------------------
- *  Execute an entire dynamic-workflow row (sequential runner)
- *  ---------------------------------------------------------
- *  • fetches the JSONB `workflow` array from DB
- *  • runs each task with this.executeTask(...)
- *  • persists the row after **every** mutation so the
- *    front-end poller always sees real-time state
- *  • handles pagination (`paged`) and “spawn” rules
- *  • sets global error flags on any un-handled exception
- * ---------------------------------------------------------*/
-    /* ---------------------------------------------------------
-   *  Execute an entire dynamic-workflow row (sequential runner)
-   * ---------------------------------------------------------*/
+
     async executeWorkflow(workflowId) {
 
         /* --- tiny helper that persists the row --- */
@@ -247,9 +221,6 @@ export class OSINT {
                 case 'tavily':
                     result = await this.executeTavilyTask(method, task.value);
                     break;
-                case 'firecrawl':
-                    result = await this.executeFirecrawlTask(method, task.value);
-                    break;
                 default:
                     throw new Error(`Unknown service: ${service}`);
             }
@@ -267,7 +238,7 @@ export class OSINT {
                 result: { error: error.message }
             };
         }
-    }    // ========== INDIVIDUAL API TASK EXECUTORS ==========
+    }
 
     async executeSnovTask(method, value) {
         try {
@@ -309,7 +280,6 @@ export class OSINT {
                 default:
                     throw new Error(`Unknown Snov method: ${method}`);
             }
-
             return this.formatApiResult(`snov:${method}`, value, result);
         } catch (error) {
             console.error(`[OSINT] Snov task ${method} failed:`, error.message);
@@ -383,23 +353,7 @@ export class OSINT {
         }
     }
 
-    async executeFirecrawlTask(method, value) {
-        try {
-            let result;
-            switch (method) {
-                case 'scrape':
-                    result = await this.firecrawlScrape(value);
-                    break;
-                default:
-                    throw new Error(`Unknown Firecrawl method: ${method}`);
-            }
 
-            return this.formatApiResult(`firecrawl:${method}`, value, result);
-        } catch (error) {
-            console.error(`[OSINT] Firecrawl task ${method} failed:`, error.message);
-            throw error;
-        }
-    }
 
     // ========== RESULT FORMATTING AND STORAGE ==========
 
@@ -509,7 +463,6 @@ export class OSINT {
         }
     }
 
-    // ========== PLACEHOLDER METHODS FOR NON-SNOV APIs ==========
 
     async searchPersonByEmail(email) {
         try {
@@ -519,11 +472,15 @@ export class OSINT {
                 query: {
                     bool: {
                         must: [
-                            { term: { "emails.address": email } }
+                            {
+                                term: {
+                                    "emails.address": email
+                                }
+                            }
                         ]
                     }
                 },
-                size: 10,
+                size: 100,
                 dataset: "all"
             };
 
@@ -539,6 +496,8 @@ export class OSINT {
             );
 
             const entries = response?.data?.data || [];
+            console.log(`[OSINT] PDL person search by email returned ${entries.length} entries`);
+            console.dir(entries, { depth: null });
             if (entries.length > 0) {
                 // Vectorize and store
                 await this.vectorizeAndStore(entries, "pdl_email", { email });
@@ -566,7 +525,7 @@ export class OSINT {
                         ]
                     }
                 },
-                size: 10,
+                size: 100,
                 dataset: "all"
             };
 
@@ -582,6 +541,8 @@ export class OSINT {
             );
 
             const entries = response?.data?.data || [];
+            console.log(`[OSINT] PDL search by phone response:`);
+            console.dir(entries, { depth: null });
             if (entries.length > 0) {
                 // Vectorize and store
                 await this.vectorizeAndStore(entries, "pdl_phone", { phone });
@@ -609,7 +570,7 @@ export class OSINT {
                     search_depth: "advanced",
                     include_answer: true,
                     include_raw_content: true,
-                    max_results: 10,
+                    max_results: 5,
                     include_images: false,
                     include_image_descriptions: false,
                     format: "json"
@@ -642,60 +603,22 @@ export class OSINT {
         }
     }
 
-    async firecrawlScrape(url) {
-        try {
-            console.log(`[OSINT] Firecrawl scrape: ${url}`);
-
-            const response = await axios.post(
-                "https://api.firecrawl.dev/v0/scrape",
-                {
-                    url: url,
-                    pageOptions: {
-                        onlyMainContent: true,
-                        includeHtml: false,
-                        screenshot: false,
-                        waitFor: 0
-                    },
-                    extractorOptions: {
-                        mode: "llm-extraction",
-                        extractionPrompt: "Extract all contact information, email addresses, phone numbers, and company details from this page."
-                    }
-                },
-                {
-                    headers: {
-                        "Authorization": `Bearer ${envVariables.FIRECRAWL_API_KEY}`,
-                        "Content-Type": "application/json",
-                    },
-                }
-            );
-
-            const data = response?.data || {};
-            if (data.content) {
-                // Vectorize and store
-                await this.vectorizeAndStore(data, "firecrawl_scrape", { url });
-
-                // Store in database
-                await appendToOSINTDump("firecrawl_scrape", data);
-            }
-
-            return {
-                data: data,
-                content: data.content || null,
-                success: data.success || false
-            };
-        } catch (error) {
-            console.error(`[OSINT] Firecrawl scrape failed:`, error.message);
-            throw error;
-        }
-    }
-
     // ========== WORKFLOW ORCHESTRATION METHODS ==========
+
+    async getWorkflowId(inputType, value) {
+        const workflowId = await this.createWorkflow(inputType, value);
+        if (!workflowId) {
+            throw new Error(`Failed to create workflow for ${inputType}: ${value}`);
+        }
+        this.workflowId = workflowId; // Store the workflow ID for later use
+        console.log(`[OSINT] Workflow created with ID: ${workflowId}`);
+        return workflowId;
+    }
 
     async runFullWorkflow(inputType, value) {
         try {
             console.log(`[OSINT] Running full workflow for ${inputType}:`, value);
-
-            const workflowId = await this.createWorkflow(inputType, value);
+            const workflowId = this.workflowId;
             console.log(`[OSINT] Workflow created with ID: ${workflowId}`);
             return await this.executeWorkflow(workflowId);
         } catch (error) {
@@ -725,21 +648,6 @@ export class OSINT {
     // ========== EXISTING METHODS CONTINUE BELOW ==========
     async init() {
         try {
-            console.log("[OSINT] Initializing OSINT...");
-            this.sessionData = await getChatSessionData(this.sessionId);
-            console.log("[OSINT] Session data fetched:", this.sessionData);
-            if (!this.sessionData) {
-                throw new Error("Session data not found");
-            }
-            this.statusUpdate({
-                status: "OSINT Initialized",
-                sessionId: this.sessionId,
-                prompt: this.prompt,
-                data: this.sessionData
-            });
-            this.osintNamespaces = this.sessionData?.options?.osintNamespaces;
-            console.log("[OSINT] osintNamespaces:", this.osintNamespaces);
-
             if (!this.osintNamespaces || this.osintNamespaces === "") {
                 this.statusUpdate("no vector store namespaces found for OSINT");
                 console.log("[OSINT] No vector store namespaces found, creating new one...");
@@ -775,30 +683,49 @@ export class OSINT {
                 status: "New OSINT Vector Store Created",
                 osintNamespace: this.osintNamespaces
             });
+            await deleteRedisData(`sessionData:${this.sessionId}`);
             console.log("[OSINT] New osintNamespaces set:", this.osintNamespaces);
         } catch (error) {
             console.error("[OSINT] Error in createNewOsintVectorStore:", error.message);
             throw error; // Re-throw to prevent continuing with undefined namespace
         }
-    } async searchPerson() {
+    }
+    async searchPerson() {
         try {
-            console.log("[OSINT] PDL person search with filters:", this.toolCallData);
 
             // Build PDL 'must' clauses for recognised keys
-            const must = [];
 
-            this.toolCallData.forEach(({ key, value }) => {
-                const field = FIELD_MAP[key];
-                if (!field) {
-                    console.warn(`Unsupported key "${key}" – skipped`);
-                    return;
+
+            const rawName = ("parshv sheth" || '').trim();
+
+            let must = [];        // ← ES query clauses will live here
+
+            if (rawName) {
+                const parts = rawName.split(/\s+/);
+
+                if (parts.length >= 2) {
+                    // Anything after the first token counts as the “last name” (handles middle names too)
+                    const firstName = parts[0];
+                    const lastName = parts.slice(1).join(' ');
+
+                    must = [
+                        { term: { first_name: firstName } },
+                        { term: { last_name: lastName } }
+                    ];
+                } else {
+                    // Single token → search against full_name instead
+                    must = [
+                        { match_phrase: { full_name: rawName } }
+                    ];
                 }
-                must.push({ term: { [field]: value } });
-            });
+            }
 
-            if (!must.length) throw new Error("No valid filters supplied");
-
-            const body = { query: { bool: { must } }, size: 10, dataset: "all" };
+            const body = {
+                query: { bool: { must } },
+                size: 100,
+                dataset: 'all'
+            };
+            console.log("[OSINT] PDL person search body:", JSON.stringify(body, null, 2));
 
             const response = await axios.post(
                 "https://api.peopledatalabs.com/v5/person/search",
@@ -812,9 +739,11 @@ export class OSINT {
             );
 
             const entries = response?.data?.data || [];
+            console.log("[OSINT] PDL person search response:", entries.length, "entries found");
+            console.dir(entries, { depth: null });
             if (entries.length > 0) {
                 // Vectorize and store
-                await this.vectorizeAndStore(entries, "pdl_person", { filters: this.toolCallData });
+                await this.vectorizeAndStore(entries, "pdl_person", {});
 
                 // Store in database
                 await appendToOSINTDump("pdl_person", entries);
@@ -841,7 +770,7 @@ export class OSINT {
                 {
                     query: query,
                     page: page || 1,
-                    size: 100,
+                    size: 500,
                     regex: false,
                     wildcard: false,
                     de_dupe: false

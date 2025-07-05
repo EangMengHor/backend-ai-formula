@@ -409,3 +409,8 @@ export const urlScraperSchema = z.object({
         .describe("Number of URLs to scrape from the web it can be 1-1000"),
     name: z.string().describe("Name of the URL scraping task"),
 });
+
+export const OSINTSchema = z.object({
+    inputType: z.enum(["domain", "email", "phone", "person", "company", "linkedin", "username"]).describe("The type of input for OSINT search, e.g., domain, email, phone number, person name, company name, LinkedIn profile, or username."),
+    value: z.string().describe("The value to search for in OSINT, e.g., a domain name, email address, phone number, etc. it must corelate to input Type"),
+})
