@@ -1,57 +1,197 @@
 /**
  * OSINT Module Main Entry Point
- * Open Source Intelligence gathering system with multiple API integrations and vectorization
+ * Comprehensive OSINT system with modular APIs and workflow management
  */
 
+// ========== LEGACY EXPORTS (for backward compatibility) ==========
 import OSINTCore from './OSINTCore.js';
 import { newVector } from '../../constants.js';
 
-/**
- * Main OSINT class exports
- */
 export { OSINTCore };
-
-/**
- * Simple factory function to create OSINT instances
- * @param {Object} config - Configuration options
- * @returns {OSINTCore} Configured OSINT instance
- */
 export function createOSINT(config = {}) {
     return new OSINTCore(config);
 }
-
-/**
- * Factory function to create Redis-powered OSINT instances (now the default)
- * @param {Object} config - Configuration options
- * @returns {OSINTCore} Configured Redis OSINT instance
- */
 export function createRedisOSINT(config = {}) {
     return new OSINTCore(config);
 }
-
-/**
- * Quick OSINT search function for immediate use
- * @param {string} target - Target for intelligence gathering
- * @param {Object} options - Search options
- * @returns {Object} Intelligence results
- */
 export async function quickOSINTSearch(target, options = {}) {
     const osint = new OSINTCore({
-        indexName: newVector, // Use existing main index
+        indexName: newVector,
         namespace: `quick-${Date.now()}`
     });
-    
+
     return await osint.gatherIntelligence(target, {
         includePersonal: true,
         includeCompany: true,
         includeSocial: true,
-        includeContacts: false, // Skip by default to avoid rate limits
+        includeContacts: false,
         includeWebPresence: true,
         vectorize: true,
         deepAnalysis: false,
         ...options
     });
 }
+
+// ========== NEW MODULAR SYSTEM EXPORTS ==========
+
+export { OSINT } from './OSINT.js';
+export { WorkflowOrchestrator } from './WorkflowOrchestrator.js';
+export {
+    OSINTManager,
+    createOSINTManager,
+    quickDomainInvestigation,
+    quickEmailInvestigation,
+    quickCompanyInvestigation
+} from './OSINTManager.js';
+export {
+    OSINTExamples,
+    quickInvestigateDomain,
+    quickInvestigateEmail,
+    quickInvestigateCompany
+} from './OSINTExamples.js';
+
+// ========== CONVENIENCE EXPORTS ==========
+
+/**
+ * Create a complete OSINT investigation system
+ * @param {Object} config - Configuration object
+ * @returns {OSINTManager} - OSINT Manager instance
+ */
+export function createOSINTInvestigator(config) {
+    return createOSINTManager(config);
+}
+
+/**
+ * Start a quick investigation workflow
+ * @param {string} type - Investigation type (domain, email, company, person, linkedin, phone, username)
+ * @param {any} value - Value to investigate
+ * @param {Object} config - Configuration object
+ * @returns {Promise<string>} - Workflow ID
+ */
+export async function startInvestigation(type, value, config) {
+    const manager = createOSINTManager(config);
+
+    switch (type) {
+        case 'domain':
+            return await manager.investigateDomain(value);
+        case 'email':
+            return await manager.investigateEmail(value);
+        case 'company':
+            return await manager.investigateCompany(value);
+        case 'person':
+            return await manager.investigatePerson(value.first, value.last);
+        case 'linkedin':
+            return await manager.investigateLinkedInProfile(value);
+        case 'phone':
+            return await manager.investigatePhone(value);
+        case 'username':
+            return await manager.investigateUsername(value);
+        default:
+            throw new Error(`Unknown investigation type: ${type}`);
+    }
+}
+
+/**
+ * Execute a single API call
+ * @param {string} apiIntent - API intent (e.g., "snov:domain-search")
+ * @param {any} value - Value to process
+ * @param {Object} config - Configuration object
+ * @returns {Promise<Object>} - API result
+ */
+export async function executeSingleAPI(apiIntent, value, config) {
+    const manager = createOSINTManager(config);
+    return await manager.runSingleTask(apiIntent, value);
+}
+
+/**
+ * Get all available workflow blueprints
+ * @returns {Object} - Object containing all workflow blueprints
+ */
+export function getWorkflowBlueprints() {
+    const manager = createOSINTManager({
+        sessionId: 'temp',
+        prompt: 'temp',
+        socket: null
+    });
+
+    return {
+        domain: manager.getWorkflowBlueprint('domain', 'example.com'),
+        email: manager.getWorkflowBlueprint('email', 'user@example.com'),
+        company: manager.getWorkflowBlueprint('company', 'Example Corp'),
+        person: manager.getWorkflowBlueprint('person', { first: 'John', last: 'Doe' }),
+        linkedin: manager.getWorkflowBlueprint('linkedin', 'https://linkedin.com/in/johndoe'),
+        phone: manager.getWorkflowBlueprint('phone', '+1-555-123-4567'),
+        username: manager.getWorkflowBlueprint('username', 'johndoe')
+    };
+}
+
+/**
+ * Start multiple investigations in parallel
+ * @param {Array} investigations - Array of {type, value} objects
+ * @param {Object} config - Configuration object
+ * @returns {Promise<Array>} - Array of workflow IDs
+ */
+export async function startBatchInvestigations(investigations, config) {
+    const manager = createOSINTManager(config);
+
+    const workflowIds = [];
+
+    for (const investigation of investigations) {
+        try {
+            const workflowId = await startInvestigation(investigation.type, investigation.value, config);
+            workflowIds.push({
+                type: investigation.type,
+                value: investigation.value,
+                workflowId,
+                status: 'started'
+            });
+        } catch (error) {
+            workflowIds.push({
+                type: investigation.type,
+                value: investigation.value,
+                workflowId: null,
+                status: 'failed',
+                error: error.message
+            });
+        }
+    }
+
+    return workflowIds;
+}
+
+/**
+ * Monitor multiple workflows
+ * @param {Array} workflowIds - Array of workflow IDs to monitor
+ * @param {Object} config - Configuration object
+ * @returns {Promise<Array>} - Array of workflow statuses
+ */
+export async function monitorWorkflows(workflowIds, config) {
+    const manager = createOSINTManager(config);
+
+    const statuses = [];
+
+    for (const workflowId of workflowIds) {
+        try {
+            const status = await manager.getWorkflowStatus(workflowId);
+            statuses.push({
+                workflowId,
+                status,
+                isCompleted: await manager.isWorkflowCompleted(workflowId)
+            });
+        } catch (error) {
+            statuses.push({
+                workflowId,
+                status: 'error',
+                error: error.message,
+                isCompleted: false
+            });
+        }
+    }
+
+    return statuses;
+}
+
+// ========== ENHANCED LEGACY FUNCTIONS ==========
 
 /**
  * Enhanced OSINT search with Redis caching and comprehensive data gathering
@@ -61,12 +201,12 @@ export async function quickOSINTSearch(target, options = {}) {
  */
 export async function comprehensiveOSINTSearch(target, options = {}) {
     const osint = new OSINTCore({
-        indexName: newVector, // Use existing main index instead of "osint-comprehensive"
+        indexName: newVector,
         namespace: `comprehensive-${Date.now()}`,
         cacheExpiry: 24 * 60 * 60, // 24 hours
         ...options.config
     });
-    
+
     return await osint.gatherIntelligence(target, {
         includePersonal: true,
         includeCompany: true,
@@ -92,12 +232,12 @@ export async function comprehensiveOSINTSearch(target, options = {}) {
  */
 export async function osintForChat(target, namespace, options = {}) {
     const osint = new OSINTCore({
-        indexName: newVector, // Use existing main index
+        indexName: newVector,
         namespace: namespace,
         cacheExpiry: 12 * 60 * 60, // 12 hours for chat
         ...options
     });
-    
+
     return await osint.gatherIntelligence(target, {
         includePersonal: true,
         includeCompany: true,
@@ -113,57 +253,56 @@ export async function osintForChat(target, namespace, options = {}) {
     });
 }
 
-/**
- * Query existing OSINT data from vector store
- * @param {string} query - Search query
- * @param {string} namespace - Vector store namespace
- * @param {number} limit - Maximum results
- * @returns {Object} Search results
- */
-export async function queryOSINTData(query, namespace, limit = 10) {
-    const osint = new OSINTCore({
-        indexName: newVector, // Use existing main index
-        namespace: namespace
-    });
-    
-    return await osint.queryIntelligence(query, limit);
-}
+// ========== USAGE EXAMPLES ==========
 
-/**
- * Add intelligence data to vector store
- * @param {string} textData - Text data to add
- * @param {Object} metadata - Associated metadata
- * @param {string} namespace - Vector store namespace
- * @returns {boolean} Success status
- */
-export async function addOSINTData(textData, metadata, namespace) {
-    const osint = new OSINTCore({
-        indexName: newVector, // Use existing main index
-        namespace: namespace
-    });
-    
-    return await osint.addToVectorStore(textData, metadata);
-}
+/*
+// Example 1: New modular system - Simple investigation
+import { startInvestigation } from './index.js';
 
-/**
- * Progress tracking for Redis OSINT jobs
- * @param {string} jobId - Job ID to track
- * @returns {Object} Progress information
- */
-export async function trackOSINTProgress(jobId) {
-    const osint = new OSINTCore();
-    return await osint.getJobProgress(jobId);
-}
+const workflowId = await startInvestigation('domain', 'twitter.com', {
+    sessionId: 'session123',
+    prompt: 'investigate domain',
+    socket: socketInstance
+});
 
-/**
- * Get results from completed Redis OSINT job
- * @param {string} jobId - Job ID to retrieve results for
- * @returns {Object} Job results
- */
-export async function getOSINTResults(jobId) {
-    const osint = new OSINTCore();
-    return await osint.getJobResults(jobId);
-}
+// Example 2: New modular system - Single API call
+import { executeSingleAPI } from './index.js';
+
+const result = await executeSingleAPI('snov:domain-search', 'twitter.com', {
+    sessionId: 'session123',
+    prompt: 'domain search',
+    socket: socketInstance
+});
+
+// Example 3: New modular system - Batch investigations
+import { startBatchInvestigations } from './index.js';
+
+const investigations = [
+    { type: 'domain', value: 'twitter.com' },
+    { type: 'email', value: 'john@twitter.com' },
+    { type: 'company', value: 'Twitter' }
+];
+
+const workflowIds = await startBatchInvestigations(investigations, {
+    sessionId: 'session123',
+    prompt: 'batch investigation',
+    socket: socketInstance
+});
+
+// Example 4: Legacy system - Quick search
+import { quickOSINTSearch } from './index.js';
+
+const result = await quickOSINTSearch('twitter.com', {
+    includePersonal: true,
+    includeCompany: true
+});
+
+// Example 5: Get workflow blueprints
+import { getWorkflowBlueprints } from './index.js';
+
+const blueprints = getWorkflowBlueprints();
+console.log('Available blueprints:', blueprints);
+*/
 
 /**
  * Cancel active Redis OSINT job
@@ -201,7 +340,7 @@ const osint = createOSINT({
 const result = await osint.gatherIntelligence('Elon Musk');
 console.log(result.data);
 `,
-    
+
     redisEnhancedUsage: `
 // Redis-enhanced OSINT with caching and comprehensive data
 import { createRedisOSINT } from './osintModule/index.js';
@@ -228,7 +367,7 @@ const result = await osint.gatherIntelligence('Tim Cook', {
 
 console.log(result.report);
 `,
-    
+
     quickSearch: `
 // Quick search without configuration
 import { quickOSINTSearch } from './osintModule/index.js';
@@ -253,7 +392,7 @@ const result = await comprehensiveOSINTSearch('Jeff Bezos', {
 console.log(\`Found \${result.data.citations.length} sources\`);
 console.log(\`Job ID: \${result.jobId}\`);
 `,
-    
+
     chatIntegration: `
 // For chat integration with vectorization
 import { osintForChat, queryOSINTData } from './osintModule/index.js';

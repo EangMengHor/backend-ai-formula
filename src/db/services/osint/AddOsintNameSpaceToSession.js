@@ -1,17 +1,24 @@
 import { getSupabaseClient } from "../../connectdb.db.js";
 import { v4 as uuidv4 } from 'uuid';
+import { chatSession } from "../../tables.js";
+
 export async function AddOsintNameSpaceToSession(sessionId) {
     try {
+        console.log("[AddOsintNameSpaceToSession] Called with sessionId:", sessionId);
 
         const supabaseClient = await getSupabaseClient();
+        console.log("[AddOsintNameSpaceToSession] Supabase client initialized");
 
         const { data: sessionData, error: fetchError } = await supabaseClient
-            .from('chatSession')
+            .from(chatSession)
             .select("*")
             .eq("sessionid", sessionId)
             .single();
 
+        console.log("[AddOsintNameSpaceToSession] Fetched sessionData:", sessionData);
+
         const uuid = uuidv4();
+        console.log("[AddOsintNameSpaceToSession] Generated UUID:", uuid);
 
         if (fetchError) {
             console.error("Error fetching session data:", fetchError.message);
@@ -24,9 +31,10 @@ export async function AddOsintNameSpaceToSession(sessionId) {
 
         // update the session data with a new OSINT namespace
         const newOsintNamespace = `osint-${uuid}`;
+        console.log("[AddOsintNameSpaceToSession] New OSINT namespace:", newOsintNamespace);
 
         const { error: updateError } = await supabaseClient
-            .from('chatSession')
+            .from(chatSession)
             .update({
                 options: {
                     ...sessionData.options,
@@ -48,12 +56,8 @@ export async function AddOsintNameSpaceToSession(sessionId) {
             osintNamespace: newOsintNamespace
         };
 
-
-
     } catch (error) {
-
         console.error("Error adding OSINT namespace to session:", error.message);
         throw new Error(`Error adding OSINT namespace to session: ${error.message}`);
-
     }
 }

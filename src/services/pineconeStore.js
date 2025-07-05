@@ -4,6 +4,7 @@ import { OpenAIEmbeddings } from "@langchain/openai";
 import envVariables from "../envConfig.js";
 import { textAda002, textLarge3 } from "../constants.js";
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
+import pLimit from 'p-limit';
 
 const pinecone = new Pinecone({
     apiKey: envVariables.PINECONE_API_KEY
@@ -88,6 +89,7 @@ export async function deletePineconeDocument(
     }
 }
 
+
 export async function addDocuments({
     documents,
     embedder,
@@ -95,72 +97,61 @@ export async function addDocuments({
     chunkSize = 1000,
     chunkOverlap = 200,
     namespace = null,
-    batchSize = 100
+    batchSize = 200,
+    embedConcurrency = 5,        // tune ↓ to stay within embedding TPM/RPM
+    upsertConcurrency = 3        // tune ↓ to match Pinecone write QPS
 }) {
-    try {
-        const textSplitter = new RecursiveCharacterTextSplitter({
-            chunkSize,
-            chunkOverlap
+    const textSplitter = new RecursiveCharacterTextSplitter({ chunkSize, chunkOverlap });
+    const index = pinecone.Index(indexName);
+    const embedLimit = pLimit(embedConcurrency);
+    const upsertLimit = pLimit(upsertConcurrency);
+
+    let buffer = [];
+
+    const flush = async () => {
+        if (!buffer.length) return;
+        const payload = buffer;
+        buffer = [];
+
+        await upsertLimit(async () => {
+            if (namespace) {
+                await index.namespace(namespace).upsert(payload);
+            } else {
+                await index.upsert(payload);
+            }
         });
+    };
 
-        const allRecords = [];
+    // ────────────────────────────────────────────────────────────────
+    // 1️⃣ Embed and stream–upsert in parallel
+    // ────────────────────────────────────────────────────────────────
+    await Promise.all(
+        documents.map((doc, docIndex) =>
+            embedLimit(async () => {
+                const chunks = await textSplitter.splitText(doc.value);
+                const embeddings = await embedder.embedDocuments(chunks); // typically batched inside
 
-        for (let docIndex = 0; docIndex < documents.length; docIndex++) {
-            const document = documents[docIndex];
+                for (let i = 0; i < chunks.length; i++) {
+                    buffer.push({
+                        id: `d${docIndex}_c${i}`,      // shorter, cheaper id
+                        values: embeddings[i],
+                        metadata: {
+                            ...doc.metadata,
+                            text: chunks[i],
+                            chunkIndex: i,
+                            totalChunks: chunks.length,
+                            docIndex
+                        }
+                    });
 
-            const chunks = await textSplitter.splitText(document.value);
-            const embeddings = await embedder.embedDocuments(chunks);
-
-            for (let chunkIndex = 0; chunkIndex < chunks.length; chunkIndex++) {
-                const chunkId = `doc_${docIndex}_chunk_${chunkIndex}_${Date.now()}`;
-
-                const record = {
-                    id: chunkId,
-                    values: embeddings[chunkIndex],
-                    metadata: {
-                        ...document.metadata,
-                        text: chunks[chunkIndex],
-                        chunkIndex,
-                        totalChunks: chunks.length,
-                        documentIndex: docIndex,
-                        timestamp: new Date().toISOString()
-                    }
-                };
-
-                allRecords.push(record);
-            }
-        }
-
-        // Upsert in batches
-        for (let i = 0; i < allRecords.length; i += batchSize) {
-            const batch = allRecords.slice(i, i + batchSize);
-            await upsert(batch, namespace);
-
-            if (i + batchSize < allRecords.length) {
-                await new Promise(resolve => setTimeout(resolve, 100));
-            }
-        }
-
-        console.log(`Successfully added ${allRecords.length} chunks from ${documents.length} documents to Pinecone`);
-
-        // ⬇️ Internal upsert function
-        async function upsert(records, namespace) {
-            try {
-                const index = pinecone.Index(indexName);
-
-                if (namespace) {
-                    await index.namespace(namespace).upsert(records);
-                } else {
-                    await index.upsert(records);
+                    if (buffer.length >= batchSize) await flush();
                 }
-            } catch (error) {
-                console.error('Error upserting to Pinecone:', error);
-                throw new Error(`Failed to upsert to Pinecone: ${error.message}`);
-            }
-        }
+            })
+        )
+    );
 
-    } catch (error) {
-        console.error('Error adding documents to Pinecone:', error);
-        throw new Error(`Failed to add documents to Pinecone: ${error.message}`);
-    }
+    // ────────────────────────────────────────────────────────────────
+    // 2️⃣ Flush whatever is left
+    // ────────────────────────────────────────────────────────────────
+    await flush();
 }

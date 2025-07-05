@@ -1,0 +1,165 @@
+{
+  "data": [
+    {
+      "email": "sys@openai.com"
+    },
+    {
+      "email": "ilyasu@openai.com"
+    },
+    {
+      "email": "gdb@openai.com"
+    },
+    {
+      "email": "jack@openai.com"
+    },
+    {
+      "email": "damodei@openai.com"
+    },
+    {
+      "email": "greg.brockman@openai.com"
+    },
+    {
+      "email": "gail@openai.com"
+    },
+    {
+      "email": "info@openai.com"
+    },
+    {
+      "email": "kate@openai.com"
+    },
+    {
+      "email": "press@openai.com"
+    },
+    {
+      "email": "shivon@openai.com"
+    },
+    {
+      "email": "woj@openai.com"
+    },
+    {
+      "email": "jonas@openai.com"
+    },
+    {
+      "email": "sam@openai.com"
+    },
+    {
+      "email": "aray@openai.com"
+    },
+    {
+      "email": "david@openai.com"
+    },
+    {
+      "email": "yburda@openai.com"
+    },
+    {
+      "email": "scholars@openai.com"
+    },
+    {
+      "email": "harri@openai.com"
+    },
+    {
+      "email": "jonathan@openai.com"
+    },
+    {
+      "email": "alec@openai.com"
+    },
+    {
+      "email": "prafulla@openai.com"
+    },
+    {
+      "email": "matthias@openai.com"
+    },
+    {
+      "email": "christy@openai.com"
+    },
+    {
+      "email": "jachiam@openai.com"
+    },
+    {
+      "email": "lilian@openai.com"
+    },
+    {
+      "email": "szymon@openai.com"
+    },
+    {
+      "email": "jakub@openai.com"
+    },
+    {
+      "email": "filip@openai.com"
+    },
+    {
+      "email": "raiman@openai.com"
+    },
+    {
+      "email": "mira@openai.com"
+    },
+    {
+      "email": "eric@openai.com"
+    },
+    {
+      "email": "chris@openai.com"
+    },
+    {
+      "email": "elena@openai.com"
+    },
+    {
+      "email": "brad@openai.com"
+    },
+    {
+      "email": "glenn@openai.com"
+    },
+    {
+      "email": "dluan@openai.com"
+    },
+    {
+      "email": "loren@openai.com"
+    },
+    {
+      "email": "sama@openai.com"
+    },
+    {
+      "email": "rewon@openai.com"
+    },
+    {
+      "email": "janine@openai.com"
+    },
+    {
+      "email": "maddie@openai.com"
+    },
+    {
+      "email": "bianca@openai.com"
+    },
+    {
+      "email": "taehoon@openai.com"
+    },
+    {
+      "email": "diane@openai.com"
+    },
+    {
+      "email": "christine@openai.com"
+    },
+    {
+      "email": "peterz@openai.com"
+    },
+    {
+      "email": "maxim@openai.com"
+    },
+    {
+      "email": "bmcgrew@openai.com"
+    },
+    {
+      "email": "daniela@openai.com"
+    }
+  ],
+  "meta": {
+    "domain": "openai.com",
+    "tab": "emails",
+    "task_hash": "8a55a7f6f031e3cc2e69d973b0430d5b",
+    "next": "a65cf6cb673d992ba8a5e12489ba5397345c2ac58cd632635e032ea0e081eae9847816e0c85028225ffe22e67aad888a4c4cd4f83a5ce0af",
+    "total_count": 149
+  },
+  "links": {
+    "next": "https://api.snov.io/v2/domain-search/domain-emails/start?domain=openai.com&next=a65cf6cb673d992ba8a5e12489ba5397345c2ac58cd632635e032ea0e081eae9847816e0c85028225ffe22e67aad888a4c4cd4f83a5ce0af"
+  },
+  "status": "completed"
+}
