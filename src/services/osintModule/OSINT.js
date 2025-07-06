@@ -61,7 +61,8 @@ export class OSINT {
             ],
 
             person: (person) => [
-                { "apiIntent": "pdl:person-search", "value": person, "isLoading": true, "result": {}, "spawn": "emailsByName" }
+                { "apiIntent": "pdl:person-search", "value": person, "isLoading": true, "result": {}, "spawn": "emailsByName" },
+                { "apiIntent": "dehashed:name", "value": person, "isLoading": true, "result": {} },
             ],
 
             linkedin: (linkedinUrl) => [
@@ -292,7 +293,7 @@ export class OSINT {
             let result;
             switch (method) {
                 case 'person-search':
-                    result = await this.searchPerson();
+                    result = await this.searchPerson(value);
                     break;
                 case 'person-search-by-email':
                     result = await this.searchPersonByEmail(value);
@@ -324,16 +325,19 @@ export class OSINT {
                 case 'phone':
                     result = await this.dehashedAndStore(`phone:${value}`);
                     break;
+                case 'name':
+                    result = await this.dehashedAndStore(`name:${value}`);
+                    break;
                 default:
                     throw new Error(`Unknown Dehashed method: ${method}`);
             }
-
             return this.formatApiResult(`dehashed:${method}`, value, result);
         } catch (error) {
             console.error(`[OSINT] Dehashed task ${method} failed:`, error.message);
             throw error;
         }
     }
+
 
     async executeTavilyTask(method, value) {
         try {
@@ -415,21 +419,21 @@ export class OSINT {
     }
 
     // ========== VECTORIZATION HELPER ==========
-
     async vectorizeAndStore(data, source, metadata = {}) {
         try {
             if (!data || !this.osintNamespaces) {
                 console.log("[OSINT] No data or namespace to vectorize");
                 return;
             }
+
             const newData = data?.data ?? data;
             let documents = [];
             console.log(newData, source, metadata, "is Being vectorized", "==".repeat(20));
+
             if (Array.isArray(newData)) {
                 documents = newData.map(item => ({
                     value: flattenObjectToText(item),
                     metadata: {
-                        ...sanitizeMetadata(item),
                         source,
                         ...sanitizeMetadata(metadata)
                     }
@@ -438,7 +442,6 @@ export class OSINT {
                 documents = [{
                     value: flattenObjectToText(newData),
                     metadata: {
-                        ...sanitizeMetadata(newData),
                         source,
                         ...sanitizeMetadata(metadata)
                     }
@@ -446,20 +449,44 @@ export class OSINT {
             }
 
             if (documents.length > 0) {
-                await addDocuments({
-                    documents,
-                    embedder: new OpenAIEmbeddings({
-                        openAIApiKey: envVariables.OPENAI_API_KEY,
-                        model: embeddingAda2,
-                    }),
-                    indexName: "ai-formula-session-001",
-                    namespace: `osint-${this.osintNamespaces}`,
+                const embedder = new OpenAIEmbeddings({
+                    openAIApiKey: envVariables.OPENAI_API_KEY,
+                    model: embeddingAda2,
+                });
+
+                await this.retryWithBackoff(async () => {
+                    await addDocuments({
+                        documents,
+                        embedder,
+                        indexName: "ai-formula-session-001",
+                        namespace: `osint-${this.osintNamespaces}`,
+                    });
                 });
 
                 console.log(`[OSINT] Vectorized ${documents.length} documents from ${source}`);
             }
         } catch (error) {
             console.error("[OSINT] Vectorization failed:", error.message);
+        }
+    }
+
+    async retryWithBackoff(fn, maxRetries = 5, initialDelay = 1000) {
+        let attempt = 0;
+        let delay = initialDelay;
+
+        while (attempt < maxRetries) {
+            try {
+                return await fn();
+            } catch (err) {
+                attempt++;
+                if (attempt >= maxRetries) throw err;
+
+                const jitter = Math.random() * 0.3 + 0.85; // 85%-115% jitter
+                delay = delay * jitter;
+
+                console.warn(`[OSINT] Retry ${attempt}/${maxRetries} after ${Math.round(delay)}ms due to error: ${err.message}`);
+                await new Promise(res => setTimeout(res, delay));
+            }
         }
     }
 
@@ -690,14 +717,14 @@ export class OSINT {
             throw error; // Re-throw to prevent continuing with undefined namespace
         }
     }
-    async searchPerson() {
+    async searchPerson(value) {
         try {
 
             // Build PDL 'must' clauses for recognised keys
 
 
-            const rawName = ("parshv sheth" || '').trim();
-
+            const rawName = (value || '').trim();
+            console.log("[OSINT] PDL person search for name:", rawName);
             let must = [];        // ← ES query clauses will live here
 
             if (rawName) {
@@ -755,7 +782,8 @@ export class OSINT {
             console.error("PDL person search failed:", error.message);
             throw error;
         }
-    } async dehashedAndStore(query, page = 1) {
+    }
+    async dehashedAndStore(query, page = 1) {
         try {
             console.log("[OSINT] Dehashed search:", { query, page });
             const apiKey = envVariables.DEHASHED_API_KEY;
@@ -1018,7 +1046,6 @@ export class OSINT {
             throw error;
         }
     }
-
     // 7. Get Emails from URL
     async getEmailsFromUrl(url) {
         try {
