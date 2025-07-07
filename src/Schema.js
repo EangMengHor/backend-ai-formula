@@ -385,7 +385,6 @@ export const visualizationToolSchema = z.object({
         z.object({
             prompt: z.string().describe("indepth prompt of what visualization needed, with specification of internet search and file data search if needed"),
             chartType: z.enum(["bar", "area", "line", "pie", "radar"]),
-
         }).describe(" charts that you need.")
 })
 
@@ -409,3 +408,7 @@ export const urlScraperSchema = z.object({
         .describe("Number of URLs to scrape from the web it can be 1-1000"),
     name: z.string().describe("Name of the URL scraping task"),
 });
+
+export const autonameGenSchema = z.object({
+    filename: z.string().describe("this is the filename that you want to give to the content shown to you.")
+})
