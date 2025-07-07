@@ -72,6 +72,7 @@ export class userContext {
         this.cotSearchData = ""
         this.cotVData = ""
         this.cotFileData = ""
+        this.cotPersonalKnowledge = ""
         this.swarmCitations = []
         this.controller = new AbortController();
         this.conversationId = conversationId || this.socket.conversationId; // Use provided conversation ID or socket's conversation ID
@@ -130,7 +131,6 @@ export class userContext {
     }
 
     abortSSEPolling() {
-
         // poll redis
         const redisKey = `conversation:${this.conversationId}`;
         const abortPollingInterval = setInterval(async () => {

@@ -422,6 +422,15 @@ no one cares about that , answer must be superior and advanced with applied fram
                         <name>"Financial Data Vector Store"</name>
                     </newVectorStoreJob>`
         })
+
+
+        if (ctx.cotPersonalKnowledge) {
+            systemPromptMessages.push({
+                role: "system",
+                content: `chain of thoughts process have collected this data from knowledge blocks that are attached by user, so use it to elevate the answer ${JSON.stringify(ctx.cotPersonalKnowledge)},acknowledge that you have used this. you dont just have to check it , you have to use it as a process,root and embed the knowledge that is given to make the response more superior and advanced. it should make the response most advanced accurated.`
+            })
+
+        }
         let isGenerating = false;
         console.log(systemPromptMessages)
         console.log("agent citations : ", ctx.swarmCitations)

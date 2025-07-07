@@ -22,7 +22,19 @@ async function expandedQuery(query, numOfUrl = 10) {
 
         while (expandedQueries.length < requiredQueries && attempt < requiredQueries * 2) {
             const expandedResult = await llmWithStructuredOutput.invoke([
-                new SystemMessage(`user is trying to scrape the web so expand this query to be searched on internet for different sites.Return only the expanded query, no explanation or reasoning text. make the query short dont give large paragraph. Each query should be unique and target different authoritative sources.`),
+                new SystemMessage(`user is trying to scrape the web so expand this query to be searched on internet for different sites.Return only the expanded query, no explanation or reasoning text. make the query short dont give large paragraph. Each query should be unique and target different authoritative sources.
+                    
+                    valid zod schema is this : z.object({
+                        expandedSections: z
+                            .array(z.string())
+                            .describe(
+                                "this are list of expanded sections that we need ,min 2 and max 10 and each must not be very small and 1 liner they must be group."
+                            ),
+                    });
+                    so respond such that it matches the schema.
+
+                    only give json data nothing else is needed as response , since your response will direclty be parsed to json
+                    `),
                 new HumanMessage(`Expand this query for web search: "${lastQuery}". Focus on authoritative and recent sources. Current Date: ${currDateInStr()}. This is expansion attempt ${attempt + 1}. dont give any site: or other selector ,only text query no special selector like site: etc.`)
             ]);
             const newQueries = Array.isArray(expandedResult.expandedSections)
@@ -204,7 +216,7 @@ export async function vectorStoreScrapperFC({ jobId, collectionId, query, numOfU
     } catch (error) {
         await updateLoadingStatus(jobId, "error");
         // TODO: Add more context to error logs
-        console.error("vectorStoreScrapperFC error:", error);
+        console.error("vectorStoreScrapperFC error:", error.message);
         throw error;
     }
 }

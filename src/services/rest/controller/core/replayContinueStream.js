@@ -80,7 +80,7 @@ export async function replayContinueStream(req, res) {
         const replyMessageKey = `replyMessage:${sessionId}`;
         console.log(`Processing stream for key: ${replyMessageKey}, starting at index: ${lastReadedIndex}`);
 
-        let currentIndex = lastReadedIndex;
+        let currentIndex = lastReadedIndex - 1;
         let isFinishOrError = false;
         let consecutiveEmptyResponses = 0;
         const MAX_EMPTY_RESPONSES = 100; // To prevent infinite polling when no data
@@ -122,7 +122,7 @@ export async function replayContinueStream(req, res) {
                             break;
                         }
                     }
-                    currentIndex = newIndex; 
+                    currentIndex = newIndex;
 
                     // If we found a terminal event, end the stream
                     if (isFinishOrError) {
