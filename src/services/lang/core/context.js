@@ -82,6 +82,7 @@ export class userContext {
         this.cotSearchData = ""
         this.cotVData = ""
         this.cotFileData = ""
+        this.cotPersonalKnowledge = ""
         this.swarmCitations = []
         this.controller = new AbortController();
         this.conversationId = conversationId || this.socket.conversationId; // Use provided conversation ID or socket's conversation ID
@@ -140,7 +141,6 @@ export class userContext {
     }
 
     abortSSEPolling() {
-
         // poll redis
         const redisKey = `conversation:${this.conversationId}`;
         const abortPollingInterval = setInterval(async () => {
@@ -414,16 +414,16 @@ export class userContext {
         try {
             this.socket.emitLoadingStatus("Analyzing ARX Knowledge");
 
-            this.knowledgeData = await knowledgeModule(
-                this.sessionId,
-                this.prompt,
-                this.processedChatHistory,
-                this.socket
-            );
-            // this.knowledgeData = {
-            //     knowledgeGraphStr: "no data",
-            //     vectorData: "no data",
-            // }
+            // this.knowledgeData = await knowledgeModule(
+            //     this.sessionId,
+            //     this.prompt,
+            //     this.processedChatHistory,
+            //     this.socket
+            // );
+            this.knowledgeData = {
+                knowledgeGraphStr: "no data",
+                vectorData: "no data",
+            }
             return knowledgeDataPrefix + JSON.stringify(this.knowledgeData) || "no knowledge data, continue without knowledge data";
         } catch (error) {
             this.errorEvent(errorMsg + "Can't Access Knowledge Data : " + error, false);

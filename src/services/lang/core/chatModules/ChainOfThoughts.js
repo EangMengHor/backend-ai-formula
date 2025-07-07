@@ -24,14 +24,72 @@ function getQueryFromLastCot(lastCot) {
         .replaceAll("<vdb>", "")
         .replaceAll("<search>", "")
         .replaceAll("<fdb>", "")
+        .replaceAll("<pdb>", "")
         .trim();
     console.log("vQuery", vQuery, "lastCot", lastCot);
     return vQuery;
 }
 
+
+
 // =====================
 // Tool Functions
 // =====================
+
+
+async function personalKnowledgeTool(lastCot, collectionIds = [], socket) {
+
+    try {
+        await socket.emitNextThought(THOUGHT_SEPARATOR + "Reading Personal Knowledge for relevant data...");
+        const query = getQueryFromLastCot(lastCot).replaceAll("query", "")
+
+
+        const data = collectionIds.map((collectionId) => {
+            return queryPinecone(query, 50, {
+                indexName: "ai-formula-session-001",
+                namespace: `${collectionId}VDB`,
+                embeddingModel: textAda002
+            })
+        });
+
+        const results = await Promise.all(data);
+        const flattedResults = results.flat();
+        const knowledgeBlockName = new Set();
+        const allUniqueFileNamesSet = new Set();
+        flattedResults.forEach(item => {
+            if (item.metadata && item.metadata.fileName) {
+                allUniqueFileNamesSet.add(item.metadata.fileName);
+            }
+        });
+
+        await socket.emitNextThought(THOUGHT_SEPARATOR + `Completed Knowledge Block Read!` + THOUGHT_SEPARATOR)
+        const finalData = flattedResults.map((item) => {
+            knowledgeBlockName.add(item.metadata.collectionName || "");
+            console.log(item.metadata, "is the collection name");
+            return `<chunk:${item.metadata.collectionName || ""}> (fileName:${item?.metadata?.fileName ? item.metadata.fileName : ""}) ${item.pageContent} </chunk>`;
+        }).join("<chunkEnd>");
+        console.log(finalData, "is here!")
+        return {
+            data: finalData,
+            cotInclude: [
+                "Reading Personal Knowledge for relevant data...",
+                "Completed Knowledge Block Read..."
+            ]
+        }
+    } catch (error) {
+
+        console.error(error.message);
+        await socket.emitNextThought(THOUGHT_SEPARATOR + `Error querying Personal Knowledge !` + THOUGHT_SEPARATOR);
+        return {
+            data: "",
+            cotInclude: [
+                "Error querying Personal Knowledge !",
+            ]
+        }
+
+    }
+
+}
 
 async function queryPineconeTool(lastCot, socket) {
     try {
@@ -180,6 +238,7 @@ export async function chainOfThoughts(ctx, state) {
         let searchData = "";
         let fileNames = [];
         let fileData = ""
+        let personalKnowledge = ""
         socket.emitLoadingStatus("Deep Thinking");
         console.log(ctx, "is the context")
 
@@ -188,6 +247,8 @@ export async function chainOfThoughts(ctx, state) {
             console.log("Current Interaction:", cotArr.length, cotArr.join(THOUGHT_SEPARATOR));
             const systemPrompt = "";
             console.log("cot", cotArr, vdbData, "vdbData", searchData, "searchData")
+            console.log(` ${cotArr.length > 0 ? cotArr.join(THOUGHT_SEPARATOR) : "none"}`)
+            console.log(`${ctx.workflowData !== "no workflow data, continue without workflow data" && `i am attaching workflow, so use that and guide the chain of thoughts to final agent after completely tackling processing steps using all tools search , files, vdb ,pdb etc. ${JSON.stringify(ctx.workflowData)}`} `)
             const response = await llm.stream([
                 new SystemMessage(`
             You are the chain-of-thought generator responsible for producing the next reasoning step in an ongoing sequence.
@@ -307,9 +368,16 @@ and then collect data to provide very superior response to user.
                         you have 860 characters or 190 tokens for each response.
 
                         take the full processing load. dont just think about the question, think about the whole process and how to solve it step by step
-                        
-                        
                         `),
+                new SystemMessage(`${ctx.collectionIds && ctx.collectionIds.length > 0 ? `user have selected ${ctx.collectionIds.length} personal knowledge blocks, knowledge block is the tool that helps to gather data that user have uploaded! if you want to call that tool the include <pdb> in your response so next chain of though sequance will have context of that all knowledge blocks. if you already have that and find out that this is less knowledge block data then query it more means there has to be query > understand > chain of needed , based on prompt. of user. so you as agent have to add understand the requirement and 1. chain query the knowledge blocks that are attached.
+                    = you dont just have to extract the data but understand and embed that into the process and elevate the quality and analysis and density of the superiority
+                    ${cotArr[cotArr.length - 1] == "Completed Knowledge Block Read!" && "previous chain of thought was quering the personal knowledge , you have to acknolwedge the data extracted and reflect on it!"}
+                    since <pdb> tool is vector store your response must be like "next,query "thing that you want to search in vector store"" so <pdb> tool will automatically pick the query.
+                    acknowledge when you get new data , if knowledge is acknowledge is done then dont keep repeating that.
+                    currently you have this knowledge from knowledge block : ${personalKnowledge} <end>
+                    what ever that is mentioned above is also accessible to final agent so reason like that and properly instruct what to do to make the final agent take advantage of whole vector store.
+                    ` : ""}`),
+                new HumanMessage(`${ctx.workflowData !== "no workflow data, continue without workflow data" && `i am attaching workflow, so use that and guide the chain of thoughts to final agent after completely tackling processing steps using all tools search , files, vdb ,pdb etc. ${JSON.stringify(ctx.workflowData)}`} if you want you can add more step in between to embed some more knowledge and more steps into.  `),
                 ...([
                     ...ctx.globalSystemPrompt,
                     new SystemMessage("this system prompts are the tools that are available to last or final agent. so just think of refining it, since last agent will call tools for this, if needed just collect data and move forward. to last agent so it can start calling tools for selected intent of user as soon as possible")
@@ -358,6 +426,15 @@ and then collect data to provide very superior response to user.
                 cotArr.push(gatheredResponse);
                 cotArr.push(...fileDataResponse.cotInclude);
             }
+            else if (gatheredResponse.includes("<pdb>")) {
+                console.log("query knowledge block")
+
+                const data = await personalKnowledgeTool(gatheredResponse, ctx.collectionIds, socket);
+                personalKnowledge = data.data;
+                gatheredResponse = gatheredResponse.replace("<pdb>", "");
+                cotArr.push(gatheredResponse);
+                cotArr.push(...data.cotInclude);
+            }
             else {
                 // No tools used — safe to push as is
                 console.log(
@@ -389,7 +466,9 @@ and then collect data to provide very superior response to user.
         ctx.cotSearchData = searchData || "";
         ctx.cotVData = vdbData || ""; // store vdb data in context
         ctx.cotFileData = fileData;
+        ctx.cotPersonalKnowledge = personalKnowledge || ""; // store personal knowledge data in context
 
+        console.log("Final Chain of Thoughts:", ctx.cotPersonalKnowledge);
         return {
             cot: ctx.cot,
             nextGoalData: [],

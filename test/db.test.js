@@ -31,4 +31,3 @@ import { storeMessageBatch } from "../src/db/services/voiceToVoice/storeMessageB
 
 // console.log(await pollVectorStoreScrapperStatus(71))
 // console.log(await getVectorStoreById(91))
-
