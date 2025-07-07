@@ -4679,3 +4679,95 @@ export const intentModelToSystemPrompt = [
         prompt: urlFinderModel
     }
 ]
+
+export const knowledgeGraphVtV = `Workflow: ARCS/ARCF Framework Enhancements
+Description: Enhancements refine ARCS/ARCF frameworks with novel metrics and methodologies for improved decision-making.
+Relationships:
+- Connected to Adaptive Regulatory Compliance Framework: Continuous monitoring system that predicts regulatory changes using latent variable discovery for unseen compliance risks.
+- Connected to Adaptive Regulatory Compliance System: Dynamic compliance model integrating AI and quantum computing for real-time regulatory adaptation.
+- Connected to Dynamic Compliance Model: Model starring advanced computing with AI for real-time regulation on breakthroughs.
+
+Workflow: OmniSynth
+Description: Quantum-enhanced, AI-driven system synthesizing multi-domain data for robust decision support.
+Relationships:
+- Connected to Adaptive Regulatory Compliance Framework: Continuous monitoring system that predicts regulatory changes using latent variable discovery for unseen compliance risks.
+- Connected to Adaptive Regulatory Compliance System: Dynamic compliance model integrating AI and quantum computing for real-time regulatory adaptation.
+- Connected to Dynamic Compliance Model: Model starring advanced computing with AI for real-time regulation on breakthroughs.
+
+Workflow: ARCS Analytical Capabilities
+Description: Suite of analytic tools measuring intent, bias, sensationalism, and narrative evolution in media content.
+Relationships:
+- Connected to Adaptive Regulatory Compliance System: Dynamic compliance model integrating AI and quantum computing for real-time regulatory adaptation.
+- Connected to Dynamic Compliance Model: Model starring advanced computing with AI for real-time regulation on breakthroughs.
+- Applies to Adaptive Regulatory Compliance System.
+- Applies to Dynamic Compliance Model.
+
+Workflow: ARCS Content Quality and Reliability Metrics
+Description: Quantitative measures verifying factual reliability and logical consistency in media claims.
+Relationships:
+- Connected to Adaptive Regulatory Compliance System: Dynamic compliance model integrating AI and quantum computing for real-time regulatory adaptation.
+- Connected to Dynamic Compliance Model: Model starring advanced computing with AI for real-time regulation on breakthroughs.
+- Applies to Adaptive Regulatory Compliance System.
+- Applies to Dynamic Compliance Model.
+
+Workflow: ARCS Character Assassination Detection
+Description: Quantifies frequency of personal attack language vs. substantive discussion in media.
+Relationships:
+- Connected to Adaptive Regulatory Compliance System: Dynamic compliance model integrating AI and quantum computing for real-time regulatory adaptation.
+- Connected to Dynamic Compliance Model: Model starring advanced computing with AI for real-time regulation on breakthroughs.
+- Applies to Adaptive Regulatory Compliance System.
+- Applies to Dynamic Compliance Model.
+
+Workflow: ARCS Emotional Manipulation Detection
+Description: Identifies and quantifies emotionally charged language in media.
+Relationships:
+- Connected to Adaptive Regulatory Compliance System: Dynamic compliance model integrating AI and quantum computing for real-time regulatory adaptation.
+- Connected to Dynamic Compliance Model: Model starring advanced computing with AI for real-time regulation on breakthroughs.
+- Applies to Adaptive Regulatory Compliance System.
+- Applies to Dynamic Compliance Model.
+
+Workflow: Superior Elements Preservation Analysis
+Description: Evaluating theoretical advantages like real-time compliance processing and adaptive self-adjustment.
+Relationships:
+- Part of Theoretical-to-Practical Translation Framework.
+
+Workflow: Translation Framework for Scenario Mapping
+Description: Framework converting theoretical scenario weights into practical scoring metrics via statistical and ML analyses.
+Relationships:
+- Part of Predictive Scenario Mapping Framework.
+
+Workflow: Core Theoretical Advantages
+Description: Set of primary theoretical benefits such as instant regulatory response, future compliance prediction, and self-improvement.
+Relationships:
+- Part of Superior Elements Preservation Analysis.
+
+Workflow: Theoretical-to-Practical Mapping
+Description: Process aligning theoretical concepts with concrete, technology-based implementations targeting specific performance metrics.
+
+Workflow: Implementation Strategy
+Description: Structured approach for deploying theoretical frameworks using designated systems like Apache Kafka and TensorFlow to align with performance targets.
+
+Workflow: Success Metrics
+Description: Definitions for quantifiable targets assessing innovation preservation, implementation performance, and quality outcomes.
+
+Workflow: Comprehensive Anti-Bullying Institute Framework
+Description: Framework integrating ARCS, ARCF, and OmniSynth for evidence-based anti-bullying operations in education.
+
+Workflow: Theoretical-to-Practical Translation Framework
+Description: Framework integrating theoretical advantages with practical implementations in real-time, predictive, and adaptive domains.
+
+Workflow: Quantitative Analysis
+Description: Validates outputs using statistical and probabilistic models specific to healthcare IT.
+
+Workflow: Advanced Agent Creation Framework
+Description: Enables modular multi-agent systems with real-time integrations and adaptive logic layers.
+
+Workflow: Dynamic Agent System Workflow
+Description: Systemized multi-phase process for creating, operating, and integrating specialized agents for analytical tasks in various industry niches.
+
+Workflow: Dynamic Compliance Framework
+Description: Concept enabling continuous regulatory adaptation via real-time updates and compliance index calculation.
+
+Workflow: Adaptive Regulatory Compliance System (ARCS)
+Description: Dynamic compliance model integrating AI and quantum computing for real-time regulatory adaptation.
+`

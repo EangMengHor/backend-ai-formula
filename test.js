@@ -7035,7 +7035,7 @@ const testPassword = "password123123";
 // Existing chain of thoughts: ${cotArr.length > 0 ? cotArr.map((i, idx) => `COT ${idx}: ${i}`) : "none"}
 
 
-// framework and formula knowledge 
+// framework and formula knowledge
 // ${knowledgeDataPrefix}
 
 
@@ -7044,7 +7044,7 @@ const testPassword = "password123123";
 //                 `),
 //             new HumanMessage(`${q} make sure not to answer the question , since last agent will take your CoT and answer the question you just need to think and provide the next thought in the chain of thought. which is accurate and add value in the final answer. you can suggest what should be included in output based on chain of thoughs. Cot must be valuable and efficient in length, dont make it full of fluff and non sense, it must be solving problem and step by step progressing.`)
 //         ]);
-//         // wait 
+//         // wait
 
 //         const nextThought = res.content;
 
@@ -7096,54 +7096,55 @@ const testPassword = "password123123";
 //     sessionId: "4bc019e9-75c2-4c31-b10f-b7985c6d9ed1",
 //     socket,
 //     workflowId: []
-// })
+// // })
 
 
-const data1 = "To deepen the ARCS analysis, I need to surface its advanced, cross-domain capabilities beyond compliance—such as: (1) real-time multi-modal data ingestion and fusion (structured/unstructured, IoT, market, legal), (2) predictive scenario mapping with >90% accuracy using Bayesian/Monte Carlo engines, (3) dynamic cost optimization (DCCR) for resource allocation, (4) automated auditability and explainability pipelines, (5) integration with AI/quantum for edge-case risk mitigation, and (6) modular agent orchestration for workflow automation. Next, I should extract concrete examples of these mechanisms from the vector store and identify unique ARCS features not present in traditional GRC systems. <vdb>"
+// const data1 = "To deepen the ARCS analysis, I need to surface its advanced, cross-domain capabilities beyond compliance—such as: (1) real-time multi-modal data ingestion and fusion (structured/unstructured, IoT, market, legal), (2) predictive scenario mapping with >90% accuracy using Bayesian/Monte Carlo engines, (3) dynamic cost optimization (DCCR) for resource allocation, (4) automated auditability and explainability pipelines, (5) integration with AI/quantum for edge-case risk mitigation, and (6) modular agent orchestration for workflow automation. Next, I should extract concrete examples of these mechanisms from the vector store and identify unique ARCS features not present in traditional GRC systems. <vdb>"
 
-// const query = data1.toLowerCase().split("next")
-// const vQuery = query[query.length - 1].trim().replaceAll(",", " ").replaceAll("<vdb>", "")
-// console.log(vQuery)
+// // const query = data1.toLowerCase().split("next")
+// // const vQuery = query[query.length - 1].trim().replaceAll(",", " ").replaceAll("<vdb>", "")
+// // console.log(vQuery)
 
-// const data = await queryPinecone(query[query.length - 1].trim(), 40);
-// const vData = new Set(data.map(i => i.pageContent))
-// console.log([...vData].join("<VECTOR_DATA_CHUNK_END>"))
-const THOUGHT_SEPARATOR = "||";
+// // const data = await queryPinecone(query[query.length - 1].trim(), 40);
+// // const vData = new Set(data.map(i => i.pageContent))
+// // console.log([...vData].join("<VECTOR_DATA_CHUNK_END>"))
+// const THOUGHT_SEPARATOR = "||";
 
 
-function getQueryFromLastCot(lastCot) {
+// function getQueryFromLastCot(lastCot) {
 
-    const query = lastCot.toLowerCase().split("next")
-    const vQuery = query[query.length - 1].trim().replaceAll(",", " ").replaceAll("<vdb>", "").replaceAll("<search>", "").replaceAll("<fdb>", "").trim();
-    return vQuery;
-}
+//     const query = lastCot.toLowerCase().split("next")
+//     const vQuery = query[query.length - 1].trim().replaceAll(",", " ").replaceAll("<vdb>", "").replaceAll("<search>", "").replaceAll("<fdb>", "").trim();
+//     return vQuery;
+// }
 
-async function queryPineconeTool(lastCot, socket) {
-    try {
-        // socket.emitNextThought(THOUGHT_SEPARATOR + "Querying ARX Knowledge for relevant data...");
-        const query = getQueryFromLastCot(lastCot);
-        const data = await queryPinecone(query[query.length - 1].trim(), 40);
-        const vData = new Set(data.map(i => i.pageContent))
-        console.log([...vData].join("<VECTOR_DATA_CHUNK_END>"))
-        // socket.emitNextThought(THOUGHT_SEPARATOR + `Found ${vData.size} relevant data in ARX Knowledge.` + THOUGHT_SEPARATOR);
-        return {
-            data: [...vData].join("<VECTOR_DATA_CHUNK_END>"),
-            cotInclude: [
-                "Querying ARX Knowledge for relevant data...",
-                `Found ${vData.size} relevant data in ARX Knowledge.`,
-            ]
-        }
-    } catch (error) {
-        console.error(error.message)
-        // socket.emitNextThought(THOUGHT_SEPARATOR + `Error querying ARX Knowledge !` + THOUGHT_SEPARATOR);
-        return {
-            data: "",
-            cotInclude: [
-                "Error querying ARX Knowledge !",
-            ]
-        }
+// async function queryPineconeTool(lastCot, socket) {
+//     try {
+//         // socket.emitNextThought(THOUGHT_SEPARATOR + "Querying ARX Knowledge for relevant data...");
+//         const query = getQueryFromLastCot(lastCot);
+//         const data = await queryPinecone(query[query.length - 1].trim(), 40);
+//         const vData = new Set(data.map(i => i.pageContent))
+//         console.log([...vData].join("<VECTOR_DATA_CHUNK_END>"))
+//         // socket.emitNextThought(THOUGHT_SEPARATOR + `Found ${vData.size} relevant data in ARX Knowledge.` + THOUGHT_SEPARATOR);
+//         return {
+//             data: [...vData].join("<VECTOR_DATA_CHUNK_END>"),
+//             cotInclude: [
+//                 "Querying ARX Knowledge for relevant data...",
+//                 `Found ${vData.size} relevant data in ARX Knowledge.`,
+//             ]
+//         }
+//     } catch (error) {
+//         console.error(error.message)
+//         // socket.emitNextThought(THOUGHT_SEPARATOR + `Error querying ARX Knowledge !` + THOUGHT_SEPARATOR);
+//         return {
+//             data: "",
+//             cotInclude: [
+//                 "Error querying ARX Knowledge !",
+//             ]
+//         }
 
-    }
-}
+//     }
+// }
 
-console.log(await queryPineconeTool("To deepen the ARCS analysis, I need to surface its advanced, cross-domain capabilities beyond compliance—such as: (1) real-time multi-modal data ingestion and fusion (structured/unstructured, IoT, market, legal), (2) predictive scenario mapping with >90% accuracy using Bayesian/Monte Carlo engines, (3) dynamic cost optimization (DCCR) for resource allocation, (4) automated auditability and explainability pipelines, (5) integration with AI/quantum for edge-case risk mitigation, and (6) modular agent orchestration for workflow automation. Next, I should extract concrete examples of these mechanisms from the vector store and identify unique ARCS features not present in traditional GRC systems. <vdb>", null))
+// console.log(await queryPineconeTool("To deepen the ARCS analysis, I need to surface its advanced, cross-domain capabilities beyond compliance—such as: (1) real-time multi-modal data ingestion and fusion (structured/unstructured, IoT, market, legal), (2) predictive scenario mapping with >90% accuracy using Bayesian/Monte Carlo engines, (3) dynamic cost optimization (DCCR) for resource allocation, (4) automated auditability and explainability pipelines, (5) integration with AI/quantum for edge-case risk mitigation, and (6) modular agent orchestration for workflow automation. Next, I should extract concrete examples of these mechanisms from the vector store and identify unique ARCS features not present in traditional GRC systems. <vdb>", null))
+

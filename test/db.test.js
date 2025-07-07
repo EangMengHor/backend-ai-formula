@@ -9,6 +9,7 @@ import { storeUrlScraper } from "../src/db/services/urlScraper/storeUrlScraper.j
 import { getUrlScraperDb } from "../src/db/services/urlScraper/getUrlScraped.js";
 import { pollVectorStoreScrapperStatus } from "../src/db/services/personalKnowledge/pollVectorStoreScrapperStatus.js";
 import { getVectorStoreById } from "../src/db/services/personalKnowledge/getVectorStoreById.db.js";
+import { storeMessageBatch } from "../src/db/services/voiceToVoice/storeMessageBatch.js";
 
 // console.log(await getPersonalKnowledgeInfo(43))
 
@@ -30,7 +31,3 @@ import { getVectorStoreById } from "../src/db/services/personalKnowledge/getVect
 
 // console.log(await pollVectorStoreScrapperStatus(71))
 // console.log(await getVectorStoreById(91))
-
-
-
-console.log("Personal Knowledge Tool Output:", await personalKnowledgeTool(null, null));
