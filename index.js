@@ -26,6 +26,7 @@ import voiceToVoiceRouter from "./src/services/rest/routes/voiceToVoice.routes.j
 import utility from "./src/services/rest/routes/utilitys.route.js";
 import sidebar from "./src/services/rest/routes/sidebar.route.js";
 import urlScraper from "./src/services/rest/routes/urlScraper.route.js";
+import osintRoute from "./src/services/rest/routes/osint.route.js";
 
 // Initialize Express application
 const app = express();
@@ -164,6 +165,8 @@ app.use("/api/auth", auth);
 app.use("/api/voiceToVoice", voiceToVoiceRouter);
 
 app.use("/api/utils", utility)
+
+app.use("/api/osint", osintRoute)
 
 app.get("/test-cors", (req, res) => {
     res.setHeader("Access-Control-Allow-Origin", req.headers.origin);

@@ -3,6 +3,12 @@ import { PineconeStore } from "@langchain/pinecone";
 import { OpenAIEmbeddings } from "@langchain/openai";
 import envVariables from "../envConfig.js";
 import { textAda002, textLarge3 } from "../constants.js";
+import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
+import pLimit from 'p-limit';
+
+const pinecone = new Pinecone({
+    apiKey: envVariables.PINECONE_API_KEY
+});
 
 export async function queryPinecone(
     query,
@@ -15,7 +21,6 @@ export async function queryPinecone(
     metaData = {}
 ) {
     // Initialize Pinecone client
-    const pinecone = new Pinecone(); // No need to call init separately
 
     // Access the specified index
     const pineconeIndex = pinecone.Index(VDBConfig.indexName);
@@ -82,4 +87,71 @@ export async function deletePineconeDocument(
         // Preserve original message if any
         throw new Error(err?.message || "Failed to delete Pinecone documents");
     }
+}
+
+
+export async function addDocuments({
+    documents,
+    embedder,
+    indexName,
+    chunkSize = 1000,
+    chunkOverlap = 200,
+    namespace = null,
+    batchSize = 200,
+    embedConcurrency = 5,        // tune ↓ to stay within embedding TPM/RPM
+    upsertConcurrency = 3        // tune ↓ to match Pinecone write QPS
+}) {
+    const textSplitter = new RecursiveCharacterTextSplitter({ chunkSize, chunkOverlap });
+    const index = pinecone.Index(indexName);
+    const embedLimit = pLimit(embedConcurrency);
+    const upsertLimit = pLimit(upsertConcurrency);
+
+    let buffer = [];
+
+    const flush = async () => {
+        if (!buffer.length) return;
+        const payload = buffer;
+        buffer = [];
+
+        await upsertLimit(async () => {
+            if (namespace) {
+                await index.namespace(namespace).upsert(payload);
+            } else {
+                await index.upsert(payload);
+            }
+        });
+    };
+
+    // ────────────────────────────────────────────────────────────────
+    // 1️⃣ Embed and stream–upsert in parallel
+    // ────────────────────────────────────────────────────────────────
+    await Promise.all(
+        documents.map((doc, docIndex) =>
+            embedLimit(async () => {
+                const chunks = await textSplitter.splitText(doc.value);
+                const embeddings = await embedder.embedDocuments(chunks); // typically batched inside
+
+                for (let i = 0; i < chunks.length; i++) {
+                    buffer.push({
+                        id: `d${docIndex}_c${i}`,      // shorter, cheaper id
+                        values: embeddings[i],
+                        metadata: {
+                            ...doc.metadata,
+                            text: chunks[i],
+                            chunkIndex: i,
+                            totalChunks: chunks.length,
+                            docIndex
+                        }
+                    });
+
+                    if (buffer.length >= batchSize) await flush();
+                }
+            })
+        )
+    );
+
+    // ────────────────────────────────────────────────────────────────
+    // 2️⃣ Flush whatever is left
+    // ────────────────────────────────────────────────────────────────
+    await flush();
 }

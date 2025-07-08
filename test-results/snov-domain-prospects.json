@@ -1,0 +1,156 @@
+{
+  "data": [
+    {
+      "first_name": "Greg",
+      "last_name": "Brockman",
+      "position": "President, Chairman, & Co-Founder",
+      "source_page": "https://www.linkedin.com/in/thegdb/",
+      "search_emails_start": "https://api.snov.io/v2/domain-search/prospects/search-emails/start/ac81a25de18079bf16b96b91bb34933280a18e1226370a3b99a9e4906adcc7ab14ccfa26100a1cedfbbe0d223a2633f3cf"
+    },
+    {
+      "first_name": "Peter",
+      "last_name": "Welinder",
+      "position": "VP of Product: New Product Explorations",
+      "source_page": "https://www.linkedin.com/in/welinder/",
+      "search_emails_start": "https://api.snov.io/v2/domain-search/prospects/search-emails/start/54bf6e69460375e9f73cca5b114b58cf87ce95a4613142055fe01a702cbc2721a5f63bfcbbefcd26f7aca0378a43e90aab4c"
+    },
+    {
+      "first_name": "Xu",
+      "last_name": "Tao",
+      "position": "Member Of Technical Staff",
+      "source_page": "https://www.linkedin.com/in/taoxu/",
+      "search_emails_start": "https://api.snov.io/v2/domain-search/prospects/search-emails/start/82fc09b0ad522facb33223baa2daa69bbef006ff5ecc28b092c3048b6653e0958503424d9dee3a0d85dc8fca7793bf51a37f28"
+    },
+    {
+      "first_name": "Mira",
+      "last_name": "Murati",
+      "position": "Chief Technology Officer",
+      "source_page": "https://www.linkedin.com/in/mira-murati-4b39a066/",
+      "search_emails_start": "https://api.snov.io/v2/domain-search/prospects/search-emails/start/1ec49df0622de8eaf9ab268649b8882c74839070cccf8d01245b43f273d587ff78a8001ce9a7ffeedc86e72a5af29143594ff7"
+    },
+    {
+      "first_name": "Lauren",
+      "last_name": "Workman",
+      "position": "Senior Manager, Revenue Operations",
+      "source_page": "https://www.linkedin.com/in/laurenmieko",
+      "search_emails_start": "https://api.snov.io/v2/domain-search/prospects/search-emails/start/c42e0c2dee98e3e7755781ca59b97f943267ec4b8b3825d6666e65f22d3826817542d91682f53f190418e64a11797c1b9f2663"
+    },
+    {
+      "first_name": "Bianca",
+      "last_name": "M.",
+      "position": "Mission Alignment",
+      "source_page": "https://www.linkedin.com/in/biancamartin1/",
+      "search_emails_start": "https://api.snov.io/v2/domain-search/prospects/search-emails/start/84c5a9384307bd530582600f0ab9aab4b68c5afb66e72ca264ccf16efd469c7bf0f791098f956f1380fe97fe678459d0d4bf04cd"
+    },
+    {
+      "first_name": "Alexander",
+      "last_name": "Ray",
+      "position": "Member of Technical Staff",
+      "source_page": "https://www.linkedin.com/pub/alexander-ray/11/994/941",
+      "search_emails_start": "https://api.snov.io/v2/domain-search/prospects/search-emails/start/993db3e5d518853c5cf2c2b07a0bac310aa24807991a8753ec7ae97928711efce6a9e98afb9cd39cd4985271aac03d9473228940"
+    },
+    {
+      "first_name": "Brad",
+      "last_name": "Lightcap",
+      "position": "COO",
+      "source_page": "https://www.linkedin.com/in/bradlightcap/",
+      "search_emails_start": "https://api.snov.io/v2/domain-search/prospects/search-emails/start/7ada57147a6bac16a0a76a59e2068d113477b513ee83940f0b9eb7ee88b557a28cfcf0df2224b2897b89d891dd7d1e5c5ce95255"
+    },
+    {
+      "first_name": "Matt",
+      "last_name": "Mochary",
+      "position": "Advisor",
+      "source_page": "https://www.linkedin.com/in/matt-mochary-34bb4",
+      "search_emails_start": "https://api.snov.io/v2/domain-search/prospects/search-emails/start/a60a945bb39bfd1cee594131d357c5917e5c1d5423e721d4a6deb18952832d6163e997c8b02aaba7fecb5d92dac39d77edaf43fb"
+    },
+    {
+      "first_name": "Peter",
+      "last_name": "Zhokhov",
+      "position": "Member of the Technical Staff",
+      "source_page": "https://www.linkedin.com/in/peter-zhokhov-b68525b3/",
+      "search_emails_start": "https://api.snov.io/v2/domain-search/prospects/search-emails/start/f8883ac12affeede2007d8a8cda4314c9c536eb78d8d1fffa7eeb825d3dbe2edbbeca116f4c7870e3d4a31507f4326c19e44d085"
+    },
+    {
+      "first_name": "Denny",
+      "last_name": "Jin",
+      "position": "Strategic Finance Lead",
+      "source_page": "https://www.linkedin.com/in/dennyjin",
+      "search_emails_start": "https://api.snov.io/v2/domain-search/prospects/search-emails/start/da74fcf74bf33b6366dfefd01530913b32d77cf4f64f6bf7d41b03842dac5f3b39d871f1dd8decaa7e41a5693a611d1ec4ce19df"
+    },
+    {
+      "first_name": "Chris",
+      "last_name": "Clark",
+      "position": "Advisor",
+      "source_page": "https://www.linkedin.com/in/crclark/",
+      "search_emails_start": "https://api.snov.io/v2/domain-search/prospects/search-emails/start/b1c3f2b643746d578c357093dc27a1f75fdea1a34b26b936a309a5baeeeaf4c107507896515a98be0a6288791d99b6f09f8cc31d"
+    },
+    {
+      "first_name": "Red",
+      "last_name": "A.",
+      "position": "Talent Partner",
+      "source_page": "https://www.linkedin.com/in/rojoavila/",
+      "search_emails_start": "https://api.snov.io/v2/domain-search/prospects/search-emails/start/0cdb2903edd9a96cf6e0875560d6bfbc351fe934a10afe061c84e41967ff49b60ca644fa6ba500556882dad7a5e8785292f201a7"
+    },
+    {
+      "first_name": "Jeff",
+      "last_name": "Clune",
+      "position": "Research Team Leader",
+      "source_page": "https://www.linkedin.com/in/jeff-clune-56403a26",
+      "search_emails_start": "https://api.snov.io/v2/domain-search/prospects/search-emails/start/765759970e38a6aa399885351e5476e1f412d0ecd061a21ff2202471b4a4a8c435a2ed4dd349774011a7c4ecb34ce3c1ff8fcef7"
+    },
+    {
+      "first_name": "Greg",
+      "last_name": "Brockman",
+      "position": "Co-Founder and CTO",
+      "source_page": "https://www.linkedin.com/in/greg-brockman-037b22161",
+      "search_emails_start": "https://api.snov.io/v2/domain-search/prospects/search-emails/start/fef502318823edbdd2c99ef0b1892638419a60bc8ac09e3d5748785a686941f2113d49c277b61d7e0e9dbe1139131eaa86d712d3"
+    },
+    {
+      "first_name": "Elena",
+      "last_name": "Chatziathanasiadou",
+      "position": "Programs, People/Recruiting",
+      "source_page": "https://www.linkedin.com/in/eleni-chatzia",
+      "search_emails_start": "https://api.snov.io/v2/domain-search/prospects/search-emails/start/1b76ef3990090e7b133288900cbbbd8d6c0cde7ce4c72db9031fb03f00e503d1829eee3e3e8f28034e0e57d1e2607831378e627c"
+    },
+    {
+      "first_name": "Wojciech",
+      "last_name": "Zaremba",
+      "position": "OpenAI co-founder",
+      "source_page": "https://www.linkedin.com/in/wojciech-zaremba-356568164/",
+      "search_emails_start": "https://api.snov.io/v2/domain-search/prospects/search-emails/start/3a6f385a44b6726b0b535fedaf5789a0488ed3b7b1a5222c0bba3a454ff97b69836e2155618d87809f562da5c947e9cc1f77822792"
+    },
+    {
+      "first_name": "Mickey",
+      "last_name": "K.",
+      "position": "Senior Human Resources Manager",
+      "source_page": "https://www.linkedin.com/in/besthrco",
+      "search_emails_start": "https://api.snov.io/v2/domain-search/prospects/search-emails/start/fab1f2a82bc315d6d79777ff47eea9ef00245bb9fd0fbcd2b28b37c16135671ba4c74db2f738a017164e5deda88fcb33fb48aab28c"
+    },
+    {
+      "first_name": "Janine",
+      "last_name": "K.",
+      "position": "VP Finance",
+      "source_page": "https://www.linkedin.com/in/janinekorovesis",
+      "search_emails_start": "https://api.snov.io/v2/domain-search/prospects/search-emails/start/638f530645663f68f831aa704f3cebf1fc39c199317e50c8f6c2a7af74b45f2fc5a8e6c85575166d1008e6db74f5ff775455a48990"
+    },
+    {
+      "first_name": "Diane",
+      "last_name": "Yoon",
+      "position": "Advisor",
+      "source_page": "https://www.linkedin.com/in/diane-yoon-a0a8911b/",
+      "search_emails_start": "https://api.snov.io/v2/domain-search/prospects/search-emails/start/19cd2710a49c669827d1a05e9b71b58269c856cdfa567da9960ad2c966112c74975a10d1a627df44e673fb7b52cf02589cfee11d08"
+    }
+  ],
+  "meta": {
+    "domain": "openai.com",
+    "tab": "prospects",
+    "task_hash": "ba712125e072372f5161a7152895b0d7",
+    "page": 1,
+    "positions": [],
+    "total_count": 2335
+  },
+  "links": {
+    "next": "https://api.snov.io/v2/domain-search/prospects/start?domain=openai.com&page=2"
+  },
+  "status": "completed"
+}

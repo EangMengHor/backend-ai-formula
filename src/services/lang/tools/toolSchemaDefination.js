@@ -1,5 +1,5 @@
 import { currDateInStr } from "../../../libs/fun.js";
-import { agenticWorkflowName, alphafoldToolSchame, createVectorStoreScrapperSchema, deepResearchOnInternet, fileDataSchema, financialModelSchema, getKnowledgeGraphSchema, internetSearch, personalKnowledgeToolSchema, urlScraperSchema, userVectorStoreGetter, vectorDatabaseToolItem, visualizationToolSchema } from "../../../Schema.js";
+import { agenticWorkflowName, alphafoldToolSchame, createVectorStoreScrapperSchema, deepResearchOnInternet, fileDataSchema, financialModelSchema, getKnowledgeGraphSchema, internetSearch, osintQuery, OSINTSchema, personalKnowledgeToolSchema, urlScraperSchema, userVectorStoreGetter, vectorDatabaseToolItem, visualizationToolSchema } from "../../../Schema.js";
 
 export const quickSearchToolSchemaDefination = {
     name: "Internet_Quick_Search",
@@ -132,4 +132,16 @@ export const urlScraperToolSchemaDefination = {
     name: "url_scraper_tool",
     description: ` This tool is used to scrape the web for URLs and metadata. It can be used to gather information from various websites and store it in a structured format. This tool is useful for gathering data from the web, such as articles, blog posts, and other online content. when user say i want N  number of URLs then call this tool `,
     schema: urlScraperSchema
+}
+
+export const createNewOsintToolSchemeDefination = {
+    name: "create_new_osint_tool",
+    description: `this tool helps you to perform the osint search based on user request, means if user try to idenfity any domain, person,phone number,email etc. then call this tools since user want to create new OSINT instance , and research the input data related to OSINT, this tool initiate the OSINT`,
+    schema: OSINTSchema
+}
+
+export const queryOsintData = {
+    name: 'vectorized_osint_data',
+    description: `this tool helps you to query the OSINT data that is already stored in the vector store, this will be used to get the data from OSINT and use it in the process. if user's query relates to OSINT usage then use this.`,
+    schema:osintQuery
 }

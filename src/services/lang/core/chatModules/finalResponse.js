@@ -431,6 +431,11 @@ no one cares about that , answer must be superior and advanced with applied fram
             })
 
         }
+
+        systemPromptMessages.push({
+            role: "system",
+            content: `there are 2 osint tools given, 1. create new osint : which will be used when user want to search for any data. and start scrapping the data from osint tool. ${ctx.osintNamespaces && `2nd tool is get osint , means there is already a instance of osint that you created . and when user try to fetch the data from that existing osint then call that tool`}`
+        })
         let isGenerating = false;
         console.log(systemPromptMessages)
         console.log("agent citations : ", ctx.swarmCitations)

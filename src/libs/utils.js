@@ -299,3 +299,62 @@ export function generateFullProfileParagraph(rawProfile) {
 
     return paragraph.trim();
 }
+export function flattenObjectToText(obj, prefix = '') {
+    let result = [];
+
+    if (Array.isArray(obj)) {
+        obj.forEach((item, index) => {
+            const keyPrefix = `${prefix}[${index}]`;
+            if (typeof item === 'object' && item !== null) {
+                result.push(flattenObjectToText(item, keyPrefix));
+            } else {
+                result.push(`${keyPrefix}: ${item}`);
+            }
+        });
+    } else {
+        for (const key in obj) {
+            if (!obj.hasOwnProperty(key)) continue;
+
+            const value = obj[key];
+            const fullKey = prefix ? `${prefix}.${key}` : key;
+
+            if (Array.isArray(value)) {
+                result.push(flattenObjectToText(value, fullKey));
+            } else if (value && typeof value === 'object') {
+                result.push(flattenObjectToText(value, fullKey));
+            } else {
+                result.push(`${fullKey}: ${value}`);
+            }
+        }
+    }
+
+    return result.join(' | ');
+}
+
+export function sanitizeMetadata(obj) {
+    const sanitized = {};
+
+    for (const key in obj) {
+        if (!obj.hasOwnProperty(key)) continue;
+
+        const val = obj[key];
+
+        if (
+            typeof val === 'string' ||
+            typeof val === 'number' ||
+            typeof val === 'boolean'
+        ) {
+            sanitized[key] = val;
+        } else if (Array.isArray(val)) {
+            if (val.every(item => typeof item === 'string')) {
+                sanitized[key] = val; // valid string array
+            } else {
+                sanitized[key] = JSON.stringify(val); // stringify array of objects or mixed types
+            }
+        } else if (val && typeof val === 'object') {
+            sanitized[key] = JSON.stringify(val); // nested object
+        }
+    }
+    delete sanitized.raw_content;
+    return sanitized;
+}

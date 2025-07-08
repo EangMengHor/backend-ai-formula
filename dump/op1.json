@@ -1,0 +1,98 @@
+{
+    "success": true,
+    "jobId": "a8ee4577-9b66-4c3c-8aca-2f5bf0ae0331",
+    "target": "Elon Musk",
+    "sessionId": "quick-test-1751345974179",
+    "data": {
+        "personalInfo": {
+            "age": "12",
+            "name": "Elon Musk"
+        },
+        "companyInfo": {
+            "position": "in his companies"
+        },
+        "socialProfiles": {},
+        "emailsPhones": [],
+        "webPresence": [],
+        "newsArticles": [],
+        "financialData": {},
+        "educationalBackground": {},
+        "citations": [
+            "https://www.vedantu.com/biography/elon-musk",
+            "https://simple.wikipedia.org/wiki/Elon_Musk",
+            "https://www.biography.com/business-leaders/elon-musk",
+            "https://www.businessinsider.com/tesla-ceo-elon-musk",
+            "https://www.britannica.com/money/Elon-Musk",
+            "https://money.howstuffworks.com/what-companies-does-elon-musk-own.htm",
+            "https://blog.getaura.ai/elon-musk-companies",
+            "https://bullishbears.com/elon-musk-stocks-to-buy/",
+            "https://www.spacex.com/careers/",
+            "https://teslanorth.com/2025/06/27/spacex-named-one-of-times-most-influential-companies-2025/"
+        ],
+        "metadata": {
+            "gatheringPhases": [],
+            "confidence": {},
+            "sources": {}
+        }
+    },
+    "phases": [
+        {
+            "name": "Basic Intelligence",
+            "weight": 20,
+            "completed": true,
+            "data": {
+                "personalFields": 2,
+                "companyFields": 1
+            }
+        },
+        {
+            "name": "Contact Intelligence",
+            "weight": 15,
+            "completed": false,
+            "data": null
+        },
+        {
+            "name": "Social Intelligence",
+            "weight": 15,
+            "completed": true,
+            "data": {
+                "profilesFound": 0
+            }
+        },
+        {
+            "name": "Web Presence",
+            "weight": 15,
+            "completed": true,
+            "data": {
+                "websitesFound": 0
+            }
+        },
+        {
+            "name": "News & Media",
+            "weight": 10,
+            "completed": false,
+            "data": null
+        },
+        {
+            "name": "Financial Data",
+            "weight": 10,
+            "completed": false,
+            "data": null
+        },
+        {
+            "name": "Educational Background",
+            "weight": 5,
+            "completed": false,
+            "data": null
+        },
+        {
+            "name": "Deep Analysis",
+            "weight": 10,
+            "completed": false,
+            "data": null
+        }
+    ],
+    "timestamp": "2025-07-01T04:59:42.486Z",
+    "vectorized": true,
+    "report": "**OSINT Intelligence Report: Elon Musk**  \n*Date: July 1, 2025*\n\n---\n\n### Executive Summary\n\nElon Musk is a high-profile technology entrepreneur and CEO, best known for founding and leading companies such as SpaceX, Tesla, and X (formerly Twitter). Born in South Africa in 1971, Musk has become a central figure in global technology, business, and increasingly, political spheres. His ventures have significantly influenced the automotive, aerospace, and social media industries, and he has recently played a notable role in U.S. political developments[1][3].\n\n---\n\n### Key Findings\n\n**Personal Information**\n- **Full Name:** Elon Reeve Musk\n- **Date of Birth:** June 28, 1971\n- **Place of Birth:** Pretoria, South Africa\n- **Citizenship:** South Africa, Canada, United States[1][3]\n- **Family:** Eldest of three children; mother Maye Musk (Canadian model/nutritionist), father Errol Musk (South African engineer)[3]\n\n**Company Information**\n- **Current Roles:**\n  - CEO and founder of SpaceX (aerospace/space transport)\n  - CEO and major investor in Tesla, Inc. (electric vehicles/energy)\n  - Owner and executive of X (formerly Twitter), acquired in 2022 and rebranded in 2023[1]\n- **Notable Past Ventures:**\n  - Co-founder of Zip2 (sold for ~$350 million)\n  - Co-founder of PayPal (acquired by eBay in 2002)[1]\n\n**Professional Achievements**\n- Developed the Falcon 9/Dragon spacecraft (SpaceX) and Tesla Roadster (Tesla)[1]\n- Pioneered commercial spaceflight and mass-market electric vehicles\n- Led Tesla’s investment in self-driving vehicle technologies[1]\n- Acquired and rebranded Twitter to X, implementing significant organizational and policy changes[1]\n\n**Political and Social Influence**\n- Musk’s acquisition of Twitter/X has increased his influence over public discourse and U.S. politics\n- Played a significant role in Donald Trump’s successful 2024 presidential campaign[1]\n- Frequently in the media for both business and political commentary\n\n**Social Profiles and Web Presence**\n- No direct social profile or website data was found in the current search results, but Musk is widely known for his active presence on X (formerly Twitter)[1][4]\n- His public statements and activities are frequently monitored and analyzed by media, law enforcement, and intelligence platforms[4]\n\n---\n\n### Confidence Assessment\n\n**High Confidence:**  \n- Biographical and company information is corroborated by multiple reputable sources[1][3].\n- Musk’s business roles and influence are well-documented and widely reported.\n\n**Moderate Confidence:**  \n- Details regarding his current social media activity and direct contact information are not available in the provided search results, but his public persona and influence on X are well established in open sources[1][4].\n\n**Low Confidence:**  \n- No direct contact information, private web presence, or non-public business affiliations were identified in the current dataset.\n\n---\n\n### Recommendations\n\n- **Monitor Public Statements:** Continue to track Musk’s posts and announcements on X for insights into business strategy, political influence, and emerging trends.\n- **Corporate Filings:** Review SEC and other regulatory filings for up-to-date information on Musk’s business interests and financial disclosures[2].\n- **Political Influence:** Assess Musk’s ongoing involvement in U.S. and global political developments, especially as it relates to technology policy and social media regulation.\n- **Reputation Management:** Given Musk’s high profile and polarizing public image, monitor for misinformation, impersonation, or reputational risks across digital platforms.\n- **Legal and Compliance:** Stay updated on any legal proceedings or regulatory actions involving Musk or his companies, as these may impact business operations or public perception[2].\n\n---\n\n**End of Report**"
+}

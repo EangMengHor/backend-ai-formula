@@ -1,0 +1,35 @@
+{
+  "data": {
+    "company_name": "OpenAI",
+    "city": "San Francisco",
+    "founded": "2015",
+    "website": "openai.com",
+    "hq_phone": "",
+    "industry": "Research",
+    "size": "201-500",
+    "related_domains": [
+      "openai.co",
+      "openai.org",
+      "openai.it",
+      "openai.jp",
+      "openai.rokid.com",
+      "openai.rokid-inc.com",
+      "openai.ch",
+      "openai.intercom-mail.com",
+      "openai.kz"
+    ]
+  },
+  "meta": {
+    "domain": "openai.com",
+    "task_hash": "0a02b1473d96d83e34a9833eee9db34d",
+    "prospects_count": 2335,
+    "emails_count": 149,
+    "generic_contacts_count": 10
+  },
+  "links": {
+    "prospects": "https://api.snov.io/v2/domain-search/prospects/start?domain=openai.com",
+    "domain_emails": "https://api.snov.io/v2/domain-search/domain-emails/start?domain=openai.com",
+    "generic_contacts": "https://api.snov.io/v2/domain-search/generic-contacts/start?domain=openai.com"
+  },
+  "status": "completed"
+}

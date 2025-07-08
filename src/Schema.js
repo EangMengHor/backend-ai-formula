@@ -409,6 +409,14 @@ export const urlScraperSchema = z.object({
     name: z.string().describe("Name of the URL scraping task"),
 });
 
+export const OSINTSchema = z.object({
+    inputType: z.enum(["domain", "email", "phone", "person", "company", "linkedin", "username"]).describe("The type of input for OSINT search, e.g., domain, email, phone number, person name, company name, LinkedIn profile, or username."),
+    value: z.string().describe("The value to search for in OSINT, e.g., a domain name, email address, phone number, etc. it must corelate to input Type"),
+})
 export const autonameGenSchema = z.object({
     filename: z.string().describe("this is the filename that you want to give to the content shown to you.")
+})
+
+export const osintQuery = z.object({
+    query: z.string().describe("this is the query that you want to search in OSINT database"),
 })
