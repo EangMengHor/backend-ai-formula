@@ -42,10 +42,10 @@ export class OSINT {
     getWorkflowBlueprint(inputType, value) {
         const blueprints = {
             domain: (domain) => [
-                { "apiIntent": "snov:domain-search", "value": domain, "isLoading": true, "result": {} },
-                { "apiIntent": "snov:domain-prospects", "value": domain, "isLoading": true, "result": {}, "paged": true },
-                { "apiIntent": "snov:domain-emails", "value": domain, "isLoading": true, "result": {}, "paged": true },
-                { "apiIntent": "snov:generic-contacts", "value": domain, "isLoading": true, "result": {} },
+                // { "apiIntent": "snov:domain-search", "value": domain, "isLoading": true, "result": {} },
+                // { "apiIntent": "snov:domain-prospects", "value": domain, "isLoading": true, "result": {}, "paged": true },
+                // { "apiIntent": "snov:domain-emails", "value": domain, "isLoading": true, "result": {}, "paged": true },
+                // { "apiIntent": "snov:generic-contacts", "value": domain, "isLoading": true, "result": {} },
                 { "apiIntent": "dehashed:domain", "value": domain, "isLoading": true, "result": {} },
                 { "apiIntent": "tavily:web-search", "value": domain, "isLoading": true, "result": {} },
             ],
@@ -55,13 +55,13 @@ export class OSINT {
             ],
 
             email: (email) => [
-                { "apiIntent": "snov:get-profile-by-email", "value": email, "isLoading": true, "result": {}, "spawn": "domain" },
-                { "apiIntent": "pdl:person-search-by-email", "value": email, "isLoading": true, "result": {}, "spawn": "person" },
+                // { "apiIntent": "snov:get-profile-by-email", "value": email, "isLoading": true, "result": {}, "spawn": "domain" },
+                // { "apiIntent": "pdl:person-search-by-email", "value": email, "isLoading": true, "result": {}, "spawn": "person" },
                 { "apiIntent": "dehashed:email", "value": email, "isLoading": true, "result": {} }
             ],
 
             person: (person) => [
-                { "apiIntent": "pdl:person-search", "value": person, "isLoading": true, "result": {}, "spawn": "emailsByName" },
+                // { "apiIntent": "pdl:person-search", "value": person, "isLoading": true, "result": {}, "spawn": "emailsByName" },
                 { "apiIntent": "dehashed:name", "value": person, "isLoading": true, "result": {} },
             ],
 
@@ -72,7 +72,7 @@ export class OSINT {
             ],
 
             phone: (phoneNumber) => [
-                { "apiIntent": "pdl:person-search-by-phone", "value": phoneNumber, "isLoading": true, "result": {}, "spawn": "email" },
+                // { "apiIntent": "pdl:person-search-by-phone", "value": phoneNumber, "isLoading": true, "result": {}, "spawn": "email" },
                 { "apiIntent": "dehashed:phone", "value": phoneNumber, "isLoading": true, "result": {}, "spawn": "email" }
             ],
 
@@ -117,88 +117,104 @@ export class OSINT {
         }
     }
 
-
     async executeWorkflow(workflowId) {
-
-        /* --- tiny helper that persists the row --- */
-        const writeRow = async (workflow, isError = false, reason = null) =>
-            osintSnovDynamicWorkflow(
+        // Helper to persist the row with proper error structure
+        const writeRow = async (workflow, isError = false, reason = null) => {
+            let status = isError ? "error" : "running";
+            return osintSnovDynamicWorkflow(
                 workflowId,
-                { workflow, status: isError ? "failed" : "running" },
+                { workflow, status: status },
                 isError,
                 reason
             );
+        };
 
-        /* --- bootstrap ------------------------------------------------*/
-        let { workflow } = await getOsintSnovWorkflow(workflowId);
-        console.log(`[OSINT] Executing workflow ${workflowId} with tasks:`, workflow);
-        await writeRow(workflow);                     // mark "running"
+        try {
+            // --- bootstrap ------------------------------------------------
+            let { workflow } = await getOsintSnovWorkflow(workflowId);
+            console.log(`[OSINT] Executing workflow ${workflowId} with tasks:`, workflow);
+            await writeRow(workflow); // mark "running"
 
-        /* --- sequential runner ---------------------------------------*/
-        for (let idx = 0; idx < workflow.length; idx++) {
-            const t = workflow[idx];
-            if (!t.isLoading) continue;               // already processed
+            // --- sequential runner ---------------------------------------
+            for (let idx = 0; idx < workflow.length; idx++) {
+                const t = workflow[idx];
+                if (!t.isLoading) continue; // already processed
 
-            try {
-                /* 1️⃣ run the task (includes polling for Snov tasks) */
-                let done = await this.executeTask(t);
+                try {
+                    // 1️⃣ run the task (includes polling for Snov tasks)
+                    let done = await this.executeTask(t);
+                    workflow[idx] = done; // save finished task
 
-                workflow[idx] = done;                 // save finished task
-
-                /* ---- pagination support ---- */
-                if (t.paged && done.result?.links?.next) {
-                    workflow.push({
-                        apiIntent: t.apiIntent,
-                        value: done.result.links.next,
-                        isLoading: true,
-                        result: {},
-                        paged: true
-                    });
-                }
-
-                /* ---- spawn-rule support ---- */
-                if (t.spawn && typeof done.result === "object") {
-                    const spawnArr = t.spawn.split(",").map(s => s.trim());
-                    for (const s of spawnArr) {
-                        if (s === "domain" && done.result?.meta?.domain) {
-                            workflow.push(
-                                ...this.getWorkflowBlueprint("domain",
-                                    done.result.meta.domain)
-                            );
-                        }
-                        if (s === "person" && done.result?.data?.name) {
-                            workflow.push(
-                                ...this.getWorkflowBlueprint("person",
-                                    done.result.data.name)
-                            );
-                        }
-                        // add more spawn handlers as needed
+                    // ---- pagination support ----
+                    if (t.paged && done.result?.links?.next) {
+                        workflow.push({
+                            apiIntent: t.apiIntent,
+                            value: done.result.links.next,
+                            isLoading: true,
+                            result: {},
+                            paged: true
+                        });
                     }
+
+                    // ---- spawn-rule support ----
+                    if (t.spawn && typeof done.result === "object") {
+                        const spawnArr = t.spawn.split(",").map(s => s.trim());
+                        for (const s of spawnArr) {
+                            if (s === "domain" && done.result?.meta?.domain) {
+                                workflow.push(
+                                    ...this.getWorkflowBlueprint("domain", done.result.meta.domain)
+                                );
+                            }
+                            if (s === "person" && done.result?.data?.name) {
+                                workflow.push(
+                                    ...this.getWorkflowBlueprint("person", done.result.data.name)
+                                );
+                            }
+                            // add more spawn handlers as needed
+                        }
+                    }
+
+                    await writeRow(workflow); // persist progress
+                } catch (err) {
+                    // -------- error branch --------
+                    workflow[idx] = {
+                        ...t,
+                        isLoading: false,
+                        result: { error: err.message }
+                    };
+                    await writeRow(workflow, true, err.message);
+                    console.error(`[OSINT] Workflow ${workflowId} halted →`, err.message);
+                    // Instead of throwing, mark workflow as error and break
+                    await osintSnovDynamicWorkflow(
+                        workflowId,
+                        { workflow, status: "error", error: err.message },
+                        true,
+                        err.message
+                    );
+                    return { status: "error", workflow, error: err.message };
                 }
-
-                await writeRow(workflow);             // persist progress
-            } catch (err) {
-                /* -------- error branch -------- */
-                workflow[idx] = {
-                    ...t,
-                    isLoading: false,
-                    result: { error: err.message }
-                };
-                await writeRow(workflow, true, err.message);
-                console.error(`[OSINT] Workflow ${workflowId} halted →`, err.message);
-                throw err;                            // bubble up
             }
-        }
 
-        /* --- success -------------------------------------------------*/
-        await osintSnovDynamicWorkflow(
-            workflowId,
-            { workflow, status: "completed" },
-            false,
-            null
-        );
-        console.log(`[OSINT] Workflow ${workflowId} completed ✔`);
-        return workflow;                              // final state
+            // --- success -------------------------------------------------
+            await osintSnovDynamicWorkflow(
+                workflowId,
+                { workflow, status: "completed" },
+                false,
+                null
+            );
+            console.log(`[OSINT] Workflow ${workflowId} completed ✔`);
+            return { status: "completed", workflow };
+        } catch (err) {
+            // Top-level error handling
+            await osintSnovDynamicWorkflow(
+                workflowId,
+                { workflow: [], status: "error", error: err.message },
+                true,
+                err.message
+            );
+            console.error(`[OSINT] Workflow ${workflowId} failed fatally →`, err.message);
+            return { status: "error", workflow: [], error: err.message };
+        }
     }
 
 
@@ -719,16 +735,13 @@ export class OSINT {
     }
     async searchPerson(value) {
         try {
-
             // Build PDL 'must' clauses for recognised keys
-
-
             const rawName = (value || '').trim();
             console.log("[OSINT] PDL person search for name:", rawName);
             let must = [];        // ← ES query clauses will live here
 
             if (rawName) {
-                const parts = rawName.split(/\s+/);
+                const ts = rawName.split(/\s+/);
 
                 if (parts.length >= 2) {
                     // Anything after the first token counts as the “last name” (handles middle names too)

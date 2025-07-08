@@ -1,6 +1,6 @@
 // embedding models
 
-import { createAutomationModel, createDataVisualizationModel, deepResearchModel, documentationModel, frameworkSpecificationModel, searchModel, urlFinderModel, webScrapeKnowledgeBlockModel } from "./services/lang/chat/SYSTEM_PROMPT.js";
+import { alphafoldSystemPrompt, createAutomationModel, createDataVisualizationModel, createNewEntity, deepResearchModel, documentationModel, frameworkSpecificationModel, searchModel, urlFinderModel, useExistingEntity, webScrapeKnowledgeBlockModel } from "./services/lang/chat/SYSTEM_PROMPT.js";
 
 export const textAda002 = "text-embedding-ada-002";
 export const textLarge3 = "text-embedding-3-large";
@@ -4677,6 +4677,18 @@ export const intentModelToSystemPrompt = [
     {
         value: "url_finder_tool",
         prompt: urlFinderModel
+    },
+    {
+        value: "osint_find_new_entity",
+        prompt: createNewEntity
+    },
+    {
+        value: "osint_search_existing_entity",
+        prompt: useExistingEntity
+    },
+    {
+        value: "alphafold",
+        prompt: alphafoldSystemPrompt
     }
 ]
 

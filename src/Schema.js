@@ -416,3 +416,7 @@ export const OSINTSchema = z.object({
 export const autonameGenSchema = z.object({
     filename: z.string().describe("this is the filename that you want to give to the content shown to you.")
 })
+
+export const osintQuery = z.object({
+    query: z.string().describe("this is the query that you want to search in OSINT database"),
+})

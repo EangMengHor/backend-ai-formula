@@ -28,7 +28,17 @@ export async function getNewOsintInstanceWorkflowUpdate(req, res) {
                 {
                     status: "success",
                     message: "Snov Dynamic Workflow fetched successfully.",
-                    data: data
+                    data: data.status,
+                    message: data.workflow.reduce((acc, curr) => {
+                        if (!curr.isLoading) {
+                            acc.push(curr?.result?.resultFoundStr || curr?.result?.error || "-")
+                        }
+                        else {
+                            acc.push("Loading...")
+                        }
+                        return acc
+                    }, [])
+                    // data: data
                 },
                 "Snov Dynamic Workflow fetched successfully."
             )

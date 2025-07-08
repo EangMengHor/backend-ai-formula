@@ -21,7 +21,7 @@ import { createVisualizationTool } from "../tools/createVisualizationTool.js";
 import deepResearchTool from "../tools/deepResearchTool.js";
 import fileDataTool from "../tools/fileDataSearchTool.js";
 import { alphaFoldTool } from "../tools/materialScience/alphafold.js";
-import { createNewOsint } from "../tools/osint.js";
+import { createNewOsint, getOsintData } from "../tools/osint.js";
 import { createNewVectorScrapperJob } from "../tools/personalKnowledge/createNewVectorScrapperJob.js";
 import { getUserVectorStore } from "../tools/personalKnowledge/getUserVectorStores.js";
 import { userPersonalKnowledgeTool } from "../tools/personalKnowledge/userPersonalKnowledge.js";
@@ -99,8 +99,6 @@ export class userContext {
         this.knowledgeData = "no knowledge data, continue without knowledge data";
         //    personal profile
         this.personalProfileData = ""
-
-
 
         this.intentModel && this.intentModel.length > 0 && this.intentModel.forEach((intent) => {
             const prompt = intentModelToSystemPrompt.find((item) => item.value === intent);
@@ -264,13 +262,21 @@ export class userContext {
                 ...wrappingFn
             ]
         }
-        if (!this.osintNamespaces || this.osintNamespaces == "") {
-            console.log("[context] OSINT namespace is empty, creating new OSINT instance");
+        console.log()
+        if (this.osintNamespaces && this.osintNamespaces !== "") {
             wrappingFn = [
                 ...wrappingFn,
-                createNewOsint
-            ]
+                getOsintData
+            ];
         }
+        // else {
+        console.log("[context] OSINT namespace is empty, creating new OSINT instance", this.osintNamespaces);
+
+        wrappingFn = [
+            ...wrappingFn,
+            createNewOsint
+        ];
+        // }
         this.allTools = wrappingFn.map(fn => fn(this))
 
         return this.allTools;
@@ -472,27 +478,19 @@ export class userContext {
                 if (exploitationCheck.isUserExploited) {
                     // error
                     this.errorEvent(errorMsg + "Can't Access Knowledge Database ", false);
-
                     this.socket.exploitationFlag(true, exploitationCheck.isChatSessionExploiting);
                     this.socket.emitFinish();
-
                     return;
                 } else if (exploitationCheck.isChatSessionExploiting || false) {
                     // error
                     this.errorEvent(errorMsg + "We Have Detected Exploitation From This Chat Session ,You Can't Use This Chat Session And Create New Chat Session !", false);
-
                     this.socket.exploitationFlag(false, true);
                     this.socket.emitFinish();
-
                     return;
                 }
-
                 this.socket.emitLoadingStatus("Verifying knowledge access authority");
-
                 const isExploiting = await inputGuardrail(this.prompt, this.longerProcessedChatHistory);
-
                 console.log(isExploiting, "is exploiting or not");
-
                 if (isExploiting) {
                     this.errorEvent(errorMsg + "Your Input is not valid,Maybe exploitation and abuse detected, If system detects this many time then it can block your chat session and ARX platform access !!", false);
 
@@ -547,26 +545,13 @@ export class userContext {
 
     async getUserSessionContext() {
         try {
-            const redisSessionDataKey = `sessionData:${this.sessionId}`;
-            const cachedSessionData = await getRedisData(redisSessionDataKey);
-            if (cachedSessionData) {
-                this.sessionData = cachedSessionData;
-                console.log("cached session data", this.sessionData);
-                return;
-            }
             const sessionData = await getChatSessionData(this.sessionId);
             if (sessionData) {
                 this.sessionData = sessionData;
                 console.log("session data", this.sessionData);
-                await setRedisData({
-                    key: `sessionData:${this.sessionId}`,
-                    value: JSON.stringify(sessionData),
-                    expiryInSeconds: 60 * 60 * 24, // 24 hours
-                });
-
-                if (this.sessionData && this.sessionData?.options && this.sessionData?.options?.osint?.osintNamespaces) {
-                    this.osintNamespaces = this.sessionData.options.osint.osintNamespaces;
-                    console.log("osint namespaces", this.osintNamespaces);
+                if (this.sessionData && this.sessionData?.options && this.sessionData?.options?.osintNamespaces) {
+                    this.osintNamespaces = this.sessionData.options.osintNamespaces;
+                    console.log("osint namespaces---", this.osintNamespaces);
                 }
                 console.log(`[context] Session data found for sessionId: ${this.sessionId}`);
                 console.dir(sessionData, { depth: null });

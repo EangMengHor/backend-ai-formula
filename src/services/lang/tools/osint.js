@@ -1,6 +1,8 @@
 import { tool } from "@langchain/core/tools";
 import { OSINT } from "../../osintModule/OSINT.js";
-import { createNewOsintToolSchemeDefination } from "./toolSchemaDefination.js";
+import { createNewOsintToolSchemeDefination, queryOsintData } from "./toolSchemaDefination.js";
+import { queryPinecone } from "../../pineconeStore.js";
+import { embeddingAda2 } from "../llmModels.js";
 
 function createNewOsint(userContextObject) {
 
@@ -12,7 +14,6 @@ function createNewOsint(userContextObject) {
 
     const createNewOsintFn = userContextObject.wrapUserContext(
         async (ctx, props) => {
-
             ctx.socket.emitLoadingStatus(`Creating new OSINT instance for ${props.inputType} - ${props.value}...`);
             console.log("[DEBUG] Inside wrapped function. ctx:", ctx, "props:", props);
             const osint = new OSINT({
@@ -64,6 +65,7 @@ function createNewOsint(userContextObject) {
             }
         }
     )
+
     return tool(
         createNewOsintFn,
         createNewOsintToolSchemeDefination
@@ -71,6 +73,51 @@ function createNewOsint(userContextObject) {
 }
 
 
+function getOsintData(userContext) {
+    const getOsintDataFn = userContext.wrapUserContext(
+        async (ctx, props) => {
+            try {
+                ctx.socket.emitLoadingStatus(`Fetching OSINT data for query: ${props.query}`);
+
+                const data = await queryPinecone(props.query, 100, {
+                    embeddingModel: embeddingAda2,
+                    indexName: "ai-formula-session-001",
+                    namespace: 'osint-' + ctx.osintNamespaces || "",
+                });
+
+                console.log("[DEBUG] OSINT data fetched:134212312", data, 'osint-' + ctx.osintNamespace);
+
+                if (!data || data.length === 0) {
+                    ctx.socket.emit("error", {
+                        message: "No OSINT data found for the given query",
+                        isBreakage: false,
+                    });
+                    return { error: "No OSINT data found", message: "No results for the given query" };
+                }
+                ctx.socket.emit(`Osint Data Fetched for query: ${props.query}`)
+
+                console.dir(data, { depth: null, colors: true });
+
+                return {
+                    data
+                }
+            } catch (error) {
+                console.error("Error fetching OSINT data:", error);
+                ctx.socket.emit("error", {
+                    message: "Failed to fetch OSINT data",
+                    isBreakage: true,
+                });
+                return { error: "OSINT data fetch failed", message: error.message };
+            }
+        }
+    )
+    return tool(
+        getOsintDataFn,
+        queryOsintData
+    )
+}
+
 export {
-    createNewOsint
+    createNewOsint,
+    getOsintData
 }

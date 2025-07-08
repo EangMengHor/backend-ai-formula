@@ -4422,3 +4422,10 @@ export const webScrapeKnowledgeBlockModel = `user have selected intent to create
 export const frameworkSpecificationModel = `user have selected framework specification intent, so help user with gathering specific frameworks and depth in that framework use the tool : vector_database_knowledge_base `
 
 export const urlFinderModel = `user have selected intent to find large urls using url_scraper_tool, always call this tools url_scraper_tool so user can scrape the URLs `
+
+
+export const createNewEntity = `user has selected intent to create new osint search so if relevent give higher weightage to call create_new_osint_tool. make sure you must 100% call that tool since user have specifically mentioned for that.`
+
+export const useExistingEntity = `user has selected intent to use existing osint search so if relevent give higher weightage to call vectorized_osint_data. if relevent and make sure not to create new osint rather use existing one.`
+
+export const alphafoldSystemPrompt = `user has specifically selected intent to use alphafold so always query tool 'alphafold_tool'  , must 100% call that tool and show the data from that tool`
