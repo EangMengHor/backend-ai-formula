@@ -420,7 +420,7 @@ export class userContext {
         try {
             this.socket.emitLoadingStatus("Analyzing ARX Knowledge");
 
-            this.knowledgeData = await knowledgeModule(
+            this.knowledgeData = await knowledgeModule  (
                 this.sessionId,
                 this.prompt,
                 this.processedChatHistory,
