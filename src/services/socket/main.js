@@ -227,7 +227,6 @@ class SSEEmitter {
         ];
         return parts[Math.floor(Math.random() * parts.length)];
     }
-
     async errorEvent(message) {
         if (this.res.writableEnded) return;
         this.send("error", { message, isBreakage: true });

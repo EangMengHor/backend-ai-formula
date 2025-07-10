@@ -356,18 +356,34 @@ and then collect data to provide very superior response to user.
                 new SystemMessage(`while using tools like search ,vector db or file data, there has to be layered usage, means after getting the data you have to evaluate the data that if it is enought for user's question or not, if so then continue with that and if not then use the tools in layered manner to progress the user's intent. while not overengineering the plan.`),
                 new SystemMessage(`if you think that query require some more data to be resolved then ask for clerification but never give vauge and inaccurate and low quality response,based on dummy and assumptions.`),
                 new SystemMessage(`${!ctx.isAdmin && restrictedAccessOfSystem}`),
+                new SystemMessage(`
+You are given a structured plan  — treat this as an invisible execution blueprint, not as something to copy into your response.
+
+Your task:
+- Follow all steps in the plan without skipping.
+- Apply each step intelligently using deep reasoning and domain knowledge.
+- Embed all relevant frameworks and context naturally into the output.
+- Do not expose or list the plan directly.
+- Never explain what you're about to do — just do it.
+- Perform all tasks in the plan as if you were solving the prompt expertly from scratch.
+- Your output should reflect the *results* of applying the plan, not the *structure* of the plan.
+
+Treat the plan as an internal directive — synthesize a response that feels complete, original, and superior. Incorporate contextual memory, real-time data (if available), and framework applications seamlessly.
+
+${ctx.plan}
+`),
                 new HumanMessage(`
-                            <coreFocusPrompt(this data is what you have to work on. if it is greeting or unrelevent message then skip)>${prompt}</coreFocusPrompt>.
+                    < coreFocusPrompt(this data is what you have to work on.if it is greeting or unrelevent message then skip) > ${prompt}</coreFocusPrompt >.
                         Existing chain of thoughts: ${cotArr.length > 0 ? cotArr.join(THOUGHT_SEPARATOR) : "none"}
                         ${vdbData && `here is your vdb data that previous agent requested(acknowledge this if your most previous COT requested <vdb> so user get to know that COT got the data): ${vdbData}`}
 
                         ${searchData && `here is your search data that previous agent requested(acknowledge this if your most previous COT requested <search> so user get to know that COT got the data): ${searchData}`}
                         ${fileNames.length > 0 && `here are the requested file data context. s ${fileNames} | ${fileData}`}
                         now generate next progressive thought in the chain of thought, never repeat the existing chain of thought keep it unique and valuable and move forward.
-                        make sure not to answer the question , since last agent will take your CoT and answer the question you just need to think and provide the next thought in the chain of thought. which is accurate and add value in the final answer. you can suggest what should be included in output based on chain of thoughs. Cot must be valuable and efficient in length, dont make it full of fluff and non sense, it must be solving problem and step by step progressing.
+                        make sure not to answer the question, since last agent will take your CoT and answer the question you just need to think and provide the next thought in the chain of thought.which is accurate and add value in the final answer.you can suggest what should be included in output based on chain of thoughs.Cot must be valuable and efficient in length, dont make it full of fluff and non sense, it must be solving problem and step by step progressing.
                         you have 860 characters or 190 tokens for each response.
 
-                        take the full processing load. dont just think about the question, think about the whole process and how to solve it step by step
+                        take the full processing load.dont just think about the question, think about the whole process and how to solve it step by step
                         `),
                 new SystemMessage(`${ctx.collectionIds && ctx.collectionIds.length > 0 ? `user have selected ${ctx.collectionIds.length} personal knowledge blocks, knowledge block is the tool that helps to gather data that user have uploaded! if you want to call that tool the include <pdb> in your response so next chain of though sequance will have context of that all knowledge blocks. if you already have that and find out that this is less knowledge block data then query it more means there has to be query > understand > chain of needed , based on prompt. of user. so you as agent have to add understand the requirement and 1. chain query the knowledge blocks that are attached.
                     = you dont just have to extract the data but understand and embed that into the process and elevate the quality and analysis and density of the superiority
@@ -376,7 +392,8 @@ and then collect data to provide very superior response to user.
                     acknowledge when you get new data , if knowledge is acknowledge is done then dont keep repeating that.
                     currently you have this knowledge from knowledge block : ${personalKnowledge} <end>
                     what ever that is mentioned above is also accessible to final agent so reason like that and properly instruct what to do to make the final agent take advantage of whole vector store.
-                    ` : ""}`),
+                    ` : ""
+                    } `),
                 new HumanMessage(`${ctx.workflowData !== "no workflow data, continue without workflow data" && `i am attaching workflow, so use that and guide the chain of thoughts to final agent after completely tackling processing steps using all tools search , files, vdb ,pdb etc. ${JSON.stringify(ctx.workflowData)}`} if you want you can add more step in between to embed some more knowledge and more steps into.  `),
                 ...([
                     ...ctx.globalSystemPrompt,
@@ -476,7 +493,7 @@ and then collect data to provide very superior response to user.
         };
     } catch (error) {
         console.error("Error in chainOfThoughts:", error);
-        ctx.socket.errorEvent(`An error occurred while generating chain of thoughts ${error.message}`, true);
+        ctx.socket.errorEvent(`An error occurred while generating chain of thoughts ${error.message} `, true);
         return {
             cot: "",
             nextGoalData: [],

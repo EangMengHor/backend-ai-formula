@@ -83,7 +83,7 @@ export async function replayContinueStream(req, res) {
         let currentIndex = lastReadedIndex - 1;
         let isFinishOrError = false;
         let consecutiveEmptyResponses = 0;
-        const MAX_EMPTY_RESPONSES = 100; // To prevent infinite polling when no data
+        const MAX_EMPTY_RESPONSES = 50; // To prevent infinite polling when no data
 
         let openReplay = true;
         const processStream = async () => {

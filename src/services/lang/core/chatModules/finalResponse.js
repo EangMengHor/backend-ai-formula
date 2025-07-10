@@ -1,7 +1,7 @@
 import { createReactAgent } from "@langchain/langgraph/prebuilt";
 import { GPT4_1 } from "../../llmModels.js";
 import { openaiLLm } from "../../llms.js";
-import { isVerboseRequest, logger } from "../../../../libs/utils.js";
+import { isVerboseRequest, logger, wrapWithRetry } from "../../../../libs/utils.js";
 import { cotUseFinalAgent, currentDatePrompt, fileDataSystemPrompt, finalReport, knowledgeDataPrefix, personalKnowledgeSystemPrompt, personalProfileSystemPrompt, restrictedAccessOfSystem } from "../../chat/SYSTEM_PROMPT.js";
 import { storeChat } from "../../../../db/services/storeChats.js";
 import { outputGurardrail } from "../../guardrails/outputGuardrail.js";
@@ -56,7 +56,7 @@ use it as context, there will be some context for you to follow(like 'for last a
 
     // Knowledge Data Section
     variables.knowledgeDataSection = knowledgeDataPrefix + JSON.stringify(knowledgeData);
-
+    console.log(variables.knowledgeDataSection, "knowledgeDataSection12312312");
     // Simulation Section
     if (modeConfig.isSimulationOn) {
         variables.simulationSection = `- These are the agents that have worked together.
@@ -338,14 +338,14 @@ export async function finalResult(ctx, state) {
         // Add the user message at the end
         systemPromptMessages.push({
             role: "system",
-            content: ctx.processedChatHistory || ctx.longerProcessedChatHistory || ""
+            content: `this is the chat memory that user's current conversation have , so utilize this chat memory , make sure to properly invoke some last conversations if the prompt is some followup prompt from some previous context , in this chat memory the last chat elements are the most latest ones that happened , so make sure not to pick wrong context for the response  : here is chat memory : ${ctx.processedChatHistory || ctx.longerProcessedChatHistory || ""}`
         })
         systemPromptMessages.push({
             role: "system",
             content: "you have been given access to tool create_visualization_tool ,and it have specific output format . so never try to generate the dummy data for that , otherwise it will show error on user's frontend. only use the data from chat memory other wise call the tool to generate new visualization and use that. never try to generate dummy data for that tool. after you get the data you have to perform data integrity analysis since the visualization data can be manipulated by tool call.- make sure to embed the visualization properly with the text response to give smooth flow to the response. "
         })
-        systemPromptMessages.push({ role: "human", content: userMessage });
-        systemPromptMessages.push({ role: "human", content: ctx.prompt || "" })
+        systemPromptMessages.push({ role: "system", content: userMessage });
+        systemPromptMessages.push({ role: "human", content: "PROMPT:" + ctx.prompt || "" })
         systemPromptMessages.push({ role: "system", content: `for any formula or framework wrap then into $$…$$ and for inline latex wrap then in $..$` })
         if (ctx.collectionIds && ctx.collectionIds.length > 0) {
             systemPromptMessages.push({ role: "system", content: `user have uploaded ${ctx.collectionIds.length} knowledge blocks ,so use the tool user_knowledge_block_or_vector_store to get the rich data. from user's attached knowledge, always query that if you dont have context , or just take a look it everytime since there can be some data which can be embedded for every response. ` })
@@ -411,6 +411,15 @@ user only cares about hyper advanced , superior and PHD level intelligence respo
 
 recalibration : you have to provide embedded answer, means your answer must embed the framework or formula into the response, rather then just dumping the framework or formula (ex. "framework applied")
 no one cares about that , answer must be superior and advanced with applied framework and formula. 
+
+11. response structure is highly confusing because there is no explaination or flow in answer, after you where given plan to execute you are not following the clean and highly structured response, you are making the response highly verbose , unnecessary formula and framework dumping and not following actual prompt that is given by human. like there is no heading , any context of acknolwedgement that what response is being generated, there must be acknowledgement layer like actual chating with human.
+12. your response must be to the point , each token must be highly valuable. and response structure must be intuitive, engaging, and directly relevant to the user’s intent.
+
+13. your response length is highly less, you are no using complete length to include context, answer and complete structure, response must use complete amount of tokens and your answer is just using very less 1K token which doesn't cover the intelligence that is required to answer the question.
+
+14. plan application : when you are given with plan you are 
+
+15. the constant behaviour was seen where you are just showing formula ,sub heading and very less 4-5 word description ,this is bad , there must be more depth for the aspect you are picking.
             `
         })
         systemPromptMessages.push({
@@ -429,23 +438,57 @@ no one cares about that , answer must be superior and advanced with applied fram
                 role: "system",
                 content: `chain of thoughts process have collected this data from knowledge blocks that are attached by user, so use it to elevate the answer ${JSON.stringify(ctx.cotPersonalKnowledge)},acknowledge that you have used this. you dont just have to check it , you have to use it as a process,root and embed the knowledge that is given to make the response more superior and advanced. it should make the response most advanced accurated.`
             })
-
         }
 
         systemPromptMessages.push({
             role: "system",
             content: `there are 2 osint tools given, 1. create new osint : which will be used when user want to search for any data. and start scrapping the data from osint tool. ${ctx.osintNamespaces && `2nd tool is get osint , means there is already a instance of osint that you created . and when user try to fetch the data from that existing osint then call that tool`}`
         })
+
+        systemPromptMessages.push({
+            role: "system",
+            content: `
+
+You are given a structured plan  — treat this as an invisible execution blueprint, not as something to copy into your response.
+
+Your task:
+- Follow all steps in the plan without skipping.
+- Apply each step intelligently using deep reasoning and domain knowledge.
+- Embed all relevant frameworks and context naturally into the output.
+- Do not expose or list the plan directly.
+- Never explain what you're about to do — just do it.
+- Perform all tasks in the plan as if you were solving the prompt expertly from scratch.
+- Your output should reflect the *results* of applying the plan, not the *structure* of the plan.
+
+Treat the plan as an internal directive — synthesize a response that feels complete, original, and superior. Incorporate contextual memory, real-time data (if available), and framework applications seamlessly.
+
+${ctx.plan}
+
+dont just show formula ,some sub heading and small description ,properly explain whatever aspect you are presenting.
+`
+        });
+
+        console.log("final agent got plan", ctx.plan)
         let isGenerating = false;
         console.log(systemPromptMessages)
         console.log("agent citations : ", ctx.swarmCitations)
         await ctx.socket.emitAgentCitations(ctx.swarmCitations || []);
-        const finalResponseStream = finalResponseAgent.streamLog({
-            messages: systemPromptMessages,
-        }, {
-            signal: ctx?.controller?.signal || null
-        });
+        let finalResponseStream = null;
 
+        const finalWithRetry = wrapWithRetry(async function () {
+            try {
+                finalResponseStream = finalResponseAgent.streamLog({
+                    messages: systemPromptMessages,
+                }, {
+                    signal: ctx?.controller?.signal || null
+                });
+
+            } catch (error) {
+                console.error("Error in finalWithRetry:", error);
+                throw new Error("Error in finalWithRetry: " + error.message);
+            }
+        }, 5, 1000)
+        await finalWithRetry();
         for await (const messages of finalResponseStream) {
             messages.ops.forEach(async (msg) => {
                 if (

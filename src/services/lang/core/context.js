@@ -31,6 +31,7 @@ import quickSearchTool from "../tools/quickSearchTool.js";
 import UrlScraperTool from "../tools/UrlScraperTool.js";
 import vectorStoreDataTool from "../tools/vectorStoreDataTool.js";
 import { validatorAgent } from "../validatorAgent.js";
+import { knowledgeAgent } from "./knowledge.js";
 const errorMsg = "Error Occured : "
 
 export class userContext {
@@ -78,6 +79,7 @@ export class userContext {
         this.controller = new AbortController();
         this.conversationId = conversationId || this.socket.conversationId; // Use provided conversation ID or socket's conversation ID
         this.globalSystemPrompt = []
+        this.plan = ""
         /*      
         ==================User Context Data========================
         */
@@ -185,8 +187,7 @@ export class userContext {
                 // timeIt('personalKnowledge', () => this.getUserInternalKnowledge()),
                 timeIt('workflowData', () => this.getWorkflowData()),
                 timeIt('getUserSessionContext', () => this.getUserSessionContext()),
-                timeIt('knowledge', () => this.getKnowledge()),
-                timeIt('personal profile', () => this.personalProfileDataFn()),
+                // timeIt('personal profile', () => this.personalProfileDataFn()),
                 timeIt('storeUserChat', () => storeChat(this.sessionId, {
                     type: "human",
                     content: this.prompt || "Nothing Here!",
@@ -420,18 +421,35 @@ export class userContext {
         try {
             this.socket.emitLoadingStatus("Analyzing ARX Knowledge");
 
-            this.knowledgeData = await knowledgeModule  (
-                this.sessionId,
-                this.prompt,
-                this.processedChatHistory,
-                this.socket
-            );
+            const knlg = new knowledgeAgent({
+                prompt: this.prompt,
+                socket: this.socket,
+                longChatMemory: this.processedChatHistory,
+                sessionId: this.sessionId,
+                isFileData: this.isFileData,
+                fileDataNamespace: this.fileDataNamespace
+            })
+
+            console.log("knowledge agent is initializing", knlg);
+            await knlg.init()
+            console.log("knowledge agent is here", knlg);
+            this.knowledgeData = knlg.getRAGKnowledge()
+            this.plan = knlg.getPlan()
+            console.log("knowledge data", this.knowledgeData);
+
+            // this.knowledgeData = await knowledgeModule  (
+            //     this.sessionId,
+            //     this.prompt,
+            //     this.processedChatHistory,
+            //     this.socket
+            // );
             // this.knowledgeData = {
             //     knowledgeGraphStr: "no data",
             //     vectorData: "no data",
             // }
             return knowledgeDataPrefix + JSON.stringify(this.knowledgeData) || "no knowledge data, continue without knowledge data";
         } catch (error) {
+            console.error(error.message)
             this.errorEvent(errorMsg + "Can't Access Knowledge Data : " + error, false);
             return {
                 knowledgeData: "no knowledge data, continue without knowledge data",

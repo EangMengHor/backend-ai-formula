@@ -358,3 +358,31 @@ export function sanitizeMetadata(obj) {
     delete sanitized.raw_content;
     return sanitized;
 }
+
+
+// retry promise 
+
+export function wrapWithRetry(fn, retries = 3, delay = 1000) {
+    return async function wrappedFn(...args) {
+        for (let attempt = 1; attempt <= retries; attempt++) {
+            try {
+                return await fn(...args);
+            } catch (err) {
+                if (attempt === retries) throw err;
+                await new Promise(res => setTimeout(res, delay));
+            }
+        }
+    };
+}
+
+export function extractWrappedStrings(input) {
+    const regex = /<\|([\s\S]*?)\|>/g;
+    const matches = new Set();
+    let match;
+
+    while ((match = regex.exec(input)) !== null) {
+        matches.add(match[1].trim());
+    }
+
+    return Array.from(matches).slice(0, 50);
+}

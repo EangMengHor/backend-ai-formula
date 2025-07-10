@@ -28,7 +28,7 @@ export async function chatCore(
             isAutoSimulation: isAutoSim && isSim ? isAutoSim : false,
             mode: mode || "normal", // Default to "normal" if mode is not provided
         }
-
+        console.log("Mode Config:", modeConfig);
         // create user context object
         const contextObject = new userContext({
             userId: reqUserId,
@@ -44,6 +44,9 @@ export async function chatCore(
         })
 
         const data = await contextObject.compileUserContext();
+        
+        await contextObject.getKnowledge()
+
         if (data && (data?.isExploiting || false)) {
             console.log("Exploiting user context, exiting chat workflow.");
             return;

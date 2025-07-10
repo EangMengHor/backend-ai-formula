@@ -4429,3 +4429,23 @@ export const createNewEntity = `user has selected intent to create new osint sea
 export const useExistingEntity = `user has selected intent to use existing osint search so if relevent give higher weightage to call vectorized_osint_data. if relevent and make sure not to create new osint rather use existing one.`
 
 export const alphafoldSystemPrompt = `user has specifically selected intent to use alphafold so always query tool 'alphafold_tool'  , must 100% call that tool and show the data from that tool`
+
+export const toolCapability = `
+available capability 
+
+1. search : internet search on online content
+2. deep_research : deep research on online content
+3. create_visualization_tool : create data visualization
+4. create_new_agentic_simulation : create new agentic simulation
+5. create_new_vector_store_web_scrapper_task : create new vector store web scrapper task
+6. vector_database_knowledge_base : create new vector database knowledge base
+7. url_scraper_tool : scrape urls from the web
+8. create_new_osint_tool : create new osint search
+9. vectorized_osint_data : use existing osint search
+10. alphafold_tool : use alphafold tool
+11. create new agents : create new agents
+12. search on uploaded files 
+13. search uploaded knowledge block
+14. check workflow
+
+`

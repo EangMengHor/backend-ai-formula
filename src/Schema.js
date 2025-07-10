@@ -420,3 +420,18 @@ export const autonameGenSchema = z.object({
 export const osintQuery = z.object({
     query: z.string().describe("this is the query that you want to search in OSINT database"),
 })
+
+
+export const allFrameworks = z.object({
+    frameworks: z.array(
+        z.string().describe("based on user question , you have to provide the list of frameworks that needed to be retrieved and applied for given query, it must be name, that can be directly searched on the vector store not id or something ,clear name of the framework")
+    )
+});
+
+export const plannerAgent = z.object({
+    lightWeightPlan: z.string().describe("this is the light weight plan that you want to generate for the given query, it should be well thoughted and should include all the sections that are required to complete the task and goal of the planner agent. properly ingist the frameworks and formulas that is given to you."),
+})
+
+export const decSchema = z.object({
+    dec: z.number().describe(`this is the non negetive number which shows the complexity of the question it must be floating number ranging from 0 to 1 where closer to 0  means very less complex and straigh forward and closer to 1 means very complex and need in depth analysis and research. analyze the context also.`)
+})
