@@ -182,7 +182,7 @@ export class knowledgeAgent {
             console.log(`chat memory : ${this.processedChatHistory || "not available dont mention anything just skip this "} where last element is the latest message`);
             console.log(`Prompt : ${this.prompt}`)
             console.log(`file data : ${this.fileData || "not available dont mention anything just skip this "} where last element is the latest message`)
-            const planner = await agent.stream([
+            const planner = await agent.invoke([
                 new SystemMessage(`you will be given a query and you have to plan the steps that needed to be taken in order to solve this query you will be given query and all the frameworks and formula , your plan must be pratical and not just dumping the frameworks, for everything , means you have to intelligently decide which frameworks and formulas that are needed . and then embed the application of that framework in plan make sure not over plan that means if the problem is simple then you can give simple plan but when you think that there can be indepth embedding and ingistment of frameworks then you can give more robust and clean plan, point is not to make everything a complex problem and creating unnessary plan make sure that you are just generating plan and not the final answer you only have to define which frameworks to be used (if any ) how to get realtime data and plan the structure such way that it not just dump the frameworks and formulas rather plan on applying , embedding the frameworks and formulas in the plan(means dont explain how to do it  , just do it kind of plan) with planning you also have to select all the frameworks and formulas that are needed for this plan , only use names and cap length is 100 frameworks and formulas framework and formula graph  given below . make sure to use name of the framework rather then ID. this knowledge that i gave you is not list of things that you have to dump into the response rather your job is to intelligently decide which frameworks and formulas are needed for this query and then embed them in the plan directly start creating plan nothing else no closing or opening node just steps without index seperated by '-' and it's ok if you dont have me full sentence just make it raw sentence steps. when you are using any frameworks in the plan they wrap them inside  <|frameworkName or formula name|> so it can be extracted dont add any new sections ,just plan make sure your core focus is not to just dump the frameworks and formulas, rather it is to solve the user's query but adding the frameworks intelligently , so the prompt that user enter is most priority and properly obey the prompt and work exactly on that. testing evaluation : this are the list of things that are detected in your response after testing you as a agent
                     1. you are not understanding whole query rather picking small part of that query as a starter acknowledgement
                     2. rather then creating plan on how to solve that you are just solving that , you have to plan on which frameworks to pick what will be workflow, what will be end outcome(like after that we have  ... something) , 
@@ -198,16 +198,16 @@ export class knowledgeAgent {
                 ...(this.systemPrompts.plannerPrompt || [])
             ]);
 
-            for await (const mess of planner) {
-                if (mess?.content && mess?.content !== "") {
-                    console.log(mess.content, "mess.content in planner");
-                }
-                this.planner += mess.content;
-            }
+            // for await (const mess of planner) {
+            //     if (mess?.content && mess?.content !== "") {
+            //         console.log(mess.content, "mess.content in planner");
+            //     }
+            //     this.planner += mess.content;
+            // }
 
             console.log(`[knowledgeAgent] Plan generated successfully:`, this.planner);
             console.log(this.planner, "planner.plan", extractWrappedStrings(this.planner));
-            // this.planner = planner.content || "";
+            this.planner = planner.content || "";
             this.frameworksUsed = extractWrappedStrings(this.planner);
 
             this.socket?.emitLoadingStatus("Plan Generating, working ahead !");
