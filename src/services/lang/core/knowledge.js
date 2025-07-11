@@ -8,6 +8,7 @@ import { toolCapability } from "../chat/SYSTEM_PROMPT.js";
 import { queryPinecone } from "../../pineconeStore.js";
 import pLimit from "p-limit";
 import { getRedisData, setRedisData } from "../../../db/redis.js";
+import sanitizeUnicode from "../../../libs/sanitizer.js";
 
 export class knowledgeAgent {
     constructor({ prompt, socket, longChatMemory = "", sessionId = "", isFileData = false, fileDataNamespace = "", options = { isPlanEvaluationNeeded: true }, systemPrompts = {
@@ -59,7 +60,7 @@ export class knowledgeAgent {
             }
 
             this.socket?.emitLoadingStatus("Plan Created, Gathering Knowledge");
-            const vectorStoreData = await this.knowledgeWithRetry({ docSize: 70 });
+            const vectorStoreData = await this.knowledgeWithRetry({ docSize: 50 });
             console.log("Vector Store Data:", vectorStoreData);
             this.finalVectorKnowledge = vectorStoreData;
             await setRedisData({
@@ -88,8 +89,8 @@ export class knowledgeAgent {
                     try {
 
                         const pineConeData = await queryPinecone(
-                            " file data",
-                            120,
+                            "file data",
+                            50,
                             {
                                 indexName: fileDataVector,
                                 namespace: ns || "",
@@ -176,7 +177,8 @@ export class knowledgeAgent {
             console.log("Generating plan for prompt:", this.prompt);
             this.socket?.emitLoadingStatus("Generating Plan");
             const agent = openaiLLm(GPT4_1)
-            const planner = await agent.invoke([
+            console.log("[file] is here :", this.isFileData ? `here is file data : ${this.fileData}` : '-');
+            const planner = await agent.stream([
                 new SystemMessage(`you will be given a query and you have to plan the steps that needed to be taken in order to solve this query`),
                 new SystemMessage(`you will be given query and all the frameworks and formula , your plan must be pratical and not just dumping the frameworks, for everything , means you have to intelligently decide which frameworks and formulas that are needed . and then embed the application of that framework in plan`),
                 new SystemMessage(`make sure that you are just generating plan and not the final answer`),
@@ -193,30 +195,34 @@ export class knowledgeAgent {
                 new SystemMessage(`testing evaluation : this are the list of things that are detected in your response after testing you as a agent
                     1. you are not understanding whole query rather picking small part of that query as a starter acknowledgement
                     2. rather then creating plan on how to solve that you are just solving that , you have to plan on which frameworks to pick what will be workflow, what will be end outcome(like after that we have  ... something) , 
-                    3. you are adding unnecssary section called "frameworks and formulas used" or called  not needed this is extra section that is not needed , just plan 
+                    3. you are adding unnecssary section called "frameworks and formulas used" or called  not needed this is extra section that is not needed , just plan , dont include that outro section which list all the frameworks and formulas
+
                     4. for some simple query like 'search internet ....' or something more straigh forward you are not focusing on creating plan that directly provides that , again the goal is not to dumpthe frameworks and formulas rather to make the robust , to the point solution
                     5. when some users have entered "use all frameworks " or "use all modules" or something similar then you are over complicating the plan , it must be intelligently designed ,and all frameworks must be embedded intelligently rather then just dumping them in the response
                     6. your plan is not that much practical to be applied , you are creating unnecessary tasks , make it such way that it outlines how response should look like, rather then just dumping large unnecessary steps
+                    7. constant un necessary behaviour is seen that when user enter any quality like 1000 or 900 then your plan is justifying that quality, and final response is taking higher latency to be served after you, so rather then complete quantity response you can just instruct the final agent to perform the quantity user mentioned. because it is not making sense to justifying the quality as a planner agent. 
                `),
+                new SystemMessage(`never generate anything other then plan  like other sections  like 'frameworks and formulas to be embedded'`),
                 new SystemMessage(`to scale up your context , you are given the capability of the system, so if you detect that user is refering to something from that then continue with that ex. if user try to search on internet for something or implicitly it requires search then include that   -there has to be latent intent detection in your plan where you understand the prompt and try to mix the following tools 
                 [search internet,use uploaded files (if mentioned) , use deep research, use vector store to query the frameworks where needed  , use knowledge block which are attached, use long term memory ] dont force this always , if this kind of instruction includes in prompt then you should be aware that final agent have this capability:`),
                 new SystemMessage(`the frameworks and knowledge is hyper advanced so there is not always the case where we just hard code the framework and formula for every application and just create some workflow kind of thing for user where we arrange the framework and formula, rather then this , you as a planner agent has to understand frameworks and user's problem and then apply those framework to generate plan, it can create new framework or formula to solve the problem like creating highly intelligent frameworks to solve the user's prompt, it can shrink down context for final agent to work on, it can provide complete workflow solution etc.  to final agent. so point is , we dont just need to rearrage the frameworks for every task,make your self highly dynamic and intelligent using those framework, you can assume that final agent will have all the context of frameworks you mentioned. you have to make your self intelligent and add the another layer of intelligence to solve the problem rather then just dumping the general steps, you must be thinking ahead and creating hyper granular, frameworks rooted plan. `),
                 new HumanMessage(`Prompt : ${this.prompt}`),
-                new HumanMessage(`chat memory : ${this.longChatMemory}`),
-                new SystemMessage(this.isFileData ? `here is file data : ${this.fileData}` : '-'),
+                new HumanMessage(`chat memory : ${this.processedChatHistory}`),
+                new SystemMessage(this.isFileData ? `here is file data : ${sanitizeUnicode(this.fileData)}` : '-'),
                 ...(this.systemPrompts.plannerPrompt || [])
             ]);
 
-            // for await (const mess of planner) {
-            //     if (mess?.content && mess?.content !== "") {
-            //         this.socket?.emitPlan(mess.content);
-            //     }
-            //     this.planner += mess.content;
-            // }
+            for await (const mess of planner) {
+                if (mess?.content && mess?.content !== "") {
+                    console.log("Plan content received:", mess.content);
+                    // this.socket?.emitPlan(mess.content);
+                }
+                this.planner += mess.content;
+            }
 
             console.log(`[knowledgeAgent] Plan generated successfully:`, this.planner);
             console.log(this.planner, "planner.plan", extractWrappedStrings(this.planner));
-            this.planner = planner.content || "";
+            // this.planner = planner.content || "";
             this.frameworksUsed = extractWrappedStrings(this.planner);
 
             this.socket?.emitLoadingStatus("Plan Generating, working ahead !");
@@ -236,7 +242,7 @@ export class knowledgeAgent {
             this.socket.emitLoadingStatus("Gathering Knowledge from ARX");
             // ✅ Deduplicate framework names globally
             const uniqueFrameworks = Array.from(new Set(this.frameworksUsed.filter(Boolean)));
-
+            console.log("Unique frameworks to query:", uniqueFrameworks);
             let vectorResults = await Promise.all(
                 uniqueFrameworks.map((name) =>
                     limit(async () => {

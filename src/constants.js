@@ -1,5 +1,6 @@
 // embedding models
 
+import { SystemMessage } from "@langchain/core/messages";
 import { alphafoldSystemPrompt, createAutomationModel, createDataVisualizationModel, createNewEntity, deepResearchModel, documentationModel, frameworkSpecificationModel, searchModel, urlFinderModel, useExistingEntity, webScrapeKnowledgeBlockModel } from "./services/lang/chat/SYSTEM_PROMPT.js";
 
 export const textAda002 = "text-embedding-ada-002";
@@ -10542,3 +10543,10 @@ Workflow Source: OmniSynth
 ID: f_OmniSynth
 Description: Quantum-enhanced, AI-driven system synthesizing multi-domain data for robust decision support.
 `
+
+
+export const intentDetectionCategory = [{
+    category: "prediction",
+    prompt: `this intent category which checks if user want the predictions as a output`
+}]
+

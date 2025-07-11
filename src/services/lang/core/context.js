@@ -1,5 +1,6 @@
+import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { trimMessages } from "../../../chatHistoryTokenLimiter.js";
-import { intentModelToSystemPrompt, longMemoryToken, shortMemoryToken } from "../../../constants.js";
+import { intentDetectionCategory, intentModelToSystemPrompt, longMemoryToken, shortMemoryToken } from "../../../constants.js";
 import { noPersonaInsideSuperiorPersonaError } from "../../../content/error.js";
 import { getRedisData, setRedisData } from "../../../db/redis.js";
 import { getChatSessionData } from "../../../db/services/exploitationStore/getChatSessionData.js";
@@ -10,11 +11,10 @@ import { getIsUserPersonalProfileComplete } from "../../../db/services/personalP
 import { getUserPersonalProfileDb } from "../../../db/services/personalProfile/getUserPersonalProfile.db.js";
 import { storeChat } from "../../../db/services/storeChats.js";
 import { getWorkflowById } from "../../../db/services/userSavedWorkflow/getWorkflowById.db.js";
-import { generateFullProfileParagraph } from "../../../libs/utils.js";
+import { generateFullProfileParagraph, wrapWithRetry } from "../../../libs/utils.js";
 import { checkUserExploitationModule } from "../../checkUserExploitationModule.js";
 import { exploitationLoggingModule } from "../../exploitationLoggingModule.js";
 import FileUploadKnowledgeModule from "../../fileUploadKnowledge/getFileUploadKnowledgeModule.js";
-import { knowledgeModule } from "../../knowledge/knowledgeModule.js";
 import { chatMemoryDataPrefix, knowledgeDataPrefix } from "../chat/SYSTEM_PROMPT.js";
 import { inputGuardrail } from "../guardrails/inputGuardrails.js";
 import { createAgenticAutomationTool } from "../tools/createAgenticAutomation.js";
@@ -32,6 +32,9 @@ import UrlScraperTool from "../tools/UrlScraperTool.js";
 import vectorStoreDataTool from "../tools/vectorStoreDataTool.js";
 import { validatorAgent } from "../validatorAgent.js";
 import { knowledgeAgent } from "./knowledge.js";
+import { openaiLLm } from "../llms.js";
+import { GPT4_1 } from "../llmModels.js";
+import { intentDetectionSchema } from "../../../Schema.js";
 const errorMsg = "Error Occured : "
 
 export class userContext {
@@ -174,6 +177,9 @@ export class userContext {
                 };
             }
 
+
+            const intentDetectionWithRetry = wrapWithRetry(this.intentFinder.bind(this), 3, 1000);
+
             const [
                 chatMemory,
                 fileData,
@@ -192,6 +198,7 @@ export class userContext {
                     type: "human",
                     content: this.prompt || "Nothing Here!",
                 })),
+                timeIt('getIntent', () => intentDetectionWithRetry())
             ]);
             console.log("got Session Data", this.sessionData);
             console.log("chatMemory", chatMemory);
@@ -579,6 +586,35 @@ export class userContext {
             console.error(`[context] Error fetching session data for sessionId: ${this.sessionId}`, error);
             this.errorEvent(errorMsg + "Can't Access Session Data : " + error, false);
             this.sessionData = null; // Set to null if there's an error
+        }
+    }
+
+    async intentFinder() {
+        try {
+            const intentAgentMessages = [
+                new SystemMessage(` you are intent detection agent which will take several categories and user prompt and based on that detect the intent of the user in form of confidence score. where 0 means very low confidence and 1 means very high confidence.`),
+                new SystemMessage(`${intentDetectionCategory.map((item) => item.category).join("\n")}`),
+                ...(
+                    intentDetectionCategory.map((intent) => new SystemMessage(`Intent Category: ${intent.category}\nPrompt: ${intent.prompt}`))
+                ),
+                new HumanMessage(`User Prompt: ${this.prompt}`),
+            ]
+
+
+            const intentAgent = openaiLLm(GPT4_1)
+
+            const intentAgentWithStructuredResponse = intentAgent.withStructuredOutput(intentDetectionSchema)
+
+            const intentAgentInvoke = await intentAgentWithStructuredResponse.invoke(intentAgentMessages)
+
+
+            console.log("intentAgentInvoke", intentAgentInvoke);
+
+
+
+        } catch (error) {
+            console.error("Error in intentFinder:", error);
+            throw new Error("Intent detection failed: " + (error.message || "Unknown error"));
         }
     }
 

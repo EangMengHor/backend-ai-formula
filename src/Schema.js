@@ -1,6 +1,7 @@
 // chat schema
 
 import { array, z } from "zod";
+import { intentDetectionCategory } from "./constants.js";
 
 export const chatSchema = z.object({
     prompt: z
@@ -434,4 +435,13 @@ export const plannerAgent = z.object({
 
 export const decSchema = z.object({
     dec: z.number().describe(`this is the non negetive number which shows the complexity of the question it must be floating number ranging from 0 to 1 where closer to 0  means very less complex and straigh forward and closer to 1 means very complex and need in depth analysis and research. analyze the context also.`)
+})
+
+export const intentDetectionSchema = z.object({
+    intents: z.array(
+        z.object({
+            intent: z.string().describe(`this is the intent that you want to detect from the given query , it must be from the list of intent that you were provided  ${intentDetectionCategory.map(i => i.category).join(", ")}`),
+            confidence: z.number().describe("this is the confidence level of the intent detection, it should be between 0 and 1. number must be between ")
+        })
+    )
 })
