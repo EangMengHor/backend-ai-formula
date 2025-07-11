@@ -24,8 +24,8 @@ export default function fileDataTool(userContextObject) {
                     pineConeData = await queryPinecone(
                         searchQuery || "",
                         typeof numOfDocuments == "number" && numOfDocuments > 50
-                            ? numOfDocuments > 200
-                                ? 150
+                            ? numOfDocuments > 100
+                                ? 90
                                 : numOfDocuments
                             : 50,
                         {
