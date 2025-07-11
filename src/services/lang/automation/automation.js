@@ -19,7 +19,6 @@ import {
 } from "./prompts.js";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { currDateInStr } from "../prompts/arx_system_config.js";
-import { adasda } from "../../../constants.js";
 import { successStoreAutomationData } from "../../../db/services/agenticAutomation/successStoreAutomationData.js";
 import { getRedisData, setRedisData } from "../../../db/redis.js";
 import { dbIsAdminAvailable } from "../../../db/services/auth/dbIsAdminAvailable.js";
@@ -250,7 +249,6 @@ ${currDateInStr()}
             const allDeepResearchResults = await Promise.all(
                 perplexityDeepResearchPromise
             );
-            // const allDeepResearchResults = adasda
             console.log(allDeepResearchResults, "all deep research results");
             const allCitations = allDeepResearchResults.flatMap(
                 (result) => result.search_results
