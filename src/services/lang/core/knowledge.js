@@ -178,7 +178,7 @@ export class knowledgeAgent {
             this.socket?.emitLoadingStatus("Generating Plan");
             const agent = openaiLLm(GPT4_1)
             console.log("[file] is here :", this.isFileData ? `here is file data : ${this.fileData}` : '-');
-            const planner = await agent.stream([
+            const planner = await agent.invoke([
                 new SystemMessage(`you will be given a query and you have to plan the steps that needed to be taken in order to solve this query`),
                 new SystemMessage(`you will be given query and all the frameworks and formula , your plan must be pratical and not just dumping the frameworks, for everything , means you have to intelligently decide which frameworks and formulas that are needed . and then embed the application of that framework in plan`),
                 new SystemMessage(`make sure that you are just generating plan and not the final answer`),
@@ -212,17 +212,17 @@ export class knowledgeAgent {
                 ...(this.systemPrompts.plannerPrompt || [])
             ]);
 
-            for await (const mess of planner) {
-                if (mess?.content && mess?.content !== "") {
-                    console.log("Plan content received:", mess.content);
-                    // this.socket?.emitPlan(mess.content);
-                }
-                this.planner += mess.content;
-            }
+            // for await (const mess of planner) {
+            //     if (mess?.content && mess?.content !== "") {
+            //         console.log("Plan content received:", mess.content);
+            //         // this.socket?.emitPlan(mess.content);
+            //     }
+            //     this.planner += mess.content;
+            // }
 
             console.log(`[knowledgeAgent] Plan generated successfully:`, this.planner);
             console.log(this.planner, "planner.plan", extractWrappedStrings(this.planner));
-            // this.planner = planner.content || "";
+            this.planner = planner.content || "";
             this.frameworksUsed = extractWrappedStrings(this.planner);
 
             this.socket?.emitLoadingStatus("Plan Generating, working ahead !");

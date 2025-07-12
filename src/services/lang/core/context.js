@@ -592,7 +592,7 @@ export class userContext {
     async intentFinder() {
         try {
             const intentAgentMessages = [
-                new SystemMessage(` you are intent detection agent which will take several categories and user prompt and based on that detect the intent of the user in form of confidence score. where 0 means very low confidence and 1 means very high confidence.`),
+                new SystemMessage(` you are intent detection agent which will take several categories and user prompt and based on that detect the intent of the user in form of confidence score. where 0 means very low confidence and 1 means very high confidence. if any conditions and category dont match then just return empty array. []`),
                 new SystemMessage(`${intentDetectionCategory.map((item) => item.category).join("\n")}`),
                 ...(
                     intentDetectionCategory.map((intent) => new SystemMessage(`Intent Category: ${intent.category}\nPrompt: ${intent.prompt}`))
@@ -607,8 +607,19 @@ export class userContext {
 
             const intentAgentInvoke = await intentAgentWithStructuredResponse.invoke(intentAgentMessages)
 
+            console.log("intentAgentInvoke", intentAgentInvoke.intents);
 
-            console.log("intentAgentInvoke", intentAgentInvoke);
+            const intents = intentAgentInvoke.intents || [];
+
+            if (intents.length !== 0) {
+
+                
+
+            }
+            else {
+                console.warn("No intents detected, returning empty array.");
+                return [];
+            }
 
 
 
