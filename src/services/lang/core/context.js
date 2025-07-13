@@ -603,6 +603,7 @@ export class userContext {
                 ...(
                     intentDetectionCategory.map((intent) => new SystemMessage(`Intent Category: ${intent.category}\nPrompt: ${intent.prompt}`))
                 ),
+                new SystemMessage(`only select 'prediction or 'financials' when query is related to any fiancial data or stock market prediction, otherwise return empty array [] since those 2 modules 'prediction and financials are only made to handle money and financials related task. not for any general query. only pick when you have specific stock or specific crypto input`),
                 new HumanMessage(`Human conversations : ${this.processedChatHistory}  < where last conversations are most recent onces and highly confidence`),
                 new HumanMessage(`User Prompt: ${this.prompt}`),
             ]
