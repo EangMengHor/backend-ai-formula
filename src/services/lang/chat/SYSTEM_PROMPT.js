@@ -4447,5 +4447,4 @@ available capability
 12. search on uploaded files 
 13. search uploaded knowledge block
 14. check workflow
-
 `

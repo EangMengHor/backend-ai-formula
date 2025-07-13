@@ -443,5 +443,21 @@ export const intentDetectionSchema = z.object({
             intent: z.string().describe(`this is the intent that you want to detect from the given query , it must be from the list of intent that you were provided  ${intentDetectionCategory.map(i => i.category).join(", ")}`),
             confidence: z.number().describe("this is the confidence level of the intent detection, it should be between 0 and 1. number must be between ")
         })
-    )
-})
+    ).describe(`you can select multiple`),
+    completeIntent: z.string().describe(`analyze the chat memory and current prompt and properly define the intent`),
+    type: z.enum(["stock", "crypto", "other"]).describe(`what sector user is working on`),
+    ticket: z.string().describe(`provide ticker if type is stock or cryto means ex. company ticket symbol like "APPL" and X:BTCUSD for cryto , this are just examples properly make this values`)
+})  
+
+export const lvdiItemsSchema = z.object({
+    latent: z.array(
+        z.object({
+            description: z.string().describe("A clear, self-contained summary of the latent variable discovered."),
+            feature_type: z.enum(["behavioral", "microstructure", "cross-domain"]),
+            lvdi_score: z.number().describe("LVDI = Hidden Factor Weighting / System Noise"),
+            confidence: z.number().min(0).max(1).describe("Confidence score between 0 and 1"),
+            source: z.string().describe("Originating data stream or signal type (e.g., order book, options, ETF flow)"),
+            agent: z.string().describe("Name of the agent who will process and simulate the latent variable for refinements"),
+        })
+    ).describe("Structured list of latent variables for recursive agent interrogation, scenario mapping, and causal inference")
+});

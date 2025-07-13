@@ -384,5 +384,5 @@ export function extractWrappedStrings(input) {
         matches.add(match[1].trim());
     }
 
-    return Array.from(matches).slice(0, 50);
+    return Array.from(matches).slice(0, 20);
 }

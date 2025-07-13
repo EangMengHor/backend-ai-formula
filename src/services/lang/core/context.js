@@ -35,6 +35,8 @@ import { knowledgeAgent } from "./knowledge.js";
 import { openaiLLm } from "../llms.js";
 import { GPT4_1 } from "../llmModels.js";
 import { intentDetectionSchema } from "../../../Schema.js";
+import { framework } from "./framework.js";
+import { polygonIO } from "../../rest/polygon/api.js";
 const errorMsg = "Error Occured : "
 
 export class userContext {
@@ -83,6 +85,7 @@ export class userContext {
         this.conversationId = conversationId || this.socket.conversationId; // Use provided conversation ID or socket's conversation ID
         this.globalSystemPrompt = []
         this.plan = ""
+        this.intermFrameworks = ""
         /*      
         ==================User Context Data========================
         */
@@ -178,7 +181,7 @@ export class userContext {
             }
 
 
-            const intentDetectionWithRetry = wrapWithRetry(this.intentFinder.bind(this), 3, 1000);
+            const intentDetectionWithRetry = wrapWithRetry(async () => await this.intentFinder(), 3, 1000);
 
             const [
                 chatMemory,
@@ -198,8 +201,11 @@ export class userContext {
                     type: "human",
                     content: this.prompt || "Nothing Here!",
                 })),
-                timeIt('getIntent', () => intentDetectionWithRetry())
             ]);
+
+
+            await intentDetectionWithRetry()
+
             console.log("got Session Data", this.sessionData);
             console.log("chatMemory", chatMemory);
             console.log("fileData", fileData);
@@ -597,6 +603,7 @@ export class userContext {
                 ...(
                     intentDetectionCategory.map((intent) => new SystemMessage(`Intent Category: ${intent.category}\nPrompt: ${intent.prompt}`))
                 ),
+                new HumanMessage(`Human conversations : ${this.processedChatHistory}  < where last conversations are most recent onces and highly confidence`),
                 new HumanMessage(`User Prompt: ${this.prompt}`),
             ]
 
@@ -607,13 +614,70 @@ export class userContext {
 
             const intentAgentInvoke = await intentAgentWithStructuredResponse.invoke(intentAgentMessages)
 
-            console.log("intentAgentInvoke", intentAgentInvoke.intents);
+            console.log("intentAgentInvoke", intentAgentInvoke);
+            console.log(`[intent] Human conversations : ${this.processedChatHistory}  < where last conversations are most recent onces and highly confidence`)
 
             const intents = intentAgentInvoke.intents || [];
 
             if (intents.length !== 0) {
+                for (const intent of intents) {
+                    switch (intent.intent) {
+                        case "financials":
+                            try {
+                                this.socket.emitLoadingStatus(`Running Optimizations Using QASF`)
+                                const qasf = new framework({
+                                    prompt: intentAgentInvoke.completeIntent,
+                                    stockName: intentAgentInvoke.ticket,
+                                    type: intentAgentInvoke.type,
+                                    sessionId: this.sessionId
+                                });
+                                await qasf.init();
+                                console.log(qasf.finalSummary, "got it in context");
+                                this.intermFrameworks = this.intermFrameworks + `Quantum Asset Segmentation Framework Result : ${qasf.finalSummary} `;
+                                console.log(`[added] 1 added to ${this.intermFrameworks} `);
+                                this.socket.emitLoadingStatus(`Optimizations Using QASF Completed !`);
+                            } catch (error) {
+                                console.log("error in intent financials", error.message);
+                            }
+                            break;
+                        case "prediction":
+                            try {
+                                this.socket.emitLoadingStatus(`Running Optimizations Using Omni Resilience Framework`);
 
-                
+                                const instance = new polygonIO({
+                                    stockName: intentAgentInvoke.ticket,
+                                    type: intentAgentInvoke.type,
+                                    userPrompt: intentAgentInvoke.completeIntent
+                                });
+
+                                await instance.init({ minimal: true });
+                                const resilienceData = await instance.omniresilienceData();
+
+                                this.intermFrameworks = this.intermFrameworks + `here is omni resilience framework output
+this is highly valuable insights for user so directly show this tags (not in code block directly as plain text) 
+
+so frontnend handles that 
+
+${resilienceData}
+
+
+must make sure that you have responded same exact tag group
+
+exact this , not in starting ,but in semi starting of the response so there will be small title then this tag block and then other ongoing response . it must come on top side of response .
+
+you dont just have to show that , you also have to use this content to structure your answer because this is valuable data to tune your response.
+
+dont try to repeat this, since user already see that, rather try to add your reasoning and intelligence on this data, so user get more value from this.
+
+testing feed back : the constant wrong behaviour was seen that you are not reliabaly providing that block rather given this kind of output: "omni resilience framework output", or "null" etc. this must be avoided and you must provide the omni resilience framework output in this tag block. nothing more or less
+`;
+                                this.socket.emitLoadingStatus(`Optimizations Using Omni Resilience Framework Completed !`);
+                            } catch (error) {
+                                console.error(`[intent finder] : error`, error.message);
+                            }
+                            break;
+                    }
+                }
 
             }
             else {

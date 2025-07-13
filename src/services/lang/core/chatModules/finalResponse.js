@@ -431,6 +431,14 @@ no one cares about that , answer must be superior and advanced with applied fram
                         <name>"Financial Data Vector Store"</name>
                     </newVectorStoreJob>`
         })
+        console.log(`frameworks : ${ctx.intermFrameworks}`)
+        if (ctx.intermFrameworks.length > 0) {
+            console.log(`[added] ${ctx.intermFrameworks}`)
+            systemPromptMessages.push({
+                role: "system",
+                content: `here are some framework execution : ${ctx.intermFrameworks} you must directly give this analysis. dont ignore them , must use them `
+            })
+        }
 
 
         if (ctx.cotPersonalKnowledge) {
