@@ -634,6 +634,7 @@ export class userContext {
                                 });
                                 await qasf.init();
                                 console.log(qasf.finalSummary, "got it in context");
+                                if (!qasf.finalSummary || qasf.finalSummary === "null" || qasf.finalSummary === "") return;
                                 this.intermFrameworks = this.intermFrameworks + `Quantum Asset Segmentation Framework Result : ${qasf.finalSummary} `;
                                 console.log(`[added] 1 added to ${this.intermFrameworks} `);
                                 this.socket.emitLoadingStatus(`Optimizations Using QASF Completed !`);
@@ -653,7 +654,7 @@ export class userContext {
 
                                 await instance.init({ minimal: true });
                                 const resilienceData = await instance.omniresilienceData();
-
+                                if (!resilienceData || resilienceData === "null" || resilienceData === "") return;
                                 this.intermFrameworks = this.intermFrameworks + `here is omni resilience framework output
 this is highly valuable insights for user so directly show this tags (not in code block directly as plain text) 
 
