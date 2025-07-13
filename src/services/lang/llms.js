@@ -8,12 +8,10 @@ export function openaiLLm(
     model,
     reason = "medium",
     maxToken,
-    timeout = 1200000,
     maxRetries
 ) {
     const defaultConfig = {
         model: model || GPT4_1,
-        timeout: timeout,
         maxRetries: maxRetries || 2,
         apiKey: envVariables.OPENAI_API_KEY,
         temperature: 0.3, // still deterministic but allows topic growth
