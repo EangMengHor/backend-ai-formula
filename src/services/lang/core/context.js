@@ -1,5 +1,6 @@
+import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { trimMessages } from "../../../chatHistoryTokenLimiter.js";
-import { intentModelToSystemPrompt, longMemoryToken, shortMemoryToken } from "../../../constants.js";
+import { intentDetectionCategory, intentModelToSystemPrompt, longMemoryToken, shortMemoryToken } from "../../../constants.js";
 import { noPersonaInsideSuperiorPersonaError } from "../../../content/error.js";
 import { getRedisData, setRedisData } from "../../../db/redis.js";
 import { getChatSessionData } from "../../../db/services/exploitationStore/getChatSessionData.js";
@@ -10,11 +11,10 @@ import { getIsUserPersonalProfileComplete } from "../../../db/services/personalP
 import { getUserPersonalProfileDb } from "../../../db/services/personalProfile/getUserPersonalProfile.db.js";
 import { storeChat } from "../../../db/services/storeChats.js";
 import { getWorkflowById } from "../../../db/services/userSavedWorkflow/getWorkflowById.db.js";
-import { generateFullProfileParagraph } from "../../../libs/utils.js";
+import { generateFullProfileParagraph, wrapWithRetry } from "../../../libs/utils.js";
 import { checkUserExploitationModule } from "../../checkUserExploitationModule.js";
 import { exploitationLoggingModule } from "../../exploitationLoggingModule.js";
 import FileUploadKnowledgeModule from "../../fileUploadKnowledge/getFileUploadKnowledgeModule.js";
-import { knowledgeModule } from "../../knowledge/knowledgeModule.js";
 import { chatMemoryDataPrefix, knowledgeDataPrefix } from "../chat/SYSTEM_PROMPT.js";
 import { inputGuardrail } from "../guardrails/inputGuardrails.js";
 import { createAgenticAutomationTool } from "../tools/createAgenticAutomation.js";
@@ -32,6 +32,11 @@ import UrlScraperTool from "../tools/UrlScraperTool.js";
 import vectorStoreDataTool from "../tools/vectorStoreDataTool.js";
 import { validatorAgent } from "../validatorAgent.js";
 import { knowledgeAgent } from "./knowledge.js";
+import { openaiLLm } from "../llms.js";
+import { GPT4_1 } from "../llmModels.js";
+import { intentDetectionSchema } from "../../../Schema.js";
+import { framework } from "./framework.js";
+import { polygonIO } from "../../rest/polygon/api.js";
 const errorMsg = "Error Occured : "
 
 export class userContext {
@@ -80,6 +85,7 @@ export class userContext {
         this.conversationId = conversationId || this.socket.conversationId; // Use provided conversation ID or socket's conversation ID
         this.globalSystemPrompt = []
         this.plan = ""
+        this.intermFrameworks = ""
         /*      
         ==================User Context Data========================
         */
@@ -174,6 +180,9 @@ export class userContext {
                 };
             }
 
+
+            const intentDetectionWithRetry = wrapWithRetry(async () => await this.intentFinder(), 3, 1000);
+
             const [
                 chatMemory,
                 fileData,
@@ -193,6 +202,10 @@ export class userContext {
                     content: this.prompt || "Nothing Here!",
                 })),
             ]);
+
+
+            await intentDetectionWithRetry()
+
             console.log("got Session Data", this.sessionData);
             console.log("chatMemory", chatMemory);
             console.log("fileData", fileData);
@@ -579,6 +592,106 @@ export class userContext {
             console.error(`[context] Error fetching session data for sessionId: ${this.sessionId}`, error);
             this.errorEvent(errorMsg + "Can't Access Session Data : " + error, false);
             this.sessionData = null; // Set to null if there's an error
+        }
+    }
+
+    async intentFinder() {
+        try {
+            const intentAgentMessages = [
+                new SystemMessage(` you are intent detection agent which will take several categories and user prompt and based on that detect the intent of the user in form of confidence score. where 0 means very low confidence and 1 means very high confidence. if any conditions and category dont match then just return empty array. []`),
+                new SystemMessage(`${intentDetectionCategory.map((item) => item.category).join("\n")}`),
+                ...(
+                    intentDetectionCategory.map((intent) => new SystemMessage(`Intent Category: ${intent.category}\nPrompt: ${intent.prompt}`))
+                ),
+                new SystemMessage(`only select 'prediction or 'financials' when query is related to any fiancial data or stock market prediction, otherwise return empty array [] since those 2 modules 'prediction and financials are only made to handle money and financials related task. not for any general query. only pick when you have specific stock or specific crypto input`),
+                new HumanMessage(`Human conversations : ${this.processedChatHistory}  < where last conversations are most recent onces and highly confidence`),
+                new HumanMessage(`User Prompt: ${this.prompt}`),
+            ]
+
+
+            const intentAgent = openaiLLm(GPT4_1)
+
+            const intentAgentWithStructuredResponse = intentAgent.withStructuredOutput(intentDetectionSchema)
+
+            const intentAgentInvoke = await intentAgentWithStructuredResponse.invoke(intentAgentMessages)
+
+            console.log("intentAgentInvoke", intentAgentInvoke);
+            console.log(`[intent] Human conversations : ${this.processedChatHistory}  < where last conversations are most recent onces and highly confidence`)
+
+            const intents = intentAgentInvoke.intents || [];
+
+            if (intents.length !== 0) {
+                for (const intent of intents) {
+                    switch (intent.intent) {
+                        case "financials":
+                            try {
+                                this.socket.emitLoadingStatus(`Running Optimizations Using QASF`)
+                                const qasf = new framework({
+                                    prompt: intentAgentInvoke.completeIntent,
+                                    stockName: intentAgentInvoke.ticket,
+                                    type: intentAgentInvoke.type,
+                                    sessionId: this.sessionId
+                                });
+                                await qasf.init();
+                                console.log(qasf.finalSummary, "got it in context");
+                                if (!qasf.finalSummary || qasf.finalSummary === "null" || qasf.finalSummary === "") return;
+                                this.intermFrameworks = this.intermFrameworks + `Quantum Asset Segmentation Framework Result : ${qasf.finalSummary} `;
+                                console.log(`[added] 1 added to ${this.intermFrameworks} `);
+                                this.socket.emitLoadingStatus(`Optimizations Using QASF Completed !`);
+                            } catch (error) {
+                                console.log("error in intent financials", error.message);
+                            }
+                            break;
+                        case "prediction":
+                            try {
+                                this.socket.emitLoadingStatus(`Running Optimizations Using Omni Resilience Framework`);
+
+                                const instance = new polygonIO({
+                                    stockName: intentAgentInvoke.ticket,
+                                    type: intentAgentInvoke.type,
+                                    userPrompt: intentAgentInvoke.completeIntent
+                                });
+
+                                await instance.init({ minimal: true });
+                                const resilienceData = await instance.omniresilienceData();
+                                if (!resilienceData || resilienceData === "null" || resilienceData === "") return;
+                                this.intermFrameworks = this.intermFrameworks + `here is omni resilience framework output
+this is highly valuable insights for user so directly show this tags (not in code block directly as plain text) 
+
+so frontnend handles that 
+
+${resilienceData}
+
+
+must make sure that you have responded same exact tag group
+
+exact this , not in starting ,but in semi starting of the response so there will be small title then this tag block and then other ongoing response . it must come on top side of response .
+
+you dont just have to show that , you also have to use this content to structure your answer because this is valuable data to tune your response.
+
+dont try to repeat this, since user already see that, rather try to add your reasoning and intelligence on this data, so user get more value from this.
+
+testing feed back : the constant wrong behaviour was seen that you are not reliabaly providing that block rather given this kind of output: "omni resilience framework output", or "null" etc. this must be avoided and you must provide the omni resilience framework output in this tag block. nothing more or less
+`;
+                                this.socket.emitLoadingStatus(`Optimizations Using Omni Resilience Framework Completed !`);
+                            } catch (error) {
+                                console.error(`[intent finder] : error`, error.message);
+                            }
+                            break;
+                    }
+                }
+
+            }
+            else {
+                console.warn("No intents detected, returning empty array.");
+                return [];
+            }
+
+
+
+        } catch (error) {
+            console.error("Error in intentFinder:", error);
+            throw new Error("Intent detection failed: " + (error.message || "Unknown error"));
         }
     }
 

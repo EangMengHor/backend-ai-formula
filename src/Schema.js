@@ -1,6 +1,7 @@
 // chat schema
 
 import { array, z } from "zod";
+import { intentDetectionCategory } from "./constants.js";
 
 export const chatSchema = z.object({
     prompt: z
@@ -435,3 +436,28 @@ export const plannerAgent = z.object({
 export const decSchema = z.object({
     dec: z.number().describe(`this is the non negetive number which shows the complexity of the question it must be floating number ranging from 0 to 1 where closer to 0  means very less complex and straigh forward and closer to 1 means very complex and need in depth analysis and research. analyze the context also.`)
 })
+
+export const intentDetectionSchema = z.object({
+    intents: z.array(
+        z.object({
+            intent: z.string().describe(`this is the intent that you want to detect from the given query , it must be from the list of intent that you were provided  ${intentDetectionCategory.map(i => i.category).join(", ")}`),
+            confidence: z.number().describe("this is the confidence level of the intent detection, it should be between 0 and 1. number must be between ")
+        })
+    ).describe(`you can select multiple`),
+    completeIntent: z.string().describe(`analyze the chat memory and current prompt and properly define the intent`),
+    type: z.enum(["stock", "crypto", "other"]).describe(`what sector user is working on`),
+    ticket: z.string().describe(`provide ticker if type is stock or cryto means ex. company ticket symbol like "APPL" and X:BTCUSD for cryto , this are just examples properly make this values`)
+})  
+
+export const lvdiItemsSchema = z.object({
+    latent: z.array(
+        z.object({
+            description: z.string().describe("A clear, self-contained summary of the latent variable discovered."),
+            feature_type: z.enum(["behavioral", "microstructure", "cross-domain"]),
+            lvdi_score: z.number().describe("LVDI = Hidden Factor Weighting / System Noise"),
+            confidence: z.number().min(0).max(1).describe("Confidence score between 0 and 1"),
+            source: z.string().describe("Originating data stream or signal type (e.g., order book, options, ETF flow)"),
+            agent: z.string().describe("Name of the agent who will process and simulate the latent variable for refinements"),
+        })
+    ).describe("Structured list of latent variables for recursive agent interrogation, scenario mapping, and causal inference")
+});

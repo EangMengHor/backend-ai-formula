@@ -7,7 +7,6 @@ import { GPTo3_mini, GPT4_1, GPT4_1_NANO } from "./llmModels.js";
 export function openaiLLm(
     model,
     reason = "medium",
-    maxToken,
     timeout = 1200000,
     maxRetries
 ) {
@@ -21,16 +20,6 @@ export function openaiLLm(
         frequencyPenalty: 0.0, // don't penalize repetition too much
         presencePenalty: 0.3, // actively encourages new content and topic exploration
     };
-
-    // Set appropriate maxTokens based on model and use case
-    if (maxToken) {
-        defaultConfig.maxTokens = maxToken;
-    } else if (model === GPT4_1) {
-        // Use higher token limit for GPT-4.1 to enable longer responses
-        defaultConfig.maxTokens = 25000; // Using half of 32K to leave room for prompt
-    } else if (model === GPT4_1_NANO) {
-        defaultConfig.maxTokens = 4000;
-    }
 
     if (model == GPTo3_mini) {
         defaultConfig.reasoningEffort = reason;

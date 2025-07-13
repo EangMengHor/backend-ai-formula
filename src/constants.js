@@ -1,5 +1,6 @@
 // embedding models
 
+import { SystemMessage } from "@langchain/core/messages";
 import { alphafoldSystemPrompt, createAutomationModel, createDataVisualizationModel, createNewEntity, deepResearchModel, documentationModel, frameworkSpecificationModel, searchModel, urlFinderModel, useExistingEntity, webScrapeKnowledgeBlockModel } from "./services/lang/chat/SYSTEM_PROMPT.js";
 
 export const textAda002 = "text-embedding-ada-002";
@@ -9262,5 +9263,18 @@ Relationships:
 - Uncertainty  applies to Scenario Mapping Framework : Framework integrating impact, adaptability, and uncertainty metrics for strategic decision-making and planning.
 
 Workflow Source: OmniSynth
-ID:: Quantum-enhanced, AI-driven system synthesizing multi-domain data for robust decision support.
+ID: f_OmniSynth
+Description: Quantum-enhanced, AI-driven system synthesizing multi-domain data for robust decision support.
 `
+
+
+export const intentDetectionCategory = [{
+    category: "prediction",
+    prompt: `this intent category which checks if user want the predictions as a output. this activates "omni resilience framework" so if user ask directly for this then turn this up. to 0.5 above. only activate this for financial prediction questions like stock, crypto etc.  `
+},
+{
+    category: "financials",
+    prompt: `this intent category should be activated when intent is financial question, if user say anything about "QASF" then must pick this financial intent with 0.99 as a value, this is broader topic which can be applied for any financial question like stock, investment, crypto anything. to activate this make the value around 0.5 based on intent confidence. you can make both up like predictions and financials so user get both , if user specifically say "resilience' or something simular then dont up this. `
+}
+]
+
