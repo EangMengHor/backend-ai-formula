@@ -93,7 +93,7 @@ export async function verifyController(req, res) {
             message: "Plan Verification & Suggestion Task"
         })
 
-        const llm = grokLLm(GROK_3);
+        const llm = openaiLLm(GPT4_1);
 
         const plannerAgentWithStructuredResponse = llm.withStructuredOutput(plannerAgentSchema, {
             strict: true,
@@ -209,9 +209,7 @@ export async function verifyController(req, res) {
         })
         await verifySSE.finishEventId(sessionId + "-end");
         // temporary
-        if (!res.headersSent) {
-            res.end();
-        }
+        res?.end();
     } catch (error) {
         console.error("Error in verifyController:", error);
         if (!res.headersSent) {
