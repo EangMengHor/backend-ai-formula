@@ -2,7 +2,23 @@ import { ChatOpenAI, OpenAI } from "@langchain/openai";
 import { ChatAnthropic } from "@langchain/anthropic";
 import { ChatPerplexity } from "@langchain/community/chat_models/perplexity";
 import envVariables from "../../envConfig.js";
-import { GPTo3_mini, GPT4_1, GPT4_1_NANO } from "./llmModels.js";
+import { GPTo3_mini, GPT4_1, GPT4_1_NANO, GROK_4 } from "./llmModels.js";
+import axios from "axios";
+import { ChatXAI } from "@langchain/xai";
+
+export function grokLLm(
+    model = GROK_4,
+) {
+    const mainModel = new ChatXAI({
+        apiKey: envVariables.XAI_API_KEY,
+        temperature: 0.3, // still deterministic but allows topic growth
+        maxRetries: 3,
+        model: model,
+    })
+
+    return mainModel;
+}
+
 
 export function openaiLLm(
     model,
@@ -86,7 +102,6 @@ export function openRouterLLm(
     });
 }
 
-import axios from "axios";
 
 /**
  * Calls Perplexity AI chat/completions API with customizable options.

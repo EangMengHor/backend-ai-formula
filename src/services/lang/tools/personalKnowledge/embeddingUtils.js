@@ -18,7 +18,6 @@ export function getEmbeddingsInstance() {
 export async function generateEmbeddings(textChunks) {
     const embeddings = getEmbeddingsInstance();
     const embeddingResults = [];
-
     for (const chunk of textChunks) {
         try {
             const embedding = await embeddings.embedQuery(chunk);
@@ -28,7 +27,6 @@ export async function generateEmbeddings(textChunks) {
             throw error;
         }
     }
-
     return embeddingResults;
 }
 
