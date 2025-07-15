@@ -37,6 +37,7 @@ import { GPT4_1 } from "../llmModels.js";
 import { intentDetectionSchema } from "../../../Schema.js";
 import { framework } from "./framework.js";
 import { polygonIO } from "../../rest/polygon/api.js";
+import { currDateInStr } from "../prompts/arx_system_config.js";
 const errorMsg = "Error Occured : "
 
 export class userContext {
@@ -672,6 +673,10 @@ you dont just have to show that , you also have to use this content to structure
 dont try to repeat this, since user already see that, rather try to add your reasoning and intelligence on this data, so user get more value from this.
 
 testing feed back : the constant wrong behaviour was seen that you are not reliabaly providing that block rather given this kind of output: "omni resilience framework output", or "null" etc. this must be avoided and you must provide the omni resilience framework output in this tag block. nothing more or less
+
+- make sure that this is not directly searched data , even though this is the good rich data , you must with 100% obeyment search the internet for realtime data. dont rely on this,
+
+ dont try to give information without internet search.
 `;
                                 this.socket.emitLoadingStatus(`Optimizations Using Omni Resilience Framework Completed !`);
                             } catch (error) {
