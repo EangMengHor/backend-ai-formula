@@ -447,7 +447,7 @@ export const intentDetectionSchema = z.object({
     completeIntent: z.string().describe(`analyze the chat memory and current prompt and properly define the intent`),
     type: z.enum(["stock", "crypto", "other"]).describe(`what sector user is working on`),
     ticket: z.string().describe(`provide ticker if type is stock or cryto means ex. company ticket symbol like "APPL" and X:BTCUSD for cryto , this are just examples properly make this values`)
-})  
+})
 
 export const lvdiItemsSchema = z.object({
     latent: z.array(
@@ -461,3 +461,10 @@ export const lvdiItemsSchema = z.object({
         })
     ).describe("Structured list of latent variables for recursive agent interrogation, scenario mapping, and causal inference")
 });
+
+
+export const plannerAgentSchema = z.object({
+    thingsToVerify: z.array(
+        z.string().describe("this is the plan item  that we are intenting to verify and suggest. ex. 'check the data accuracy for given crypto data' , 'check the given confidence level with {framework}' ")
+    ).describe("this is the list of things that we need to verify and suggest for the given query, it should be well thoughted and should include all the sections that are required to complete the task and goal of the planner agent. properly ingist the frameworks and formulas that is given to you."),
+})

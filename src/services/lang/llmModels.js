@@ -20,3 +20,8 @@ export const GEMINI_2_5_Exp = `google/gemini-2.5-pro-exp-03-25:free`;
 export const embeddingLarge3 = `text-embedding-3-large`
 
 export const embeddingAda2 = `text-embedding-ada-002`;
+
+// grok
+export const GROK_4 = "grok-4-0709";
+export const GROK_3 = "grok-3";
+
