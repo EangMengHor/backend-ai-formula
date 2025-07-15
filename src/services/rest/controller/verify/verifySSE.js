@@ -20,8 +20,8 @@ export class VerifySSE {
         this.send('verify-starterEvent', { event })
     }
 
-    async sentPlain(text) {
-        this.send('verify-plain', { text });
+    async sentPlain({ id, text }) {
+        this.send('verify-plain', { id, text });
     }
 
     async startingIndex(index) {
@@ -31,4 +31,24 @@ export class VerifySSE {
     async finishEventId(eventId) {
         this.send('verify-completeEventId', { id: eventId });
     }
+
+    async startingSearch(id) {
+        this.send('verify-startingSearch', { id });
+    }
+
+    async searchFinish(id, urls) {
+        this.send('verify-searchFinish', { id, urls });
+    }
+
+    async completeText({ id, text }) {
+        this.send('verify-completeText', { id, text });
+    }
+
+    async isCorrectionNeeded({
+        isNeeded,
+        correctionPrompt
+    }) {
+        this.send('verify-isCorrectionNeeded', { isNeeded, correctionPrompt });
+    }
+
 }

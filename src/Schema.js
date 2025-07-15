@@ -468,3 +468,12 @@ export const plannerAgentSchema = z.object({
         z.string().describe("this is the plan item  that we are intenting to verify and suggest. ex. 'check the data accuracy for given crypto data' , 'check the given confidence level with {framework}' ")
     ).describe("this is the list of things that we need to verify and suggest for the given query, it should be well thoughted and should include all the sections that are required to complete the task and goal of the planner agent. properly ingist the frameworks and formulas that is given to you."),
 })
+
+// correction prompt generation schema
+
+export const correctionPromptSchema = z.object({
+
+    isCorrectionPromptNeeded: z.boolean().describe("analyze the given context and check if there is any need of correction and if so then return true else false"),
+    correctionPrompt: z.string().describe(`this is the correction prompt that you have to generate after analyzing chat memory , verification and current content. tool list, properly embed the corrections in prompt.`)
+
+})

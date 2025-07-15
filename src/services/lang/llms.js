@@ -15,11 +15,8 @@ export function grokLLm(
         maxRetries: 3,
         model: model,
     })
-    const openaiFallback = openaiLLm(GPT4_1)
-    const modelWithFallback = mainModel.withFallbacks([
-        openaiFallback
-    ])
-    return modelWithFallback;
+
+    return mainModel;
 }
 
 
