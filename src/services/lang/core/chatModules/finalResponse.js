@@ -345,12 +345,11 @@ export async function finalResult(ctx, state) {
             content: "you have been given access to tool create_visualization_tool ,and it have specific output format . so never try to generate the dummy data for that , otherwise it will show error on user's frontend. only use the data from chat memory other wise call the tool to generate new visualization and use that. never try to generate dummy data for that tool. after you get the data you have to perform data integrity analysis since the visualization data can be manipulated by tool call.- make sure to embed the visualization properly with the text response to give smooth flow to the response. "
         })
         systemPromptMessages.push({ role: "system", content: userMessage });
-        systemPromptMessages.push({ role: "human", content: "PROMPT:" + ctx.prompt || "" })
+        systemPromptMessages.push({ role: "human", content: ctx.prompt || "" })
         systemPromptMessages.push({ role: "system", content: `for any formula or framework wrap then into $$…$$ and for inline latex wrap then in $..$` })
         if (ctx.collectionIds && ctx.collectionIds.length > 0) {
             systemPromptMessages.push({ role: "system", content: `user have uploaded ${ctx.collectionIds.length} knowledge blocks ,so use the tool user_knowledge_block_or_vector_store to get the rich data. from user's attached knowledge, always query that if you dont have context , or just take a look it everytime since there can be some data which can be embedded for every response. ` })
         }
-
         const finalResponseAgent = createReactAgent({
             llm: finalResponseLLM,
             tools: tools,
@@ -359,7 +358,6 @@ export async function finalResult(ctx, state) {
             systemPromptMessages.push(prompt)
             console.log("global system prompt added", prompt)
         })
-
         if (!ctx?.isAdmin) {
             systemPromptMessages.push({
                 role: "system",
@@ -369,22 +367,17 @@ export async function finalResult(ctx, state) {
         systemPromptMessages.push({
             role: "system",
             content: `agent testing feedback: after regirouse testing of you as ai agent there are some feedback points that are concluded after testing your response and quality. you have to perform more well and as expected 
-            
             1. citations mismatch : when you are given citations you are not embedding them with facts , rather you are mention that in end of the section or paragraph, this is not adding value.
             recalibration : you need to provide citations with actual figures and facts rather then end of the sections
             for search citations always use [1] [2] etc. and for agent citations use [|agentId|] where agentId is the id of the agent which is passed (if any)
             2. Question answer quality : you response was consistatly failing to answer user question :because lot of inputs are provided you are not focusing on addressing user question, rather behaviour is seen that you are just dumping the frameworks and formula randomly
             recalibration : all the input data provided to add the intelligence to you as a agent, you have to take all the input data and then provide user centric and clear answer. without dumping the input data. intelligently create framework and formula based on question requriment
-            
             3. response length : consistant behaviour was seen that even though user explicitly mention the length of the response, you as a agent is ignoring that and not focusing length, 
             recalibration : you have to obey the length and verbose of the question
-
             4. knowledge block and knowledge base confusion : consistant behaviour was seen that when user attach knowledge block then you are not understanding that.
             recalibration : knowledge block must be embedded into the response properly
-
             5. less quality and uncessary verbose: your response to the question was highly fluff and less quality of final answer, user require clear ,data driven, fact checked , mapped , PHD level intelligence and layered response. and your answer was full of fluff and unclear 
             recalibration : you have to provide clear, data driven, fact checked, mapped, PHD level intelligence and layered response. without any fluff or unnecessary verbose.(only verbose when actually needed)
-
             6. utilization of chain of thoughts: consistant behaviour was seen that you are not utilizing the chain of thoughts properly, rather you are giving very less length of response with respect to what chain of thoughts was given
             recalibration : always respect effort of chain of thought to create layer while user centric answer.
             
