@@ -315,17 +315,38 @@ export class userContext {
             ]);
 
 
-            const shortProcessedChatHistory = shrinkedChatHistory
-                .map((curr) =>
-                    `<Conversation> role: ${JSON.stringify(curr?.type || " ")} <Response> ${JSON.stringify(curr?.message || " ")}<End> <Index> ${JSON.stringify(curr?.chatNum || -1)}</index><Conversation> `
-                )
-                .join("");
+            function formatChatSections(chatHistory) {
+                const len = chatHistory.length;
+                const splitSize = Math.ceil(len / 3);
 
-            const longProcessedChatHistory = longShrinkedChatHistory
-                .map((curr) =>
-                    ` <Conversation> role: ${JSON.stringify(curr?.type || " ")} <Response> ${JSON.stringify(curr?.message || " ")}<End> <Index> ${JSON.stringify(curr?.chatNum || -1)}</index><Conversation> `
-                )
-                .join("");
+                const past = chatHistory.slice(0, splitSize);
+                const middle = chatHistory.slice(splitSize, splitSize * 2);
+                const recent = chatHistory.slice(splitSize * 2);
+
+                const formatBlock = (block, label, markLast = false) =>
+                    [`<${label}>`]
+                        .concat(
+                            block.map((curr, idx) => {
+                                const isLast = markLast && idx === block.length - 1;
+                                const lastMark = isLast ? " <last and most recent conversation if this includes any follow up question and user is intenting to get that then focus this followup question..>" : "";
+                                return `Role :(${curr?.type || "unknown"}) : ${curr?.message || ""}${lastMark}`;
+                            })
+                        )
+                        .concat([`</${label}>`])
+                        .join("\n");
+
+                const formatted = [
+                    formatBlock(past, "PAST_CONTEXT"),
+                    formatBlock(middle, "MID_CONTEXT"),
+                    formatBlock(recent, "RECENT_CONTEXT", true),
+                ];
+
+                return formatted.join("\n\n");
+            }
+
+            const shortProcessedChatHistory = formatChatSections(shrinkedChatHistory);
+            const longProcessedChatHistory = formatChatSections(longShrinkedChatHistory);
+
 
             console.log("shortProcessedChatHistory", shortProcessedChatHistory);
             console.log("longProcessedChatHistory", longProcessedChatHistory);
@@ -702,34 +723,3 @@ testing feed back : the constant wrong behaviour was seen that you are not relia
         })
     }
 }
-
-
-
-// // Example usage:
-// const obj = new userContext({
-//     userId: "123",
-//     socket: {/* socket object */ },
-//     sessionId: "abc",
-//     collectionIds: [1, 2],
-//     prompt: "hello",
-//     workflowId: 5,
-//     isAdmin: false
-// });
-
-// // Define a function that needs access to user context
-// function myFunc(ctx, state) {
-//     // ctx is the userContext instance
-//     console.log("User ID:", ctx.userId);
-//     console.log("Prompt:", ctx.prompt);
-//     console.log("Workflow Data:", ctx.workflowData);
-//     console.log("State passed in:", state);
-//     // ...do something with ctx and state...
-//     return { userId: ctx.userId, state };
-// }
-
-// // Wrap the function
-// const wrappedFn = obj.wrapUserContext(myFunc);
-
-// // Call the wrapped function with your state
-// const result = wrappedFn({ data: "da" });
-// // result will be: { userId: "123", state: { data: "da" } }
