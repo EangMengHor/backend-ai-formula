@@ -1,9 +1,8 @@
+import { chatThreadChatName } from "../src/db/services/search/chatThreadChatNames.js";
+import { chatThreadChats } from "../src/db/services/search/chatThreadChats.js";
 
-import { vectorStoreScrapperFC } from "../src/services/rest/controller/personalKnowledge/vectorStoreScrapperFC.js";
+console.log(await chatThreadChats("63d71cbe-c9b3-4c39-b9da-a2a91ad94e05", "tesla"))
 
-console.log(await vectorStoreScrapperFC({
-    jobId: 71,
-    collectionId: 49,
-    query: "hedge fund investment strategies",
-    numOfUrl: 500,
-}));
+// wait
+const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+sleep(100000)

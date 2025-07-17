@@ -1,7 +1,7 @@
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { expandedSectionResponse } from "../../../../Schema.js";
-import { CLAUDE_sonnat, GPT4_1 } from "../../../lang/llmModels.js";
-import { anthropicLLm, openaiLLm } from "../../../lang/llms.js";
+import { CLAUDE_sonnat, GPT4_1, sonar } from "../../../lang/llmModels.js";
+import { anthropicLLm, openaiLLm, perplexityLLm } from "../../../lang/llms.js";
 import { currDateInStr } from "../../../lang/prompts/arx_system_config.js";
 import FireCrawlApp from '@mendable/firecrawl-js';
 import envVariables from "../../../../envConfig.js";
@@ -13,7 +13,7 @@ import { createVectorStoreScraperCitations } from "../../../../db/services/perso
 async function expandedQuery(query, numOfUrl = 10) {
     try {
         console.log("expandedQuery input:", query);
-        const llm = anthropicLLm(CLAUDE_sonnat);
+        const llm = perplexityLLm(sonar);
         const llmWithStructuredOutput = llm.withStructuredOutput(expandedSectionResponse);
         const requiredQueries = Math.ceil(numOfUrl / 20);
         let expandedQueries = [];
