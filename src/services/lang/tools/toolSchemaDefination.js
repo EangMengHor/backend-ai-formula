@@ -1,5 +1,5 @@
 import { currDateInStr } from "../../../libs/fun.js";
-import { agenticWorkflowName, alphafoldToolSchame, createVectorStoreScrapperSchema, deepResearchOnInternet, fileDataSchema, financialModelSchema, getKnowledgeGraphSchema, internetSearch, osintQuery, OSINTSchema, personalKnowledgeToolSchema, urlScraperSchema, userVectorStoreGetter, vectorDatabaseToolItem, visualizationToolSchema } from "../../../Schema.js";
+import { agenticWorkflowName, alphafoldToolSchame, createVectorStoreScrapperSchema, deepResearchOnInternet, fileDataSchema, financialModelSchema, generateDocToolSchema, getKnowledgeGraphSchema, internetSearch, osintQuery, OSINTSchema, personalKnowledgeToolSchema, urlScraperSchema, userVectorStoreGetter, vectorDatabaseToolItem, visualizationToolSchema } from "../../../Schema.js";
 
 export const quickSearchToolSchemaDefination = {
     name: "Internet_Quick_Search",
@@ -143,5 +143,11 @@ export const createNewOsintToolSchemeDefination = {
 export const queryOsintData = {
     name: 'vectorized_osint_data',
     description: `this tool helps you to query the OSINT data that is already stored in the vector store, this will be used to get the data from OSINT and use it in the process. if user's query relates to OSINT usage then use this.`,
-    schema:osintQuery
+    schema: osintQuery
+}
+
+export const generatedDocumentToolSchemaDefination = {
+    name: "generate_large_document",
+    description: `this tool helps to generate very large and page specific report or document with large content and visualizations in form of pdf. you will get document id and sections that this document will include. call this when user want to generate large document.`,
+    schema: generateDocToolSchema
 }

@@ -172,7 +172,9 @@ app.use("/api/osint", osintRoute)
 
 app.use("/api/verify", verifyRouter)
 
-app.use("/api/search",search)
+app.use("/api/search", search)
+
+app.use("/files", express.static("test"));
 
 app.get("/test-cors", (req, res) => {
     res.setHeader("Access-Control-Allow-Origin", req.headers.origin);

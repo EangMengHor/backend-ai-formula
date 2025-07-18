@@ -27,7 +27,6 @@ async function redisTest() {
         key: `replyMessage:${sessionId}`,
     });
 
-
     chunks.forEach((chunk) => {
         console.log("Chunk:", chunk, chunk.content, typeof chunk);
         gatheredResponse += chunk.object.content;

@@ -289,7 +289,7 @@ export const expandedSectionResponse = z.object({
     expandedSections: z
         .array(z.string())
         .describe(
-            "this are list of expanded sections that we need ,min 2 and max 10 and each must not be very small and 1 liner they must be group."
+            "this are list of expanded sections that we need ,min 2 and max 10 and each must not be very small and 1 liner they must be group. if you have any direct links from human message then only use that and mention that in every expanded section,"
         ),
 });
 
@@ -476,4 +476,14 @@ export const correctionPromptSchema = z.object({
     isCorrectionPromptNeeded: z.boolean().describe("analyze the given context and check if there is any need of correction and if so then return true else false"),
     correctionPrompt: z.string().describe(`this is the correction prompt that you have to generate after analyzing chat memory , verification and current content. tool list, properly embed the corrections in prompt.`)
 
+})
+
+export const expandedDocSectionSchema = (pages) => {
+    return z.object({
+        sections: z.array(z.string()).describe(`this must be array of 1 sentence name of the section. it must be unique then given and must be exact ${pages || 5} item length. `)
+    })
+}
+
+export const generateDocToolSchema = z.object({
+    pages: z.number().describe(`how much pages user want generated document to be.`)
 })

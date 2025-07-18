@@ -46,7 +46,8 @@ export function createNewVectorScrapperJob(userContextObject) {
                     jobId: newJob.id,
                     query: task,
                     collectionId: newVectorStore.id,
-                    numOfUrl: numOfUrls || 500 // Default to 500 if not provided
+                    numOfUrl: numOfUrls || 500,
+                    prompt: ctx.prompt || "default prompt"
                 })
                 if (!newJob) {
                     console.error("Error occurred while creating new vector scrapper job for user:", ctx.userId);

@@ -15,7 +15,6 @@ export function grokLLm(
         maxRetries: 3,
         model: model,
     })
-
     return mainModel;
 }
 

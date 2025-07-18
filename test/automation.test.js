@@ -1,8 +1,13 @@
-import { chatThreadChatName } from "../src/db/services/search/chatThreadChatNames.js";
-import { chatThreadChats } from "../src/db/services/search/chatThreadChats.js";
+import { addToDbDoc } from "../src/db/services/generatedDoc/addToDbDoc.js";
+import { getDbDoc } from "../src/db/services/generatedDoc/getDbDoc.js";
 
-console.log(await chatThreadChats("63d71cbe-c9b3-4c39-b9da-a2a91ad94e05", "tesla"))
+// console.log(await addToDbDoc([
+//     {
+//         title: "AI in Healthcare",
+//     },
+//     {
+//         title: "Introduction",
+//     }
+// ]))
 
-// wait
-const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
-sleep(100000)
+console.log(await getDbDoc(1))
