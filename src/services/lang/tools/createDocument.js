@@ -5,6 +5,7 @@ import { addToDbDoc } from "../../../db/services/generatedDoc/addToDbDoc.js";
 import { generatedDocumentToolSchemaDefination } from "./toolSchemaDefination.js";
 import { tool } from "@langchain/core/tools";
 import { GROK_3 } from "../llmModels.js";
+import { knowledge } from "../../../constants.js";
 
 /**
  * Expands document into structured sections using Grok LLM.
@@ -20,8 +21,22 @@ async function performSectionExpansion(ctx, sectionsToAdd = 5, existingSections 
         while (processedSections < sectionsToAdd) {
             const response = await llmWithStructuredResponse.invoke([
                 new SystemMessage(`You are a section expander for a document. Generate ${sectionsToAdd} sections.`),
-                new SystemMessage(`Chat memory: ${ctx.longerProcessedChatHistory || "not yet"}`),
-                new SystemMessage(`${isLastBatch ? `this batch is final and last batch so generate ${sectionsToAdd} sections where ` : `-`}`),
+                new SystemMessage(`Chat memory: ${ctx.longerProcessedChatHistory || "not yet"} pick the conversation and make the sections more relevent for user's need!`),
+                new SystemMessage(`this are the frameworks and formulas that we have to make any task most advaned and superior , so dont try to to overkill the knowledge that i am providing to you and intelligently use this knowledge
+                    
+                    - make sure to use it intelligently and not overkill the knowledge that i am providing to you.
+                    - there can be the cases where we dont use this knowledge at all 
+                    - there can be the cases where we highly use this knowledge not to just show but to calculate and execute the task.
+
+                    <knowledge>
+                    ${knowledge}
+                    <knowledge>
+
+
+                    this is the knowledge and make sure to use this properly
+                    
+                    `),
+                new SystemMessage(`${isLastBatch ? `this batch is final and last batch so generate ${sectionsToAdd} sections showing end of the document.` : `-`}`),
                 new HumanMessage(`User's message: ${ctx.prompt}`),
                 new HumanMessage(
                     existingSections.length > 0
@@ -88,8 +103,6 @@ export default function createDocument(userContextObject) {
     const createDocumentFn = userContextObject.wrapUserContext(
         async function (ctx, props) {
             try {
-
-
                 const pages = props.pages || 5;
                 const expandedSections = [];
                 ctx.socket.emitLoadingStatus(`Creating document with ${pages} pages...`);

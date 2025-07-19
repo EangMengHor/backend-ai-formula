@@ -485,5 +485,23 @@ export const expandedDocSectionSchema = (pages) => {
 }
 
 export const generateDocToolSchema = z.object({
-    pages: z.number().describe(`how much pages user want generated document to be.`)
+    pages: z.number().describe(`how much pages user want generated document to be.`),
+    // visualizations:z.ob
+})
+
+
+export const decideChartsSchema = z.object({
+    selectedCharts: z.array(
+        z.object({
+            type: z.string().describe("this is the type of the viusalization (ex. 'hrz'"),
+            file: z.object({
+                query: z.string().describe("this is the query that you want to search in file data for visualization"),
+                isFileSearch: z.boolean().describe("this is the boolean value that tells if we need to search in file data for this visualization or not, if true then we will search in file data for this visualization else we will not search in file data for this visualization"),
+            }),
+            search: z.object({
+                query: z.string().describe("if we need to search on internet for this visualization then provide what we need to search on internet so we can generate visualization.properly provide query on what you want to search with complete data driven query"),
+                isSearchInternet: z.boolean().describe("this is the boolean value that tells if we need to search on internet for this visualization or not, if true then we will search on internet for this visualization else we will not search on internet for this visualization"),
+            }).describe(`provide this data to tell if visualization require internet search`)
+        })
+    )
 })
