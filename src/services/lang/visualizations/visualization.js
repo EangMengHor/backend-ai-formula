@@ -7,8 +7,9 @@ import { grokLLm, perplexityLLm } from "../llms.js";
 import { GROK_3, GROK_4, sonar, sonarPro } from "../llmModels.js";
 import { decideChartsSchema } from "../../../Schema.js";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
-import { BAR_combo, BAR_floating, BAR_horizontal, BAR_multi, BAR_stacked, BAR_stackedGroup, BAR_vertical } from "./visualFormats.js";
+import { AREA_filled, AREA_filledBetweenValues, AREA_filledFromZero, AREA_filledTop, BAR_combo, BAR_floating, BAR_horizontal, BAR_multi, BAR_stacked, BAR_stackedGroup, BAR_vertical, bubbleChart, complexDonutChart, LINE_exponetialSmooth, LINE_filledDotted, LINE_multiAxis, LINE_normal, LINE_pointStyle, LINE_pointwithFilledDotted, LINE_scratterPoint, LINE_stepper, LINE_withStyleSegment, pieChart, polarAreaChart, quadrantChart, radarChart, sankeyChart, sineWave, stackedArea, waterfallChart } from "./visualFormats.js";
 import { wrapWithRetry } from "../../../libs/utils.js";
+import { currDateInStr } from "../prompts/arx_system_config.js";
 
 function formatVisualTypes(visualTypes) {
     let output = "";
@@ -67,6 +68,162 @@ const visualTypes = [
                 description: "A combination of bar and line charts.",
             }
         ]
+    },
+    {
+        type: "line",
+        subTypes: [
+            {
+                type: "normalLine",
+                name: "line chart that supports multi line also in 1 graph",
+                description: "A line chart that supports multiple lines in a single graph."
+            },
+            {
+                type: "multiAxisLine",
+                name: "provides multi axis line chart in 1 graph",
+                description: "A line chart that supports multiple axes in a single graph."
+            },
+            {
+                type: "stepperLine",
+                name: "stepper line chart",
+                description: "A line chart with stepper lines."
+            },
+            {
+                type: "filledDottedLine",
+                name: "filled dotted line chart",
+                description: "A line chart with filled dotted and normal line chart, use this when showing multiple line with seperate style like 1 will be dotted and other will be normal line and next will be filled etc."
+            },
+            {
+                type: "pointStyleLine",
+                name: "point style line chart",
+                description: "A line chart with point style lines, use this when you want to show points on the line chart."
+            },
+            {
+                type: "pointWithFilledDottedLine",
+                name: "point with filled dotted line chart",
+                description: "A line chart with point style lines and filled dotted lines, use this when you want to show points on the line chart with filled dotted lines. and also want to show the line chart where we have some points to show."
+            },
+            {
+                type: "scatterPointLine",
+                name: "scatter point line chart",
+                description: "A line chart with scatter points and lines, use this when you want to show scatter points on the line chart with lines connecting them."
+            },
+            {
+                type: "exponetialSmoothLine",
+                name: "exponential smooth line chart",
+                description: "A line chart with exponential smooth lines, use this when you want to show exponential smooth lines on the line chart."
+            },
+            {
+                type: "lineWithStyledSegments",
+                name: "line with styled segments",
+                description: "A line chart with styled segments, use this when you want to show segments of the line chart with different styles. in simple words there can be segmentation in line chart and there will be line chart where some part can have dotted segmentation ,used when we dont have enought data or mission data that in middle part"
+            }
+        ]
+    },
+    {
+        type: "area",
+        subTypes: [
+            {
+                type: "normalArea",
+                name: "normal area chart",
+                description: "A normal area chart that shows the area under the line chart."
+            },
+            {
+                type: "areaWithFilledStart",
+                name: "area with filled start",
+                description: "An area chart that starts with a filled area means area chart will be filled from value zero"
+            },
+            {
+                type: "areaWithFilledTop",
+                name: "area with filled top",
+                description: "An area chart that starts with a filled top means area chart will be filled from value N to the top of the chart M where M is highest Y axis value."
+            },
+            {
+                type: "areaWithFilledBetwween",
+                name: "area with filled between",
+                description: "An area chart that starts with a filled between means area chart will be filled between two values, use this when you want to show the area between  two values."
+            },
+            {
+                type: "sineWaveArea",
+                name: "sine wave area chart",
+                description: "An area chart that shows the sine wave area, use this when you want to show the area under the sine wave."
+            },
+            {
+                type: "stackedArea",
+                name: "stacked area chart",
+                description: "An area chart that shows the stacked area, use this when you want to show the area under the stacked line chart."
+            },
+            {
+                type: "radar",
+                name: "radar area chart",
+                description: "An area chart that shows the radar area, use this when you want to show the area under the radar chart."
+            },
+            {
+                type: "quadrant",
+                name: "quadrant area chart",
+                description: "An area chart that shows the quadrant area, use this when you want to show the area under the quadrant chart."
+            }
+        ]
+    },
+    {
+        type: "bubble",
+        subTypes: [
+            {
+                type: "bubble",
+                name: "bubble chart",
+                description: "A bubble chart that shows the bubble chart, use this when you want to show the chart under the bubble chart."
+            }
+        ]
+    },
+    {
+        type: "complexDonutChart",
+        subTypes: [
+            {
+                type: "complexDonut",
+                name: "complex donut chart",
+                description: "A complex donut chart that shows the complex donut chart, use this when you want to show the chart under the complex donut chart."
+            }
+        ]
+    },
+    {
+        type: "polarAreaChart",
+        subTypes: [
+            {
+                type: "polarArea",
+                name: "polar area chart",
+                description: "A polar area chart that shows the polar area chart, use this when you want to show the chart under the polar area chart."
+            }
+        ]
+    },
+    {
+        type: "pieChart",
+        subTypes: [
+            {
+                type: "pie",
+                name: "pie chart",
+                description: "A pie chart that shows the pie chart, use this when you want to show the chart under the pie chart."
+            }
+        ]
+    },
+
+    {
+        type: "senkey",
+        subTypes: [
+            {
+                type: "senkey",
+                name: "senkey chart",
+                description: "A senkey chart that shows the senkey chart, use this when you want to show the chart under the senkey chart."
+            }
+        ]
+    },
+    {
+        type: "waterfall",
+        subTypes: [
+            {
+                type: "waterfall",
+                name: "waterfall chart",
+                description: "A waterfall chart that shows the waterfall chart, use this when you want to show the chart under the waterfall chart."
+            }
+        ]
     }
 ]
 
@@ -76,7 +233,7 @@ export class Visualization {
         prompt = "Generate a visualization based on the provided data.",
         numberOfVisualization = 1,
         context = "",
-        isFileAvailable = false,
+        isFileAvailable = false
     }) {
         this.prompt = prompt;
         this.numberOfVisualization = numberOfVisualization;
@@ -108,10 +265,9 @@ export class Visualization {
                 )
             }
             deciderPrompt.push(
-                new HumanMessage(`this is the prompt that user have: ${this.prompt} `),
+                new HumanMessage(`this is the prompt that user have: ${this.prompt} : current date : ${currDateInStr()}`),
                 new SystemMessage(`this is the context that user have: ${this.context} `),
             );
-
             // Wrap Grok LLM decider with retry logic
             const deciderWithRetry = wrapWithRetry(
                 async (prompt) => {
@@ -121,11 +277,9 @@ export class Visualization {
                 3, // 3 retries
                 2000 // 2 second delay
             );
-
             console.log("🔍 Starting chart type decision process...");
             const response = await deciderWithRetry(deciderPrompt);
             console.log(`✅ Chart types decided: ${response.selectedCharts.length} charts selected`);
-
             // Process all charts - both with and without search requirements
             let allCharts = []
             response.selectedCharts.forEach((chart, index) => {
@@ -138,22 +292,17 @@ export class Visualization {
                     ...chart
                 })
             })
-
             console.log("📊 All charts to process:", JSON.stringify(response, null, 2));
-
             // Separate charts that need search from those that don't
             const chartsNeedingSearch = allCharts.filter(chart => chart.needsSearch);
             const chartsWithoutSearch = allCharts.filter(chart => !chart.needsSearch);
-
             console.log(`🔍 Starting parallel search for ${chartsNeedingSearch.length} queries...`);
             console.log(`📋 Processing ${chartsWithoutSearch.length} charts without search...`);
-
             // Mark charts without search as completed (they don't need search data)
             chartsWithoutSearch.forEach(chart => {
                 chart.isDataCompleted = true;
                 chart.searchData = "No search data needed - using context and instruction only";
             });
-
             // Wrap Perplexity search with retry logic
             const perplexitySearchWithRetry = wrapWithRetry(
                 async (messages) => {
@@ -163,7 +312,6 @@ export class Visualization {
                 3, // 3 retries
                 1500 // 1.5 second delay
             );
-
             // Process charts that need search
             if (chartsNeedingSearch.length > 0) {
                 const parrellelPerplexity = await Promise.allSettled(
@@ -171,7 +319,7 @@ export class Visualization {
                         try {
                             console.log(`starting search: ${searchQuery.instruction || searchQuery.query}`);
                             const response = await perplexitySearchWithRetry([
-                                new SystemMessage(`You are a search engine, find the best results for the query. you dont need to do give any explanation or summary just highly dense data driven and factually verifed data from trusted data. user creating visualization and i want highly dense data that i can use for visualization`),
+                                new SystemMessage(`You are a search engine, find the best results for the query. you dont need to do give any explanation or summary just highly dense data driven and factually verifed data from trusted data. user creating visualization and i want highly dense data that i can use for visualization, current date : ${currDateInStr()}`),
                                 new HumanMessage(`Search query: ${searchQuery.query}  , never deny to answer the query, otherwise my whole prompt fail. you must give me answer , it is ok if it takes more time but give me large ,data drive answer`),
                             ]);
                             const currItem = chartsNeedingSearch.find(item => item.query === searchQuery.query);
@@ -179,9 +327,7 @@ export class Visualization {
                                 currItem.isDataCompleted = true;
                                 currItem.searchData = response.content;
                             }
-
                             return response;
-
                         } catch (error) {
                             console.error(`❌ Error fetching search results for query "${searchQuery.query}" after retries:`, error.message);
                             const currItem = chartsNeedingSearch.find(item => item.query === searchQuery.query);
@@ -194,18 +340,15 @@ export class Visualization {
                     })
                 )
             }
-
             // Combine all charts (searched and non-searched) and filter successful ones
             const allProcessedCharts = [...chartsWithoutSearch, ...chartsNeedingSearch];
             const filteredSearch = allProcessedCharts.filter(item => item.isDataCompleted);
-
             console.log("[visualization] Filtered search results:", JSON.stringify(filteredSearch.map(f => ({
                 type: f.type,
                 instruction: f.instruction,
                 needsSearch: f.needsSearch,
                 hasSearchData: f.searchData.length > 50
             })), null, 2));
-
             if (filteredSearch.length === 0) {
                 throw new Error("No charts could be processed successfully.");
             }
@@ -217,7 +360,6 @@ export class Visualization {
             throw new Error("Failed to initialize visualization");
         }
     }
-
     async renderVisualization(data) {
         // Wrap axios call with retry logic
         const renderWithRetry = wrapWithRetry(
@@ -242,7 +384,6 @@ export class Visualization {
             4, // 4 retries for network operations
             3000 // 3 second delay
         );
-
         try {
             console.log("🖼️ Starting visualization rendering...");
             const fileBuffer = await renderWithRetry(data);
@@ -259,7 +400,6 @@ export class Visualization {
             throw new Error(`Failed to render visualization: ${error.message}`);
         }
     }
-
     getFormatPrompt(type) {
         // bar
         if (type == "hrz") return BAR_horizontal
@@ -269,14 +409,39 @@ export class Visualization {
         if (type == "stackedGroup") return BAR_stackedGroup
         if (type == "floating") return BAR_floating
         if (type == "combo") return BAR_combo
+        // line
+        if (type == "normalLine") return LINE_normal
+        if (type == "multiAxisLine") return LINE_multiAxis;
+        if (type == "stepperLine") return LINE_stepper;
+        if (type == "filledDottedLine") return LINE_filledDotted;
+        if (type == "pointStyleLine") return LINE_pointStyle;
+        if (type == "pointWithFilledDottedLine") return LINE_pointwithFilledDotted;
+        if (type == "scatterPointLine") return LINE_scratterPoint;
+        if (type == "exponetialSmoothLine") return LINE_exponetialSmooth;
+        if (type == "lineWithStyledSegments") return LINE_withStyleSegment;
+        // area
+        if (type == "normalArea") return AREA_filled;
+        if (type == "areaWithFilledStart") return AREA_filledFromZero;
+        if (type == "areaWithFilledTop") return AREA_filledTop;
+        if (type == "areaWithFilledBetwween") return AREA_filledBetweenValues;
+        if (type == "sineWaveArea") return sineWave;
+        if (type == "stackedArea") return stackedArea;
+        if (type == "radar") return radarChart;
+        if (type == "quadrant") return quadrantChart;
+        // other types
+        if (type == "bubble") return bubbleChart;
+        if (type == "complexDonut") return complexDonutChart;
+        if (type == "polarArea") return polarAreaChart;
+        if (type == "pie") return pieChart;
+        if (type == "senkey") return sankeyChart;
+        if (type == "waterfall") return waterfallChart;
+
         return BAR_horizontal; // default to horizontal bar chart if type is not recognized
     }
-
     async generateVisualization() {
         try {
             console.log("🎨 Starting visualization generation process...");
             const llm = grokLLm(GROK_3);
-
             // Wrap Grok LLM visualization generation with retry logic
             const generateVisualizationWithRetry = wrapWithRetry(
                 async (messages) => {
@@ -287,7 +452,6 @@ export class Visualization {
                 3, // 3 retries
                 2000 // 2 second delay
             );
-
             console.log(`📊 Generating ${this.filteredSearch.length} visualizations in parallel...`);
             const parrellelResolution = await Promise.allSettled(
                 this.filteredSearch.map(async (searchQuery, index) => {
@@ -298,12 +462,12 @@ export class Visualization {
                             new SystemMessage(`${searchQuery.type} is the type of visualization that you need to generate.`),
                             new SystemMessage(`this is the data that you have to use for visualization: ${searchQuery.searchData}`),
                             new SystemMessage(`this is the context that you have to use for visualization: ${this.context}`),
-                            new SystemMessage(`this is the instruction for this visualization: ${searchQuery.instruction}`),
+                            new SystemMessage(`you must provide most accurate format for json ,so it dont give error while json.parse make it highly accurate.`),
+                            new SystemMessage(`this is the instruction for this visualization: ${searchQuery.instruction} | current date : ${currDateInStr()}`),
                             new SystemMessage(`${this.getFormatPrompt(searchQuery.type)}`),
                             new HumanMessage(`Generate a visualization for the above data and context. Make sure to use the format provided. dont wrap your response in any type of \`\`\` or markdown, just return plain text with json data that i gave because i am going to json parse that response and use that json data. so make sure you return json data only ,that can be directly parsed , dont give anythign else.`),
                         ]);
                         console.log(`✅ Generated visualization for: "${searchQuery.instruction}"`);
-
                         return {
                             visualizationData,
                             chartIndex: index,
@@ -317,13 +481,10 @@ export class Visualization {
             )
             // Filter out any null results
             const successfulVisualizations = parrellelResolution.filter(result => result.status === "fulfilled" && result.value);
-
             if (successfulVisualizations.length === 0) {
                 throw new Error("No successful visualizations generated.");
             }
-
             console.log(`📁 Rendering and saving ${successfulVisualizations.length} visualization files...`);
-
             // Wrap render visualization call with retry logic
             const renderVisualizationWithRetry = wrapWithRetry(
                 async (visualizationData) => {
@@ -333,14 +494,12 @@ export class Visualization {
                 3, // 3 retries
                 2000 // 2 second delay
             );
-
             // Render each visualization and save the files
             const visualizationFiles = await Promise.all(
                 successfulVisualizations.map(async (visualization, index) => {
                     try {
                         console.log(`📊 Rendering visualization ${index + 1}/${successfulVisualizations.length}...`);
                         const filePath = await renderVisualizationWithRetry(visualization.value.visualizationData);
-
                         return {
                             path: filePath,
                             content: visualization.value.instruction
@@ -353,9 +512,6 @@ export class Visualization {
             );
             console.log("✅ All visualizations generated and saved:", visualizationFiles.map(v => ({ path: v.path, instruction: v.content })));
             return visualizationFiles;
-
-
-
         } catch (error) {
             console.error("Error generating visualization:", error);
             throw new Error("Failed to generate visualization");
