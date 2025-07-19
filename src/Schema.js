@@ -498,10 +498,11 @@ export const decideChartsSchema = z.object({
                 query: z.string().describe("this is the query that you want to search in file data for visualization"),
                 isFileSearch: z.boolean().describe("this is the boolean value that tells if we need to search in file data for this visualization or not, if true then we will search in file data for this visualization else we will not search in file data for this visualization"),
             }),
+            instruction: z.string().describe(`this is your instruction to visualization creator agent, so clearly tell your gola for this visualization so it can understand. it should be like "this visulization is for ..." or "this visualization is for showing ... " or "this visualization is for comparing ... " or "this visualization is for analyzing ... " or "this visualization is for understanding ... " etc. means make is as context rather then order .`),
             search: z.object({
                 query: z.string().describe("if we need to search on internet for this visualization then provide what we need to search on internet so we can generate visualization.properly provide query on what you want to search with complete data driven query"),
                 isSearchInternet: z.boolean().describe("this is the boolean value that tells if we need to search on internet for this visualization or not, if true then we will search on internet for this visualization else we will not search on internet for this visualization"),
-            }).describe(`provide this data to tell if visualization require internet search`)
+            }).describe(`provide this data to tell if visualization require internet search`),
         })
     )
 })

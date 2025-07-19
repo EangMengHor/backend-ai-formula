@@ -102,7 +102,7 @@ import { Visualization } from "../src/services/lang/visualizations/visualization
 const obj = new Visualization({
     prompt: "create a visualization on growth of ai , use the referrence of gemini, google, openai, anthropic, grok and perplexity etc. and show me clear data",
     numberOfVisualization: 5,
-    context: "tesla stock data from 2012 to 2022",
+    context: "clear",
 })
 
 
