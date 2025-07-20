@@ -148,6 +148,6 @@ export const queryOsintData = {
 
 export const generatedDocumentToolSchemaDefination = {
     name: "generate_large_document",
-    description: `this tool helps to generate very large and page specific report or document with large content and visualizations in form of pdf. you will get document id and sections that this document will include. call this when user want to generate large document.`,
+    description: `this tool helps to generate very large and page specific report or document with large content and visualizations in form of pdf. you will get document id and sections that this document will include. call this when user want to generate large document. always use this when user want large document and content. if user mention 'document' or 'pdf' then must call this.`,
     schema: generateDocToolSchema
 }

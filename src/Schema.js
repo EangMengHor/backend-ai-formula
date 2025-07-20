@@ -478,14 +478,24 @@ export const correctionPromptSchema = z.object({
 
 })
 
+
+const eachReportSection = z.object({
+    sectionInfo: z.string().describe("this is the section info on what this section is about, it should be clear and concise and instruction oriented"),
+    visualization: z.object({
+        numOfVisualization: z.number().describe("this is the number of visualization that you want to generate for this section. efficiently pick the number."),
+        description: z.string().describe("this is the description of visualization(s) that you want to show to this. means if you have selected multiple visualizations then describe each of them. ")
+    }).describe("this is the visualization option where you can decide to generate visualizations. make sure that if you are using this then you it must make sense for the overall intent user is trying to archive. if you dont want to generate then just put numOfVisualization as 0 and description as 'not'"),
+    internetSearch: z.array(z.string().describe("internet search query")).describe("this is the list of internet search queries that you want to perform for this section, it should be well thoughted and should include all the sections that are required to complete the task and goal of the section. if content is already there in chat memory or in other context then dont add anything , just put empty array []. you should only add queries when you want something from internet."),
+})
+
 export const expandedDocSectionSchema = (pages) => {
     return z.object({
-        sections: z.array(z.string()).describe(`this must be array of 1 sentence name of the section. it must be unique then given and must be exact ${pages || 5} item length. `)
+        sections: z.array(eachReportSection).describe(`this must be array of object as given, it must be unique then given and must be exact ${pages || 5} item length. `)
     })
 }
 
 export const generateDocToolSchema = z.object({
-    pages: z.number().describe(`how much pages user want generated document to be.`),
+    pages: z.number().describe(`how much pages user want generated document to be. `),
     // visualizations:z.ob
 })
 

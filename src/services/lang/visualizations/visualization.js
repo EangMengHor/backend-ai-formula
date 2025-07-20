@@ -11,6 +11,7 @@ import { AREA_filled, AREA_filledBetweenValues, AREA_filledFromZero, AREA_filled
 import { wrapWithRetry } from "../../../libs/utils.js";
 import { currDateInStr } from "../prompts/arx_system_config.js";
 import { uploadEachVisualization } from "../../../db/services/bucket/uploadEachVisualization.js";
+
 function formatVisualTypes(visualTypes) {
     let output = "";
 
@@ -217,6 +218,7 @@ const visualTypes = [
 ]
 
 export class Visualization {
+    
     constructor({
         prompt = "Generate a visualization based on the provided data.",
         numberOfVisualization = 1,
