@@ -1,115 +1,66 @@
-// import { writeFileSync } from "fs";
-// import { exec } from "child_process";
-// import { promisify } from "util";
-// import path from "path";
-// import { fileURLToPath } from "url";
-// import https from "https";
-// import fs from "fs";
-// const execAsync = promisify(exec);
-// const __filename = fileURLToPath(import.meta.url);
-// const __dirname = path.dirname(__filename);
+// BATTLE TEST for Visualization class
+// 🧪 Runs each supported chart type multiple times with varied prompts
 
 import { Visualization } from "../src/services/lang/visualizations/visualization.js";
 
-// // STEP 1: Create chart config and encode it
-// const chartSpec = {
-//     type: "bar",
-//     data: {
-//         labels: ["2012", "2013", "2014", "2015", "2016"],
-//         datasets: [{
-//             label: "Users",
-//             data: [120, 60, 50, 180, 120],
-//             backgroundColor: "rgba(75,192,192,0.5)"
-//         }]
-//     },
-//     options: {
-//         plugins: {
-//             title: {
-//                 display: true,
-//                 text: "User Growth by Year"
-//             }
-//         }
-//     }
-// };
+const testCases = [
+    // BAR charts
+    // { prompt: "Show horizontal bar chart of Top 5 laptop brands by global market share in 2024.", type: "hrz" },
+    // { prompt: "Visualize car sales using horizontal bar: Toyota, BMW, Tesla, Ford in Q2.", type: "hrz" },
+    // { prompt: "Use vertical bar chart to show inflation rate by country in 2023.", type: "vrt" },
+    // { prompt: "Monthly revenue per department: HR, Marketing, R&D, using vertical bar chart.", type: "vrt" },
+    // { prompt: "Multi-axis bar: Compare CPU vs GPU shipments in 2023 (in units and revenue).", type: "multi" },
+    // { prompt: "Stacked bar: Revenue split by category in Amazon, eBay, and Walmart.", type: "stacked" },
+    // { prompt: "Grouped stacked bar: Browser usage by age group in 2023.", type: "stackedGroup" },
+    // { prompt: "Floating bar chart of stock price ranges for AAPL, MSFT, GOOGL.", type: "floating" },
+    // { prompt: "Combo bar-line chart showing sales (bar) and profit margin (line) for 5 products.", type: "combo" },
 
-// const chartUrl = "https://quickchart.io/chart?c=" + encodeURIComponent(JSON.stringify(chartSpec));
-// const chartImagePath = path.join(__dirname, "chart.png");
+    // // LINE charts
+    // { prompt: "Normal line chart: Daily temperature in Mumbai for 7 days.", type: "normalLine" },
+    // { prompt: "Multi-axis line: Plot rainfall and humidity in Bangalore over 12 months.", type: "multiAxisLine" },
+    // { prompt: "Stepper line for number of support tickets resolved over 10 days.", type: "stepperLine" },
+    // { prompt: "Filled dotted line: Plot server uptime and downtime events.", type: "filledDottedLine" },
+    // { prompt: "Point style line: Stock price of Tesla with earnings call markers.", type: "pointStyleLine" },
+    // { prompt: "Point + filled dotted line chart of marketing spend vs conversions.", type: "pointWithFilledDottedLine" },
+    // { prompt: "Scatter point line: Exam score vs study hours with trend line.", type: "scatterPointLine" },
+    // { prompt: "Exponential smooth line: COVID-19 case growth curve.", type: "exponetialSmoothLine" },
+    // { prompt: "Styled segments in line chart for incomplete climate sensor data.", type: "lineWithStyledSegments" },
 
-// // STEP 2: Download the chart image
-// const downloadChart = async (url, dest) => {
-//     return new Promise((resolve, reject) => {
-//         const file = fs.createWriteStream(dest); // Use createWriteStream instead of writeFileSync
-//         https.get(url, (response) => {
-//             if (response.statusCode !== 200) {
-//                 reject(new Error(`Failed to get image: ${response.statusCode}`));
-//                 return;
-//             }
-//             response.pipe(file); // Pipe the response to the writable stream
-//             file.on("finish", () => {
-//                 file.close(resolve); // Close the file and resolve the promise
-//             });
-//             file.on("error", (err) => {
-//                 fs.unlink(dest, () => reject(err)); // Delete the file on error
-//             });
-//         }).on("error", (err) => {
-//             fs.unlink(dest, () => reject(err)); // Handle request errors
-//         });
-//     });
-// };
+    // // AREA charts
+    // { prompt: "Area chart: Daily user growth of ChatGPT.", type: "normalArea" },
+    // { prompt: "Area filled from zero: Power consumption by appliance.", type: "areaWithFilledStart" },
+    // { prompt: "Area filled from top: Memory usage drop during process kill.", type: "areaWithFilledTop" },
+    // { prompt: "Filled between two lines: CPU usage vs GPU usage.", type: "areaWithFilledBetwween" },
+    // { prompt: "Sine wave area: Plot alternating current over time.", type: "sineWaveArea" },
+    { prompt: "Stacked area chart of sales by region use orange shade as primary color only orange nothing else .", type: "stackedArea" },
+    // { prompt: "Radar chart of smartphone features: Camera, Battery, Display, OS.", type: "radar" },
+    // { prompt: "Quadrant chart of marketing tactics: Cost vs Impact.", type: "quadrant" },
 
-// // STEP 3: Create LaTeX content using the local chart image
-// const latexContent = `
-// \\documentclass{article}
-// \\usepackage{graphicx}
-// \\usepackage{float}
+    // // OTHER charts
+    // { prompt: "Bubble chart of customer LTV vs frequency vs rating.", type: "bubble" },
+    // { prompt: "Complex donut chart of product revenue by sub-category.", type: "complexDonut" },
+    // { prompt: "Polar area chart of developer skill set proportions.", type: "polarArea" },
+    // { prompt: "Pie chart of global browser usage in 2024.", type: "pie" },
+    // { prompt: "Waterfall chart: Breakdown of net profit from revenue.", type: "waterfall" },
+];
 
-// \\begin{document}
+async function runBattleTests() {
+    for (const [i, test] of testCases.entries()) {
+        console.log(`\n🧪 Test ${i + 1}/${testCases.length}: ${test.type} | ${test.prompt}`);
+        try {
+            const instance = new Visualization({
+                prompt: test.prompt,
+                numberOfVisualization: 1,
+                isFileAvailable: false,
+                context: "",
+                isUploadToStorage: true,
+            });
+            await instance.init();
+            console.log(`✅ Passed: ${test.type}`);
+        } catch (err) {
+            console.error(`❌ Failed: ${test.type} | Reason: ${err.message}`);
+        }
+    }
+}
 
-// \\section*{User Growth (Auto-rendered)}
-
-// \\begin{figure}[H]
-//   \\centering
-//   \\includegraphics[width=0.9\\textwidth]{chart.png}
-//   \\caption{User growth over years}
-// \\end{figure}
-
-// \\end{document}
-// `;
-
-// const texPath = path.join(__dirname, "report.tex");
-
-// (async () => {
-//     try {
-//         await downloadChart(chartUrl, chartImagePath);
-//         console.log("📊 Chart image downloaded.");
-
-//         writeFileSync(texPath, latexContent, "utf-8");
-//         console.log("📄 LaTeX file saved.");
-
-//         const { stdout, stderr } = await execAsync(`pdflatex -interaction=nonstopmode report.tex`, {
-//             cwd: __dirname
-//         });
-
-//         if (stderr) console.warn("⚠️ Warnings:", stderr);
-//         console.log("✅ Compilation complete:\n", stdout);
-//         console.log("📂 Output PDF: report.pdf");
-//     } catch (err) {
-//         console.error("❌ Failed to compile LaTeX:", err);
-//     }
-// })();
-
-
-const obj = new Visualization({
-    prompt: "create a visualization on growth of ai , use the referrence of gemini, google, openai, anthropic, grok and perplexity etc. and show me clear data. ",
-    numberOfVisualization: 1,
-    context: "clear",
-})
-
-
-obj.init().then(() => {
-    console.log("✅ Visualization initialized successfully.");
-}).catch((error) => {
-    console.error("❌ Error initializing visualization:", error);
-});
-
-
+runBattleTests();

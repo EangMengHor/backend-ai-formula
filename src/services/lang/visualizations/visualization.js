@@ -10,7 +10,7 @@ import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { AREA_filled, AREA_filledBetweenValues, AREA_filledFromZero, AREA_filledTop, BAR_combo, BAR_floating, BAR_horizontal, BAR_multi, BAR_stacked, BAR_stackedGroup, BAR_vertical, bubbleChart, complexDonutChart, LINE_exponetialSmooth, LINE_filledDotted, LINE_multiAxis, LINE_normal, LINE_pointStyle, LINE_pointwithFilledDotted, LINE_scratterPoint, LINE_stepper, LINE_withStyleSegment, pieChart, polarAreaChart, quadrantChart, radarChart, sankeyChart, sineWave, stackedArea, waterfallChart } from "./visualFormats.js";
 import { wrapWithRetry } from "../../../libs/utils.js";
 import { currDateInStr } from "../prompts/arx_system_config.js";
-
+import { uploadEachVisualization } from "../../../db/services/bucket/uploadEachVisualization.js";
 function formatVisualTypes(visualTypes) {
     let output = "";
 
@@ -204,17 +204,6 @@ const visualTypes = [
             }
         ]
     },
-
-    {
-        type: "senkey",
-        subTypes: [
-            {
-                type: "senkey",
-                name: "senkey chart",
-                description: "A senkey chart that shows the senkey chart, use this when you want to show the chart under the senkey chart."
-            }
-        ]
-    },
     {
         type: "waterfall",
         subTypes: [
@@ -227,21 +216,23 @@ const visualTypes = [
     }
 ]
 
-
 export class Visualization {
     constructor({
         prompt = "Generate a visualization based on the provided data.",
         numberOfVisualization = 1,
         context = "",
-        isFileAvailable = false
+        isUploadToStorage = false,
+        isFileAvailable = false,
     }) {
         this.prompt = prompt;
         this.numberOfVisualization = numberOfVisualization;
         this.isFileAvailable = isFileAvailable;
         this.context = context;
         this.filteredSearch = [];
+        this.isUploadToStorage = isUploadToStorage;
+        // final results
+        this.results = [];
     }
-
     async init() {
         try {
             const decideChartTypes = grokLLm(GROK_3)
@@ -400,6 +391,7 @@ export class Visualization {
             throw new Error(`Failed to render visualization: ${error.message}`);
         }
     }
+
     getFormatPrompt(type) {
         // bar
         if (type == "hrz") return BAR_horizontal
@@ -433,11 +425,10 @@ export class Visualization {
         if (type == "complexDonut") return complexDonutChart;
         if (type == "polarArea") return polarAreaChart;
         if (type == "pie") return pieChart;
-        if (type == "senkey") return sankeyChart;
         if (type == "waterfall") return waterfallChart;
-
         return BAR_horizontal; // default to horizontal bar chart if type is not recognized
     }
+
     async generateVisualization() {
         try {
             console.log("🎨 Starting visualization generation process...");
@@ -456,12 +447,13 @@ export class Visualization {
             const parrellelResolution = await Promise.allSettled(
                 this.filteredSearch.map(async (searchQuery, index) => {
                     try {
+                        console.log(`Data is  : ${JSON.stringify(searchQuery, null, 2)} for index: ${index}`);
                         console.log(`🔄 Processing visualization for: "${searchQuery.instruction}"`);
                         const visualizationData = await generateVisualizationWithRetry([
                             new SystemMessage(`you will be given format and visualization type with internet data and other data.`),
                             new SystemMessage(`${searchQuery.type} is the type of visualization that you need to generate.`),
                             new SystemMessage(`this is the data that you have to use for visualization: ${searchQuery.searchData}`),
-                            new SystemMessage(`this is the context that you have to use for visualization: ${this.context}`),
+                            new SystemMessage(`this is the context that you can use for visualization(if needed): ${this.context}`),
                             new SystemMessage(`you must provide most accurate format for json ,so it dont give error while json.parse make it highly accurate.`),
                             new SystemMessage(`this is the instruction for this visualization: ${searchQuery.instruction} | current date : ${currDateInStr()}`),
                             new SystemMessage(`${this.getFormatPrompt(searchQuery.type)}`),
@@ -511,10 +503,52 @@ export class Visualization {
                 })
             );
             console.log("✅ All visualizations generated and saved:", visualizationFiles.map(v => ({ path: v.path, instruction: v.content })));
+            if (this.isUploadToStorage) {
+                const uploaded = await this.uploadVisualization(visualizationFiles.map(i => i.path));
+                const results = visualizationFiles.map(visual => {
+                    const uploadedFileItem = uploaded.find(file => {
+                        const bucketFileName = file.bucketPath.split('/').at(-1);
+                        const visualFileName = visual.path.split('/').at(-1)
+                        return bucketFileName == visualFileName;
+                    });
+                    return {
+                        ...visual,
+                        ...uploadedFileItem
+                    }
+                })
+                this.results = results;
+                console.log(results)
+                return results;
+            }
             return visualizationFiles;
         } catch (error) {
             console.error("Error generating visualization:", error);
             throw new Error("Failed to generate visualization");
         }
     }
+
+    async uploadVisualization(pathArr) {
+        try {
+
+            if (!Array.isArray(pathArr) || pathArr.length <= 0) return [];
+            const uploadServiceWithRetry = wrapWithRetry(uploadEachVisualization, 3, 3000);
+
+            const uploadPromises = await Promise.allSettled(
+                pathArr.map(async (rootPath) => {
+                    const fileName = path.basename(rootPath);
+                    console.log(fileName, "isjhasd,")
+                    const uploadedFile = await uploadServiceWithRetry(rootPath, `visualizations/${fileName}`);
+                    console.log(uploadedFile, "is here ")
+                    return uploadedFile;
+                })
+            )
+
+            console.log(uploadPromises, "is files")
+            return uploadPromises.filter(uploaded => uploaded.status == "fulfilled").map(i => i.value);
+        } catch (error) {
+            console.error("Error uploading visualization:", error);
+            throw new Error("Failed to upload visualization");
+        }
+    }
+
 }

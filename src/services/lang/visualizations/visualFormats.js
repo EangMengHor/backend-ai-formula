@@ -12,6 +12,11 @@ this is the post testing behaviour adjustment where there are some points that y
 
 2. bad color scheme
 - you are using colors which are not visile properly when multiple data come together in one place to make sure everything is visible.
+
+3. empty values:
+- when you were asked to show data for multiple items , some times you put 0 values for some items ,maybe because you dont have data etc.
+- so when you dont have data then dont try to show in accurate data by putting 0 values in graph which is mis leading rather just dont put those item.
+
 `
 
 
@@ -1172,6 +1177,7 @@ example
     },
   },
 }
+
 
 `
 

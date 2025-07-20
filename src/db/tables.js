@@ -46,3 +46,5 @@ export const osintAPIDump = "osintAPIDump"
 export const osintSnovDynamicWorkflowTable = "osintSnovDynamicWorkflow";
 
 export const generatedDocTable = "generatedDoc"
+
+export const bucketImage = "bucketImages"
