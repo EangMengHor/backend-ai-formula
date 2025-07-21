@@ -1,21 +1,47 @@
 export const generalInstruction = `
-this is the format for the visualization 
+Visualization Format Instructions
+This prompt defines the expected format and guidelines for visualization config and data generation.
+Use these instructions as a reference for all outputs—adapt your approach intelligently based on the use case.
 
-this is just example use your intelligence and create the configs and data as needed.
+Example Provided
+The included example is for reference only. Use your own judgment to create appropriate configs and sample data as required.
 
+Post-Testing Behavior Adjustments
+Please adhere strictly to the following guidelines:
 
-post testing behaviour adjustment:
+No Function Statements
 
-this is the post testing behaviour adjustment where there are some points that you need to consider
-1. dont use function statement in response, because it is not supproted and it gives error if used.
-- rather then function ,statically write those as data structure rather then executable function.
+Do not use function statements or executable functions in the config.
 
-2. bad color scheme
-- you are using colors which are not visile properly when multiple data come together in one place to make sure everything is visible.
+All behavior (such as value formatting or data manipulation) must be defined statically as data structures, not as executable code.
 
-3. empty values:
-- when you were asked to show data for multiple items , some times you put 0 values for some items ,maybe because you dont have data etc.
-- so when you dont have data then dont try to show in accurate data by putting 0 values in graph which is mis leading rather just dont put those item.
+Color Scheme Quality
+
+Avoid color schemes where elements are difficult to distinguish, especially when multiple data series overlap.
+
+Always select visually distinct and accessible colors to maximize readability and clarity.
+
+Handling Missing Data
+
+Never insert misleading zero values for missing or unavailable data.
+
+If a data item is missing or unknown, simply omit it from the visualization rather than showing it as zero.
+
+Sufficient Data Points
+
+Avoid generating charts with very few data points (e.g., only 5–6), unless that’s what the prompt specifically requires.
+
+When more data is available, utilize the full range of relevant data to produce more informative visualizations.
+
+Zero vs. N/A
+
+Do not use zero (0) to represent missing or N/A values.
+
+If a value is absent or not applicable, leave it out entirely or mark it as N/A where the chart type supports it, but never show zero unless it genuinely reflects the underlying data.
+
+Your goal:
+Always generate high-quality, accurate, and visually clear visualization configs and datasets, adhering strictly to the above guidelines for all outputs.
+
 
 `
 

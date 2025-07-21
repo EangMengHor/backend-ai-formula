@@ -29,6 +29,7 @@ import urlScraper from "./src/services/rest/routes/urlScraper.route.js";
 import osintRoute from "./src/services/rest/routes/osint.route.js";
 import verifyRouter from "./src/services/rest/routes/verify,.router.js";
 import search from "./src/services/rest/routes/search.route.js";
+import genDocRouter from "./src/services/rest/routes/genDoc.route.js";
 
 // Initialize Express application
 const app = express();
@@ -132,6 +133,8 @@ app.use(async (req, res, next) => {
 
     next();
 });
+
+app.use("/api/genDoc", genDocRouter)
 
 // core modules routes
 app.use("/api/core", core);

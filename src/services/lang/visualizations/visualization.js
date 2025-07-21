@@ -218,7 +218,7 @@ const visualTypes = [
 ]
 
 export class Visualization {
-    
+
     constructor({
         prompt = "Generate a visualization based on the provided data.",
         numberOfVisualization = 1,
@@ -312,9 +312,26 @@ export class Visualization {
                         try {
                             console.log(`starting search: ${searchQuery.instruction || searchQuery.query}`);
                             const response = await perplexitySearchWithRetry([
-                                new SystemMessage(`You are a search engine, find the best results for the query. you dont need to do give any explanation or summary just highly dense data driven and factually verifed data from trusted data. user creating visualization and i want highly dense data that i can use for visualization, current date : ${currDateInStr()}`),
-                                new HumanMessage(`Search query: ${searchQuery.query}  , never deny to answer the query, otherwise my whole prompt fail. you must give me answer , it is ok if it takes more time but give me large ,data drive answer`),
+                                new SystemMessage(`
+    You are a precise data extraction engine. Your task is to return ONLY dense, factual, and up-to-date numerical or categorical data in response to the user's query. DO NOT provide explanations, summaries, commentary, or prose.
+    Output must be formatted as a markdown table, array, or valid JSON—concise, complete, and ready for visualization or further analysis.
+    Use exclusively real-time, authoritative, and official data sources (e.g., government databases, scientific repositories, financial market feeds). Never use indexed, cached, or secondary content.
+    Ensure all historical or event-based data is highly accurate, comprehensive, and includes relevant timestamps, measures, or units.
+    If any data is unavailable or not found, clearly indicate as "N/A".
+    Today's date: ${currDateInStr()}.
+    Your previous outputs have occasionally included inaccuracies; to address this, verify all numbers and dates diligently before returning them.
+    give me dense data rather then just surface level data.
+  `),
+                                new HumanMessage(`
+    Search query: ${searchQuery.query}.
+    Provide only highly detailed, accurate historical and current numerical or categorical data needed for visualization, with no omitted points.
+    Prefer official or primary sources. Do not summarize, analyze, or interpret—just raw data.
+    Report both raw and adjusted/customary figures (if applicable), include all dates or identifiers, and always use up-to-date, fresh results.
+    Absolute accuracy is required; retry or cross-check if uncertain. Present the data in a structure ready for immediate plotting or analysis.
+    Current date: ${currDateInStr()}.
+  `)
                             ]);
+
                             const currItem = chartsNeedingSearch.find(item => item.query === searchQuery.query);
                             if (currItem) {
                                 currItem.isDataCompleted = true;
@@ -518,10 +535,15 @@ export class Visualization {
                         ...uploadedFileItem
                     }
                 })
+
                 this.results = results;
-                console.log(results)
                 return results;
             }
+            this.results = visualizationFiles.map(visual => ({
+                path: visual.path,
+                context: visual.content
+            }));
+            console.log(this.results, "<visuals = results")
             return visualizationFiles;
         } catch (error) {
             console.error("Error generating visualization:", error);
