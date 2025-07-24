@@ -1,6 +1,6 @@
 import { createReactAgent } from "@langchain/langgraph/prebuilt";
-import { GPT4_1 } from "../../llmModels.js";
-import { openaiLLm } from "../../llms.js";
+import { GPT4_1, GROK_3 } from "../../llmModels.js";
+import { grokLLm, openaiLLm } from "../../llms.js";
 import { isVerboseRequest, logger, wrapWithRetry } from "../../../../libs/utils.js";
 import { cotUseFinalAgent, currentDatePrompt, fileDataSystemPrompt, finalReport, knowledgeDataPrefix, personalKnowledgeSystemPrompt, personalProfileSystemPrompt, restrictedAccessOfSystem } from "../../chat/SYSTEM_PROMPT.js";
 import { storeChat } from "../../../../db/services/storeChats.js";
@@ -307,7 +307,7 @@ export async function finalResult(ctx, state) {
     let gatheredResponse = "";
 
     try {
-        let finalResponseLLM = openaiLLm(GPT4_1);
+        let finalResponseLLM = openaiLLm(GPT4_1)
         const tools = ctx.initializeAllTools();
         console.log(ctx, "19328798127983148374-093827")
         // Build system prompt messages for the agent
@@ -335,14 +335,18 @@ export async function finalResult(ctx, state) {
         }
 
         systemPromptMessages.push({ role: "system", content: `there is tool called create_new_vector_store_web_scrapper_task when user tell to create new knowledge base or vector base or vector store or create vector store using internet scrapper then refere to that tool` })
-        // Add the user message at the end
         systemPromptMessages.push({
             role: "system",
-            content: `this is the chat memory that user's current conversation have , so utilize this chat memory , make sure to properly invoke some last conversations if the prompt is some followup prompt from some previous context , in this chat memory the last chat elements are the most latest ones that happened , so make sure not to pick wrong context for the response  : here is chat memory : ${ctx.processedChatHistory || ctx.longerProcessedChatHistory || ""}`
+            content: `there is major tool that you should be aware of called : 'generate_large_document' , this is the tool that can help user to generate the content which require more then 8000 token or more than 2000 character. means if user ask for 'report' , 'pdf' ,'document' or any form of output that require large , visualization oriented and internetSearch searched content which is verbose and large then must call that tool. must call that when you have words like 'report', 'pdf', 'document'.`
         })
+        // Add the user message at the end
+        // systemPromptMessages.push({
+        //     role: "system",
+        //     content: `this is the chat memory that user's current conversation have , so utilize this chat memory , make sure to properly invoke some last conversations if the prompt is some followup prompt from some previous context , in this chat memory the last chat elements are the most latest ones that happened , so make sure not to pick wrong context for the response  : here is chat memory : ${ctx.processedChatHistory || ctx.longerProcessedChatHistory || ""}`
+        // })
         systemPromptMessages.push({
             role: "system",
-            content: "you have been given access to tool create_visualization_tool ,and it have specific output format . so never try to generate the dummy data for that , otherwise it will show error on user's frontend. only use the data from chat memory other wise call the tool to generate new visualization and use that. never try to generate dummy data for that tool. after you get the data you have to perform data integrity analysis since the visualization data can be manipulated by tool call.- make sure to embed the visualization properly with the text response to give smooth flow to the response. "
+            content: "you have been given access to tool create_visualization_tool ,and it have specific output format . so never try to generate the dummy data for that , otherwise it will show error on user's frontend. only use the data from chat memory other wise call the tool to generate new visualization and use that. never try to generate dummy data for that tool. after you get the data you have to perform data integrity analysis since the visualization data can be manipulated by tool call.- make sure to embed the visualization properly with the text response to give smooth flow to the response. > important concept : only call create_visualization_tool when user want data visualizations like realtime data. there is another type of visualization which is workflow or flow chart visualization (aka [workflow visualization ,diagram, mermaid diagram]) so if user want that then dont call create_visualization_tool rather just generate the mermaid diagram and give that to user as a text response. so there are 2 types of visualization that you can generate, one is data visualization which is realtime data and other is workflow visualization which is just a flow chart or diagram. so use the right tool for the right purpose. make error free mermaid diagram and use that in response.(note: which using different colors in the workflow make sure that it contrast with text, means we need to prevent the behaviour where text inside the workflow is not readable, so for light boxes , use dark text and visaversa.) `"
         })
         systemPromptMessages.push({ role: "system", content: userMessage });
         systemPromptMessages.push({ role: "human", content: ctx.prompt || "" })
