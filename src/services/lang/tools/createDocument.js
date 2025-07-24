@@ -269,7 +269,6 @@ ${remainingSections > 0
             if (!Array.isArray(sections) || sections.length === 0) {
                 console.warn("[section expansion] No sections returned. Halting.");
                 logActivity("createDocumentToolCore", "No sections returned from expansion", { response });
-                break;
             }
             processedSections += sections.length;
             results.push(...sections);
@@ -277,13 +276,10 @@ ${remainingSections > 0
             ctx.socket.emitLoadingStatus(`Processing section ${existingSections.length + 1}/${remainingSections + existingSections.length + 1}`);
         }
         logActivity("createDocumentToolCore", `Section expansion completed: ${results.length} sections generated`, { results });
+        
         return results;
     } catch (error) {
         console.error("Error during section expansion:", error);
-        ctx.socket?.emit("error", {
-            message: "An error occurred during section expansion",
-            isBreakage: true,
-        });
         return [];
     }
 }
