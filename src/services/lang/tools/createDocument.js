@@ -118,7 +118,7 @@ ${fileDataMerged}`;
 
 async function performSectionExpansion(ctx, sectionsToAdd = 5, existingSections = [], isLastBatch = false, indent, remainingSections) {
     try {
-        const llm = grokLLm(GROK_3);
+        const llm = openaiLLm(GPT4_1);
         const llmWithStructuredResponse = llm.withStructuredOutput(expandedDocSectionSchema(sectionsToAdd));
         let processedSections = 0;
         let results = [];
