@@ -17,6 +17,17 @@ export async function updateIndexElement({
     fileBucketPath = null,
 }) {
     try {
+        console.log({
+            id,
+            index,
+            isLoading: false,
+            isError: false,
+            isCompleted: false,
+            content: "",
+            isNewStatus: false,
+            status: "Section Updated",
+            fileBucketPath: null,
+        }, " updateIndexElement called with parameters");
         const supabaseClient = await getSupabaseClient();
 
         // 1. Fetch the existing document
@@ -90,7 +101,7 @@ export async function updateIndexElement({
                 .update({
                     content: updatedContent,
                     fileBucketPath,
-                    status: status || "Document Generated",
+                    status: existingData.status || "Document Generated",
                     isError: false
                 })
                 .eq("id", id)
@@ -117,7 +128,7 @@ export async function updateIndexElement({
                 .from(generatedDocTable)
                 .update({
                     content: allSections,
-                    status,
+                    status: existingData.status || "Section Updated",
                     isError: false
                 })
                 .eq("id", id)
@@ -135,10 +146,8 @@ export async function updateIndexElement({
             console.warn(`Index ${index} is out of bounds for existing sections.`);
             return { success: false, id: null, message: "Index out of bounds" };
         }
-
         // 6. If we reach here, it means no specific operation was requested
         return { success: false, id: null, message: "No valid operation specified" };
-
     } catch (error) {
         console.error("Error updating index element:", error);
         return { success: false, id: null, message: error?.message || "Unknown error" };

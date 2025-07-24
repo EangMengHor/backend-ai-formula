@@ -1,4 +1,7 @@
+import { getSupabaseClient } from "../../../../db/connectdb.db.js";
+import { generatedDocBucket } from "../../../../db/services/bucket/bucketNames.js";
 import { getDbDoc } from "../../../../db/services/generatedDoc/getDbDoc.js";
+import { generatedDocTable } from "../../../../db/tables.js";
 import { apiError } from "../../response/apiError.response.js";
 import { apiResponse } from "../../response/apiResponse.response.js";
 import dayjs from 'dayjs';
@@ -25,9 +28,24 @@ export async function genDocStatus(req, res) {
 
         // Calculate progress and estimated completion
         const progressInfo = calculateProgress(data.content);
-
+        // Get public URL safely
+        let publicUrl = "";
+        console.log("Fetching public URL for fileBucketPath:", data.fileBucketPath);
+        try {
+            if (data.fileBucketPath.length > 0) {
+                const supabaseClient = await getSupabaseClient();
+                if (supabaseClient) {
+                    const { data: urlData } = supabaseClient.storage.from(generatedDocBucket).getPublicUrl(data.fileBucketPath);
+                    console.log("Public URL fetched successfully:", urlData);
+                    publicUrl = urlData?.publicUrl || data.fileBucketPath;
+                }
+            }
+        } catch (urlError) {
+            console.warn("Failed to get public URL from Supabase, using original path:", urlError.message);
+        }
         const enrichedData = {
             ...data,
+            fileBucketPath: publicUrl,
             relativeTime,
             progress: {
                 percentage: progressInfo.percentage,

@@ -1,69 +1,113 @@
 import { spawn } from 'child_process';
 import fs from 'fs/promises';
 import path from 'path';
+import { access, constants } from 'fs';
 
-export async function runPdflatex(texFilePath, cwd, { runs = 2 } = {}) {
-    const texFileName = path.basename(texFilePath);
-    const logPath = path.join(cwd, texFileName.replace(/\.tex$/, '.log'));
-    const pdfPath = path.join(cwd, texFileName.replace(/\.tex$/, '.pdf'));
-    let lastOutput = '';
-    let lastError = '';
+async function fileExists(filePath) {
+    return await fs.access(filePath, constants.F_OK).then(() => true).catch(() => false);
+}
 
-    async function singlePass() {
-        return new Promise((resolve, reject) => {
-            const pdflatex = spawn('xelatex', [
-                '-interaction=nonstopmode',
-                texFileName
-            ], { cwd });
+function isPDF(path) {
+    return path.endsWith('.pdf');
+}
 
-            let output = '';
-            let error = '';
+function spawnWithTimeout(command, args, options, timeoutMs = 35000) {
+    return new Promise((resolve, reject) => {
+        const proc = spawn(command, args, options);
 
-            pdflatex.stdout.on('data', (data) => { output += data.toString(); });
-            pdflatex.stderr.on('data', (data) => { error += data.toString(); });
+        let output = '';
+        let error = '';
+        let timedOut = false;
 
-            pdflatex.on('close', (code) => {
-                lastOutput = output;
-                lastError = error;
-                resolve({ code, output, error });
-            });
+        const timeout = setTimeout(() => {
+            timedOut = true;
+            proc.kill('SIGKILL');
+        }, timeoutMs);
 
-            pdflatex.on('error', reject);
+        proc.stdout.on('data', (data) => { output += data.toString(); });
+        proc.stderr.on('data', (data) => { error += data.toString(); });
+
+        proc.on('error', reject);
+
+        proc.on('close', (code) => {
+            clearTimeout(timeout);
+            if (timedOut) {
+                return reject(new Error(`Process timed out after ${timeoutMs} ms`));
+            }
+            resolve({ code, output, error });
         });
-    }
+    });
+}
 
-    // Run pdflatex the required number of times
+export async function runPdflatex(texFilePath, cwd, { runs = 2, timeout = 35000 } = {}) {
+    const texFileName = path.basename(texFilePath);
+    const baseName = texFileName.replace(/\.tex$/, '');
+    const logPath = path.join(cwd, baseName + '.log');
+    const pdfPath = path.join(cwd, baseName + '.pdf');
+    const outLogPath = path.join(cwd, 'pdflatex-output.log');
+
+    let allOutput = '';
+    let allError = '';
     let result;
-    for (let i = 0; i < runs; i++) {
-        result = await singlePass();
-        // Optionally, break early if fatal error (e.g. code !== 0) on first run
+
+    // Pre-checks
+    if (!(await fileExists(texFilePath))) {
+        throw new Error(`.tex file not found: ${texFilePath}`);
     }
 
-    // Save combined log for debugging
-    await fs.writeFile(path.join(cwd, 'pdflatex-output.log'), lastOutput + '\n' + lastError);
+    try {
+        await fs.access(cwd, constants.W_OK);
+    } catch {
+        throw new Error(`No write permission in directory: ${cwd}`);
+    }
 
-    // Parse the .log file for errors
+    // Run pdflatex multiple times
+    for (let i = 0; i < runs; i++) {
+        try {
+            result = await spawnWithTimeout('xelatex', ['-interaction=nonstopmode', texFileName], { cwd }, timeout);
+            allOutput += result.output;
+            allError += result.error;
+        } catch (e) {
+            throw new Error(`pdflatex crashed on pass ${i + 1}: ${e.message}`);
+        }
+    }
+
+    // Save combined output logs
+    await fs.writeFile(outLogPath, allOutput + '\n' + allError);
+
+    // Read .log file for LaTeX errors
     let logContent = '';
-    let errorLines = [];
+    let latexErrors = [];
+
     try {
         logContent = await fs.readFile(logPath, 'utf8');
-        errorLines = logContent.split('\n').filter(line => line.startsWith('!'));
+        const lines = logContent.split('\n');
+        latexErrors = lines.filter(line =>
+            line.trim().startsWith('!') ||
+            /Undefined control sequence|Missing number|Too many|Illegal unit|Runaway argument/.test(line)
+        );
     } catch (e) {
-        // .log file missing, treat as error
-        throw new Error(`pdflatex did not produce a log file.\nSTDERR:\n${lastError}`);
+        throw new Error(`Missing or unreadable log file: ${logPath}`);
     }
 
-    // Removed PDF size check
+    const pdfGenerated = await fileExists(pdfPath);
 
-    if (result.code !== 0 || errorLines.length > 0) {
-        let msg = `pdflatex failed (code=${result.code})\n`;
-        if (errorLines.length) {
-            msg += 'LaTeX errors:\n' + errorLines.join('\n') + '\n';
-        }
-        msg += '\nLast 40 lines of log:\n' + logContent.split('\n').slice(-40).join('\n');
-        msg += '\nSTDERR:\n' + lastError;
-        throw new Error(msg);
+    // Robust error handling
+    if (!pdfGenerated) {
+        throw new Error(`pdflatex failed to produce PDF.\nExit Code: ${result?.code}\nErrors:\n${latexErrors.join('\n') || allError}`);
     }
 
-    return { code: result.code, output: lastOutput, error: lastError, pdf: pdfPath };
+    // If PDF exists, we consider it successful, but can warn if there were issues
+    if (result.code !== 0 || latexErrors.length > 0) {
+        console.warn(`pdflatex completed with warnings:\n${latexErrors.join('\n')}`);
+    }
+
+    return {
+        code: result.code,
+        output: allOutput,
+        error: allError,
+        warnings: latexErrors,
+        pdf: pdfPath,
+        log: outLogPath
+    };
 }

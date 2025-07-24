@@ -462,11 +462,9 @@ export function robustLatexPreamble(
     const preamble = [
         `\\documentclass{${documentclass}}`,
         geometry,
-        ...(isVisual ? [
-            "\\usepackage{graphicx}",
-            "\\usepackage{subcaption}",
-            "\\usepackage{wrapfig}"
-        ] : []),
+        "\\usepackage{graphicx}",
+        "\\usepackage{subcaption}",
+        "\\usepackage{wrapfig}",
         "\\usepackage{ragged2e}",
         "\\usepackage{hyperref}",
         "\\usepackage{amsmath, amssymb}",
@@ -486,3 +484,16 @@ export function robustLatexPreamble(
 
     return [...preamble, cleanBody].join('\n');
 }
+
+
+export function formatCitation(searchCitations) {
+    const formatted = searchCitations.map(i => {
+        const url = new URL(i);
+        // Extract the core domain: always the 2nd-to-last part of hostname
+        const hostParts = url.hostname.split('.');
+        const coreDomain = hostParts.length >= 2 ? hostParts[hostParts.length - 2] : url.hostname;
+        return `${coreDomain} : ${i}`;
+    });
+
+    return formatted.length > 0 ? formatted.join('\n') : "No citations found.";
+}   

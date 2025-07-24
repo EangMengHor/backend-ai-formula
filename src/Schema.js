@@ -480,13 +480,29 @@ export const correctionPromptSchema = z.object({
 
 
 const eachReportSection = z.object({
-    sectionInfo: z.string().describe("this is the section info on what this section is about, it should be clear and concise and instruction oriented"),
+    sectionInfo: z.string().describe(`This is the section info, which serves as a concise, instruction-oriented guide for this chunk of the document. Each section info block must be actionable, adaptive, and context-driven—never static, generic, or artificially chunked. Always analyze the user’s true intent, the overall document structure, and the natural flow of the content.
+
+- Your block **must adapt to the requirements of the user prompt**: For analytical, narrative, or legal documents, produce either a seamless, continuous flow or logical, natural chunking—never force sections to fit a template.
+- When the content is best presented as a single, continuous narrative, let blocks smoothly build upon one another, referencing previous content where needed. When the document calls for clear divisions (regulatory, contractual, multi-step analysis), create well-structured, deeply detailed instruction blocks for each logical chunk or topic.
+- Section info should always be **clear, direct, and instructional**—not merely a topic label, but a prompt for what should be produced in this chunk, including the necessary depth, required subpoints, context, and any formatting, legal, or analytical requirements.
+- Each instruction block must always include the following fields, in this exact hyphen-prefixed format:
+
+- section: [The main topic or section for this chunk; use "continuous narrative" if the document flows without strict sections.]
+- instruction: [Detailed, page-level guidance for content generation; always include the relevant context, required subtopics or logic, and any special requirements for this chunk.]
+- is continuation: [true/false — true if this chunk continues the previous idea or section, false if it begins a new one.]
+- previous summary: [A brief, 1–2 sentence recap of what was just covered, or N/A if this is the first chunk or if not relevant.]
+- next agent note: [Explicit transition instruction; for non-final chunks, say “Do NOT summarize or conclude—leave open for the next agent”; for the final chunk, instruct to summarize, close, or complete as appropriate.]
+
+- The **goal** is to make each block so precise and contextually aware that, when followed in sequence, the entire document is cohesive, professional, and tailored to the user's intent—regardless of length, document type, or flow.
+
+Strictly follow this format for every section info block to ensure adaptive, intelligent, and high-quality document generation across all use cases.
+        `),
     visualization: z.object({
         numOfVisualization: z.number().describe("this is the number of visualization that you want to generate for this section. efficiently pick the number."),
         description: z.string().describe("this is the description of visualization(s) that you want to show to this. means if you have selected multiple visualizations then describe each of them. ")
     }).describe("this is the visualization option where you can decide to generate visualizations. make sure that if you are using this then you it must make sense for the overall intent user is trying to archive. if you dont want to generate then just put numOfVisualization as 0 and description as 'not'"),
     internetSearch: z.array(z.string().describe("internet search query")).describe("this is the list of internet search queries that you want to perform for this section, it should be well thoughted and should include all the sections that are required to complete the task and goal of the section. if content is already there in chat memory or in other context then dont add anything , just put empty array []. you should only add queries when you want something from internet."),
-})
+}).describe(`make sure to only include visualizations when it make sense to show the content in more proper way , for formal ,legal etc. kind of document dont include visualizations and visualizations are only for analytics and complex task where adding visualization is ok, adding visuals in legal or formal document is not good idea.`);
 
 export const expandedDocSectionSchema = (pages) => {
     return z.object({
@@ -496,6 +512,18 @@ export const expandedDocSectionSchema = (pages) => {
 
 export const generateDocToolSchema = z.object({
     pages: z.number().describe(`how much pages user want generated document to be. `),
+    completeGoal: z.string().describe(`
+Analyze the entire chat context—including the user's current prompt, previous instructions, and any follow-up messages—to clearly articulate the final end goal of this document or workflow. Your output should:
+
+- Identify the user's core intent for the document, summarizing what they ultimately want to achieve (e.g., type of document, purpose, intended audience).
+- Integrate all relevant user instructions, including edits, additions, or follow-up clarifications, and merge them into a single, unified end goal that reflects the latest requirements.
+- Specify the expected focus, format, and any required standards (such as citation style, academic rigor, legal compliance, business professionalism, etc.) based on the document type and chat context.
+- If the document requires credibility (e.g., academic, research, technical reports), note the need for citations or references. Otherwise, clarify that citations are not needed unless explicitly requested.
+- Ensure the final goal is concise, actionable, and leaves no ambiguity about what should be produced, including any constraints or special requirements the user provided.
+
+This description must always reflect the merged, up-to-date intent of the entire conversation—not just the most recent message. If the chat contains conflicting or unclear requirements, resolve them by prioritizing the latest explicit instruction, but do not lose important previous context.
+`)
+
     // visualizations:z.ob
 })
 
@@ -512,7 +540,7 @@ export const decideChartsSchema = z.object({
             search: z.object({
                 query: z.string().describe("if we need to search on internet for this visualization then provide what we need to search on internet so we can generate visualization.properly provide query on what you want to search with complete data driven query"),
                 isSearchInternet: z.boolean().describe("this is the boolean value that tells if we need to search on internet for this visualization or not, if true then we will search on internet for this visualization else we will not search on internet for this visualization"),
-            }).describe(`provide this data to tell if visualization require internet search`),
+            }).describe(`provide this data to tell if visualization require internet search, you can also try to search for formal format , so section use latest and best format for this document.`),
         })
     )
 })
