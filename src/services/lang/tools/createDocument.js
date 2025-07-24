@@ -427,7 +427,7 @@ Instructions:
                                 visualizations.push(visualization.results);
 
                                 // add to clean up paths.
-                                cleanUpPaths.push(...(visualizations.flatMap(v => v.map(visual => visual.path || "")) || []));
+                                cleanUpPaths.push(...(visualizations?.results?.map(visual => visual.path || "") || []));
 
                                 logActivity("createDocumentToolCore", `Visualization generated for section: ${sec.sectionInfo || "not yet"} : ${index}`, { id, visualization: visualization.results });
                                 return {
@@ -887,7 +887,18 @@ ${JSON.stringify(formatCitation(SearchCitations), null, 2)}
     
     Keep visual spacing consistent and professional for publication-ready output you must show this visualizations properlys as per the context of that visualization. this are the only visualizations and if you try to add any random and dummy path then response will fail so do not try to add any dummy and random path that are not mentioned in above give context. only use what you got in the above context which includes all the visualizations that you can add.` : "-."}`),
                         new HumanMessage(`this is the section that you have to generate content for : <section>${sec?.sectionInfo || "not yet"}<section> so this doesn't means you always have to put it as a heading , if the flow of document dont require breakage then you can just continue without any heading or section name. means you can use the section as a internal route also. so both breakage and internal route is ok. decide intelligently as you want to make the flow of document more better and readable. make sure you dont give any intro or conclusion after generating and also dont wrap the content in \`\`\`tex etc. directly give the content in tex format. because your output is going to be directly added in tex file and we want to make it look like 1 concise document. so just start from the main part dont give any thing like 'here is your tex' etc. dont need this. start generating (no comments needed.)`),
-                        new HumanMessage(`your main goal will be to focus on the section that , but just to align with the users intent i give you the prompt that user gave. dont give it more weightage then the section that i gave you , this is just to align with the user intent  : ${ctx.prompt || "not yet"} || ${currDateInStr()} so give me most accurate and data driven content.`)
+                        new HumanMessage(`your main goal will be to focus on the section that , but just to align with the users intent i give you the prompt that user gave. dont give it more weightage then the section that i gave you , this is just to align with the user intent  : ${ctx.prompt || "not yet"} || ${currDateInStr()} so give me most accurate and data driven content. never use placeholder values for data driven answer 
+                        ex. 
+                        Wrong > "stock price for [stock] is [placeholder]
+                        Wrong > "Stock price for Tesla is [put the data here]"
+                        Wrong > "the market sementics for [currency] is [placeholder]"
+                        Wrong > "the market sementics for Tesla is [put the data here]"
+                        Correct > "Stock price for Tesla is $123.45 as of 2023-10-01"
+
+                        you must give the accurate answer using realtime data.
+
+                        only use empty and place holder value when user want some format , template ,form etc. but never try to bypass the data driven answer by using placeholder values.
+                        `)
                     ], {
                         timeout: 120 * 1000 // 2 min timeout
                     });
