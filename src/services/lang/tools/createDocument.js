@@ -1,6 +1,6 @@
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { expandedDocSectionSchema } from "../../../Schema.js";
-import { grokLLm, openaiLLm, perplexityLLm } from "../llms.js";
+import { anthropicLLm, grokLLm, openaiLLm, perplexityLLm } from "../llms.js";
 import { addToDbDoc } from "../../../db/services/generatedDoc/addToDbDoc.js";
 import { generatedDocumentToolSchemaDefination } from "./toolSchemaDefination.js";
 import { tool } from "@langchain/core/tools";
@@ -118,7 +118,7 @@ ${fileDataMerged}`;
 
 async function performSectionExpansion(ctx, sectionsToAdd = 5, existingSections = [], isLastBatch = false, indent, remainingSections) {
     try {
-        const llm = openaiLLm(GPT4_1);
+        const llm = grokLLm(GROK_3);
         const llmWithStructuredResponse = llm.withStructuredOutput(expandedDocSectionSchema(sectionsToAdd));
         let processedSections = 0;
         let results = [];
@@ -276,13 +276,13 @@ ${remainingSections > 0
             ctx.socket.emitLoadingStatus(`Processing section ${existingSections.length + 1}/${remainingSections + existingSections.length + 1}`);
         }
         logActivity("createDocumentToolCore", `Section expansion completed: ${results.length} sections generated`, { results });
-        
         return results;
     } catch (error) {
         console.error("Error during section expansion:", error);
         return [];
     }
 }
+
 async function createDocumentToolCore({ ctx, props, id, section }) {
     try {
         logActivity("createDocumentToolCore", "Starting document creation process", { id, section, props });
@@ -723,8 +723,6 @@ ${JSON.stringify(formatCitation(SearchCitations), null, 2)}
     Always use a unique \\label for referencing.
     
     2. Two Images Side-by-Side (Subfigures)
-    latex
-     
     \\usepackage{subcaption} % Add this to your preamble
     
     \\begin{figure}[htbp]
@@ -746,8 +744,6 @@ ${JSON.stringify(formatCitation(SearchCitations), null, 2)}
     Allows for comparison or grouped analysis.
     
     3. Three (or More) Images in a Row
-    latex
-     
     \\begin{figure}[htbp]
         \\centering
         \\begin{subfigure}[b]{0.3\\textwidth}
@@ -769,16 +765,12 @@ ${JSON.stringify(formatCitation(SearchCitations), null, 2)}
     Change {0.3\\textwidth} to {0.24\\textwidth} for four images in a row.
     
     4. Image Inline With Text
-    latex
-     
     As shown in Figure~\\ref{fig:unique-label-1}, the visual illustrates...
     Reference your image in text using \\label and \\ref.
     
     5. Image With Custom Positioning (Wrapped Text)
-    latex
-     
+ 
     \\usepackage{wrapfig} % Add this to your preamble
-    
     \\begin{wrapfigure}{r}{0.4\\textwidth}
         \\centering
         \\includegraphics[width=0.38\\textwidth]{files/visual/visual_7d92b572-6358-4b43-b9cf-5b218528c44d.png}
@@ -790,8 +782,6 @@ ${JSON.stringify(formatCitation(SearchCitations), null, 2)}
     Useful for reports with lots of inline visuals.
     
     6. Image With Border (Frame)
-    latex
-     
     \\begin{figure}[htbp]
         \\centering
         \\fbox{
