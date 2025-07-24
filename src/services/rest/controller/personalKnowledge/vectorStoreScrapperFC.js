@@ -10,7 +10,7 @@ import pLimit from "p-limit";
 import { updateLoadingStatus } from "../../../../db/services/personalKnowledge/updateLoadingStatus.db.js";
 import { createVectorStoreScraperCitations } from "../../../../db/services/personalKnowledge/vectorStoreScraperCitations.db.js";
 
-async function expandedQuery(query, numOfUrl = 10) {
+async function expandedQuery(query, numOfUrl = 10, prompt = "") {
     try {
         console.log("expandedQuery input:", query);
         const llm = perplexityLLm(sonar);
@@ -19,7 +19,7 @@ async function expandedQuery(query, numOfUrl = 10) {
         let expandedQueries = [];
         let attempt = 0;
         let lastQuery = query;
-
+        console.log("Required queries to expand:", prompt, query);
         while (expandedQueries.length < requiredQueries && attempt < requiredQueries * 2) {
             const expandedResult = await llmWithStructuredOutput.invoke([
                 new SystemMessage(`user is trying to scrape the web so expand this query to be searched on internet for different sites.Return only the expanded query, no explanation or reasoning text. make the query short dont give large paragraph. Each query should be unique and target different authoritative sources.
@@ -35,7 +35,19 @@ async function expandedQuery(query, numOfUrl = 10) {
 
                     only give json data nothing else is needed as response , since your response will direclty be parsed to json
                     `),
-                new HumanMessage(`Expand this query for web search: "${lastQuery}". Focus on authoritative and recent sources. Current Date: ${currDateInStr()}. This is expansion attempt ${attempt + 1}. dont give any site: or other selector ,only text query no special selector like site: etc.`)
+                new HumanMessage(`You are tasked with expanding the user's web search query for maximum coverage, focusing on highly authoritative and recent sources. 
+Strict execution rules:
+1. The expanded queries **must retain and include all human-provided URLs or direct links verbatim**. This is mandatory for every expansion.
+2. Do not use any query modifiers such as site:, inurl:, intitle:, etc. rather just mention the link or url directly in query.
+3. You **must not repeat** any query that already appears in the following list of past expanded queries: [${expandedQueries.join(", ")}].
+4. Ensure each expansion is meaningfully distinct from others—vary angles, keywords, phrasing, and subtopics while staying faithful to the original intent.
+5. Expansion must not hallucinate links. Only reuse links present in the user's prompt or original query.
+6. Prioritize formulations that would trigger retrieval of official documentation, changelogs, integration guides, or developer commentary from reliable sources.
+
+Current date: ${currDateInStr()}.
+This is expansion attempt ${attempt + 1}.
+
+Original user query (including any embedded URLs): ${prompt}`)
             ]);
             const newQueries = Array.isArray(expandedResult.expandedSections)
                 ? expandedResult.expandedSections
@@ -59,7 +71,7 @@ async function expandedQuery(query, numOfUrl = 10) {
     }
 }
 
-export async function fireCrawlScrapper(query, jobId) {
+export async function fireCrawlScrapper(query, jobId, prompt) {
     try {
         console.log("fireCrawlScrapper input:", { query, jobId });
         const app = new FireCrawlApp({ apiKey: envVariables.FIRECRAWL_API_KEY });
@@ -97,16 +109,16 @@ export async function fireCrawlScrapper(query, jobId) {
  * @param {string} params.query
  * @returns {Promise<Object>} Summary of scraping and vectorization results.
  */
-export async function vectorStoreScrapperFC({ jobId, collectionId, query, numOfUrl }) {
+export async function vectorStoreScrapperFC({ jobId, collectionId, query, numOfUrl, prompt }) {
     try {
         // TODO: Replace console.log with a proper logger
         console.log("vectorStoreScrapperFC input:", { jobId, collectionId, query });
         await updateLoadingStatus(jobId, "expanding query");
-        const expandedQueries = await expandedQuery(query, numOfUrl);
+        const expandedQueries = await expandedQuery(query, numOfUrl, prompt);
 
         await updateLoadingStatus(jobId, "scraping data");
         const scrapePromises = expandedQueries.map((q, idx) =>
-            fireCrawlScrapper(q, `${jobId}-Q${idx + 1}`)
+            fireCrawlScrapper(q, `${jobId}-Q${idx + 1}`, prompt)
                 .then(result => {
                     console.log(`Scrape result for query "${q}":`, result);
                     return { query: q, result };

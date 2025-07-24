@@ -4412,7 +4412,12 @@ export const createAutomationModel = `
 `
 
 export const documentationModel = `
-user have selected documentation work as a intent, means user want to work on creating documentations. so help user with verbose and indepth data driven , formal and structured document
+user have selected documentation work as a intent, means user want to work on creating documentations. so help user with verbose and indepth . 
+
+
+100% must call the tool : generate_large_document 
+
+you must call this tool otherwise response will be rejected
 `
 
 export const createDataVisualizationModel = `user want to create data visualization, so use create_visualization_tool to create visualization, make sure you call the tool properly and show rich and valuable visualization , properly search for data and dont accept any old value , if detected then call the tool again. and make sure to call that multiple times to same time of user and get multiple visualization(if necessary), must give minimal 1 visualization`

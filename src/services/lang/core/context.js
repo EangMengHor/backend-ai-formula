@@ -37,6 +37,7 @@ import { GPT4_1 } from "../llmModels.js";
 import { intentDetectionSchema } from "../../../Schema.js";
 import { framework } from "./framework.js";
 import { polygonIO } from "../../rest/polygon/api.js";
+import createDocument from "../tools/createDocument.js";
 const errorMsg = "Error Occured : "
 
 export class userContext {
@@ -262,6 +263,7 @@ export class userContext {
             createVisualizationTool,
             getUserVectorStore,
             UrlScraperTool,
+            createDocument,
             alphaFoldTool
             // getKnowledgeGraph
         ]

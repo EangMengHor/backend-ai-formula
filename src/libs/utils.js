@@ -386,3 +386,114 @@ export function extractWrappedStrings(input) {
 
     return Array.from(matches).slice(0, 20);
 }
+/**
+ * Ensures that a LaTeX document has a single, correct preamble at the top,
+ * removing any duplicate or out-of-order preamble/package lines elsewhere.
+ * Handles comments, spaces, duplicates, and edge cases.
+ *
+ * @param {string} content The LaTeX document content (may have broken or missing preamble)
+ * @param {object} options
+ *   - isFirst: (boolean) Only adds preamble if true
+ *   - isVisual: (boolean) Add graphicx/subcaption/wrapfig packages if true
+ *   - documentclass: (string) Optional, defaults to 'article'
+ *   - geometry: (string) Optional, LaTeX geometry package string
+ *   - additionalPackages: (string[]) Extra \usepackage{} lines (raw) to include
+ * @returns {string} Fully sanitized LaTeX content with perfect preamble at the top
+ */
+export function robustLatexPreamble(
+    content,
+    {
+        isFirst = true,
+        isVisual = true,
+        documentclass = "article",
+        geometry = "\\usepackage[a4paper,margin=1in,top=0.7in]{geometry}",
+        additionalPackages = [],
+    } = {}
+) {
+    // --- Helper Patterns ---
+    const pkgRE = /^\\usepackage(\[[^\]]*\])?\{[^\}]*\}/;
+    const docclassRE = /^\\documentclass(\[[^\]]*\])?\{[^\}]*\}/;
+    const beginDocRE = /^\\begin\{document\}/;
+    const setupLines = [
+        /^\\setlength\{\\parskip\}/,
+        /^\\setlength\{\\parindent\}/,
+        /^\\justifying/,
+    ];
+
+    // --- Normalize input lines ---
+    const lines = content.split('\n').map(l => l.trimEnd());
+
+    // --- Filter function: remove commented-out lines for preamble scan ---
+    function isUncommented(line) {
+        const noWhitespace = line.replace(/\s/g, "");
+        return !noWhitespace.startsWith("%");
+    }
+
+    // --- Remove ALL preamble lines anywhere (even commented, but only remove if not %...) ---
+    const userLines = [];
+    for (let line of lines) {
+        const trimmed = line.trim();
+        // Remove commented-out lines from preamble check (leave in body)
+        if (!isUncommented(trimmed)) {
+            userLines.push(line); // Preserve pure comments
+            continue;
+        }
+        // Remove preamble anywhere
+        if (
+            docclassRE.test(trimmed) ||
+            pkgRE.test(trimmed) ||
+            beginDocRE.test(trimmed) ||
+            setupLines.some(re => re.test(trimmed))
+        ) {
+            continue; // strip
+        }
+        userLines.push(line);
+    }
+
+    // --- Remove empty lines at the top of body ---
+    while (userLines.length && userLines[0].trim() === "") userLines.shift();
+
+    if (!isFirst) {
+        // Not first section, just return cleaned body
+        return userLines.join('\n');
+    }
+
+    // --- Compose the definitive preamble ---
+    const preamble = [
+        `\\documentclass{${documentclass}}`,
+        geometry,
+        "\\usepackage{graphicx}",
+        "\\usepackage{subcaption}",
+        "\\usepackage{wrapfig}",
+        "\\usepackage{ragged2e}",
+        "\\usepackage{hyperref}",
+        "\\usepackage{amsmath, amssymb}",
+        ...(additionalPackages || []), // Any user extra packages
+        "\\begin{document}",
+        "\\setlength{\\parskip}{1em}",
+        "\\setlength{\\parindent}{0pt}",
+        "\\justifying",
+        ""
+    ];
+
+    // --- Ensure exactly ONE preamble, at the very top, followed by clean body ---
+    // Deduplicate blank lines
+    let cleanBody = userLines.join('\n').replace(/\n{3,}/g, '\n\n');
+    // Remove any blank lines before first non-blank content
+    cleanBody = cleanBody.replace(/^\s*\n/, "");
+
+    return [...preamble, cleanBody].join('\n');
+}
+
+
+export function formatCitation(searchCitations) {
+    const formatted = searchCitations.map(i => {
+        const url = new URL(i);
+        // Extract the core domain: always the 2nd-to-last part of hostname
+        const hostParts = url.hostname.split('.');
+        const coreDomain = hostParts.length >= 2 ? hostParts[hostParts.length - 2] : url.hostname;
+        return `${coreDomain} : ${i}`;
+    });
+
+    return formatted.length > 0 ? formatted.join('\n') : "No citations found.";
+}   

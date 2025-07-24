@@ -43,6 +43,7 @@ const requiredEnvVariables = [
     "SNOV_SECRET_KEY",
     "TAVILY_API_KEY",
     "POLYGON_API_KEY",
+    "VISUAL_URL"
     // "FUTURE_HOUSE_URL"
 ];
 
@@ -130,7 +131,8 @@ const envVariables = {
     RAPID_API_TIKTOK_CREATIVE_CENTER_HOST:
         process.env.RAPID_API_TIKTOK_CREATIVE_CENTER_HOST,
     POLYGON_API_KEY: process.env.POLYGON_API_KEY,
-    XAI_API_KEY: process.env.XAI_API_KEY
+    XAI_API_KEY: process.env.XAI_API_KEY,
+    VISUAL_URL: process.env.VISUAL_URL
     // FUTURE_HOUSE_URL: process.env.FUTURE_HOUSE_URL
 };
 
