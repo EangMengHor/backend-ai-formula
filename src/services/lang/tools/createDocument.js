@@ -224,7 +224,7 @@ You are an elite document workflow orchestrator for a multi-agent AI system. You
   `),
                 new SystemMessage(`${ctx.isFileData ? `File data (use only when needed as per intent, otherwise you can also ignore this): ${fileData}` : '-'}`),
                 new SystemMessage(
-                    `Chat context: ${ctx.longerProcessedChatHistory.slice(-50000) || "not yet available."} 
+                    `Chat context: ${ctx.longerProcessedChatHistory.slice(-30000) || "not yet available."} 
    Use full context and adapt to the user's evolving needs.`
                 ),
                 new SystemMessage(`
@@ -1049,7 +1049,7 @@ export default function createDocument(userContextObject) {
     const createDocumentFn = userContextObject.wrapUserContext(
         async function (ctx, props) {
             try {
-                const pages = (props.pages > 30 ? 30 : props.pages) || 5;
+                const pages = (props.pages > 60 ? 60 : props.pages) || 5;
                 const intent = props.completeGoal || "Create a Bitcoin research paper.";
                 const expandedSections = [];
                 let processed = 0;
