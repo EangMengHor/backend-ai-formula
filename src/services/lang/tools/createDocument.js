@@ -1056,7 +1056,7 @@ export default function createDocument(userContextObject) {
     const createDocumentFn = userContextObject.wrapUserContext(
         async function (ctx, props) {
             try {
-                const pages = props.pages || 5;
+                const pages = (props.pages > 30 ? 30 :props.pages) || 5;
                 const intent = props.completeGoal || "Create a Bitcoin research paper.";
                 const expandedSections = [];
                 let processed = 0;
