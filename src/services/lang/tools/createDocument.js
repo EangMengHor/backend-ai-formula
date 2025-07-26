@@ -224,7 +224,7 @@ You are an elite document workflow orchestrator for a multi-agent AI system. You
   `),
                 new SystemMessage(`${ctx.isFileData ? `File data (use only when needed as per intent, otherwise you can also ignore this): ${fileData}` : '-'}`),
                 new SystemMessage(
-                    `Chat context: ${ctx.longerProcessedChatHistory || "not yet available."} 
+                    `Chat context: ${ctx.longerProcessedChatHistory.slice(-50000) || "not yet available."} 
    Use full context and adapt to the user's evolving needs.`
                 ),
                 new SystemMessage(`
@@ -520,9 +520,6 @@ make sure to generate actually usable,large and complete form with all the detai
     `),
                         // file data
                         new SystemMessage(`${ctx.isFileData ? `File data (use only when needed as per intent, otherwise you can also ignore this): ${fileData}` : '-'}`),
-                        // chat memory 
-                        new SystemMessage(`${ctx.longerProcessedChatHistory || "not yet"} this is the chat history that you can use as needed.`),
-
                         new SystemMessage(`${JSON.stringify(results) || "not yet"} — these are the results that have already been generated; your task is to continue seamlessly from here. 
     Do not include \\end{document}, as it will be added automatically later. Never try to add it yourself.
     
@@ -701,15 +698,11 @@ ${JSON.stringify(formatCitation(SearchCitations), null, 2)}
         <knowledge>
         ${ctx.knowledgeData || "not yet"}
         <knowledge> 
-        <knowledgeLise>
-        ${knowledge}
-        <knowledgeLise>
+    
         - it doesn't mean you always just dump this knowledge, use it only when it is required and make sure to use it properly, there can be cases where you need it in some part and there can be cases where you dont need this at all.
         `),
                         new SystemMessage(`${isVisual ?
                             `
-    
-    
                             if you are unable to show visualization then dont try to enter dummy path into the visualization which can corrupt the file.
                             there are visualizations as image so use the path property to show that  : 1. Single Image – Centered, Full Width or Custom Size
     \\begin{figure}[htbp]
@@ -1056,7 +1049,7 @@ export default function createDocument(userContextObject) {
     const createDocumentFn = userContextObject.wrapUserContext(
         async function (ctx, props) {
             try {
-                const pages = (props.pages > 30 ? 30 :props.pages) || 5;
+                const pages = (props.pages > 30 ? 30 : props.pages) || 5;
                 const intent = props.completeGoal || "Create a Bitcoin research paper.";
                 const expandedSections = [];
                 let processed = 0;
