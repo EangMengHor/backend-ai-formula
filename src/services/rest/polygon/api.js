@@ -39,7 +39,7 @@ export class polygonIO {
         this.type = type;
         this.intent = userPrompt;
         console.log(envVariables.POLYGON_API_KEY)
-        this.polygonClient = restClient(envVariables.POLYGON_API_KEY);
+        this.polygonClient = restClient(envVariables.POLYGON_API_KEY, 'https://api.polygon.io');
     }
 
     async init({ minimal = false } = {}) {
@@ -75,16 +75,98 @@ export class polygonIO {
         }
     }
 
-
-    async detectType() {
+    async getIcon() {
         try {
-            const res = await axios.get(`https://api.polygon.io/v3/reference/tickers/${this.stockName}?apiKey=${envVariables.POLYGON_API_KEY}`);
-            return res?.data?.results?.market === "crypto" ? "crypto" : "stock";
-        } catch (e) {
-            console.error("[polygon] Error in detectType():", e.message);
-            return "unknown";
+            const iconPath = `financial:icon:${this.stockName}`
+            const redisCache = await getRedisData(iconPath);
+            if (redisCache) {
+                console.log(`cache hit for icon`, redisCache);
+                return iconPath;
+            }
+            const res = await this.polygonClient.reference.tickerDetails(this.stockName);
+            console.log(`[polygon] getIcon response:`, res);
+            if (res && res?.results?.branding?.icon_url) {
+                await setRedisData({
+                    key: iconPath,
+                    value: res?.results?.branding?.icon_url || null,
+                    expiryInSeconds: null // 1 day
+                })
+                console.log(`icon cached for ${this.stockName} : ${res?.results?.branding?.icon_url || null}`);
+                return iconPath;
+            }
+            return null;
+        } catch (error) {
+            console.error("[polygon] Error in getIcon:", error.message);
+            return null;
         }
     }
+
+    async getPreviousClose(adjusted = true) {
+        try {
+            const r = await this.polygonClient.stocks.previousClose(
+                this.stockName, { adjusted: String(adjusted) }
+            );
+            return r?.results?.[0]?.c ?? null;
+        } catch (e) {
+            console.error("[polygon] prevClose error:", e.message);
+            return null;
+        }
+    }
+
+
+    async getPriceData({
+        from = "2024-01-01",
+        to = "2025-01-01",
+        multiplier = 1,
+        timespan = "month"
+    }) {
+        try {
+            const polyObj = this.type == "stock" ? this.polygonClient.stocks : this.polygonClient.crypto
+            const response = await polyObj.aggregates(this.stockName, multiplier, timespan, from, to, {
+                adjusted: "true",
+                sort: "asc",
+                limit: 10000
+            });
+            if (!response || !response.results || response.results.length === 0) {
+                console.error("[polygon] No price data found for", this.stockName);
+                return null;
+            }
+            return response.results;
+        } catch (error) {
+            console.error("[polygon] Error in getPriceData:", error.message);
+            return null;
+        }
+    }
+
+    /**
+     * Get the daily open / close summary for the given date.
+     *
+     * @param {String} date ISO‑8601 ‑ e.g. "2025‑07‑28"
+     * @param {Boolean} adjusted true → splits/dividends adjusted
+     * @returns {Object|null} polygon payload or null on error / 404
+     */
+    async getDailyMarketSummary(date, adjusted = true) {
+        try {
+            // polygon‑js SDK call:
+            //    stocks.openClose(ticker, date, { adjusted: 'true' })
+            const res = await this.polygonClient.stocks.dailyOpenClose(
+                this.stockName,
+                date,
+                { adjusted: String(adjusted) }   // accepts "true" / "false"
+            );
+
+            // the REST endpoint returns the summary object directly
+            // but polygon‑js wraps it as { status, symbol, from, open, close, ... }
+            return res ?? null;                // return full payload or null
+        } catch (err) {
+            console.error(
+                `[polygon] Error in getDailyMarketSummary (${this.stockName} ${date}):`,
+                err.message
+            );
+            return null;
+        }
+    }
+
 
     async getOverview() {
         try {
