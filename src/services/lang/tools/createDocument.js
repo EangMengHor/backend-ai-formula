@@ -1049,11 +1049,11 @@ export default function createDocument(userContextObject) {
     const createDocumentFn = userContextObject.wrapUserContext(
         async function (ctx, props) {
             try {
-                const pages = (props.pages > 60 ? 60 : props.pages) || 5;
-                const intent = props.completeGoal || "Create a Bitcoin research paper.";
+                const pages = (props.pages > 30 ? 30 : props.pages) || 5;
+                const intent = props.completeGoal || "";
                 const expandedSections = [];
                 let processed = 0;
-                ctx.socket.emitLoadingStatus(`Starting document with ${pages} pages`);
+                ctx.socket.emitLoadingStatus(`Starting document with ${props.pages || 5} pages`);
                 logActivity("createDocumentToolCore", `Starting document creation with ${pages} pages`, { intent, pages });
                 while (processed < pages) {
                     const remaining = pages - processed;
@@ -1092,16 +1092,18 @@ export default function createDocument(userContextObject) {
                 });
                 ctx.socket.emitLoadingStatus(`Document Planning Done, Generating Document.`);
                 return {
-                    id: dbEntry,
-                    presentation: `
+                    instructiontoai: `Output follows exact <genDoc> structure for frontend. if you dont show this presentation in your response then user will not be able to see the document in frontend. so must show that whole exact presentation in your response. do not return tex or latex format otherwise it gives error, dont include any extra information. just below text
+                    - no latex or tex format output is needed, just output that is shown below. nothing else. (especially latex and tex , dont include latex and tex format anywhere.)
+                    your output must be :
                     <genDoc>
                         <name>{give it a good name based on user's prompt}</name>
                         <genId>${dbEntry}</genId>
                         <pages>${props.pages || 5}</pages>
                     </genDoc>
+
+                    Here is your Document { brief about topic }, {current status}.
                     `,
-                    instruction: `Output follows exact <genDoc> structure for frontend. if you dont show this presentation in your response then user will not be able to see the document in frontend. so must show that whole exact presentation in your response.`,
-                    sections: JSON.stringify(expandedSections)
+                    currentStatus: "Document is being prepared and under progress. click on above document block to check the status of current progress."
                 };
             } catch (error) {
                 console.error("Error in createDocumentFn:", error);
