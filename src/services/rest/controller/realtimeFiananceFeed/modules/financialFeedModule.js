@@ -269,14 +269,15 @@ export class FinancialFeedModule {
      */
     static _calculateCurrentPrice(intradayData, fallbackPrice) {
         try {
-            // Check if we have intraday data with today's prices
+            // Check if we have intraday data with current trading day's prices
             if (intradayData && Array.isArray(intradayData) && intradayData.length > 0) {
-                const today = dayjs().format("YYYY-MM-DD");
                 const latestDataPoint = intradayData[intradayData.length - 1];
 
-                // If latest data point is from today, use it
-                if (latestDataPoint && latestDataPoint.price && latestDataPoint.date === today) {
-                    console.log(`[financialFeed] Using today's intraday price: ${latestDataPoint.price} at ${latestDataPoint.time}`);
+                // Use the latest data point if it has a valid price, regardless of date
+                // This handles the midnight edge case where "today" might be the next calendar day
+                // but the latest market data is still from the previous trading day
+                if (latestDataPoint && latestDataPoint.price) {
+                    console.log(`[financialFeed] Using latest intraday price: ${latestDataPoint.price} at ${latestDataPoint.time} (${latestDataPoint.date})`);
                     return latestDataPoint.price;
                 }
             }

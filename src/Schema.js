@@ -354,6 +354,11 @@ export const financialModelSchema = z.object({
     calling: z.string().describe("say calling ...")
 })
 
+export const financialRealtimedata = z.object({
+    assetClassName: z.string().describe("what asset class user is asking for (ex. tesla , bitcoin etc)"),
+    assetClassCategory: z.enum(["stock", "crypto"]).describe("what is the category of given asset class(either 'stock' or 'crypto'")
+})
+
 export const expandedFinancialQueryOutput = z.object({
     expandedQueries: z.array(z.string()).describe("this is the list of expanded queries that you want to generate for the financial model, it should be well thoughted and should include all the sections that are required to complete the task and goal of the financial model")
 })
@@ -543,4 +548,9 @@ export const decideChartsSchema = z.object({
             }).describe(`provide this data to tell if visualization require internet search, you can also try to search for formal format , so section use latest and best format for this document.`),
         })
     )
+})
+
+export const assetClassSymbolFinder = z.object({
+    symbol: z.string().describe("this is the symbol of the asset class that you want to find, it can be stock or crypto, like 'APPL' for stock or 'BTC' for crypto. so properly do internet search and give most accurate and correct symbol for the asset class that user is asking for. make sure it is correct otherwise it will not work properly."),
+
 })

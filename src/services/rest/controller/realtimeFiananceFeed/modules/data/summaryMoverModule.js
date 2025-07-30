@@ -28,11 +28,22 @@ const getMostRecentTradingDay = (isCrypto) => {
     if (isCrypto) {
         return dayjs().format("YYYY-MM-DD"); // Crypto trades 24/7
     }
-    // For stocks, get the most recent weekday
+
+    // For stocks, be smarter about "current trading day" vs "calendar day"
     let current = dayjs();
+
+    // If it's very early morning (before 4 AM), the market hasn't opened yet
+    // So the "current trading day" is actually the previous weekday
+    const currentHour = current.hour();
+    if (currentHour < 4) {
+        current = current.subtract(1, "day");
+    }
+
+    // Skip weekends to get to the most recent weekday
     while (current.day() === 0 || current.day() === 6) { // Skip weekends
         current = current.subtract(1, "day");
     }
+
     return current.format("YYYY-MM-DD");
 };
 

@@ -1,5 +1,5 @@
 import { currDateInStr } from "../../../libs/fun.js";
-import { agenticWorkflowName, alphafoldToolSchame, createVectorStoreScrapperSchema, deepResearchOnInternet, fileDataSchema, financialModelSchema, generateDocToolSchema, getKnowledgeGraphSchema, internetSearch, osintQuery, OSINTSchema, personalKnowledgeToolSchema, urlScraperSchema, userVectorStoreGetter, vectorDatabaseToolItem, visualizationToolSchema } from "../../../Schema.js";
+import { agenticWorkflowName, alphafoldToolSchame, createVectorStoreScrapperSchema, deepResearchOnInternet, fileDataSchema, financialModelSchema, financialRealtimedata, generateDocToolSchema, getKnowledgeGraphSchema, internetSearch, osintQuery, OSINTSchema, personalKnowledgeToolSchema, urlScraperSchema, userVectorStoreGetter, vectorDatabaseToolItem, visualizationToolSchema } from "../../../Schema.js";
 
 export const quickSearchToolSchemaDefination = {
     name: "Internet_Quick_Search",
@@ -150,4 +150,23 @@ export const generatedDocumentToolSchemaDefination = {
     name: "generate_large_document",
     description: `this tool helps to generate very large and page specific report or document with large content and visualizations in form of pdf. you will get document id and sections that this document will include. call this when user want to generate large document. always use this when user want large document and content. if user mention 'document' or 'pdf' then must call this. this module has internet search and visualization embedded so if user ask for that in their document then dont do it seperated just call this tool, this tool will handle internet search (for deeply researched realtime data) and visualizations. so if user have selected deep research, search , data visualization intents then just ignore that and call this tool , this tool will handle all of that`,
     schema: generateDocToolSchema
+}
+
+export const financialRealtimeToolSchemaDefination = {
+    name: "get_stock_or_cryptocurrency_realtime_data",
+    description: `this tool helps you to get the realtime data of stock or cryptocurrency, this will be used to get the realtime data of stock or cryptocurrency and use it in the process. if user's query relates to stock or cryptocurrency then must use this.
+    what this tool does: it gives you realtime data of crypto or stock.with deeper insights, so if you want to avoid internet search then use this for realtime data.
+    you will get this 
+    - Current price of the stock or crypto
+    - Daily summary including status, date, symbol, open, high, low, close, volume, after-hours, and pre-market
+    - Previous day's summary with status, date, symbol, open, high, low, close, volume, after-hours, and pre-market
+    - Current data (nullable)(ignore if null)
+    - Day movement with difference, percentage change, direction, and data validity
+    - After-hours data with price, difference, percentage change, direction, and data validity
+
+    if user ask for realtime graphs, or realtime data or realtime chart then ask this, since this tool also gives you realtime graph and realtime trading chart so use this tool for that because this tool get you the reattime chart or graph module (for stock or crypto only.)
+
+    Important Note: only call this tool when you are highly confident that company exist and ticker symbol is easy to find by company name , if company is very local and niche then dont call this tool it may fail. 
+    `,
+    schema: financialRealtimedata
 }

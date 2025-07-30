@@ -13,19 +13,38 @@ dayjs.extend(timezone);
  */
 function getLastNDays(n = 5, isCrypto = false) {
     const days = [];
-    let offset = 1;
-    while (days.length < n) {
-        const date = dayjs().subtract(offset, "day");
+
+    // Start from the most recent trading day, not just "yesterday"
+    let current = dayjs();
+
+    // If it's very early morning (before 4 AM), the market hasn't opened yet
+    // So the "current trading day" is actually the previous weekday
+    // For crypto: While crypto trades 24/7, API daily summaries typically reflect
+    // the previous completed day at midnight, so use same logic as stocks
+    const currentHour = current.hour();
+    if (currentHour < 4) {
+        current = current.subtract(1, "day");
+    }
+
+    // Now find the last N trading days starting from the adjusted current day
+    let offset = 0; // Start from 0 since we want to include the current trading day
+    let maxIterations = n * 3; // Safety limit: allow up to 3x the requested days to account for weekends
+
+    while (days.length < n && offset < maxIterations) {
+        const date = current.subtract(offset, "day");
         const isWeekend = date.day() === 0 || date.day() === 6;
         if (isCrypto || !isWeekend) {
             days.unshift(date.format("YYYY-MM-DD"));
         }
         offset++;
     }
-    return days;
-}
 
-/**
+    if (offset >= maxIterations) {
+        console.warn(`[getLastNDays] Hit maximum iterations (${maxIterations}) when finding ${n} trading days`);
+    }
+
+    return days;
+}/**
  * Fresh Movement Module - Calculates dayMove for any range with short caching
  * This replaces the long-cached dayMove calculation in SummaryMoverModule
  */
@@ -77,8 +96,46 @@ export class FreshMovementModule {
         const p = new polygonIO({ stockName: ticker, type });
 
         try {
-            // Check if current price is from today (real-time)
-            const isCurrentPriceFromToday = currentPrice !== null;
+            // Check if current price is actually from today (real-time) or just a fallback
+            // We need to verify that we have real current day data, not just a fallback price
+            let isCurrentPriceFromToday = false;
+            let actualCurrentPrice = currentPrice;
+
+            if (currentPrice !== null) {
+                // The currentPrice is provided by the financial feed module after checking intraday data
+                // If we have a currentPrice, it means we have real intraday or market data
+
+                // Get yesterday's data for comparison - wrap in try-catch for API resilience
+                let yesterdayData = null;
+                try {
+                    const yesterdayResult = await p.getDailyMarketSummary(this._getDateNDaysAgo(1, isCrypto));
+                    yesterdayData = yesterdayResult;
+                } catch (error) {
+                    console.warn(`[freshMovement] Failed to fetch yesterday's data for ${ticker}: ${error.message}`);
+                    // Continue without yesterday's data - we'll still use the currentPrice
+                }
+
+                if (yesterdayData && yesterdayData.close) {
+                    // Check if currentPrice differs from yesterday's close (indicates we have newer data)
+                    const priceDifference = Math.abs(currentPrice - yesterdayData.close);
+                    const threshold = yesterdayData.close * 0.001; // 0.1% threshold
+
+                    if (priceDifference > threshold) {
+                        // CurrentPrice is different from yesterday's close - we have real market data
+                        isCurrentPriceFromToday = true;
+                        actualCurrentPrice = currentPrice;
+                    } else {
+                        // Price is similar to yesterday's close, but still use it as it's our best data
+                        isCurrentPriceFromToday = true;
+                        actualCurrentPrice = currentPrice;
+                    }
+                } else {
+                    // No yesterday reference, but if we have a currentPrice, use it
+                    isCurrentPriceFromToday = true;
+                    actualCurrentPrice = currentPrice;
+                }
+            }
+
             const { currentDate, pastDate } = this._getDateRangeForRange(range, isCrypto, isCurrentPriceFromToday);
 
             console.log(`[freshMovement] Calculating ${range} movement for ${ticker}:`);
@@ -100,16 +157,45 @@ export class FreshMovementModule {
             // Calculate movement
             let effectiveCurrentPrice;
 
-            if (currentPrice !== null) {
+            if (actualCurrentPrice !== null && isCurrentPriceFromToday) {
                 // Use the provided real-time current price
-                effectiveCurrentPrice = currentPrice;
+                effectiveCurrentPrice = actualCurrentPrice;
                 console.log(`[freshMovement] Using provided current price: ${effectiveCurrentPrice}`);
             } else if (current?.close) {
-                // Fallback to daily close if no current price provided
+                // Fallback to daily close if no current price provided or no today's data
                 effectiveCurrentPrice = current.close;
                 console.log(`[freshMovement] Using daily close as current price: ${effectiveCurrentPrice}`);
+            } else if (isCrypto && current?.preMarket) {
+                // For crypto, try using preMarket as current price (crypto trades 24/7)
+                effectiveCurrentPrice = current.preMarket;
+                console.log(`[freshMovement] Using crypto preMarket as current price: ${effectiveCurrentPrice}`);
+            } else if (isCrypto && current?.open) {
+                // For crypto, fallback to open price
+                effectiveCurrentPrice = current.open;
+                console.log(`[freshMovement] Using crypto open as current price: ${effectiveCurrentPrice}`);
+            } else if (isCrypto && current?.high) {
+                // For crypto, last fallback to high price
+                effectiveCurrentPrice = current.high;
+                console.log(`[freshMovement] Using crypto high as current price: ${effectiveCurrentPrice}`);
             } else {
                 console.warn(`[freshMovement] No valid current price data for ${ticker} ${range} movement calculation`);
+                return {
+                    diff: null,
+                    percent: null,
+                    direction: null,
+                    hasValidData: false
+                };
+            }
+
+            // Validate data types and values
+            if (typeof effectiveCurrentPrice !== 'number' ||
+                typeof historical.close !== 'number' ||
+                !isFinite(effectiveCurrentPrice) ||
+                !isFinite(historical.close) ||
+                effectiveCurrentPrice < 0 ||
+                historical.close < 0) {
+
+                console.warn(`[freshMovement] Invalid price data for ${ticker}: current=${effectiveCurrentPrice}, historical=${historical.close}`);
                 return {
                     diff: null,
                     percent: null,
@@ -131,7 +217,21 @@ export class FreshMovementModule {
             }
 
             const absoluteChange = effectiveCurrentPrice - historical.close;
-            const percentChange = (absoluteChange / historical.close) * 100;
+
+            // Protect against division by zero and invalid math operations
+            let percentChange = 0;
+            if (historical.close !== 0 && !isNaN(historical.close) && isFinite(historical.close)) {
+                percentChange = (absoluteChange / historical.close) * 100;
+
+                // Additional safety checks for the result
+                if (!isFinite(percentChange) || isNaN(percentChange)) {
+                    console.warn(`[freshMovement] Invalid percentage calculation for ${ticker}: ${absoluteChange} / ${historical.close}`);
+                    percentChange = 0;
+                }
+            } else {
+                console.warn(`[freshMovement] Invalid historical close price for ${ticker}: ${historical.close}`);
+            }
+
             const direction = absoluteChange > 0 ? "up"
                 : absoluteChange < 0 ? "down"
                     : "flat";
@@ -167,52 +267,67 @@ export class FreshMovementModule {
 
         switch (range) {
             case "1D":
-                if (isCurrentPriceFromToday) {
-                    // When we have real-time current price from today, compare against the most recent trading day
-                    currentDate = dayjs().format('YYYY-MM-DD'); // Today
-                    pastDate = getLastNDays(1, isCrypto)[0];   // Most recent trading day (yesterday)
+                if (isCrypto) {
+                    // For crypto, use current day for real-time data, previous day for historical comparison
+                    currentDate = this._getMostRecentTradingDay(isCrypto); // Today 
+                    pastDate = this._getDateNDaysAgo(1, isCrypto);    // Previous day (yesterday)
                 } else {
-                    // Use same logic as SummaryMoverModule for historical data
+                    // For stocks, use consistent early morning logic for both
                     currentDate = getLastNDays(1, isCrypto)[0]; // Most recent trading day
                     pastDate = getLastNDays(2, isCrypto)[0];    // Previous trading day
                 }
                 break;
             case "5D":
-                currentDate = getLastNDays(1, isCrypto)[0];
-                pastDate = getLastNDays(6, isCrypto)[0]; // 6 to get 5 trading days back
+                if (isCrypto) {
+                    currentDate = this._getMostRecentTradingDay(isCrypto);
+                    pastDate = getLastNDays(5, isCrypto)[0]; // 5 days back
+                } else {
+                    currentDate = getLastNDays(1, isCrypto)[0];
+                    pastDate = getLastNDays(6, isCrypto)[0]; // 6 to get 5 trading days back
+                }
                 break;
             case "1W":
-                currentDate = getLastNDays(1, isCrypto)[0];
-                pastDate = getLastNDays(8, isCrypto)[0]; // 8 to get ~7 trading days back
+                if (isCrypto) {
+                    currentDate = this._getMostRecentTradingDay(isCrypto);
+                    pastDate = getLastNDays(7, isCrypto)[0]; // 7 days back
+                } else {
+                    currentDate = getLastNDays(1, isCrypto)[0];
+                    pastDate = getLastNDays(8, isCrypto)[0]; // 8 to get ~7 trading days back
+                }
                 break;
             case "1M":
-                currentDate = getLastNDays(1, isCrypto)[0];
+                currentDate = isCrypto ? this._getMostRecentTradingDay(isCrypto) : getLastNDays(1, isCrypto)[0];
                 pastDate = this._getDateNMonthsAgo(1, isCrypto);
                 break;
             case "3M":
-                currentDate = getLastNDays(1, isCrypto)[0];
+                currentDate = isCrypto ? this._getMostRecentTradingDay(isCrypto) : getLastNDays(1, isCrypto)[0];
                 pastDate = this._getDateNMonthsAgo(3, isCrypto);
                 break;
             case "6M":
-                currentDate = getLastNDays(1, isCrypto)[0];
+                currentDate = isCrypto ? this._getMostRecentTradingDay(isCrypto) : getLastNDays(1, isCrypto)[0];
                 pastDate = this._getDateNMonthsAgo(6, isCrypto);
                 break;
             case "1Y":
-                currentDate = getLastNDays(1, isCrypto)[0];
+                currentDate = isCrypto ? this._getMostRecentTradingDay(isCrypto) : getLastNDays(1, isCrypto)[0];
                 pastDate = this._getDateNYearsAgo(1, isCrypto);
                 break;
             case "5Y":
-                currentDate = getLastNDays(1, isCrypto)[0];
+                currentDate = isCrypto ? this._getMostRecentTradingDay(isCrypto) : getLastNDays(1, isCrypto)[0];
                 pastDate = this._getDateNYearsAgo(5, isCrypto);
                 break;
             case "MAX":
-                currentDate = getLastNDays(1, isCrypto)[0];
+                currentDate = isCrypto ? this._getMostRecentTradingDay(isCrypto) : getLastNDays(1, isCrypto)[0];
                 pastDate = this._getDateNYearsAgo(10, isCrypto); // 10 years as max
                 break;
             default:
                 // For any other range, treat as 1D
-                currentDate = getLastNDays(1, isCrypto)[0];
-                pastDate = getLastNDays(2, isCrypto)[0];
+                if (isCrypto) {
+                    currentDate = this._getMostRecentTradingDay(isCrypto);
+                    pastDate = getLastNDays(1, isCrypto)[0];
+                } else {
+                    currentDate = getLastNDays(1, isCrypto)[0];
+                    pastDate = getLastNDays(2, isCrypto)[0];
+                }
         }
 
         return { currentDate, pastDate };
@@ -220,18 +335,29 @@ export class FreshMovementModule {
 
 
     /**
-     * Get the most recent trading day
+     * Get the most recent trading day for price data (different from summary data)
      * @param {boolean} isCrypto - Whether it's crypto
      * @returns {string} Date string in YYYY-MM-DD format
      * @private
      */
     static _getMostRecentTradingDay(isCrypto) {
         if (isCrypto) {
-            return dayjs().format("YYYY-MM-DD"); // Crypto trades 24/7
+            // For crypto price data, we want the current day to get real-time data
+            // Crypto trades 24/7, so current day should have intraday data
+            return dayjs().format("YYYY-MM-DD");
         }
 
-        // For stocks, get the most recent weekday
+        // For stocks, be smarter about "current trading day" vs "calendar day"
         let current = dayjs();
+
+        // If it's very early morning (before 4 AM), the market hasn't opened yet
+        // So the "current trading day" is actually the previous weekday
+        const currentHour = current.hour();
+        if (currentHour < 4) {
+            current = current.subtract(1, "day");
+        }
+
+        // Skip weekends to get to the most recent weekday
         while (current.day() === 0 || current.day() === 6) { // Skip weekends
             current = current.subtract(1, "day");
         }
@@ -250,12 +376,25 @@ export class FreshMovementModule {
             return dayjs().subtract(days, "day").format("YYYY-MM-DD");
         }
 
-        // For stocks, we need to account for weekends
+        // For stocks, we need to account for weekends and early morning hours
         let current = dayjs();
 
+        // If it's very early morning (before 4 AM), the market hasn't opened yet
+        // So the "current trading day" is actually the previous weekday
+        const currentHour = current.hour();
+        if (currentHour < 4) {
+            current = current.subtract(1, "day");
+        }
+
         // First, find the most recent trading day
+        let weekendIterations = 0;
         while (current.day() === 0 || current.day() === 6) { // Skip weekends
             current = current.subtract(1, "day");
+            weekendIterations++;
+            if (weekendIterations > 7) { // Safety limit: max 7 days to find a weekday
+                console.warn(`[freshMovement] Unable to find recent trading day for ${days} days ago`);
+                break;
+            }
         }
 
         // If days is 0, return the most recent trading day
@@ -265,13 +404,21 @@ export class FreshMovementModule {
 
         // Otherwise, go back the specified number of trading days
         let tradingDaysBack = 0;
-        while (tradingDaysBack < days) {
+        let totalIterations = 0;
+        const maxIterations = days * 3; // Safety limit: allow up to 3x the requested days
+
+        while (tradingDaysBack < days && totalIterations < maxIterations) {
             current = current.subtract(1, "day");
+            totalIterations++;
 
             // Count only weekdays as trading days
             if (current.day() !== 0 && current.day() !== 6) {
                 tradingDaysBack++;
             }
+        }
+
+        if (totalIterations >= maxIterations) {
+            console.warn(`[freshMovement] Hit iteration limit finding ${days} trading days ago`);
         }
 
         return current.format("YYYY-MM-DD");

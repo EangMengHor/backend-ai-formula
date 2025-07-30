@@ -167,7 +167,6 @@ export class polygonIO {
         }
     }
 
-
     async getOverview() {
         try {
             const res = await this.polygonClient.reference.tickerDetails(this.stockName);

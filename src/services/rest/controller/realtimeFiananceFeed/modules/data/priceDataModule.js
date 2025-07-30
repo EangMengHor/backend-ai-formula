@@ -12,9 +12,23 @@ dayjs.extend(timezone);
  */
 function getLastNDays(n = 5, isCrypto = false) {
     const days = [];
-    let offset = 1;
+
+    // Start from the most recent trading day, not just "yesterday"
+    let current = dayjs();
+
+    // If it's very early morning (before 4 AM), the market hasn't opened yet
+    // So the "current trading day" is actually the previous weekday
+    // For crypto: While crypto trades 24/7, API daily summaries typically reflect
+    // the previous completed day at midnight, so use same logic as stocks
+    const currentHour = current.hour();
+    if (currentHour < 4) {
+        current = current.subtract(1, "day");
+    }
+
+    // Now find the last N trading days starting from the adjusted current day
+    let offset = 0; // Start from 0 since we want to include the current trading day
     while (days.length < n) {
-        const date = dayjs().subtract(offset, "day");
+        const date = current.subtract(offset, "day");
         const isWeekend = date.day() === 0 || date.day() === 6;
         if (isCrypto || !isWeekend) {
             days.unshift(date.format("YYYY-MM-DD"));
@@ -35,14 +49,28 @@ function formatCandle(candle) {
 }
 
 const getMostRecentTradingDay = (isCrypto) => {
-    if (isCrypto) {
-        return dayjs().format("YYYY-MM-DD"); // Crypto trades 24/7
-    }
-    // For stocks, get the most recent weekday
+    // For both stocks and crypto, use same early morning logic
+    // For crypto: While crypto trades 24/7, API daily summaries typically reflect
+    // the previous completed day at midnight
     let current = dayjs();
+
+    // If it's very early morning (before 4 AM), the market hasn't opened yet
+    // So the "current trading day" is actually the previous weekday/day
+    const currentHour = current.hour();
+    if (currentHour < 4) {
+        current = current.subtract(1, "day");
+    }
+
+    if (isCrypto) {
+        // Crypto trades every day, so return the adjusted day
+        return current.format("YYYY-MM-DD");
+    }
+
+    // For stocks, skip weekends to get to the most recent weekday
     while (current.day() === 0 || current.day() === 6) { // Skip weekends
         current = current.subtract(1, "day");
     }
+
     return current.format("YYYY-MM-DD");
 };
 
@@ -64,7 +92,8 @@ export class PriceDataModule {
             cacheKey,
             async () => {
                 return await this._fetchPriceData(ticker, type, range);
-            }
+            },
+            range.toUpperCase() === "1D" ? 5 : 15 // 5 seconds for 1D real-time, 15 seconds for others
         );
     }
 
@@ -86,8 +115,15 @@ export class PriceDataModule {
         // Determine date range and timespan based on range parameter
         switch (range.toUpperCase()) {
             case "1D": {
-                from = getLastNDays(1, isCrypto)[0];
-                to = mostRecentTradingDay;
+                if (isCrypto) {
+                    // For crypto, get current day for real-time data
+                    from = mostRecentTradingDay; // Today (2025-07-30)
+                    to = mostRecentTradingDay;   // Same day
+                } else {
+                    // For stocks, use most recent trading day logic
+                    from = getLastNDays(1, isCrypto)[0];
+                    to = mostRecentTradingDay;
+                }
                 timespan = "minute";
                 console.log(`[priceData] Fetching 1D data for ${ticker} from ${from} to ${to}`);
                 break;
@@ -126,11 +162,6 @@ export class PriceDataModule {
                 break;
             case "5Y":
                 from = dayjs().subtract(5, "year").format("YYYY-MM-DD");
-                to = mostRecentTradingDay;
-                timespan = "month";
-                break;
-            case "MAX":
-                from = "2010-01-01"; // BTC started ~2009
                 to = mostRecentTradingDay;
                 timespan = "month";
                 break;
