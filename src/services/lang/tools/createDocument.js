@@ -1,6 +1,6 @@
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { expandedDocSectionSchema } from "../../../Schema.js";
-import { grokLLm, openaiLLm, perplexityLLm } from "../llms.js";
+import { anthropicLLm, grokLLm, openaiLLm, perplexityLLm } from "../llms.js";
 import { addToDbDoc } from "../../../db/services/generatedDoc/addToDbDoc.js";
 import { generatedDocumentToolSchemaDefination } from "./toolSchemaDefination.js";
 import { tool } from "@langchain/core/tools";
@@ -224,7 +224,7 @@ You are an elite document workflow orchestrator for a multi-agent AI system. You
   `),
                 new SystemMessage(`${ctx.isFileData ? `File data (use only when needed as per intent, otherwise you can also ignore this): ${fileData}` : '-'}`),
                 new SystemMessage(
-                    `Chat context: ${ctx.longerProcessedChatHistory || "not yet available."} 
+                    `Chat context: ${ctx.longerProcessedChatHistory.slice(-30000) || "not yet available."} 
    Use full context and adapt to the user's evolving needs.`
                 ),
                 new SystemMessage(`
@@ -269,7 +269,6 @@ ${remainingSections > 0
             if (!Array.isArray(sections) || sections.length === 0) {
                 console.warn("[section expansion] No sections returned. Halting.");
                 logActivity("createDocumentToolCore", "No sections returned from expansion", { response });
-                break;
             }
             processedSections += sections.length;
             results.push(...sections);
@@ -280,13 +279,10 @@ ${remainingSections > 0
         return results;
     } catch (error) {
         console.error("Error during section expansion:", error);
-        ctx.socket?.emit("error", {
-            message: "An error occurred during section expansion",
-            isBreakage: true,
-        });
         return [];
     }
 }
+
 async function createDocumentToolCore({ ctx, props, id, section }) {
     try {
         logActivity("createDocumentToolCore", "Starting document creation process", { id, section, props });
@@ -524,9 +520,6 @@ make sure to generate actually usable,large and complete form with all the detai
     `),
                         // file data
                         new SystemMessage(`${ctx.isFileData ? `File data (use only when needed as per intent, otherwise you can also ignore this): ${fileData}` : '-'}`),
-                        // chat memory 
-                        new SystemMessage(`${ctx.longerProcessedChatHistory || "not yet"} this is the chat history that you can use as needed.`),
-
                         new SystemMessage(`${JSON.stringify(results) || "not yet"} — these are the results that have already been generated; your task is to continue seamlessly from here. 
     Do not include \\end{document}, as it will be added automatically later. Never try to add it yourself.
     
@@ -705,15 +698,11 @@ ${JSON.stringify(formatCitation(SearchCitations), null, 2)}
         <knowledge>
         ${ctx.knowledgeData || "not yet"}
         <knowledge> 
-        <knowledgeLise>
-        ${knowledge}
-        <knowledgeLise>
+    
         - it doesn't mean you always just dump this knowledge, use it only when it is required and make sure to use it properly, there can be cases where you need it in some part and there can be cases where you dont need this at all.
         `),
                         new SystemMessage(`${isVisual ?
                             `
-    
-    
                             if you are unable to show visualization then dont try to enter dummy path into the visualization which can corrupt the file.
                             there are visualizations as image so use the path property to show that  : 1. Single Image – Centered, Full Width or Custom Size
     \\begin{figure}[htbp]
@@ -727,8 +716,6 @@ ${JSON.stringify(formatCitation(SearchCitations), null, 2)}
     Always use a unique \\label for referencing.
     
     2. Two Images Side-by-Side (Subfigures)
-    latex
-     
     \\usepackage{subcaption} % Add this to your preamble
     
     \\begin{figure}[htbp]
@@ -750,8 +737,6 @@ ${JSON.stringify(formatCitation(SearchCitations), null, 2)}
     Allows for comparison or grouped analysis.
     
     3. Three (or More) Images in a Row
-    latex
-     
     \\begin{figure}[htbp]
         \\centering
         \\begin{subfigure}[b]{0.3\\textwidth}
@@ -773,16 +758,12 @@ ${JSON.stringify(formatCitation(SearchCitations), null, 2)}
     Change {0.3\\textwidth} to {0.24\\textwidth} for four images in a row.
     
     4. Image Inline With Text
-    latex
-     
     As shown in Figure~\\ref{fig:unique-label-1}, the visual illustrates...
     Reference your image in text using \\label and \\ref.
     
     5. Image With Custom Positioning (Wrapped Text)
-    latex
-     
+ 
     \\usepackage{wrapfig} % Add this to your preamble
-    
     \\begin{wrapfigure}{r}{0.4\\textwidth}
         \\centering
         \\includegraphics[width=0.38\\textwidth]{files/visual/visual_7d92b572-6358-4b43-b9cf-5b218528c44d.png}
@@ -794,8 +775,6 @@ ${JSON.stringify(formatCitation(SearchCitations), null, 2)}
     Useful for reports with lots of inline visuals.
     
     6. Image With Border (Frame)
-    latex
-     
     \\begin{figure}[htbp]
         \\centering
         \\fbox{
@@ -1070,11 +1049,11 @@ export default function createDocument(userContextObject) {
     const createDocumentFn = userContextObject.wrapUserContext(
         async function (ctx, props) {
             try {
-                const pages = props.pages || 5;
-                const intent = props.completeGoal || "Create a Bitcoin research paper.";
+                const pages = (props.pages > 30 ? 30 : props.pages) || 5;
+                const intent = props.completeGoal || "";
                 const expandedSections = [];
                 let processed = 0;
-                ctx.socket.emitLoadingStatus(`Starting document with ${pages} pages`);
+                ctx.socket.emitLoadingStatus(`Starting document with ${props.pages || 5} pages`);
                 logActivity("createDocumentToolCore", `Starting document creation with ${pages} pages`, { intent, pages });
                 while (processed < pages) {
                     const remaining = pages - processed;
@@ -1113,16 +1092,18 @@ export default function createDocument(userContextObject) {
                 });
                 ctx.socket.emitLoadingStatus(`Document Planning Done, Generating Document.`);
                 return {
-                    id: dbEntry,
-                    presentation: `
+                    instructiontoai: `Output follows exact <genDoc> structure for frontend. if you dont show this presentation in your response then user will not be able to see the document in frontend. so must show that whole exact presentation in your response. do not return tex or latex format otherwise it gives error, dont include any extra information. just below text
+                    - no latex or tex format output is needed, just output that is shown below. nothing else. (especially latex and tex , dont include latex and tex format anywhere.)
+                    your output must be :
                     <genDoc>
                         <name>{give it a good name based on user's prompt}</name>
                         <genId>${dbEntry}</genId>
                         <pages>${props.pages || 5}</pages>
                     </genDoc>
+
+                    Here is your Document { brief about topic }, {current status}.
                     `,
-                    instruction: `Output follows exact <genDoc> structure for frontend. if you dont show this presentation in your response then user will not be able to see the document in frontend. so must show that whole exact presentation in your response.`,
-                    sections: JSON.stringify(expandedSections)
+                    currentStatus: "Document is being prepared and under progress. click on above document block to check the status of current progress."
                 };
             } catch (error) {
                 console.error("Error in createDocumentFn:", error);
