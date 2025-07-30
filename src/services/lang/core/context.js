@@ -38,6 +38,7 @@ import { intentDetectionSchema } from "../../../Schema.js";
 import { framework } from "./framework.js";
 import { polygonIO } from "../../rest/polygon/api.js";
 import createDocument from "../tools/createDocument.js";
+import financialRealtimedata from "../tools/FinancialRealtimeData.js";
 const errorMsg = "Error Occured : "
 
 export class userContext {
@@ -263,6 +264,7 @@ export class userContext {
             createVisualizationTool,
             getUserVectorStore,
             UrlScraperTool,
+            financialRealtimedata,
             createDocument,
             alphaFoldTool
             // getKnowledgeGraph
