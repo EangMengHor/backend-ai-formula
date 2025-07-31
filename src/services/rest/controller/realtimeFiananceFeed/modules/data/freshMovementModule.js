@@ -15,9 +15,9 @@ function getLastNDays(n = 5, isCrypto = false) {
     const days = [];
 
     // Start from the most recent trading day, not just "yesterday"
-    let current = dayjs();
+    let current = dayjs.utc();
 
-    // If it's very early morning (before 4 AM), the market hasn't opened yet
+    // If it's very early morning (before 4 AM UTC), the market hasn't opened yet
     // So the "current trading day" is actually the previous weekday
     // For crypto: While crypto trades 24/7, API daily summaries typically reflect
     // the previous completed day at midnight, so use same logic as stocks
@@ -344,13 +344,13 @@ export class FreshMovementModule {
         if (isCrypto) {
             // For crypto price data, we want the current day to get real-time data
             // Crypto trades 24/7, so current day should have intraday data
-            return dayjs().format("YYYY-MM-DD");
+            return dayjs.utc().format("YYYY-MM-DD");
         }
 
         // For stocks, be smarter about "current trading day" vs "calendar day"
-        let current = dayjs();
+        let current = dayjs.utc();
 
-        // If it's very early morning (before 4 AM), the market hasn't opened yet
+        // If it's very early morning (before 4 AM UTC), the market hasn't opened yet
         // So the "current trading day" is actually the previous weekday
         const currentHour = current.hour();
         if (currentHour < 4) {
@@ -373,13 +373,13 @@ export class FreshMovementModule {
      */
     static _getDateNDaysAgo(days, isCrypto) {
         if (isCrypto) {
-            return dayjs().subtract(days, "day").format("YYYY-MM-DD");
+            return dayjs.utc().subtract(days, "day").format("YYYY-MM-DD");
         }
 
         // For stocks, we need to account for weekends and early morning hours
-        let current = dayjs();
+        let current = dayjs.utc();
 
-        // If it's very early morning (before 4 AM), the market hasn't opened yet
+        // If it's very early morning (before 4 AM UTC), the market hasn't opened yet
         // So the "current trading day" is actually the previous weekday
         const currentHour = current.hour();
         if (currentHour < 4) {
@@ -432,7 +432,7 @@ export class FreshMovementModule {
      * @private
      */
     static _getDateNMonthsAgo(months, isCrypto) {
-        let pastDate = dayjs().subtract(months, "month");
+        let pastDate = dayjs.utc().subtract(months, "month");
 
         if (!isCrypto) {
             // Adjust to trading day if it's a weekend
@@ -452,7 +452,7 @@ export class FreshMovementModule {
      * @private
      */
     static _getDateNYearsAgo(years, isCrypto) {
-        let pastDate = dayjs().subtract(years, "year");
+        let pastDate = dayjs.utc().subtract(years, "year");
 
         if (!isCrypto) {
             // Adjust to trading day if it's a weekend
