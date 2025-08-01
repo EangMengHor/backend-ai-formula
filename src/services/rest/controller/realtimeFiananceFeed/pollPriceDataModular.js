@@ -53,7 +53,7 @@ export async function pollPriceData(req, res) {
             type: financialData.type,
             range: financialData.range,
             success: true,
-            responseDate: dayjs().tz("America/New_York").format("YYYY-MM-DDTHH:mm:ssZ")
+            responseDate: dayjs.utc().format("YYYY-MM-DDTHH:mm:ss[Z]")
         };
 
         // Add graph data if requested

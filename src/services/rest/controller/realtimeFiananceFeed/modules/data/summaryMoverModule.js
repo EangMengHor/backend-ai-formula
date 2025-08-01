@@ -14,7 +14,7 @@ function getLastNDays(n = 5, isCrypto = false) {
     const days = [];
     let offset = 1;
     while (days.length < n) {
-        const date = dayjs().subtract(offset, "day");
+        const date = dayjs.utc().subtract(offset, "day");
         const isWeekend = date.day() === 0 || date.day() === 6;
         if (isCrypto || !isWeekend) {
             days.unshift(date.format("YYYY-MM-DD"));
@@ -26,13 +26,13 @@ function getLastNDays(n = 5, isCrypto = false) {
 
 const getMostRecentTradingDay = (isCrypto) => {
     if (isCrypto) {
-        return dayjs().format("YYYY-MM-DD"); // Crypto trades 24/7
+        return dayjs.utc().format("YYYY-MM-DD"); // Crypto trades 24/7
     }
 
     // For stocks, be smarter about "current trading day" vs "calendar day"
-    let current = dayjs();
+    let current = dayjs.utc();
 
-    // If it's very early morning (before 4 AM), the market hasn't opened yet
+    // If it's very early morning (before 4 AM UTC), the market hasn't opened yet
     // So the "current trading day" is actually the previous weekday
     const currentHour = current.hour();
     if (currentHour < 4) {
@@ -91,7 +91,7 @@ export class SummaryMoverModule {
                     date: mostRecentTradingDay,
                     summary: dailySummary,
                     icon: imageIcon,
-                    timestamp: dayjs().tz("America/New_York").format("YYYY-MM-DDTHH:mm:ssZ")
+                    timestamp: dayjs.utc().format("YYYY-MM-DDTHH:mm:ss[Z]")
                 };
             }
         );
@@ -170,7 +170,7 @@ export class SummaryMoverModule {
                 previousSummary: previous ?? null,
                 currData: current ?? null,
                 movements,
-                timestamp: dayjs().tz("America/New_York").format("YYYY-MM-DDTHH:mm:ssZ"),
+                timestamp: dayjs.utc().format("YYYY-MM-DDTHH:mm:ss[Z]"),
                 success: true
             };
 
@@ -209,7 +209,7 @@ export class SummaryMoverModule {
                 isCrypto,
                 movements,
                 currentPrice: daily?.close ?? null,
-                timestamp: dayjs().tz("America/New_York").format("YYYY-MM-DDTHH:mm:ssZ"),
+                timestamp: dayjs.utc().format("YYYY-MM-DDTHH:mm:ss[Z]"),
                 success: true
             };
 
@@ -304,7 +304,7 @@ export class SummaryMoverModule {
                     type,
                     days,
                     movements,
-                    timestamp: dayjs().tz("America/New_York").format("YYYY-MM-DDTHH:mm:ssZ")
+                    timestamp: dayjs.utc().format("YYYY-MM-DDTHH:mm:ss[Z]")
                 };
             },
             300 // 5 minute cache for historical data

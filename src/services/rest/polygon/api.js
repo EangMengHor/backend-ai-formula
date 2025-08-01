@@ -139,6 +139,74 @@ export class polygonIO {
     }
 
     /**
+     * Get real-time current price for crypto (last trade) or stocks (snapshot)
+     * This provides the most accurate real-time price available
+     */
+    async getRealTimePrice() {
+        try {
+            if (this.type === "crypto") {
+                // Try snapshot first for most current price across all exchanges
+                try {
+                    const snapshotResponse = await this.polygonClient.crypto.snapshotTicker(this.stockName);
+                    if (snapshotResponse?.results) {
+                        const result = snapshotResponse.results;
+                        // Use the most recent price available from snapshot
+                        const currentPrice = result.day?.c || result.min?.c || result.prevDay?.c;
+                        if (currentPrice) {
+                            return {
+                                price: currentPrice,
+                                timestamp: result.updated || Date.now(),
+                                volume: result.day?.v || result.min?.v,
+                                dataSource: 'polygon.io',
+                                type: 'cryptoSnapshot',
+                                dayData: result.day,
+                                minData: result.min,
+                                prevDayData: result.prevDay
+                            };
+                        }
+                    }
+                } catch (snapError) {
+                    console.warn("[polygon] Crypto snapshot failed, trying lastTrade:", snapError.message);
+                }
+
+                // Fallback to lastTrade if snapshot fails
+                const response = await this.polygonClient.crypto.lastTrade(this.stockName);
+                if (response?.results?.length > 0) {
+                    const trade = response.results[0];
+                    return {
+                        price: trade.price,
+                        timestamp: trade.participant_timestamp || trade.sip_timestamp,
+                        size: trade.size,
+                        exchange: trade.exchange,
+                        conditions: trade.conditions,
+                        dataSource: 'polygon.io',
+                        type: 'lastTrade'
+                    };
+                }
+            } else {
+                // For stocks, use snapshot for current price
+                const response = await this.polygonClient.stocks.snapshotTicker(this.stockName);
+                if (response?.results) {
+                    const result = response.results;
+                    return {
+                        price: result.day?.c || result.min?.c || result.prevDay?.c,
+                        timestamp: result.updated,
+                        volume: result.day?.v,
+                        dataSource: 'polygon.io',
+                        type: 'snapshot',
+                        dayData: result.day,
+                        minData: result.min
+                    };
+                }
+            }
+            return null;
+        } catch (error) {
+            console.error("[polygon] Error in getRealTimePrice:", error.message);
+            return null;
+        }
+    }
+
+    /**
      * Get the daily open / close summary for the given date.
      *
      * @param {String} date ISO‑8601 ‑ e.g. "2025‑07‑28"

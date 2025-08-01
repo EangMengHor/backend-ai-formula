@@ -16,9 +16,10 @@ dayjs.extend(tz);
  */
 export function getCacheTTLSeconds(now = new Date()) {
     //---------------------------------------------------------------------------
-    // 1) Convert “now” to New‑York clock (handles DST automatically)
+    // 1) Convert UTC time to New‑York time (handles DST automatically)
     //---------------------------------------------------------------------------
-    const nyString = now.toLocaleString('en-US', { timeZone: 'America/New_York' });
+    const utcNow = new Date(now.getTime()); // Ensure we have a proper UTC time
+    const nyString = utcNow.toLocaleString('en-US', { timeZone: 'America/New_York' });
     const nyDate = new Date(nyString);     // native Date in NY wall‑clock
     const h = nyDate.getHours();
     const m = nyDate.getMinutes();

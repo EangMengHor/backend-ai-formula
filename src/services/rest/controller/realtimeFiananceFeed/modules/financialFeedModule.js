@@ -271,19 +271,40 @@ export class FinancialFeedModule {
         try {
             // Check if we have intraday data with current trading day's prices
             if (intradayData && Array.isArray(intradayData) && intradayData.length > 0) {
-                const latestDataPoint = intradayData[intradayData.length - 1];
+                // Don't sort the original array - find the latest datapoint by timestamp
+                let latestDataPoint = intradayData[0];
+                let latestTimestamp = new Date(latestDataPoint.timestamp || latestDataPoint.originalTimestamp || 0);
 
-                // Use the latest data point if it has a valid price, regardless of date
-                // This handles the midnight edge case where "today" might be the next calendar day
-                // but the latest market data is still from the previous trading day
+                // Find the actual latest data point without modifying the original array
+                for (let i = 1; i < intradayData.length; i++) {
+                    const currentTimestamp = new Date(intradayData[i].timestamp || intradayData[i].originalTimestamp || 0);
+                    if (currentTimestamp > latestTimestamp) {
+                        latestDataPoint = intradayData[i];
+                        latestTimestamp = currentTimestamp;
+                    }
+                }
+
+                // Use the latest data point if it has a valid price
                 if (latestDataPoint && latestDataPoint.price) {
-                    console.log(`[financialFeed] Using latest intraday price: ${latestDataPoint.price} at ${latestDataPoint.time} (${latestDataPoint.date})`);
-                    return latestDataPoint.price;
+                    // Use same precision logic as formatCandle
+                    const isCrypto = latestDataPoint.price > 1000;
+                    const precision = isCrypto ? 0 : 2;
+                    const currentPrice = Math.round(latestDataPoint.price * Math.pow(10, precision)) / Math.pow(10, precision);
+                    console.log(`[financialFeed] Using latest intraday price: $${currentPrice} at ${latestDataPoint.time} (${latestDataPoint.date}) from ${latestDataPoint.dataSource || 'unknown'} [precision: ${precision}] [source: ${latestDataPoint.priceSource || 'unknown'}]`);
+                    console.log(`[financialFeed] Price details - Open: $${latestDataPoint.open}, High: $${latestDataPoint.high}, Low: $${latestDataPoint.low}, Close: $${latestDataPoint.close}, Volume: ${latestDataPoint.volume}`);
+                    return currentPrice;
                 }
             }
 
             // Fallback to provided price (previous day's close)
-            console.log(`[financialFeed] Using fallback daily close price: ${fallbackPrice}`);
+            if (fallbackPrice) {
+                const isCrypto = fallbackPrice > 1000;
+                const precision = isCrypto ? 0 : 2;
+                const finalPrice = Math.round(fallbackPrice * Math.pow(10, precision)) / Math.pow(10, precision);
+                console.log(`[financialFeed] Using fallback daily close price: $${finalPrice} [precision: ${precision}]`);
+                return finalPrice;
+            }
+            console.log(`[financialFeed] No valid price data available`);
             return fallbackPrice;
         } catch (error) {
             console.error(`[financialFeed] Error calculating current price:`, error.message);
