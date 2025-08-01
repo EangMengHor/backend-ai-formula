@@ -33,78 +33,154 @@ function isValidPrice(price) {
 }
 
 /**
- * Check if market is currently open (approximate)
+ * Check if market is currently open (precise timing)
  */
 function isMarketHours() {
     const now = dayjs().tz(MARKET_TIMEZONE);
     const hour = now.hour();
+    const minute = now.minute();
     const dayOfWeek = now.day(); // 0 = Sunday, 6 = Saturday
 
     // Weekend check
     if (dayOfWeek === 0 || dayOfWeek === 6) return false;
 
-    // Market hours: 9:30 AM - 4:00 PM ET
-    return hour >= 9 && hour < 16;
+    // Market hours: 9:30 AM - 4:00 PM ET (precise timing)
+    if (hour < 9) return false;
+    if (hour > 16) return false;
+    if (hour === 9 && minute < 30) return false;
+    if (hour === 16 && minute >= 0) return false;
+
+    return true;
 }
 
 /**
- * Check if it's pre-market hours
+ * Check if it's pre-market hours (enhanced)
  */
 function isPreMarketHours() {
     const now = dayjs().tz(MARKET_TIMEZONE);
     const hour = now.hour();
+    const minute = now.minute();
     const dayOfWeek = now.day();
 
     // Weekend check
     if (dayOfWeek === 0 || dayOfWeek === 6) return false;
 
-    // Pre-market: 4:00 AM - 9:30 AM ET
-    return hour >= 4 && hour < 9;
+    // Pre-market: 4:00 AM - 9:30 AM ET (precise timing)
+    if (hour < 4) return false;
+    if (hour >= 9 && minute >= 30) return false;
+
+    return true;
 }
 
 /**
- * Check if it's after-hours
+ * Check if it's after-hours (enhanced)
  */
 function isAfterHours() {
     const now = dayjs().tz(MARKET_TIMEZONE);
     const hour = now.hour();
+    const minute = now.minute();
     const dayOfWeek = now.day();
 
     // Weekend check
     if (dayOfWeek === 0 || dayOfWeek === 6) return false;
 
-    // After-hours: 4:00 PM - 8:00 PM ET
-    return hour >= 16 && hour < 20;
+    // After-hours: 4:00 PM - 8:00 PM ET (precise timing)
+    if (hour < 16) return false;
+    if (hour >= 20) return false;
+
+    return true;
 }
 
 /**
- * Utility functions for date handling
+ * Get comprehensive market session info
+ */
+function getMarketSession() {
+    const now = dayjs().tz(MARKET_TIMEZONE);
+    const dayOfWeek = now.day();
+
+    if (dayOfWeek === 0 || dayOfWeek === 6) {
+        return 'weekend';
+    }
+
+    if (isMarketHours()) return 'regular';
+    if (isPreMarketHours()) return 'premarket';
+    if (isAfterHours()) return 'afterhours';
+    return 'closed';
+}
+
+/**
+ * Enhanced utility function for date handling with comprehensive edge case coverage
  */
 function getLastNDays(n = 5, isCrypto = false) {
     const days = [];
 
-    // Start from the most recent trading day, not just "yesterday"
-    let current = dayjs.utc();
-
-    // If it's very early morning (before 4 AM UTC), the market hasn't opened yet
-    // So the "current trading day" is actually the previous weekday
-    // For crypto: While crypto trades 24/7, API daily summaries typically reflect
-    // the previous completed day at midnight, so use same logic as stocks
-    const currentHour = current.hour();
-    if (currentHour < 4) {
-        current = current.subtract(1, "day");
+    if (isCrypto) {
+        // For crypto, use UTC and include current day - simple since crypto trades 24/7
+        let current = dayjs.utc();
+        let offset = 0;
+        while (days.length < n) {
+            const date = current.subtract(offset, "day");
+            days.unshift(date.format("YYYY-MM-DD"));
+            offset++;
+        }
+        console.log(`[priceData] Crypto ${n}D range: ${days.join(', ')}`);
+        return days;
     }
 
-    // Now find the last N trading days starting from the adjusted current day
-    let offset = 0; // Start from 0 since we want to include the current trading day
-    while (days.length < n) {
+    // For stocks, use Eastern Time with comprehensive trading day logic
+    let current = dayjs().tz(MARKET_TIMEZONE);
+    const originalTime = current.format("YYYY-MM-DD HH:mm:ss z");
+
+    console.log(`[priceData] Stock date calculation starting from: ${originalTime}`);
+
+    // Enhanced logic for when to include current day vs previous day
+    const hour = current.hour();
+    const minute = current.minute();
+    const dayOfWeek = current.day();
+
+    // Decision matrix for including current trading day:
+    // - Before 4:00 AM ET: Use previous day (overnight, markets closed)
+    // - 4:00 AM - 8:00 PM ET: Use current day if weekday (premarket, market, afterhours)
+    // - After 8:00 PM ET: Keep current day (late data might be available)
+    // - Weekends: Always go to previous weekday
+
+    if (dayOfWeek === 0 || dayOfWeek === 6) {
+        // It's weekend, go back to Friday
+        console.log(`[priceData] Weekend detected, moving to previous weekday`);
+        while (current.day() === 0 || current.day() === 6) {
+            current = current.subtract(1, "day");
+        }
+    } else if (hour < 4) {
+        // Very early morning - use previous trading day
+        current = current.subtract(1, "day");
+        console.log(`[priceData] Before 4 AM ET (${hour}:${minute}), using previous day`);
+    }
+    // Otherwise use current day (4 AM - 11:59 PM on weekdays)
+
+    let offset = 0;
+    const maxIterations = n * 3; // Safety limit to prevent infinite loops
+    let iterations = 0;
+
+    while (days.length < n && iterations < maxIterations) {
         const date = current.subtract(offset, "day");
         const isWeekend = date.day() === 0 || date.day() === 6;
-        if (isCrypto || !isWeekend) {
+
+        if (!isWeekend) {
             days.unshift(date.format("YYYY-MM-DD"));
+            console.log(`[priceData] Added trading day: ${date.format("YYYY-MM-DD")} (${date.format("dddd")})`);
+        } else {
+            console.log(`[priceData] Skipped weekend: ${date.format("YYYY-MM-DD")} (${date.format("dddd")})`);
         }
+
         offset++;
+        iterations++;
     }
+
+    if (iterations >= maxIterations) {
+        console.error(`[priceData] Safety limit reached in getLastNDays. Generated ${days.length} days.`);
+    }
+
+    console.log(`[priceData] Stock ${n}D range: ${days.join(', ')}`);
     return days;
 }
 
@@ -173,7 +249,7 @@ function formatCandle(candle) {
         originalTimestamp: candle.t,
         dataSource: 'polygon.io',
         // Market session info
-        marketSession: isMarketHours() ? 'regular' : isPreMarketHours() ? 'premarket' : isAfterHours() ? 'afterhours' : 'closed'
+        marketSession: getMarketSession()
     };
 }
 
@@ -186,17 +262,24 @@ const getMostRecentTradingDay = (isCrypto) => {
     // For stocks, use proper market timezone logic
     let current = dayjs().tz(MARKET_TIMEZONE);
 
-    // If it's before market hours (before 9:30 AM ET), use previous trading day
-    if (current.hour() < 9 || (current.hour() === 9 && current.minute() < 30)) {
+    console.log(`[priceData] Current ET time: ${current.format("YYYY-MM-DD HH:mm:ss z")}`);
+
+    // Only go to previous day if it's very early morning (before 4 AM ET)
+    // This ensures we include the current trading day for most of the day
+    if (current.hour() < 4) {
         current = current.subtract(1, "day");
+        console.log(`[priceData] Before 4 AM ET, using previous day: ${current.format("YYYY-MM-DD")}`);
     }
 
     // Skip weekends and find the most recent weekday
     while (current.day() === 0 || current.day() === 6) { // Skip weekends
         current = current.subtract(1, "day");
+        console.log(`[priceData] Skipped weekend, now using: ${current.format("YYYY-MM-DD")}`);
     }
 
-    return current.format("YYYY-MM-DD");
+    const result = current.format("YYYY-MM-DD");
+    console.log(`[priceData] Most recent trading day: ${result}`);
+    return result;
 };
 
 /**
@@ -218,8 +301,10 @@ export class PriceDataModule {
             async () => {
                 return await this._fetchPriceData(ticker, type, range);
             },
-            // Ultra-aggressive caching for real-time data - shorter cache for better accuracy
-            range.toUpperCase() === "1D" ? (type.toLowerCase() === "crypto" ? 1 : 1) : 5 // 1 second for both crypto and stock 1D, 5 seconds for others
+            // Extremely aggressive caching for maximum real-time accuracy
+            range.toUpperCase() === "1D" ?
+                (type.toLowerCase() === "crypto" ? 0.5 : 0.5) : // 500ms for 1D data (crypto/stock)
+                (range.toUpperCase() === "5D" ? 2 : 5) // 2 seconds for 5D, 5 seconds for longer ranges
         );
     }
 
@@ -241,36 +326,50 @@ export class PriceDataModule {
             try {
                 const realTimePrice = await p.getRealTimePrice();
                 if (realTimePrice && isValidPrice(realTimePrice.price)) {
-                    // Validate timestamp freshness (shouldn't be older than 15 minutes for real-time)
-                    const priceAge = Date.now() - realTimePrice.timestamp;
-                    const maxAge = 15 * 60 * 1000; // 15 minutes in milliseconds
+                    const now = Date.now();
+                    const priceAge = now - realTimePrice.timestamp;
+
+                    // Much stricter freshness requirements for truly real-time data
+                    const maxAge = isCrypto ? (2 * 60 * 1000) : (5 * 60 * 1000); // 2 min for crypto, 5 min for stocks
+                    const maxAgeMinutes = Math.floor(maxAge / 60000);
+                    const priceAgeMinutes = Math.floor(priceAge / 60000);
+
+                    console.log(`[priceData] Real-time ${type} price age: ${priceAgeMinutes} minutes (max allowed: ${maxAgeMinutes})`);
 
                     if (priceAge > maxAge) {
-                        console.warn(`[priceData] Real-time price is stale (${Math.floor(priceAge / 60000)} minutes old), falling back to minute data`);
+                        console.warn(`[priceData] Real-time price is stale (${priceAgeMinutes} minutes old), falling back to minute data`);
                         // Don't return stale real-time data, fall through to minute data
                     } else {
-                        console.log(`[priceData] Real-time ${type} data:`, {
+                        console.log(`[priceData] Fresh real-time ${type} data:`, {
                             price: realTimePrice.price,
                             type: realTimePrice.type,
-                            timestamp: realTimePrice.timestamp,
-                            ageMinutes: Math.floor(priceAge / 60000),
+                            timestamp: new Date(realTimePrice.timestamp).toISOString(),
+                            ageMinutes: priceAgeMinutes,
                             exchange: realTimePrice.exchange,
                             dayData: realTimePrice.dayData,
                             minData: realTimePrice.minData
                         });
 
                         // Get proper Eastern Time using timezone-aware conversion
+                        const priceTimestamp = dayjs(realTimePrice.timestamp);
                         const easternTime = getEasternTime(realTimePrice.timestamp);
 
                         // Format real-time price data to match expected structure
                         const formattedRealTime = {
-                            timestamp: dayjs(realTimePrice.timestamp).utc().format("YYYY-MM-DDTHH:mm:ss[Z]"),
-                            date: dayjs(realTimePrice.timestamp).utc().format("YYYY-MM-DD"),
-                            time: dayjs(realTimePrice.timestamp).utc().format("HH:mm"),
+                            timestamp: priceTimestamp.utc().format("YYYY-MM-DDTHH:mm:ss[Z]"),
+                            date: priceTimestamp.utc().format("YYYY-MM-DD"),
+                            time: priceTimestamp.utc().format("HH:mm"),
                             // Proper Eastern Time (handles EDT/EST automatically)
                             easternTime: type.toLowerCase() === "stock" ? easternTime.format("HH:mm") : null,
                             easternTimestamp: type.toLowerCase() === "stock" ? easternTime.format("YYYY-MM-DDTHH:mm:ss") : null,
                             easternTimezone: type.toLowerCase() === "stock" ? easternTime.format("ZZZZZ") : null,
+                            // Full timestamp details for debugging
+                            fullTimestamp: {
+                                utc: priceTimestamp.utc().format("YYYY-MM-DD HH:mm:ss"),
+                                eastern: type.toLowerCase() === "stock" ? easternTime.format("YYYY-MM-DD HH:mm:ss z") : null,
+                                unix: realTimePrice.timestamp,
+                                iso: priceTimestamp.toISOString()
+                            },
                             price: realTimePrice.price, // Exact price from API
                             rawPrice: realTimePrice.price,
                             priceSource: realTimePrice.type,
@@ -285,7 +384,7 @@ export class PriceDataModule {
                             exchange: realTimePrice.exchange,
                             conditions: realTimePrice.conditions,
                             ageMinutes: Math.floor(priceAge / 60000),
-                            marketSession: isMarketHours() ? 'regular' : isPreMarketHours() ? 'premarket' : isAfterHours() ? 'afterhours' : 'closed'
+                            marketSession: getMarketSession()
                         };
 
                         return {
@@ -330,8 +429,9 @@ export class PriceDataModule {
                     from = dayjs.utc().format("YYYY-MM-DD"); // Current UTC day
                     to = dayjs.utc().format("YYYY-MM-DD");   // Same day
                 } else {
-                    // For stocks, use most recent trading day logic
-                    from = getLastNDays(1, isCrypto)[0];
+                    // For stocks, ensure consistent date calculation
+                    // Use the most recent trading day for both from and to
+                    from = mostRecentTradingDay;
                     to = mostRecentTradingDay;
                 }
                 timespan = "minute"; // Use minute-level data for real-time accuracy
@@ -343,36 +443,59 @@ export class PriceDataModule {
                 from = days[0];
                 to = mostRecentTradingDay;
                 timespan = "hour";
+                console.log(`[priceData] Fetching 5D data for ${ticker}, days: ${days.join(', ')}, from ${from} to ${to}`);
                 break;
             }
             case "1M": {
                 if (isCrypto) {
                     from = dayjs.utc().subtract(30, "day").format("YYYY-MM-DD");
+                    to = dayjs.utc().format("YYYY-MM-DD");
                 } else {
-                    from = dayjs.utc().subtract(1, "month").format("YYYY-MM-DD");
+                    // For stocks, use Eastern Time logic
+                    from = dayjs().tz(MARKET_TIMEZONE).subtract(1, "month").format("YYYY-MM-DD");
+                    to = mostRecentTradingDay;
                 }
-                to = mostRecentTradingDay;
                 timespan = "day";
                 break;
             }
             case "6M":
-                from = dayjs.utc().subtract(6, "month").format("YYYY-MM-DD");
-                to = mostRecentTradingDay;
+                if (isCrypto) {
+                    from = dayjs.utc().subtract(6, "month").format("YYYY-MM-DD");
+                    to = dayjs.utc().format("YYYY-MM-DD");
+                } else {
+                    from = dayjs().tz(MARKET_TIMEZONE).subtract(6, "month").format("YYYY-MM-DD");
+                    to = mostRecentTradingDay;
+                }
                 timespan = "day";
                 break;
             case "YTD":
-                from = dayjs.utc().startOf("year").format("YYYY-MM-DD");
-                to = mostRecentTradingDay;
+                if (isCrypto) {
+                    from = dayjs.utc().startOf("year").format("YYYY-MM-DD");
+                    to = dayjs.utc().format("YYYY-MM-DD");
+                } else {
+                    from = dayjs().tz(MARKET_TIMEZONE).startOf("year").format("YYYY-MM-DD");
+                    to = mostRecentTradingDay;
+                }
                 timespan = "day";
                 break;
             case "1Y":
-                from = dayjs.utc().subtract(1, "year").format("YYYY-MM-DD");
-                to = mostRecentTradingDay;
+                if (isCrypto) {
+                    from = dayjs.utc().subtract(1, "year").format("YYYY-MM-DD");
+                    to = dayjs.utc().format("YYYY-MM-DD");
+                } else {
+                    from = dayjs().tz(MARKET_TIMEZONE).subtract(1, "year").format("YYYY-MM-DD");
+                    to = mostRecentTradingDay;
+                }
                 timespan = "week";
                 break;
             case "5Y":
-                from = dayjs.utc().subtract(5, "year").format("YYYY-MM-DD");
-                to = mostRecentTradingDay;
+                if (isCrypto) {
+                    from = dayjs.utc().subtract(5, "year").format("YYYY-MM-DD");
+                    to = dayjs.utc().format("YYYY-MM-DD");
+                } else {
+                    from = dayjs().tz(MARKET_TIMEZONE).subtract(5, "year").format("YYYY-MM-DD");
+                    to = mostRecentTradingDay;
+                }
                 timespan = "month";
                 break;
             default:
@@ -431,7 +554,7 @@ export class PriceDataModule {
             mostRecentTradingDay,
             metadata: {
                 isCrypto,
-                marketSession: isMarketHours() ? 'regular' : isPreMarketHours() ? 'premarket' : isAfterHours() ? 'afterhours' : 'closed',
+                marketSession: getMarketSession(),
                 anomaliesDetected: anomalies.length,
                 dataFreshness: {
                     lastDataDate: lastDataDate.format("YYYY-MM-DD"),
