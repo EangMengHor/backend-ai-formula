@@ -554,3 +554,77 @@ export const assetClassSymbolFinder = z.object({
     symbol: z.string().describe("this is the symbol of the asset class that you want to find, it can be stock or crypto, like 'APPL' for stock or 'BTC' for crypto. so properly do internet search and give most accurate and correct symbol for the asset class that user is asking for. make sure it is correct otherwise it will not work properly."),
 
 })
+
+export const workflowElement = z.object({
+    isSearch: z.boolean().describe(
+        "Set this to TRUE only if this step cannot be completed without retrieving **fresh, real-time information from the internet**. \
+        Decide based on necessity, not assumption. \
+        Clearly identify what needs to be searched and why it is critical to achieving this step's goal. \
+        Otherwise, set to FALSE."
+    ),
+
+    isKnowledge: z.boolean().describe(
+        "Set this to TRUE only if this step cannot be executed without using **private knowledge base data (vector store)**. \
+        Activate only when stored domain knowledge, frameworks, or past data is essential to derive the step's output. \
+        Do not enable if the step can be solved using only prior inputs or basic logic."
+    ),
+
+    stepGoal: z.string().describe(
+        "A **precise, measurable, and outcome-focused description** of what this step must accomplish. \
+        This should include: \
+        (1) A clear end result or deliverable for this step. \
+        (2) Explicit reference to any frameworks, formulas, or decision logic that must be applied. \
+        (3) Enough detail to make this step **actionable and deterministic**, with no vague instructions. \
+        The description should help the next step consume its output without ambiguity."
+    ),
+    isBooleanOutput: z.boolean().describe(
+        "Specifies whether this step’s **only possible output is a boolean value (TRUE/FALSE)**. \
+    Use TRUE exclusively for **decision-making nodes** where the yes/no result will influence how the workflow proceeds or whether notifications are triggered. \
+    You are **designing the workflow**, not executing it, so think about how the engine should behave when this step is executed later. \
+    - ✅ **Example 1 (Set to TRUE):** Step 2 checks 'Is Tesla stock price above $340?' → The only possible output is TRUE or FALSE. Set isBooleanOutput = TRUE. \
+    - ❌ **Example 2 (Set to FALSE):** Step 4 summarizes 'Fetch and return today's top 3 stock market headlines.' → Output is text, not boolean. Set isBooleanOutput = FALSE. \
+    - **Rule:** Only mark TRUE when this step returns no text, number, or data—just a strict TRUE or FALSE decision."
+    ),
+
+    returnIfFalse: z.boolean().describe(
+        "Valid **only when isBooleanOutput is TRUE**. This flag determines if the workflow should **stop immediately when this step outputs FALSE**, skipping all future steps. \
+    - **For final steps:** Set TRUE **only if a FALSE result means the workflow ends without sending a notification**. \
+        • ✅ **Example 1:** Final step checks 'Did the system detect a critical server breach?' → Returns FALSE (no breach). We don’t want to send a false alert, so set returnIfFalse = TRUE (workflow stops silently). \
+        • ❌ **Example 2:** Final step checks 'Is user's portfolio loss > 10%?' → Returns FALSE. But we still want to send a 'No significant loss' notification. Do **NOT** set returnIfFalse (keep FALSE). \
+    - **For intermediate steps:** Set TRUE when a FALSE result makes the rest of the workflow irrelevant or invalid. \
+        • ✅ **Example 3:** Step 3 checks 'Was data fetch successful?' → Returns FALSE. Continuing makes no sense, so set returnIfFalse = TRUE to stop early. \
+        • ❌ **Example 4:** Step 3 checks 'Is preliminary condition met?' → Returns FALSE, but later steps still provide a fallback action. Keep returnIfFalse = FALSE. \
+    - **Rule:** If FALSE output should still trigger a notification or allow other steps to run, do **not** enable this flag to true."
+    ),
+
+    returnIfTrue: z.boolean().describe(
+        "Valid **only when isBooleanOutput is TRUE**. This flag determines if the workflow should **stop immediately when this step outputs TRUE**, skipping all future steps. \
+    - **For final steps:** Set TRUE **only if a TRUE result means no further action or notification is needed**. \
+        • ✅ **Example 1:** Final step checks 'Is Elon Musk telling the truth in his latest statement?' → Returns TRUE (he is telling the truth). If the rule says 'Notify only if he lies', then no notification should be sent, so set returnIfTrue = TRUE. \
+        • ❌ **Example 2:** Final step checks 'Is Tesla stock above $340?' → Returns TRUE, and we DO want to notify the user. If returnIfTrue were TRUE, the workflow would stop silently. Keep returnIfTrue = FALSE so notification is sent. \
+    - **For intermediate steps:** Set TRUE when a TRUE result means the workflow’s purpose is already fulfilled and no additional steps are required. \
+        • ✅ **Example 3:** Step 2 checks 'Is a duplicate record already found?' → Returns TRUE. Goal achieved, no need to continue. Set returnIfTrue = TRUE. \
+        • ❌ Example 4:** Step 2 checks 'Is system in a safe state?' → Returns TRUE, but we still need to log and confirm other conditions. Keep returnIfTrue = FALSE. \
+    - **Rule:** If TRUE output should lead to a notification or further processing, do **not** enable this flag. \
+    - Use this flag only when you intend for TRUE to **terminate the workflow silently** (without sending notifications)."
+    ),
+    stepId: z.number().describe(
+        "A **unique, strictly sequential integer** (starting from 1) representing the position of this step in the workflow. \
+        IDs must increment by one without gaps or duplicates. \
+        Example: Steps should be numbered 1 → 2 → 3, never 1 → 3 or repeating IDs."
+    ),
+    inputData: z.array(
+        z.number().describe("The ID of a previous step required as input for this step.")
+    ).describe(
+        "A list of **previous step IDs** that provide the necessary data inputs for this step. \
+        - Must only reference earlier steps (e.g., for step 3, valid inputs are [1] or [1,2]). \
+        - Never reference the current or future steps. \
+        - If this is the first step in the workflow, provide an empty array []."
+    )
+});
+
+
+
+export const createNewTriggerWorkflowSchema = z.object({
+    workflow: z.array(workflowElement).describe("this is the list of workflow elements that you want to create, it should be well thoughted and should include all the sections that are required to complete the task and goal of the workflow. properly ingist the frameworks and formulas that is given to you."),
+})

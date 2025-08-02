@@ -40,16 +40,13 @@ function isMarketHours() {
     const hour = now.hour();
     const minute = now.minute();
     const dayOfWeek = now.day(); // 0 = Sunday, 6 = Saturday
-
     // Weekend check
     if (dayOfWeek === 0 || dayOfWeek === 6) return false;
-
     // Market hours: 9:30 AM - 4:00 PM ET (precise timing)
     if (hour < 9) return false;
     if (hour > 16) return false;
     if (hour === 9 && minute < 30) return false;
     if (hour === 16 && minute >= 0) return false;
-
     return true;
 }
 

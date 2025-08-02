@@ -31,6 +31,7 @@ import verifyRouter from "./src/services/rest/routes/verify,.router.js";
 import search from "./src/services/rest/routes/search.route.js";
 import genDocRouter from "./src/services/rest/routes/genDoc.route.js";
 import realtimeFinanceFeed from "./src/services/rest/routes/realtimeFinanceFeed.js";
+import triggers from "./src/services/rest/routes/triggers.route.js";
 
 // Initialize Express application
 const app = express();
@@ -181,6 +182,8 @@ app.use("/api/search", search)
 app.use("/files", express.static("test"));
 
 app.use("/finance", realtimeFinanceFeed);
+
+app.use("/api/triggers", triggers);
 
 app.get("/test-cors", (req, res) => {
     res.setHeader("Access-Control-Allow-Origin", req.headers.origin);
