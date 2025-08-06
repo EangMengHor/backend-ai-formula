@@ -258,12 +258,12 @@ Description of this persona: ${refinedSuperiorPersona.find((r) => r?.id == agent
 if there is file Data tool present then you must have to use that
 -never repeat any prompts and retains given in question or system prompt just directly jump to execution of the sub goal
 -you have to properly use that file data tool to get the data from file and then use that data in your response.
-- also use other tools and if you have query about knowledge base given to you`,
+- also use other tools and if you have query about knowledge base given to you. make sure not to use deep research tool ,never use deep research tool.`,
                                 },
                             ],
                         }, {
                             signal: ctx.controller?.signal,
-                            timeout: 4 * 60 * 1000, // 4 minutes
+                            timeout: 60 * 1000, // 4 minutes
                         })
                         // Process agent response
                         const res = response.messages

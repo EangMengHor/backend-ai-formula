@@ -24,11 +24,11 @@ export function openaiLLm(
     model,
     reason = "medium",
     maxToken,
-    maxRetries
+    maxRetries = 10
 ) {
     const defaultConfig = {
         model: model || GPT4_1,
-        maxRetries: maxRetries || 2,
+        maxRetries: maxRetries || 5,
         apiKey: envVariables.OPENAI_API_KEY,
         temperature: 0.3, // still deterministic but allows topic growth
         topP: 1,
