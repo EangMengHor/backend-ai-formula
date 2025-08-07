@@ -9,13 +9,12 @@ import { superiorPersonaSchema, swarmSelectorSchema } from "../../../../Schema.j
 import { agentCapabilityUnderstanding, createAgentPrompt, executorAgentsSystemPrompt, knowledgeDataPrefix, restrictedAccessOfSystem, selectorAndCreatorAgentSystemPrompt } from "../../chat/SYSTEM_PROMPT.js";
 import { GPT4_1 } from "../../llmModels.js";
 import { openaiLLm } from "../../llms.js";
-import groupByExecutionThread from "../../../../libs/utils.js";
+import groupByExecutionThread, { wrapWithRetry } from "../../../../libs/utils.js";
 import { outputCompiler } from "../../../../libs/fun.js";
 import { StoreEachAgentRes } from "../../../../db/services/agenticSimulation/StoreEachAgentRes.js";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 
 
-// ====================
 export async function swarmRunner(ctx, state) {
 
     const isAdmin = ctx.isAdmin;
@@ -37,20 +36,14 @@ export async function swarmRunner(ctx, state) {
         console.log(`Agent: ${agentName} - Status: ${status}`, details);
         socket.emitLoadingStatus(`Agent ${agentName} : ${status} `);
     };
-
     try {
         socket.emitLoadingStatus("Waking Agents");
-
         let finalResponseContext = ``;
         let refinedSuperiorPersona = [];
-
         // Validate configuration first
         if (!prompt) {
             throw new Error("Missing prompt in context");
         }
-        console.clear()
-        console.log(isAutoSwarm &&
-            (workflowId == null || workflowId == -1 || workflowData.personaList?.length === 0), "asdjo1093i2u4091328709odjlksas")
         if (
             isAutoSwarm &&
             (workflowId == null || workflowId == -1 || workflowData.personaList?.length === 0)
@@ -70,14 +63,13 @@ export async function swarmRunner(ctx, state) {
                 const superiorPersonaCreator = rawResponse;
 
                 // Validate response
-                console.log(superiorPersonaCreator, "asdkjlaje093jwdkvvrvrf")
                 if (!superiorPersonaCreator?.personas || !Array.isArray(superiorPersonaCreator.personas) || superiorPersonaCreator.personas.length === 0) {
                     throw new Error(agentGenerationError || "Failed to generate agents");
                 }
 
                 // Map and extract relevant data
                 refinedSuperiorPersona = superiorPersonaCreator.personas.map((i) => ({
-                    name: i.name || "Unnamed Agent",
+                    name: i.name || "AI Agent",
                     description: i.description || "",
                     id: i.id || Math.floor(Math.random() * 1000000),
                 }));
@@ -217,9 +209,8 @@ Input:
 
             // Process agents in batches to manage concurrency
             for (let i = 0; i < thread.items.length; i += CONCURRENCY_LIMIT) {
-
                 const batch = thread.items.slice(i, i + CONCURRENCY_LIMIT);
-                const batchPromises = batch.map(async (agent) => {
+                const executeAgentWithRetry = wrapWithRetry(async (agent) => {
                     try {
                         logAgentProgress(agent.name, "started", { goal: agent.goal });
 
@@ -263,7 +254,7 @@ if there is file Data tool present then you must have to use that
                             ],
                         }, {
                             signal: ctx.controller?.signal,
-                            timeout: 60 * 1000, // 4 minutes
+                            timeout: 90 * 1000, // 1.5 minutes
                         })
                         // Process agent response
                         const res = response.messages
@@ -328,7 +319,8 @@ Agent Response: ${res[0] || "Not Available"}
                             error: true
                         };
                     }
-                });
+                }, 3, 1000); // Retry 3 times with 1 second delay
+                const batchPromises = batch.map(executeAgentWithRetry);
 
                 // Wait for the current batch to complete
                 const batchResults = await Promise.all(batchPromises);
