@@ -554,3 +554,18 @@ export const assetClassSymbolFinder = z.object({
     symbol: z.string().describe("this is the symbol of the asset class that you want to find, it can be stock or crypto, like 'APPL' for stock or 'BTC' for crypto. so properly do internet search and give most accurate and correct symbol for the asset class that user is asking for. make sure it is correct otherwise it will not work properly."),
 
 })
+
+export const crawlWholePageSchema = z.object({
+    url: z
+        .string()
+        .describe(
+            `The full URL of the page to crawl. This must be a valid and accessible link, including any subpaths or query parameters. 
+If the user provides a specific subpage (not just the root domain), return that exact URL without modification. 
+Ensure the URL is complete, properly formatted, and reachable before passing it.`
+        ),
+    dataRequirement: z
+        .string()
+        .describe(
+            `A clear, detailed description of the specific data or content the user wants extracted from the page. dont make it too lengthy otherwise ai agent for this tool will timeout, keep it simple and open ended so that it can extract all the data from the page in given timeout. dont load too much thing at onces maximum 3-5 data points or sections at once. if you want more data then call the tool again with  url and dataRequirement with new requirement.`
+        ),
+});

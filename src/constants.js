@@ -15,7 +15,7 @@ export const fileDataVector = "ai-formula-session-001";
 export const REDIS_FOLDER = "backend";
 
 // chat memory
-export const shortMemoryToken = 100000
+export const shortMemoryToken = 60000
 export const longMemoryToken = 80000
 
 export const tax = `  
