@@ -46,8 +46,13 @@ Strict execution rules:
 
 Current date: ${currDateInStr()}.
 This is expansion attempt ${attempt + 1}.
-
-Original user query (including any embedded URLs): ${prompt}`)
+instructions:
+this are instructions that i as user gave you to follow:
+1. i noticed that sometime you hellucinate on giving the expanded query, i intent to get the data of topic X (e.g. finance) and you start scrapping the data on how to create vector store etc.
+- this is not what i want, i want exact expanded query that is related to topic that i gave below. 
+you need to be intelligent enough to understand exact topic that i am giving you and expand that query to be searched on internet.
+--- 
+Original user query (including any embedded URLs): ${prompt}.`)
             ]);
             const newQueries = Array.isArray(expandedResult.expandedSections)
                 ? expandedResult.expandedSections
