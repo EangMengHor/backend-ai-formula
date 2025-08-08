@@ -1,6 +1,7 @@
 export const sonar = "sonar";
 export const sonarPro = "sonar-pro";
 export const sonarReason = "sonar-reasoning";
+export const sonarReasonPro = "sonar-reasoning-pro";
 export const deepResearch = "sonar-deep-research";
 
 //  openai
