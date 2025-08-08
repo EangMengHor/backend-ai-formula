@@ -74,10 +74,54 @@ export const vectorDatabaseToolSchema = z
         "provide the list of items to be searched in vector base, this will be used for similarity search in vector base so provide stand alone term to be searched , it can be formula or framework or it's other details to archive the goal"
     );
 
+
+
 export const internetSearch = z.object({
-    searchQuery: z
-        .string()
-        .describe("provide in depth search query for internet search "),
+    searchQueries: z
+        .array(
+            z.object({
+                query: z
+                    .string()
+                    .describe(
+                        [
+                            "A fully self-contained, unambiguous web search string.",
+                            "Do not rely on prior context or pronouns.",
+                            "Explicitly include key entities, scope, constraints, and versions.",
+                            "Use operators when useful: site:, filetype:, intitle:, quotes, OR, minus-terms.",
+                            "Disambiguate acronyms; if freshness matters, pin dates/years.",
+                            "Keep it concise and laser-focused—no filler."
+                        ].join(" ")
+                    ),
+                complexityScore: z
+                    .number()
+                    .describe(
+                        [
+                            "Normalized difficulty in [0–1].",
+                            "0.00–0.19 = trivial fact; 0.20–0.39 = bounded lookup;",
+                            "0.40–0.59 = multi-hop with filters; 0.60–0.79 = multi-source synthesis;",
+                            "0.80–1.00 = niche/ambiguous/fast-moving; requires deep verification.",
+                            "Lower scores favor speed (direct retrieval). Higher scores favor reasoning (slower, more thorough).",
+                            "Set using all available context."
+                        ].join(" ")
+                    ),
+            })
+        )
+        .describe(
+            [
+                "For every prompt, first conduct an in-depth silent reasoning process to explore the complete knowledge space of the topic before creating queries.",
+                "Map: (a) all key entities, parameters, and constraints, (b) all distinct informational dimensions, timelines, and cause-effect links, (c) gaps or missing data requiring targeted retrieval, and (d) independent verification paths using authoritative sources.",
+                "From this comprehensive map, generate a deduplicated, ranked set of search queries that are fully self-contained, context-complete, and unambiguous.",
+                "Each query must explicitly encode every critical detail with no reliance on prior conversation or implied context.",
+                "Ensure both precision and recall by balancing surgical specificity with strategic breadth for maximum authoritative coverage.",
+                "Minimize the total number of queries while ensuring coverage of all mapped dimensions—add multiples only when addressing distinct investigative angles.",
+                "For complex topics, create layered or multi-hop queries that connect subtopics, related entities, or sequential events to uncover hidden insights.",
+                "Employ advanced search operators (site:, intitle:, exact quotes, Boolean logic, date ranges, filetype:) to target Tier-1 authoritative domains.",
+                "Design queries to run in parallel with minimal overlap while maximizing complementary coverage.",
+                "Keep queries concise—remove filler—while ensuring exhaustive capture of their intended facet.",
+                "this tool dont know what user is taking about so make your search queries explicit and complete , convey your requirements with clear sentence which is going to be searched on internet directly"
+            ].join(" ")
+
+        )
 });
 
 export const deepResearchOnInternet = z.object({
