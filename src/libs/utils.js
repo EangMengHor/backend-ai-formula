@@ -386,20 +386,102 @@ export function extractWrappedStrings(input) {
 
     return Array.from(matches).slice(0, 20);
 }
-/**
- * Ensures that a LaTeX document has a single, correct preamble at the top,
- * removing any duplicate or out-of-order preamble/package lines elsewhere.
- * Handles comments, spaces, duplicates, and edge cases.
- *
- * @param {string} content The LaTeX document content (may have broken or missing preamble)
- * @param {object} options
- *   - isFirst: (boolean) Only adds preamble if true
- *   - isVisual: (boolean) Add graphicx/subcaption/wrapfig packages if true
- *   - documentclass: (string) Optional, defaults to 'article'
- *   - geometry: (string) Optional, LaTeX geometry package string
- *   - additionalPackages: (string[]) Extra \usepackage{} lines (raw) to include
- * @returns {string} Fully sanitized LaTeX content with perfect preamble at the top
- */
+
+// Utility function to remove thinking tokens from model response
+export function removeThinkingTokens(content) {
+    if (!content || typeof content !== 'string') {
+        return content;
+    }
+
+    // Find the last occurrence of </think> and return everything after it
+    const lastThinkEndIndex = content.lastIndexOf('</think>');
+    if (lastThinkEndIndex !== -1) {
+        return content.substring(lastThinkEndIndex + 8).trim(); // 8 is length of '</think>'
+    }
+
+    // If no </think> found, return original content
+    return content;
+}
+
+// Utility function to reindex citations in content based on merged citation array
+export function reindexCitations(content, originalCitations, startIndex) {
+    if (!content || !originalCitations || originalCitations.length === 0) {
+        return content;
+    }
+
+    let reindexedContent = content;
+
+    // Replace citation indices in the content (process in reverse order to avoid conflicts)
+    for (let i = originalCitations.length - 1; i >= 0; i--) {
+        const oldIndex = i + 1; // Perplexity uses 1-based indexing
+        const newIndex = startIndex + i + 1; // Convert to merged array index (1-based)
+
+        // Use global replace with word boundaries to avoid partial matches
+        const regex = new RegExp(`\\[${oldIndex}\\]`, 'g');
+        reindexedContent = reindexedContent.replace(regex, `[${newIndex}]`);
+    }
+
+    return reindexedContent;
+}
+
+// Utility function to merge search results and reindex all citations
+export function mergeSearchResultsWithCitations(searchResults) {
+    const mergedCitations = [];
+    const reindexedResults = [];
+    let currentIndex = 0;
+
+    for (const result of searchResults) {
+        if (!result.success) {
+            reindexedResults.push(result);
+            continue;
+        }
+
+        const { content, citations, query, complexity } = result;
+
+        // Reindex the content based on the current merged citation array position
+        const reindexedContent = reindexCitations(content, citations, currentIndex);
+
+        // Add citations to merged array
+        mergedCitations.push(...citations);
+
+        // Store reindexed result
+        reindexedResults.push({
+            ...result,
+            content: reindexedContent,
+            originalCitationCount: citations.length,
+            citationStartIndex: currentIndex,
+            citationEndIndex: currentIndex + citations.length - 1
+        });
+
+        // Update current index for next iteration
+        currentIndex += citations.length;
+    }
+
+    return {
+        mergedCitations,
+        reindexedResults,
+        totalCitations: currentIndex
+    };
+}
+
+// Utility function to create citation-aware final prompt
+export function createCitationAwarePrompt(mergedContent, totalCitations) {
+    if (totalCitations === 0) {
+        return mergedContent;
+    }
+
+    return `${mergedContent}
+
+    ---- 
+    Utility Instruction for Ai Agent
+IMPORTANT: When referencing information in your response, use the citation numbers [1], [2], [3], etc. that appear in the research content above. These citations correspond to the sources that support each claim. Always include relevant citation numbers when stating facts or figures. properly add that with each figure and never leave the data driven answer without citations indicator [1] etc. make sure all citation numbers are properly embedded into the response.
+
+Most Important :dont include any section for citaitons in response just add them where you have used data given by this tool. make sure the citation indicators are accurately place and correct as per the data used by this tool.
+
+so never include dedicated list of citations 
+`;
+}
+
 export function robustLatexPreamble(
     content,
     {

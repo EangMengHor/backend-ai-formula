@@ -258,7 +258,7 @@ export class userContext {
         let wrappingFn = [
             quickSearchTool,
             vectorStoreDataTool,
-            deepResearchTool,
+            // deepResearchTool,
             createAgenticAutomationTool,
             createNewVectorScrapperJob,
             // createFinancialModelTool,
