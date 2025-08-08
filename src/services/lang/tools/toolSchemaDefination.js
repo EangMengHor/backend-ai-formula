@@ -11,14 +11,22 @@ export const quickSearchToolSchemaDefination = {
       • Post-2022 **market** inquiry needing ONE data point
         (e.g., “NVDA closing price today”, “TSLA current P/E”).
       • Any non-market query answerable from a single authoritative page/snippet.
-
+    = never try to answer without checking realtime data from this tool , 
     COST / LATENCY  • Low (< 3 s). Prefer this over other tools whenever it suffices.
 in short , use this tool for any web related task
 - if user try to scrape website then use it
     whatever you provide as prop will be searched directly by deep researcher so make the query with respect to that.
 
 - if user try to get the accurate and today(${currDateInStr()}'s) or past recent data then use this
-    properly mention which date data you require`,
+    properly mention which date data you require.
+    
+    for complex or high width question, break down each component and directly give large number of search query to this tool and you get reasoned and verified answer with citation.
+
+    make sure you breakdown the intent in small parts and then give all chunks , if you try to bundle everything in one search query you will get helluciations and less depth.
+
+    so chunking the search query is best practice.
+
+    `,
     schema: internetSearch,
 }
 
@@ -56,7 +64,7 @@ export const vectorStoreToolSchemaDefination = {
 }
 
 export const createAutomationToolSchemaDefination = {
-    name: "create_new_agentic_simulation", 
+    name: "create_new_agentic_simulation",
     description:
         "Use this tool when user has confirmed all the requirements and data for creating agentic automation. It sets up agentic automation for daily or task-specific use. never directly call this tool .before calling this tool you have to ask proper followup questions to user and properply take feedback and after user verify everything then only call this tool. when you get confirmation from user then call this tool with all the required data",
     schema: agenticWorkflowName,

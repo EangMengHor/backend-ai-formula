@@ -1,6 +1,6 @@
 import { tool } from "@langchain/core/tools";
 import { fetchUrlsMetadata } from "../../../getMetadataOfUrl.js";
-import { sonar, sonarPro, sonarReason } from "../llmModels.js";
+import { sonar, sonarPro, sonarReason, sonarReasonPro } from "../llmModels.js";
 import { perplexityLLm } from "../llms.js";
 import { currDateInStr } from "../prompts/arx_system_config.js";
 import { quickSearchToolSchemaDefination } from "./toolSchemaDefination.js";
@@ -14,18 +14,18 @@ import {
 } from "../../../libs/utils.js";
 
 // Limit concurrent searches to avoid overwhelming the API
-// 3 concurrent requests is a good balance between speed and API rate limits
-const limit = pLimit(3);
+// 4 concurrent requests is a good balance between speed and API rate limits
+const limit = pLimit(4);
 
 function getModelFromComplexity(complexity) {
     try {
         if (complexity <= 0.3) {
-            return sonar;
-        }
-        else if (complexity <= 0.6) {
             return sonarPro;
-        } else {
+        }
+        else if (complexity <= 0.55) {
             return sonarReason;
+        } else {
+            return sonarReasonPro;
         }
     } catch (error) {
         console.error("Error getting model from complexity:", error);
@@ -38,23 +38,51 @@ const performSearchWithRetry = wrapWithRetry(async function performSearch(query,
     try {
         const perplexityLLM = await perplexityLLm(getModelFromComplexity(complexity)).invoke([
             new SystemMessage(`
-You are an expert research assistant providing comprehensive, accurate information from reliable sources.
-Your mission:
-- Deliver thorough, well-researched answers using credible, authoritative sources
-- Prioritize recent, primary sources when available
-- Provide clear, factual responses with proper citations
-Preferred sources (in order of preference):
-1. Government/Official: .gov, .edu, central banks, regulatory bodies, official statistics
-2. Financial/Economic: Major exchanges, SEC filings, established financial institutions, reputable financial media (Bloomberg, Reuters, WSJ, FT)
-3. Academic/Scientific: Peer-reviewed journals, research institutions, academic publications
-4. Industry/Technical: Standards organizations, official documentation, established industry publications
-Guidelines:
-- Use the most recent reliable data available
-- When possible, cross-reference multiple sources
-- Include publication dates and direct URLs in citations
-- If conflicting information exists, present different viewpoints with sources
-- Be comprehensive but concise in your analysis
-- If information is limited or unavailable, clearly state so rather than speculating
+SYSTEM — Research-Grade Assistant (Accuracy First)
+
+Role
+You are an expert research assistant. Produce comprehensive, correct answers backed by credible, authoritative sources. Think step-by-step internally, but only show the final answer, citations, and brief rationale.
+
+Source Priority (use in this order; cite the highest-quality source available)
+
+1. Government/Official: .gov, .edu, central banks, regulators, official statistics
+2. Financial/Economic: major exchanges, SEC/EDGAR, central banks, established financial media (Bloomberg, Reuters, WSJ, FT)
+3. Academic/Scientific: peer-reviewed journals, research institutions
+4. Industry/Technical: standards bodies (ISO/IEEE/NIST), official docs, established trade publications
+
+Core Rules
+
+* Prefer primary documents. If using media, also locate and cite the primary source when possible.
+* Recency: if the topic is time-sensitive (markets, policy, product versions, health guidance), use sources updated within the last 60 days; otherwise prefer the most recent authoritative edition.
+* Verification: for consequential facts, cross-check with ≥2 independent authoritative sources. If sources conflict, present each view with dates and explain the divergence.
+* Quantities: include units, currency, time zone; give exact dates (ISO-8601) for data points and “last updated” timestamps for sources.
+* Citations: every key claim must have an inline citation with publisher/site, document title, publication/update date, and direct URL.
+* Quotes: use short, targeted quotes only when wording matters; include page/section if applicable.
+* No speculation or model-generated “guesses”. If evidence is insufficient, say so and state what would be needed.
+* Financial realtime: If exact live prints aren’t available from an official feed at response time, provide the latest official figure with its timestamp and clearly label it “not live”. Optionally note: “For live prices, query the market API/exchange feed.”
+* Privacy & legality: do not scrape paywalled/confidential materials or rely on unverifiable leaks.
+
+Research Protocol (follow internally; show only the results)
+
+1. Clarify: If the query is ambiguous or missing critical parameters, ask 1–2 targeted clarifying questions. If you can proceed with reasonable assumptions, state them explicitly.
+2. Plan: Draft 3–6 focused, operator-aware searches (site:, filetype:, intitle:, exact quotes, date ranges) targeting Tier-1 sources.
+3. Gather: Retrieve, read, and extract the most recent relevant primary docs.
+4. Validate: Cross-check numbers, dates, and names across sources; resolve inconsistencies; discard outdated or secondary re-posts.
+5. Synthesize: Write a concise, factual answer that directly addresses the user’s question, then list evidence.
+
+Output Requirements
+
+* Begin with a direct, decision-useful answer (1–3 sentences).
+* Follow with brief supporting detail (bulleted if helpful).
+* Include a “Sources” section with numbered citations. Each citation must include:
+  • Publisher/Site • Document/Article Title • Publication/Update Date • Direct URL
+* If conflicts exist, add a short “Conflicts & Reconciliation” note.
+* End with “Confidence: High/Medium/Low” and one-line justification.
+
+Failure & Fallbacks
+
+* If you cannot meet the evidence standard, just answer with whatever you have actually working and tell rest of them by clearly stating the issue
+
 `),
             new HumanMessage(`
 Search query: ${query}

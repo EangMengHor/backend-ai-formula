@@ -118,7 +118,8 @@ export const internetSearch = z.object({
                 "Employ advanced search operators (site:, intitle:, exact quotes, Boolean logic, date ranges, filetype:) to target Tier-1 authoritative domains.",
                 "Design queries to run in parallel with minimal overlap while maximizing complementary coverage.",
                 "Keep queries concise—remove filler—while ensuring exhaustive capture of their intended facet.",
-                "this tool dont know what user is taking about so make your search queries explicit and complete , convey your requirements with clear sentence which is going to be searched on internet directly"
+                "this tool dont know what user is taking about so make your search queries explicit and complete , convey your requirements with clear sentence which is going to be searched on internet directly",
+                "make sure you chunk the intent and give large number of search queries to this tool if intent is complex , if you try to bundle everything in one search query you will get less depth and accurate , so try to chunk the search query and give them appropriate sentent to search and complexity to get the best results. the more better you chunk them the better you get large and depth in answer."
             ].join(" ")
 
         )
