@@ -92,6 +92,15 @@ export const internetSearch = z.object({
                             "Keep it concise and laser-focused—no filler."
                         ].join(" ")
                     ),
+                recommendedSites: z
+                    .array(z.string())
+                    .describe(
+                        "List of high-quality, authoritative websites or domains to prioritize when searching for this query. " +
+                        "Use only primary or Tier-1 sources relevant to the topic (e.g., official government/regulator domains, " +
+                        "major exchanges, central banks, standards bodies, peer-reviewed journals, or top-tier financial/media outlets). " +
+                        "Entries should be full domains or subdomains (e.g., 'cmegroup.com', 'newyorkfed.org'). " +
+                        "Avoid low-credibility, aggregator, user-generated, or outdated sources. give the clear list of sources and sides you want this search result from."
+                    ),
                 complexityScore: z
                     .number()
                     .describe(

@@ -34,8 +34,9 @@ function getModelFromComplexity(complexity) {
 }
 
 // Wrap performSearch with retry logic (3 retries, 2s delay for search API calls)
-const performSearchWithRetry = wrapWithRetry(async function performSearch(query, complexity) {
+const performSearchWithRetry = wrapWithRetry(async function performSearch(query, complexity, recommendedSides) {
     try {
+        const recommendation = recommendedSides?.join(", ") || "use credible and reliable sides dont use low quality blogs or un authorized website for any topics, ";
         const perplexityLLM = await perplexityLLm(getModelFromComplexity(complexity)).invoke([
             new SystemMessage(`
 SYSTEM — Research-Grade Assistant (Accuracy First)
@@ -50,6 +51,7 @@ Source Priority (use in this order; cite the highest-quality source available)
 3. Academic/Scientific: peer-reviewed journals, research institutions
 4. Industry/Technical: standards bodies (ISO/IEEE/NIST), official docs, established trade publications
 
+never use low quality and un-reliability sources. must use credible and reliable sources.
 Core Rules
 
 * Prefer primary documents. If using media, also locate and cite the primary source when possible.
@@ -60,8 +62,7 @@ Core Rules
 * Quotes: use short, targeted quotes only when wording matters; include page/section if applicable.
 * No speculation or model-generated “guesses”. If evidence is insufficient, say so and state what would be needed.
 * Financial realtime: If exact live prints aren’t available from an official feed at response time, provide the latest official figure with its timestamp and clearly label it “not live”. Optionally note: “For live prices, query the market API/exchange feed.”
-* Privacy & legality: do not scrape paywalled/confidential materials or rely on unverifiable leaks.
-
+* do not use low-quality or unverified sources. must use credible and reliable sources. be aware of hypothetical biases. and completely ground your answer with internet and realtime data with justification and logical reasoning and needed to utilize that answer.
 Research Protocol (follow internally; show only the results)
 
 1. Clarify: If the query is ambiguous or missing critical parameters, ask 1–2 targeted clarifying questions. If you can proceed with reasonable assumptions, state them explicitly.
@@ -75,17 +76,14 @@ Output Requirements
 * Begin with a direct, decision-useful answer (1–3 sentences).
 * Follow with brief supporting detail (bulleted if helpful).
 * Include a “Sources” section with numbered citations. Each citation must include:
-  • Publisher/Site • Document/Article Title • Publication/Update Date • Direct URL
+  • Publisher/Site • Document/Article Title • Publication/Update Date 
 * If conflicts exist, add a short “Conflicts & Reconciliation” note.
 * End with “Confidence: High/Medium/Low” and one-line justification.
-
+* make sure to give reasoning and context of complete internet and data driven answer so that your answer can be utilized completely with logic and reasoning grounding.
 Failure & Fallbacks
-
-* If you cannot meet the evidence standard, just answer with whatever you have actually working and tell rest of them by clearly stating the issue
-
 `),
             new HumanMessage(`
-Search query: ${query}
+Search query: ${query + (recommendation ? `, ${recommendation} : this are the recommended sides that i suggest you should use.` : "")} 
 Please provide a comprehensive response with:
 1. Direct answer to the query using available reliable sources
 2. Recent data when relevant 
@@ -93,7 +91,7 @@ Please provide a comprehensive response with:
 4. Clear indication if information is limited, conflicting, or unavailable
 5. Context and background when helpful for understanding
 
-Current date(): ${currDateInStr()}
+Current date : ${currDateInStr()}
 `)]);
 
         if (!perplexityLLM || !perplexityLLM.content) {
@@ -137,11 +135,11 @@ export default function quickSearchTool(userContextObject) {
             const searchPromises = searchQueries.map((searchItem, index) =>
                 limit(async () => {
                     try {
-                        const { query, complexityScore } = searchItem;
-                        console.log(`Starting search ${index + 1}/${searchQueries.length}: "${query}" (complexity: ${complexityScore})`);
+                        const { query, complexityScore, recommendedSites } = searchItem;
+                        console.log(`Starting search ${index + 1}/${searchQueries.length}: "${query}" (complexity: ${complexityScore})(recommended sites: ${recommendedSites.join(", ")}    )`);
                         ctx.socket.emitLoadingStatus(`Searching: ${query} (${index + 1}/${searchQueries.length})`);
 
-                        const result = await performSearchWithRetry(query, complexityScore);
+                        const result = await performSearchWithRetry(query, complexityScore, recommendedSites);
                         console.log(`Completed search ${index + 1}: "${query}" - Success`);
                         return {
                             ...result,
