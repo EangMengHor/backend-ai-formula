@@ -4,7 +4,7 @@ import { createNewWorkflowWithRetry } from "../controller/triggers/createNewWork
 const triggers = Router();
 
 triggers.route("/createNewWorkflow").post(createNewWorkflowWithRetry);
-triggers.route("/saveWorkflow").post(saveWorkflow);
+// triggers.route("/saveWorkflow").post(saveWorkflow);
 
 export default triggers;
 
