@@ -1,5 +1,5 @@
 import { currDateInStr } from "../../../libs/fun.js";
-import { agenticWorkflowName, alphafoldToolSchame, createVectorStoreScrapperSchema, deepResearchOnInternet, fileDataSchema, financialModelSchema, financialRealtimedata, generateDocToolSchema, getKnowledgeGraphSchema, internetSearch, osintQuery, OSINTSchema, personalKnowledgeToolSchema, urlScraperSchema, userVectorStoreGetter, vectorDatabaseToolItem, visualizationToolSchema } from "../../../Schema.js";
+import { agenticWorkflowName, alphafoldToolSchame, crawlWholePageSchema, createVectorStoreScrapperSchema, deepResearchOnInternet, fileDataSchema, financialModelSchema, financialRealtimedata, generateDocToolSchema, getKnowledgeGraphSchema, internetSearch, osintQuery, OSINTSchema, personalKnowledgeToolSchema, urlScraperSchema, userVectorStoreGetter, vectorDatabaseToolItem, visualizationToolSchema } from "../../../Schema.js";
 
 export const quickSearchToolSchemaDefination = {
     name: "Internet_Quick_Search",
@@ -11,14 +11,22 @@ export const quickSearchToolSchemaDefination = {
       • Post-2022 **market** inquiry needing ONE data point
         (e.g., “NVDA closing price today”, “TSLA current P/E”).
       • Any non-market query answerable from a single authoritative page/snippet.
-
+    = never try to answer without checking realtime data from this tool , 
     COST / LATENCY  • Low (< 3 s). Prefer this over other tools whenever it suffices.
 in short , use this tool for any web related task
 - if user try to scrape website then use it
     whatever you provide as prop will be searched directly by deep researcher so make the query with respect to that.
 
 - if user try to get the accurate and today(${currDateInStr()}'s) or past recent data then use this
-    properly mention which date data you require`,
+    properly mention which date data you require.
+    
+    for complex or high width question, break down each component and directly give large number of search query to this tool and you get reasoned and verified answer with citation.
+
+    make sure you breakdown the intent in small parts and then give all chunks , if you try to bundle everything in one search query you will get helluciations and less depth.
+
+    so chunking the search query is best practice.
+
+    `,
     schema: internetSearch,
 }
 
@@ -56,7 +64,7 @@ export const vectorStoreToolSchemaDefination = {
 }
 
 export const createAutomationToolSchemaDefination = {
-    name: "create_new_agentic_simulation", // ✅ valid tool name
+    name: "create_new_agentic_simulation",
     description:
         "Use this tool when user has confirmed all the requirements and data for creating agentic automation. It sets up agentic automation for daily or task-specific use. never directly call this tool .before calling this tool you have to ask proper followup questions to user and properply take feedback and after user verify everything then only call this tool. when you get confirmation from user then call this tool with all the required data",
     schema: agenticWorkflowName,
@@ -170,3 +178,28 @@ export const financialRealtimeToolSchemaDefination = {
     `,
     schema: financialRealtimedata
 }
+export const crawlOrScrapeWholePageToolSchemaDefination = {
+    name: "crawl_page_tool",
+    description: `
+This tool enables full-page crawling and scraping of any website. It is designed to extract structured data from a given URL using a browser-based crawler.
+
+### When to Use:
+- The user's query explicitly requests **scraping or crawling** a website.
+- The user refers to **extracting data from a specific webpage or file-hosted URL**.
+- The prompt includes or implies a URL and requires **content extraction or analysis**.
+
+### How to Use:
+- Provide the **URL** of the page to scrape.
+- Clearly specify **what type of data** is needed from the page (e.g., "extract all product names and prices", "scrape the entire article content", etc.).
+- The tool will open the page in a headless browser, crawl the full DOM, and return the relevant data in a structured format (e.g., JSON).
+
+⚠️ This is a high-power tool capable of scraping dynamic and static pages. 
+
+Always call this tool **only** when the prompt or user explicitly or implicitly asks for live data from a webpage and provides a URL for that.
+
+trigger keyword :this are the keyword , if user includes this then must call this tool 
+["crawl","web crawling"]
+ex. crawl the below given web pages [pages]
+`,
+    schema: crawlWholePageSchema
+};

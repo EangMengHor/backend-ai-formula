@@ -1,5 +1,6 @@
 // --- Rewritten SSEEmitter using Server-Sent Events instead of WebSocket ---
 
+import FirecrawlApp from "@mendable/firecrawl-js";
 import { appendRedisData, deleteRedisData, getRedisData, setRedisData } from "../../db/redis.js";
 import { fetchUrlsMetadata } from "../../getMetadataOfUrl.js";
 import { chatSchema } from "../../Schema.js";
@@ -7,6 +8,7 @@ import { chatSchema } from "../../Schema.js";
 import { chatCore } from "../lang/core/index.js";
 import { nonAdminPromptEnhancer } from "../lang/nonAdminPromptEnhancer.js";
 import { v4 as uuidv4 } from "uuid"; // Importing uuid for unique ID generation
+import envVariables from "../../envConfig.js";
 // reply message redis key
 
 const setRedisReplyMessageKey = (sessionId) => `replyMessage:${sessionId}`;
@@ -246,6 +248,27 @@ class SSEEmitter {
             expiryInSeconds: 100
         })
     }
+
+    // crawl page 
+    async emitCrawlPageStatus(url) {
+        const fc = new FirecrawlApp({
+            apiKey: `${envVariables.FIRECRAWL_API_KEY}`
+        })
+        const metaData = await fc.scrapeUrl(url, {
+            formats: [] // Empty array skips markdown/content processing
+        });
+        console.log("Crawl Metadata:", metaData);
+        if (metaData && metaData.metadata) {
+            const metaDataProcessed = {
+                title: metaData.metadata.title || "",
+                description: metaData.metadata.description || "",
+                favicon: metaData.metadata.favicon || "",
+            }
+            this.send("crawlPageStatus", { url, metadata: metaDataProcessed });
+        }
+
+    }
+
 
     cleanUp() {
 
