@@ -74,11 +74,21 @@ import { apiResponse } from "../../response/apiResponse.response.js";
 
 
 
-async function runConditionalWorkflow(){
+async function runConditionalWorkflow({
+    workflow = []
+}) {
+    try {
 
-    
+
+        
 
 
+
+    } catch (error) {
+
+        console.error("Error running conditional workflow:", error);
+        throw new Error(error.message || "Failed to run conditional workflow");
+    }
 }
 
 
@@ -86,9 +96,12 @@ async function runConditionalWorkflow(){
 export async function executeConditionalTrigger(req, res) {
     try {
         const { triggerData } = req.body;
+
+        const result = await runConditionalWorkflow(triggerData?.conditionalTriggerData?.workflow || []);
+
         console.log("Executing conditional trigger with data:", triggerData);
         return res.status(200).json(
-            new apiResponse(200, {}, "Conditional trigger executed successfully !")
+            new apiResponse(200, result, "Conditional trigger executed successfully !")
         )
     } catch (error) {
         console.error("Error executing trigger:", error.message, error);

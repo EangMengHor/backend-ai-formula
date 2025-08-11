@@ -712,3 +712,12 @@ export const triggerMetadataSchema = z.object({
             "if delay has negligible impact, score closer to 0."
         )
 })
+
+
+export const booleanTriggerDecisionNode_true = z.object({
+    isTrue: z.boolean().describe(`return true if condition matches otherwise false`)
+})
+
+export const booleanTriggerDecisionNode_false = z.object({
+    isFalse: z.boolean().describe(`return false if condition does match otherwise true. means condition matches : isFalse : true and if does't matches then isFalse : false`)
+})

@@ -76,7 +76,7 @@ export function perplexityLLm(
         topP: 0.1, // More deterministic output
         maxTokens: maxToken,
         timeout: timeout,
-        maxRetries: maxRetries || 2,
+        maxRetries: maxRetries || 5,
         apiKey: envVariables.PERPLEXITY_API_KEY,
     });
 }
