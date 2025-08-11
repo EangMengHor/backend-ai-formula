@@ -7,31 +7,32 @@ import { knowledge } from "../../../../constants.js";
 import { wrapWithRetry } from "../../../../libs/utils.js";
 
 // Separate the core workflow logic from HTTP handling
-async function generateWorkflowCore(prompt, outputFormat, type = "conditional") {
-    // Validate prompt
-    if (typeof prompt !== "string" || prompt.trim() === "") {
-        throw new Error("Prompt is required and must be a non-empty string");
-    }
-    if (prompt.length > 5000) {
-        throw new Error("Prompt must not exceed 5000 characters");
-    }
+async function generateWorkflowCore(prompt, outputFormat, type = "conditional", existingWorkflow = "") {
+    try {
+        // Validate prompt
+        if (typeof prompt !== "string" || prompt.trim() === "") {
+            throw new Error("Prompt is required and must be a non-empty string");
+        }
+        if (prompt.length > 5000) {
+            throw new Error("Prompt must not exceed 5000 characters");
+        }
 
-    // Validate outputFormat
-    if (typeof outputFormat !== "string" || outputFormat.trim() === "") {
-        throw new Error("Output format is required and must be a non-empty string");
-    }
-    if (outputFormat.length > 5000) {
-        throw new Error("Output format must not exceed 5000 characters");
-    }
+        // Validate outputFormat
+        if (typeof outputFormat !== "string" || outputFormat.trim() === "") {
+            throw new Error("Output format is required and must be a non-empty string");
+        }
+        if (outputFormat.length > 5000) {
+            throw new Error("Output format must not exceed 5000 characters");
+        }
 
-    const llm = openaiLLm(GPT4_1)
+        const llm = openaiLLm(GPT4_1)
 
-    const llmWithStructuredResponse = llm.withStructuredOutput(createNewTriggerWorkflowSchema, {
-        strict: true
-    });
+        const llmWithStructuredResponse = llm.withStructuredOutput(createNewTriggerWorkflowSchema, {
+            strict: true
+        });
 
-    const response = await llmWithStructuredResponse.invoke([
-        new SystemMessage(`
+        const response = await llmWithStructuredResponse.invoke([
+            new SystemMessage(`
 You are an advanced Workflow Architect AI. Your task is to generate a complete and logically structured ${type} workflow based on the user's prompt.
 The workflow you produce must strictly follow these rules:
 ---
@@ -43,7 +44,7 @@ The workflow you produce must strictly follow these rules:
 ---
   Workflow Type: ${type}
 ${type === "conditional"
-                ? `
+                    ? `
 This is a conditional workflow, meaning:
 - The entire workflow executes repeatedly every second to evaluate conditions in real-time.
 - Steps should be deterministic, lightweight, and optimized for frequent execution.
@@ -53,8 +54,8 @@ Your job is to produce:
 - A complete list of steps the user is trying to achieve.
 - Steps that are too the point, strictly necessary, and avoid overcomplication.
 `
-                : ""
-            }
+                    : "" // TODO: add unconditional workflow support
+                }
 ---
  Available Step Verticals
 Each workflow step can include one or more of the following verticals:
@@ -103,70 +104,70 @@ Critical Instructions for the LLM:
 - Only mark isSearch or isKnowledge true if absolutely necessary.
 - Always generate the most accurate, logically sound, and execution-ready workflow possible.
 `),
-        new SystemMessage(`here is vector store ARX knowledge(this will be used to decide the processing steps or isKnowledge field.) : ${knowledge}`),
-        new SystemMessage(`${type == "conditional" ? "this is conditional workflow that means that what ever the workflow is, last step must be expecting true or false, dont include the steps for sending notification because that is statis behaviour just make sure that last workflow step is checking for true or false value based on sequence of steps. you workflow must complete at the returning true or false based on condition(s) after that static code check that and send the notificaiton automatically so dont make it as a last step. last step must be something like 'return True to send notification to user if ... otherwise retrun False when .... " : ""}`),
-        new SystemMessage(`
+            new SystemMessage(`${existingWorkflow !== "" ? `this is the workflow that you generated and user has something more to modify this , so take this workflow and user's prompt and help user to refine this workflow that you generated : ${existingWorkflow}` : "-"}`),
+            new SystemMessage(`here is vector store ARX knowledge(this will be used to decide the processing steps or isKnowledge field.) : ${knowledge}`),
+            new SystemMessage(`${type == "conditional" ? "this is conditional workflow that means that what ever the workflow is, last step must be expecting true or false, dont include the steps for sending notification because that is statis behaviour just make sure that last workflow step is checking for true or false value based on sequence of steps. you workflow must complete at the returning true or false based on condition(s) after that static code check that and send the notificaiton automatically so dont make it as a last step. last step must be something like 'return True to send notification to user if ... otherwise retrun False when .... " : ""}`),
+            new SystemMessage(`
             generating efficient workflow : 
 
             1. check for the conditions first and use isBooleaOutput to end workflow if conditions are not met before trying to collect the data from internet or knowledge base. (this helps to avoid unnecessary data collection and speeds up the workflow)
             2. redundant condition check, if you have already checked the conditions and already created flow which automtically terminated when workflow using isBooleanValue and returnIfFalse or returnIfTrue flags, then you can simply say "all conditions are met , return true to send notification to user". to satisfy the rule of last step must be boolean and also make the workflow efficient.
             `),
-        new SystemMessage(`the last step must be boolean (isBooleanValue:true) and must be either returnIfFalse or returnIfTrue flag set to true(not both, must be 1 of them, either returnIfFalse or returnIfTrue), this will help to end the workflow and send notification to user if conditions are met. this is critical so dont avoid this`),
-        new HumanMessage(`Prompt:  ${prompt} Output format: ${outputFormat}, make the workflow as efficient as possible and dont over complicate it.`),
-    ]);
+            new SystemMessage(`the last step must be boolean (isBooleanValue:true) and must be either returnIfFalse or returnIfTrue flag set to true(not both, must be 1 of them, either returnIfFalse or returnIfTrue), this will help to end the workflow and send notification to user if conditions are met. this is critical so dont avoid this`),
+            new HumanMessage(`Prompt:  ${prompt} Output format: ${outputFormat}, make the workflow as efficient as possible and dont over complicate it.`),
+        ]);
 
-    if (!response.workflow || !Array.isArray(response.workflow)) {
-        throw new Error("Failed to generate a valid workflow response");
-    }
-
-    // sanitize the response
-    const processingSteps = [];
-
-    const isValid = response.workflow.every((step) => {
-        // Validate inputData: all IDs must come from previously processed steps
-        const isValidInputData = step.inputData.every((id) => processingSteps.includes(id));
-
-        if (!isValidInputData) {
-            return false;
+        if (!response.workflow || !Array.isArray(response.workflow)) {
+            throw new Error("Failed to generate a valid workflow response");
         }
 
-        // Validate stepId: must be positive and unique
-        if (step.stepId <= 0 || processingSteps.includes(step.stepId)) {
-            return false;
+        // sanitize the response
+        const processingSteps = [];
+
+        const isValid = response.workflow.every((step) => {
+            // Validate inputData: all IDs must come from previously processed steps
+            const isValidInputData = step.inputData.every((id) => processingSteps.includes(id));
+
+            if (!isValidInputData) {
+                return false;
+            }
+
+            // Validate stepId: must be positive and unique
+            if (step.stepId <= 0 || processingSteps.includes(step.stepId)) {
+                return false;
+            }
+
+            // Mark this step as processed
+            processingSteps.push(step.stepId);
+            return true;
+        });
+
+        if (!isValid) {
+            throw new Error("Generated workflow contains invalid steps");
         }
 
-        // Mark this step as processed
-        processingSteps.push(step.stepId);
-        return true;
-    });
-
-    if (!isValid) {
-        throw new Error("Generated workflow contains invalid steps");
+        return response.workflow;
+    } catch (error) {
+        console.error("Error generating workflow:", error);
+        throw new Error("Failed to generate workflow");
     }
-
-    return response.workflow;
 }
 
 async function createNewWorkflow(req, res) {
     try {
-
-        const { prompt, outputFormat, type = "conditional" } = req.body;
+        const { prompt, outputFormat, type = "conditional", existingWorkflow = "" } = req.body;
 
         // Create retry wrapper for the core workflow generation logic
         const generateWorkflowWithRetry = wrapWithRetry(generateWorkflowCore, 3, 1000);
-
         // Execute with retry
-        const workflow = await generateWorkflowWithRetry(prompt, outputFormat, type);
-
+        const workflow = await generateWorkflowWithRetry(prompt, outputFormat, type, existingWorkflow);
         return res.status(200).json({
             success: true,
             message: "Workflow created successfully",
             workflow: workflow,
         });
-
     } catch (error) {
         console.error("Error creating new workflow:", error);
-
         // Handle validation errors (400 status)
         if (error.message.includes("required") || error.message.includes("exceed")) {
             return res.status(400).json(

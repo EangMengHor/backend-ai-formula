@@ -696,3 +696,19 @@ Ensure the URL is complete, properly formatted, and reachable before passing it.
             `A clear, detailed description of the specific data or content the user wants extracted from the page. dont make it too lengthy otherwise ai agent for this tool will timeout, keep it simple and open ended so that it can extract all the data from the page in given timeout. dont load too much thing at onces maximum 3-5 data points or sections at once. if you want more data then call the tool again with  url and dataRequirement with new requirement.`
         ),
 });
+
+
+export const triggerMetadataSchema = z.object({
+    name: z.string().describe("this is the name name of the trigger from the given prompt."),
+    priority: z
+        .number()
+        .describe(
+            "Urgency score in the range [0,1] based on data volatility and maximum acceptable latency. " +
+            "Interpretation: 1.0 = must execute in sub-minute latency (≤60s) because the underlying data is highly volatile and loses value almost immediately " +
+            "(e.g., stock/crypto price triggers, high-frequency trading signals, fraud/risk alerts, live IoT sensor events). " +
+            "0.0 = can be delayed ≥5 minutes without meaningful loss in value (e.g., daily/weekly reports, static datasets, low-frequency updates). " +
+            "Values between 0.0 and 1.0 should scale proportionally to the time-sensitivity of the task. " +
+            "General rule: if delay causes loss of accuracy, financial impact, or missed opportunity, score closer to 1; " +
+            "if delay has negligible impact, score closer to 0."
+        )
+})

@@ -362,7 +362,7 @@ export function sanitizeMetadata(obj) {
 
 // retry promise 
 
-export function wrapWithRetry(fn, retries = 3, delay = 1000) {
+export function wrapWithRetry(fn, retries = 5, delay = 2000) {
     return async function wrappedFn(...args) {
         for (let attempt = 1; attempt <= retries; attempt++) {
             try {
