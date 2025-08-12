@@ -285,6 +285,8 @@ ${remainingSections > 0
 
 async function createDocumentToolCore({ ctx, props, id, section }) {
     try {
+        // wait
+        await new Promise(resolve => setTimeout(resolve, 10000));
         logActivity("createDocumentToolCore", "Starting document creation process", { id, section, props });
         await updateStatusWithRetry({
             id,
@@ -1084,13 +1086,13 @@ export default function createDocument(userContextObject) {
                 if (!dbEntry || typeof dbEntry !== "number") {
                     return { error: "Failed to store document in DB." };
                 }
+                ctx.socket.emitLoadingStatus(`Document Planning Done, Generating Document.`);
                 createDocumentToolCore({
                     ctx,
                     props,
                     id: dbEntry,
                     section: expandedSections,
                 });
-                ctx.socket.emitLoadingStatus(`Document Planning Done, Generating Document.`);
                 return {
                     instructiontoai: `Output follows exact <genDoc> structure for frontend. if you dont show this presentation in your response then user will not be able to see the document in frontend. so must show that whole exact presentation in your response. do not return tex or latex format otherwise it gives error, dont include any extra information. just below text
                     - no latex or tex format output is needed, just output that is shown below. nothing else. (especially latex and tex , dont include latex and tex format anywhere.)
