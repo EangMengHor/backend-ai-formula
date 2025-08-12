@@ -66,42 +66,25 @@
 //     }
 // } 
 
+import { changeTriggerStatus } from "../../../../db/services/trigger/changeTriggerStatus.js";
 import { apiError } from "../../response/apiError.response.js";
 import { apiResponse } from "../../response/apiResponse.response.js";
-
-
-
-
-
-
-async function runConditionalWorkflow({
-    workflow = []
-}) {
-    try {
-
-
-
-
-
-
-    } catch (error) {
-
-        console.error("Error running conditional workflow:", error);
-        throw new Error(error.message || "Failed to run conditional workflow");
-    }
-}
-
-
+import { runConditionalWorkflow } from "./modules/runConditionalWorkflow.js";
 
 export async function executeConditionalTrigger(req, res) {
     try {
         const { triggerData } = req.body;
 
-        const result = await runConditionalWorkflow(triggerData?.conditionalTriggerData?.workflow || []);
+        const result = await runConditionalWorkflow({
+            workflow: triggerData?.conditionalTriggerData?.workflow || [],
+            outputFormat: triggerData?.trigger?.outputFormat || "text"
+        });
 
-        console.log("Executing conditional trigger with data:", triggerData);
+        console.log("Executing conditional trigger with data:", result);
+
+        await changeTriggerStatus(triggerData?.trigger?.id || "", false);
         return res.status(200).json(
-            new apiResponse(200, null, "Conditional trigger executed successfully !")
+            new apiResponse(200, result, "Conditional trigger executed successfully !")
         )
     } catch (error) {
         console.error("Error executing trigger:", error.message, error);

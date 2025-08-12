@@ -1,27 +1,64 @@
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
-import { GPT4_1, sonarPro } from "../../src/services/lang/llmModels.js";
-import { openaiLLm, perplexityLLm } from "../../src/services/lang/llms.js";
-import { booleanTriggerDecisionNode_false, booleanTriggerDecisionNode_true, emailSummary } from "../../src/Schema.js";
-import { getUtcAndEasternTimestamps } from "../../src/libs/utils.js";
+import { GPT4_1, sonarPro } from "../../../../lang/llmModels.js";
+import { openaiLLm, perplexityLLm } from "../../../../lang/llms.js";
+import { booleanTriggerDecisionNode_false, booleanTriggerDecisionNode_true, emailSummary } from "../../../../../Schema.js";
+import { getUtcAndEasternTimestamps } from "../../../../../libs/utils.js";
 
-// Enhanced utility for clean debug logging with colors and better formatting
 function debugLog(label, data, type = 'info') {
+    const colors = {
+        info: '\x1b[36m',      // Cyan
+        success: '\x1b[32m',   // Green
+        warning: '\x1b[33m',   // Yellow
+        error: '\x1b[31m',     // Red
+        step: '\x1b[35m',      // Magenta
+        data: '\x1b[34m',      // Blue
+        reset: '\x1b[0m'       // Reset
+    };
 
+    const icons = {
+        info: 'ℹ️',
+        success: '✅',
+        warning: '⚠️',
+        error: '❌',
+        step: '🔄',
+        data: '📊'
+    };
+
+    const color = colors[type] || colors.info;
+    const icon = icons[type] || icons.info;
+
+    console.log(`\n${color}${icon} ═══ ${label.toUpperCase()} ═══${colors.reset}`);
+
+    if (typeof data === "object" && data !== null) {
+        if (Array.isArray(data)) {
+            console.log(`${color}📋 Array with ${data.length} items:${colors.reset}`);
+            data.forEach((item, index) => {
+                console.log(`  ${index + 1}. ${typeof item === 'object' ? JSON.stringify(item, null, 2).replace(/\n/g, '\n     ') : item}`);
+            });
+        } else {
+            console.log(`${color}📄 Object:${colors.reset}`);
+            console.log(JSON.stringify(data, null, 2).split('\n').map(line => `  ${line}`).join('\n'));
+        }
+    } else {
+        console.log(`${color}📝 ${data}${colors.reset}`);
+    }
+
+    console.log(`${color}═══ END ${label.toUpperCase()} ═══${colors.reset}\n`);
 }
 
 // Step-specific logging functions
 function logStepStart(stepNumber, stepType, goal) {
-    // console.log(`\n🚀 ${'\x1b[1m\x1b[36m'}STEP ${stepNumber} STARTING${'\x1b[0m'} - ${stepType.toUpperCase()}`);
-    // console.log(`📋 Goal: ${goal}`);
-    // console.log(`${'─'.repeat(80)}`);
+    console.log(`\n🚀 ${'\x1b[1m\x1b[36m'}STEP ${stepNumber} STARTING${'\x1b[0m'} - ${stepType.toUpperCase()}`);
+    console.log(`📋 Goal: ${goal}`);
+    console.log(`${'─'.repeat(80)}`);
 }
 
 function logStepEnd(stepNumber, success = true) {
     const status = success ? '✅ COMPLETED' : '❌ FAILED';
     const color = success ? '\x1b[32m' : '\x1b[31m';
-    // console.log(`${'─'.repeat(80)}`);
-    // console.log(`${color}${status}${'\x1b[0m'} - Step ${stepNumber}`);
-    // console.log(`${'═'.repeat(80)}\n`);
+    console.log(`${'─'.repeat(80)}`);
+    console.log(`${color}${status}${'\x1b[0m'} - Step ${stepNumber}`);
+    console.log(`${'═'.repeat(80)}\n`);
 }
 
 async function runSearchStep(step, inputData = "") {
@@ -38,8 +75,6 @@ async function runSearchStep(step, inputData = "") {
 SYSTEM — Research-Grade Assistant (Accuracy First)
 ...
 ${inputData.length > 0 ? `Input Data(user have provided some input data from previous step of the workflow that user is executing ,and this is the data that was as context): ${inputData}` : ""}
-
-
 
 Current Date: ${JSON.stringify(getUtcAndEasternTimestamps())}  
 - use this if needed.
@@ -84,16 +119,15 @@ Denial Avoidance
             new HumanMessage(`
 SYSTEM — Research-Grade Assistant (Accuracy First)
 
-${inputData.length > 0
-                    ? `Input Data: User has provided context from a previous step in the workflow — this is the reference data for your response: ${inputData}`
-                    : ""}
 
 <myQuestion>${step.stepGoal + "using latest data available over data. dont give me large justification and large response your job is to only give me complete and realtime data nothing else. make it as small and as data driven as possible as per my request. no fluff no extra" || "No question provided"}</myQuestion> |
 “For Amazon India and similar e-commerce platforms where live API access is restricted, always return the most recent available price—even if it is cached or aggregated—with a clear disclaimer about source limitations. Never respond with a blanket denial; instead, provide context, explain the technical limitation, and guide the user to the most reliable method for obtaining the live price. Offer to verify any price the user finds manually on the retailer’s site.”
+
+give clear and crisp answer
 `)
         ]);
 
-        debugLog("Search Results", response.content, 'success');
+        console.log(response);
         return {
             content: response.content,
             citations: response?.additional_kwargs?.citations || []
@@ -187,7 +221,7 @@ async function getInputData(executionData, inputDataReq) {
 }
 
 
-async function runConditionalWorkflow({
+export async function runConditionalWorkflow({
     workflow = [],
     outputFormat = "text"
 }) {
