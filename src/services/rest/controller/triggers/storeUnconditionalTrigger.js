@@ -4,7 +4,7 @@ import timezonePlugin from "dayjs/plugin/timezone.js";
 import { saveWorkflow } from "../../../../db/services/trigger/saveWorkflow.js";
 import { apiError } from "../../response/apiError.response.js";
 import { apiResponse } from "../../response/apiResponse.response.js";
-import { generateTriggerMetadata } from "./generateTriggerMetadata.js";
+import { generateTriggerMetadata } from "./modules/generateTriggerMetadata.js";
 import { wrapWithRetry } from "../../../../libs/utils.js";
 import { computeNextRunUTC, validateTriggerConfig } from "../../../triggerDateModule.js";
 
@@ -27,6 +27,7 @@ export async function storeUnconditionalTrigger(req, res) {
             timezone = "",
             isAgentInvokation = false,
             userId,
+            email
         } = req.body;
 
         // Basic validation
@@ -37,6 +38,9 @@ export async function storeUnconditionalTrigger(req, res) {
         if (!outputFormat) return res.status(400).json(new apiError(400, "Output format cannot be empty"));
         if (!userId) {
             return res.status(400).json(new apiError(400, "User ID cannot be empty"));
+        }
+        if (!email) {
+            return res.status(400).json(new apiError(400, "Email cannot be empty"));
         }
 
         // Use validation from the trigger date module
@@ -75,7 +79,8 @@ export async function storeUnconditionalTrigger(req, res) {
             nextRun: nextRunUTC,
             userId,
             priority: 0,
-            isAgentInvokation
+            isAgentInvokation,
+            email
         });
         console.log("Saved workflow:", saved);
 

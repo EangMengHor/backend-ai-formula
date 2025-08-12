@@ -640,25 +640,24 @@ export const workflowElement = z.object({
     - **Rule:** Only mark TRUE when this step returns no text, number, or data—just a strict TRUE or FALSE decision."
     ),
 
-    returnIfFalse: z.boolean().describe(
+    terminateWorkflowIfFalse: z.boolean().describe(
         "Valid **only when isBooleanOutput is TRUE**. This flag determines if the workflow should **stop immediately when this step outputs FALSE**, skipping all future steps. \
     - **For final steps:** Set TRUE **only if a FALSE result means the workflow ends without sending a notification**. \
-        • ✅ **Example 1:** Final step checks 'Did the system detect a critical server breach?' → Returns FALSE (no breach). We don’t want to send a false alert, so set returnIfFalse = TRUE (workflow stops silently). \
-        • ❌ **Example 2:** Final step checks 'Is user's portfolio loss > 10%?' → Returns FALSE. But we still want to send a 'No significant loss' notification. Do **NOT** set returnIfFalse (keep FALSE). \
+        • ✅ **Example 1:** Final step checks 'Did the system detect a critical server breach?' → Returns FALSE (no breach). We don’t want to send a false alert, so set terminateWorkflowIfFalse = TRUE (workflow stops silently). \
+        • ❌ **Example 2:** Final step checks 'Is user's portfolio loss > 10%?' → Returns FALSE. But we still want to send a 'No significant loss' notification. Do **NOT** set terminateWorkflowIfFalse (keep FALSE). \
     - **For intermediate steps:** Set TRUE when a FALSE result makes the rest of the workflow irrelevant or invalid. \
-        • ✅ **Example 3:** Step 3 checks 'Was data fetch successful?' → Returns FALSE. Continuing makes no sense, so set returnIfFalse = TRUE to stop early. \
-        • ❌ **Example 4:** Step 3 checks 'Is preliminary condition met?' → Returns FALSE, but later steps still provide a fallback action. Keep returnIfFalse = FALSE. \
+        • ✅ **Example 3:** Step 3 checks 'Was data fetch successful?' → Returns FALSE. Continuing makes no sense, so set terminateWorkflowIfFalse = TRUE to stop early. \
+        • ❌ **Example 4:** Step 3 checks 'Is preliminary condition met?' → Returns FALSE, but later steps still provide a fallback action. Keep terminateWorkflowIfFalse = FALSE. \
     - **Rule:** If FALSE output should still trigger a notification or allow other steps to run, do **not** enable this flag to true."
     ),
-
-    returnIfTrue: z.boolean().describe(
+    terminateWorkflowIfTrue: z.boolean().describe(
         "Valid **only when isBooleanOutput is TRUE**. This flag determines if the workflow should **stop immediately when this step outputs TRUE**, skipping all future steps. \
     - **For final steps:** Set TRUE **only if a TRUE result means no further action or notification is needed**. \
-        • ✅ **Example 1:** Final step checks 'Is Elon Musk telling the truth in his latest statement?' → Returns TRUE (he is telling the truth). If the rule says 'Notify only if he lies', then no notification should be sent, so set returnIfTrue = TRUE. \
-        • ❌ **Example 2:** Final step checks 'Is Tesla stock above $340?' → Returns TRUE, and we DO want to notify the user. If returnIfTrue were TRUE, the workflow would stop silently. Keep returnIfTrue = FALSE so notification is sent. \
+        • ✅ **Example 1:** Final step checks 'Is Elon Musk telling the truth in his latest statement?' → Returns TRUE (he is telling the truth). If the rule says 'Notify only if he lies', then no notification should be sent, so set terminateWorkflowIfTrue = TRUE. \
+        • ❌ **Example 2:** Final step checks 'Is Tesla stock above $340?' → Returns TRUE, and we DO want to notify the user. If terminateWorkflowIfTrue were TRUE, the workflow would stop silently. Keep terminateWorkflowIfTrue = FALSE so notification is sent. \
     - **For intermediate steps:** Set TRUE when a TRUE result means the workflow’s purpose is already fulfilled and no additional steps are required. \
-        • ✅ **Example 3:** Step 2 checks 'Is a duplicate record already found?' → Returns TRUE. Goal achieved, no need to continue. Set returnIfTrue = TRUE. \
-        • ❌ Example 4:** Step 2 checks 'Is system in a safe state?' → Returns TRUE, but we still need to log and confirm other conditions. Keep returnIfTrue = FALSE. \
+        • ✅ **Example 3:** Step 2 checks 'Is a duplicate record already found?' → Returns TRUE. Goal achieved, no need to continue. Set terminateWorkflowIfTrue = TRUE. \
+        • ❌ Example 4:** Step 2 checks 'Is system in a safe state?' → Returns TRUE, but we still need to log and confirm other conditions. Keep terminateWorkflowIfTrue = FALSE. \
     - **Rule:** If TRUE output should lead to a notification or further processing, do **not** enable this flag. \
     - Use this flag only when you intend for TRUE to **terminate the workflow silently** (without sending notifications)."
     ),
@@ -681,7 +680,10 @@ export const workflowElement = z.object({
 
 export const createNewTriggerWorkflowSchema = z.object({
     workflow: z.array(workflowElement).describe("this is the list of workflow elements that you want to create, it should be well thoughted and should include all the sections that are required to complete the task and goal of the workflow. properly ingist the frameworks and formulas that is given to you."),
-})
+});
+
+
+
 export const crawlWholePageSchema = z.object({
     url: z
         .string()
@@ -715,9 +717,20 @@ export const triggerMetadataSchema = z.object({
 
 
 export const booleanTriggerDecisionNode_true = z.object({
-    isTrue: z.boolean().describe(`return true if condition matches otherwise false`)
+    isTrue: z.boolean().describe(`return true if condition matches otherwise false`),
+    reason: z.string().describe("this is the reason why you have made this decision, it should be well thoughted and should include all the sections that are required to complete the task and goal of the workflow. properly ingist the frameworks and formulas that is given to you.")
+
+
 })
 
 export const booleanTriggerDecisionNode_false = z.object({
-    isFalse: z.boolean().describe(`return false if condition does match otherwise true. means condition matches : isFalse : true and if does't matches then isFalse : false`)
+    isFalse: z.boolean().describe(`return false if condition does match otherwise true. means condition matches : isFalse : true and if does't matches then isFalse : false`),
+    reason: z.string().describe("this is the reason why you have made this decision, it should be well thoughted and should include all the sections that are required to complete the task and goal of the workflow. properly ingist the frameworks and formulas that is given to you.")
+
+})
+
+
+export const emailSummary = z.object({
+    title: z.string().describe("The title of the email summary."),
+    content: z.string().describe("The main content/body of the email summary. message as described in system and human prompt"),
 })

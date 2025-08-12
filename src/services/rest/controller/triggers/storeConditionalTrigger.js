@@ -1,6 +1,6 @@
 import { apiError } from "../../response/apiError.response.js";
 import { wrapWithRetry } from "../../../../libs/utils.js";
-import { generateTriggerMetadata } from "./generateTriggerMetadata.js";
+import { generateTriggerMetadata } from "./modules/generateTriggerMetadata.js";
 import { saveWorkflow } from "../../../../db/services/trigger/saveWorkflow.js";
 import { apiResponse } from "../../response/apiResponse.response.js";
 
@@ -11,7 +11,7 @@ export async function storeConditionalTrigger(req, res) {
     try {
         console.log("storeConditionalTrigger called with body:", req.body);
 
-        const { workflow, prompt, type, outputFormat, userId } = req.body;
+        const { workflow, prompt, type, outputFormat, userId, email } = req.body;
 
         // sanity 1: check workflow
         if (!workflow || !Array.isArray(workflow) || workflow.length == 0) {
@@ -20,7 +20,7 @@ export async function storeConditionalTrigger(req, res) {
                 new apiError(400, "Workflow cannot be empty")
             );
         }
-        
+
         if (!userId) {
             console.log("Invalid userId:", userId);
             return res.status(400).json(
@@ -41,6 +41,12 @@ export async function storeConditionalTrigger(req, res) {
             );
         }
 
+        if (!email) {
+            return res.status(400).json(
+                new apiError(400, "Email cannot be empty")
+            )
+        }
+
         // generate name
         const triggerMetadata = await generateTriggerMetadataWithRetry({
             prompt,
@@ -56,7 +62,8 @@ export async function storeConditionalTrigger(req, res) {
             type,
             outputFormat,
             userId: userId,
-            nextRun: new Date().toISOString()
+            nextRun: new Date().toISOString(),
+            email
         })
         console.log("🚀 Trigger created successfully:", data);
         return res.status(200).json(

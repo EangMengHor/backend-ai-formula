@@ -4,6 +4,7 @@ import { financialModelTool } from "../financialModel/financilaModel.js";
 import { getRedisData, setRedisData } from "../../../db/redis.js";
 import { validatorAgent } from "../validatorAgent.js";
 import { financialModelToolSchemaDefination } from "./toolSchemaDefination.js";
+import { FinancialFeedModule } from "../../rest/controller/realtimeFiananceFeed/modules/financialFeedModule.js";
 
 export function createFinancialModelTool(userContextObject) {
     if (!userContextObject || !userContextObject.socket || !userContextObject.userId) {
@@ -33,7 +34,7 @@ export function createFinancialModelTool(userContextObject) {
                     return cachedFinancialData;
                 }
             }
-
+            
             try {
                 const data = await financialModelTool(prompt);
                 socket.emitLoadingStatus("Completed ARX Financial Model Processing");

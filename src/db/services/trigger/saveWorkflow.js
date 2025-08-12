@@ -81,7 +81,8 @@ export async function saveWorkflow({
     nextRun = "",
     userId,
     priority,
-    isAgentInvokation = false
+    email = "",
+    isAgentInvokation = false,
 }) {
     try {
         const supabaseClient = await getSupabaseClient();
@@ -96,7 +97,8 @@ export async function saveWorkflow({
                 userId,
                 priority,
                 nextRun,
-                isAgentInvokation
+                isAgentInvokation,
+                email
             }])
             .select("*")
             .single();

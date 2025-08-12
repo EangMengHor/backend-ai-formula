@@ -21,7 +21,7 @@
 //                     "stepGoal": "Search for the latest headline or news item from 'news 19' mentioning a new speech by either Donald Trump or Vladimir Putin. Return the news content if found, otherwise return null.",
 //                     "inputData": [],
 //                     "isKnowledge": false,
-//                     "returnIfTrue": false,
+//                     "terminateWorkflowIfTrue": false,
 //                     "returnIfFalse": false,
 //                     "isBooleanOutput": false
 //                 },
@@ -33,7 +33,7 @@
 //                         1
 //                     ],
 //                     "isKnowledge": false,
-//                     "returnIfTrue": false,
+//                     "terminateWorkflowIfTrue": false,
 //                     "returnIfFalse": true,
 //                     "isBooleanOutput": true
 //                 },
@@ -45,7 +45,7 @@
 //                         1
 //                     ],
 //                     "isKnowledge": false,
-//                     "returnIfTrue": false,
+//                     "terminateWorkflowIfTrue": false,
 //                     "returnIfFalse": false,
 //                     "isBooleanOutput": false
 //                 },
@@ -57,7 +57,7 @@
 //                         2
 //                     ],
 //                     "isKnowledge": false,
-//                     "returnIfTrue": true,
+//                     "terminateWorkflowIfTrue": true,
 //                     "returnIfFalse": false,
 //                     "isBooleanOutput": true
 //                 }
@@ -80,7 +80,7 @@ async function runConditionalWorkflow({
     try {
 
 
-        
+
 
 
 
@@ -101,7 +101,7 @@ export async function executeConditionalTrigger(req, res) {
 
         console.log("Executing conditional trigger with data:", triggerData);
         return res.status(200).json(
-            new apiResponse(200, result, "Conditional trigger executed successfully !")
+            new apiResponse(200, null, "Conditional trigger executed successfully !")
         )
     } catch (error) {
         console.error("Error executing trigger:", error.message, error);

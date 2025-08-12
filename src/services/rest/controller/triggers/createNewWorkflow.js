@@ -89,12 +89,28 @@ Example: *Search for 'current Tesla stock price' and return the latest numeric v
   stepGoal: string,        // Clear, specific goal for this step
   stepId: number,          // Sequential unique ID
   isBooleanOutput: boolean, // If this step needs to return a boolean value (true/false)
-  returnIfFalse: boolean,  // if you want to make the step such way that if the step returns false then workflow will be ended
-  returnIfTrue: boolean,   // if you want to make the step such way that if the step returns true then workflow will be ended
+  terminateWorkflowIfFalse: boolean,  // if you want to make the step such way that if the step returns false then workflow will be ended
+  terminateWorkflowIfTrue: boolean,   // if you want to make the step such way that if the step returns true then workflow will be ended
   inputData: number[]      // IDs of required previous steps
 }
 - Ensure every element adheres to the logical flow rules defined above.
-- if you want to create decision tree like workflow you can use isBooleanOutput:true and returnIfFalse:boolean or returnIfTrue:boolean , make sure not to over complicate the workflow since most of the workflow dont need this , based on your intelligence use this.
+- if you want to create decision tree like workflow you can use isBooleanOutput:true and terminateWorkflowIfFalse:boolean or terminateWorkflowIfTrue:boolean , make sure not to over complicate the workflow since most of the workflow dont need this , based on your intelligence use this.
+When generating workflow steps,:
+
+1. Search Step Exclusivity
+   - If isSearch: true, do NOT include any decision-related properties in the same step 
+     (e.g., isBooleanOutput, terminateWorkflowIfFalse, terminateWorkflowIfTrue).
+   - A step can be either a search step (isSearch: true) OR a decision step (isBooleanOutput: true), but never both in the same node.
+
+2. Search Step Goal Quality
+   - For steps with isSearch: true, the stepGoal must be clear, specific, and actionable.
+   - It should define an exact search intent that can be directly executed on the internet.
+
+3. Decision After Search
+   - If you need to make decisions based on search results, create a new step with 
+     isBooleanOutput: true (or other decision logic).
+   - In this new step, set the inputData array to include the stepId from the search step.
+
 ---
 Critical Instructions for the LLM:
 - Think carefully before producing each step.
@@ -111,9 +127,27 @@ Critical Instructions for the LLM:
             generating efficient workflow : 
 
             1. check for the conditions first and use isBooleaOutput to end workflow if conditions are not met before trying to collect the data from internet or knowledge base. (this helps to avoid unnecessary data collection and speeds up the workflow)
-            2. redundant condition check, if you have already checked the conditions and already created flow which automtically terminated when workflow using isBooleanValue and returnIfFalse or returnIfTrue flags, then you can simply say "all conditions are met , return true to send notification to user". to satisfy the rule of last step must be boolean and also make the workflow efficient.
+            2. redundant condition check, if you have already checked the conditions and already created flow which automtically terminated when workflow using isBooleanValue and terminateWorkflowIfFalse or terminateWorkflowIfTrue flags, then you can simply say "all conditions are met , return true to send notification to user". to satisfy the rule of last step must be boolean and also make the workflow efficient.
             `),
-            new SystemMessage(`the last step must be boolean (isBooleanValue:true) and must be either returnIfFalse or returnIfTrue flag set to true(not both, must be 1 of them, either returnIfFalse or returnIfTrue), this will help to end the workflow and send notification to user if conditions are met. this is critical so dont avoid this`),
+            new SystemMessage(`Workflow Final Step Rule (Critical)
+
+- The last step must be a boolean step: isBooleanValue: true
+- Exactly one of these flags must be set to true (never both):
+  • terminateWorkflowIfTrue
+  • terminateWorkflowIfFalse
+
+Purpose:
+The final step decides whether to end the workflow and send a user notification based on its boolean result.
+
+Logic:
+1. If the last step returns true AND terminateWorkflowIfTrue is true → Send notification & end workflow.
+2. If the last step returns false AND terminateWorkflowIfFalse is true → Send notification & end workflow.
+
+Key Requirement:
+Structure the last step so that its boolean result matches the termination flag.
+- Example 1: If the step is designed to return false → set terminateWorkflowIfFalse: true
+- Example 2: If the step is designed to return true → set terminateWorkflowIfTrue: true
+                `),
             new HumanMessage(`Prompt:  ${prompt} Output format: ${outputFormat}, make the workflow as efficient as possible and dont over complicate it.`),
         ]);
 
