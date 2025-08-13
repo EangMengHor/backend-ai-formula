@@ -285,6 +285,8 @@ ${remainingSections > 0
 
 async function createDocumentToolCore({ ctx, props, id, section }) {
     try {
+        // wait
+        await new Promise(resolve => setTimeout(resolve, 1000 * 30));
         logActivity("createDocumentToolCore", "Starting document creation process", { id, section, props });
         await updateStatusWithRetry({
             id,
@@ -1049,7 +1051,7 @@ export default function createDocument(userContextObject) {
     const createDocumentFn = userContextObject.wrapUserContext(
         async function (ctx, props) {
             try {
-                const pages = (props.pages > 30 ? 30 : props.pages) || 5;
+                const pages = (props.pages > 50 ? 50 : props.pages) || 5;
                 const intent = props.completeGoal || "";
                 const expandedSections = [];
                 let processed = 0;
