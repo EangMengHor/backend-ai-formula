@@ -39,6 +39,7 @@ import { framework } from "./framework.js";
 import { polygonIO } from "../../rest/polygon/api.js";
 import createDocument from "../tools/createDocument.js";
 import financialRealtimedata from "../tools/FinancialRealtimeData.js";
+import crawlWebPage from "../tools/crawlWebPage.js";
 const errorMsg = "Error Occured : "
 
 export class userContext {
@@ -257,7 +258,7 @@ export class userContext {
         let wrappingFn = [
             quickSearchTool,
             vectorStoreDataTool,
-            deepResearchTool,
+            // deepResearchTool,
             createAgenticAutomationTool,
             createNewVectorScrapperJob,
             // createFinancialModelTool,
@@ -265,8 +266,10 @@ export class userContext {
             getUserVectorStore,
             UrlScraperTool,
             financialRealtimedata,
+            crawlWebPage,
             createDocument,
-            alphaFoldTool
+            alphaFoldTool,
+
             // getKnowledgeGraph
         ]
         if (this.isFileData) {
