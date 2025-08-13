@@ -98,11 +98,7 @@ export async function executeConditionalTrigger(req, res) {
         }
         await storeTriggerLogs(triggerData?.trigger?.id || "", result.executedNodeData || []);
 
-        console.log(result);
-        // await triggerEmailTemplate({
-        //     header: 
-        // })
-
+        console.log(result, "Conditional trigger executed successfully !", triggerData);
 
         return res.status(200).json(
             new apiResponse(200, result, "Conditional trigger executed successfully !")
