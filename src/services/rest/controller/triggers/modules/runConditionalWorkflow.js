@@ -304,7 +304,8 @@ export async function runConditionalWorkflow({
                     booleanStepAnswer,
                     isTriggered,
                     content: llmResponse,
-                    stepType
+                    stepType,
+                    stepGoal: step.stepGoal
                 });
 
                 logStepEnd(stepNumber, true);

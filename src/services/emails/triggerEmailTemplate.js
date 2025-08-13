@@ -1,7 +1,10 @@
-function triggerEmailTemplate({
-    header = " ",
-    content = " ",
-    footer = " ",
+import axios from "axios";
+import envVariables from "../../envConfig.js";
+
+function getContent({
+    header = "",
+    content = "",
+    footer = "",
     citations = []
 }) {
     // Generate citations HTML with favicons
@@ -58,3 +61,32 @@ function triggerEmailTemplate({
 </html>`;
 }
 
+export async function triggerEmailTemplate({
+    header = " ",
+    content = " ",
+    footer = " ",
+    citations = [],
+    email = ""
+}) {
+    try {
+
+        const res = await axios.post(`${envVariables.N8N_SERVER_URL}/send-email`, {
+            email,
+            template: getContent({ header, content, footer, citations }),
+            title: header
+        });
+    } catch (error) {
+
+        console.error("Error generating email template:", error);
+        throw new Error("Failed to generate email template");
+    }
+}
+
+
+console.log(await triggerEmailTemplate({
+    header: "Test Email",
+    content: "This is a test email content.",
+    footer: "Best regards, Test Team",
+    citations: ["https://example.com"],
+    email: "nikunjsheth402@gmail.com"
+}));
