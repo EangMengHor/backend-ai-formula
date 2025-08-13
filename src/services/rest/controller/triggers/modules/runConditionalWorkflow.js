@@ -333,7 +333,7 @@ Do not explain the reasoning, do not show comparisons or workflow details, \
 do not mention context, steps, or sources. \
 Write it as a direct human-readable update or alert, like a news headline. \
 Example: 'Bitcoin price hit $118,838.03, above $118,500.' \
-Never include 'based on context' or similar phrasing.",
+Never include 'based on context' or similar phrasing. ",
                 "",
                 { workflow, executedNodeData, isEmailSummary: true, emailOutputFormat: outputFormat }
             );

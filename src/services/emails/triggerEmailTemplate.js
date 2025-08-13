@@ -1,5 +1,6 @@
 import axios from "axios";
 import envVariables from "../../envConfig.js";
+import { getUtcAndEasternTimestamps } from "../../libs/utils.js";
 
 function getContent({
     header = "",
@@ -7,6 +8,9 @@ function getContent({
     footer = "",
     citations = []
 }) {
+    // Get current timestamp information
+    const timestamps = getUtcAndEasternTimestamps();
+
     // Generate citations HTML with favicons
     const citationsHtml = citations.length > 0 ? `
         <div style="margin-top: 20px; font-size: 14px; color: #333333;">
@@ -21,6 +25,17 @@ function getContent({
             </ul>
         </div>
     ` : '';
+
+    // Add timestamp information to the content
+    const timestampInfo = `
+        <div style="margin-top: 20px; padding: 15px; background-color: #f8f9fa; border-left: 4px solid #1a2b49; font-size: 14px; color: #666;">
+            <p style="margin: 0; font-weight: bold; color: #1a2b49;">Trigger Execution Details:</p>
+            <p style="margin: 5px 0 0 0;">
+                <strong>UTC:</strong> ${timestamps.utc}<br>
+                <strong>Eastern Time:</strong> ${timestamps.eastern}
+            </p>
+        </div>
+    `;
 
     return `<!DOCTYPE html>
 <html lang="en">
@@ -44,6 +59,7 @@ function getContent({
           <tr>
             <td style="padding: 20px 40px; font-size: 16px; line-height: 1.6; color: #333333;">
               ${content}
+              ${timestampInfo}
               ${citationsHtml}
             </td>
           </tr>
@@ -69,10 +85,16 @@ export async function triggerEmailTemplate({
     email = ""
 }) {
     try {
+        console.log("sending email💌")
+
+        // Add interval information to footer
+        const enhancedFooter = footer.trim() === "" ?
+            "Next trigger notification will be available after a minimum 15-minute interval if new updates are available as per your configurations to prevent spam. " :
+            `${footer}\n\nNext trigger notification will be available after a minimum 15-minute interval if new updates are available as per your configurations to prevent spam. `;
 
         const res = await axios.post(`${envVariables.N8N_SERVER_URL}/send-email`, {
             email,
-            template: getContent({ header, content, footer, citations }),
+            template: getContent({ header, content, footer: enhancedFooter, citations }),
             title: header
         });
     } catch (error) {
@@ -82,11 +104,3 @@ export async function triggerEmailTemplate({
     }
 }
 
-
-console.log(await triggerEmailTemplate({
-    header: "Test Email",
-    content: "This is a test email content.",
-    footer: "Best regards, Test Team",
-    citations: ["https://example.com"],
-    email: "nikunjsheth402@gmail.com"
-}));

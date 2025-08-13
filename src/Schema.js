@@ -734,3 +734,7 @@ export const emailSummary = z.object({
     title: z.string().describe("The title of the email summary."),
     content: z.string().describe("The main content/body of the email summary. message as described in system and human prompt"),
 })
+
+export const compareResult = z.object({
+    isDifferent: z.boolean().describe("this is the boolean value indicating whether the new trigger data is different from the previous trigger data. so that we can decide whether to update the trigger with new data.")
+})

@@ -66,6 +66,63 @@
 //     }
 // } 
 
+
+
+
+// {
+//   title: 'Bitcoin (BTC-USD) Price Update and 24h Change',
+//   content: 'As of August 13, 2025, the latest live price for Bitcoin (BTC-USD) is $119,546 (Trading Economics). Over the last 24 hours, Bitcoin has increased by +0.3%. This 24h change meets the threshold condition (>= +0.1%).',
+//   citations: [
+//     'https://tradingeconomics.com/btcusd:cur',
+//     'https://www.coinbase.com/price/bitcoin',
+//     'https://charts.bitbo.io/price/',
+//     'https://markets.businessinsider.com/currencies/btc-usd',
+//     'https://www.coingecko.com/en/coins/bitcoin/usd',
+//     'https://changelly.com/blog/bitcoin-price-prediction/',
+//     'https://www.statista.com/statistics/326707/bitcoin-price-index/'
+//   ],
+//   isTriggered: true,
+//   executedNodeData: [
+//     {
+//       stepId: 1,
+//       internetSearchData: '**Bitcoin (BTC-USD) latest price:** $119,546 (as of August 13, 2025, Trading Economics live feed)[1].  \n' +
+//         '**Note:** Other recent sources show $119,536.57 (Coinbase, July 14, 2025)[2], $118,838.03 (Bitbo, time of page load)[3], and $119,219 (CoinGecko, August 13, 2025)[5].  \n' +
+//         '**Trading Economics provides the most up-to-date live value at this moment.**',
+//       booleanStepAnswer: false,
+//       isTriggered: false,
+//       content: '',
+//       stepType: 'SEARCH',
+//       stepGoal: 'Fetch the latest live Bitcoin (BTC-USD) price with exact current value.'
+//     },
+//     {
+//       stepId: 2,
+//       internetSearchData: '**Latest 24h percent change for Bitcoin (BTC-USD):** **+0.3%** (as of August 13, 2025, per CoinGecko)[5].',
+//       booleanStepAnswer: false,
+//       isTriggered: false,
+//       content: '',
+//       stepType: 'SEARCH',
+//       stepGoal: 'Fetch the latest 24h percent change for Bitcoin (BTC-USD) as a signed numeric value (e.g., +1.23%).'
+//     },
+//     {
+//       stepId: 3,
+//       internetSearchData: '',
+//       booleanStepAnswer: false,
+//       isTriggered: false,
+//       content: '{"BTC_price_usd": 119546, "BTC_24h_change_percent": 0.3}',
+//       stepType: 'NORMAL',
+//       stepGoal: 'Summarize the exact BTC price from step 1 and exact 24h change from step 2 in a single JSON line for the decision step.'
+//     },
+//     {
+//       stepId: 4,
+//       internetSearchData: '',
+//       booleanStepAnswer: true,
+//       isTriggered: true,
+//       content: 'The 24h percent change for Bitcoin (BTC-USD) is +0.3% according to step 2. The condition requires the 24h change to be greater than or equal to +0.1%. Since 0.3% is greater than 0.1%, the condition is satisfied. Therefore, the result is TRUE.',
+//       stepType: 'BOOLEAN',
+//       stepGoal: 'Return TRUE if 24h change from step 2 >= +0.1% otherwise return FALSE.'
+//     }
+//   ]
+// }
 import { changeTriggerStatus } from "../../../../db/services/trigger/changeTriggerStatus.js";
 import { storeTriggerLogs } from "../../../../db/services/trigger/storeTriggerLogs.js";
 import { triggerEmailTemplate } from "../../../emails/triggerEmailTemplate.js";
@@ -74,7 +131,13 @@ import { apiResponse } from "../../response/apiResponse.response.js";
 import { runConditionalWorkflow } from "./modules/runConditionalWorkflow.js";
 
 async function waitAndChangeStatus(triggerId, delay) {
-    await new Promise(resolve => setTimeout(resolve, delay));
+    // Add ±2 minutes random jitter to make timing less predictable
+    const jitterMs = (Math.random() - 0.5) * 2 * 120000; // ±2 minutes in milliseconds
+    const finalDelay = Math.max(1000, delay + jitterMs); // Ensure minimum 1 second delay
+
+    console.log(`⏰ Scheduling status change for trigger ${triggerId} in ${Math.round(finalDelay / 1000)}s (base: ${delay / 1000}s, jitter: ${Math.round(jitterMs / 1000)}s)`);
+
+    await new Promise(resolve => setTimeout(resolve, finalDelay));
     await changeTriggerStatus(triggerId, false);
 }
 
@@ -91,10 +154,18 @@ export async function executeConditionalTrigger(req, res) {
         console.log("Executing conditional trigger with data:", result);
         const isTrigger = result && result.executedNodeData && result.executedNodeData.some(log => log.isTriggered);
         if (isTrigger) {
-            waitAndChangeStatus(triggerData?.trigger?.id || "", 1000 * 60 * 15); // 15 minutes
+            // Fire-and-forget: start background status change after 15 minutes
+            waitAndChangeStatus(triggerData?.trigger?.id || "", 1000 * 60 * 3).catch(console.error);
+            await triggerEmailTemplate({
+                header: result?.title || "Conditional Trigger Notification",
+                citations: result?.citations || [],
+                content: result?.content || "",
+                email: triggerData?.trigger?.email || ""
+            })
         }
         else {
-            waitAndChangeStatus(triggerData?.trigger?.id || "", 1000 * 60 * 2); // 2 minutes
+            // Fire-and-forget: start background status change after 10 seconds
+            waitAndChangeStatus(triggerData?.trigger?.id || "", 1000 * 10).catch(console.error);
         }
         await storeTriggerLogs(triggerData?.trigger?.id || "", result.executedNodeData || []);
 
