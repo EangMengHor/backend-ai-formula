@@ -536,6 +536,9 @@ make sure to generate actually usable,large and complete form with all the detai
 - Keep column widths proportionate and ensure all tables fit neatly on the page without scaling.
 - Apply the same styling, alignment, and formatting across all parts so they appear as a cohesive set.
 - Do not merge the split parts back together — each part must be a standalone valid LaTeX table.
+
+
+never use italic font just normal bold while highlighting
 `),
                         new SystemMessage(`${(() => {
                             const TOKEN_LIMIT = 700_000;
