@@ -522,7 +522,31 @@ make sure to generate actually usable,large and complete form with all the detai
     `),
                         // file data
                         new SystemMessage(`${ctx.isFileData ? `File data (use only when needed as per intent, otherwise you can also ignore this): ${fileData}` : '-'}`),
-                        new SystemMessage(`${JSON.stringify(results) || "not yet"} — these are the results that have already been generated; your task is to continue seamlessly from here. 
+                        new SystemMessage(`
+>>>When generating tables for LaTeX:
+- Never output a table that is wider than the document’s \\textwidth.
+- If the table would have more than 4–5 columns, or any column contains long text that could overflow, split the table into multiple smaller tables. even if user have forced more columns then dont obey that , must obey the 4-5 column limit per table.
+- Keep the same row order in each split table so they align logically.
+- Preserve the header row for each split table.
+- If splitting, reuse the same main caption with “(Part 1)”, “(Part 2)” appended.
+- Group columns logically when splitting:
+  - Example: First table → key identifiers and concise fields.
+  - Second table → verbose text fields like “Description” or “Notes”.
+- Never truncate cell content; wrap long text within the column width.
+- Keep column widths proportionate and ensure all tables fit neatly on the page without scaling.
+- Apply the same styling, alignment, and formatting across all parts so they appear as a cohesive set.
+- Do not merge the split parts back together — each part must be a standalone valid LaTeX table.
+
+
+never use italic font just normal bold while highlighting
+`),
+                        new SystemMessage(`${(() => {
+                            const TOKEN_LIMIT = 700_000;
+                            const CHARS_PER_TOKEN = 4;
+                            const CHAR_LIMIT = TOKEN_LIMIT * CHARS_PER_TOKEN;
+                            const str = JSON.stringify(results) || "not yet";
+                            return str.length > CHAR_LIMIT ? str.slice(-CHAR_LIMIT) : str;
+                        })()} — these are the results that have already been generated; your task is to continue seamlessly from here. 
     Do not include \\end{document}, as it will be added automatically later. Never try to add it yourself.
     
     ${isFirst ? `
