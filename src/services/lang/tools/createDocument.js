@@ -319,7 +319,9 @@ async function createDocumentToolCore({ ctx, props, id, section }) {
                     });
                     const isFirst = results.length === 0;
                     const isLast = index === section.length - 1;
-                    const isVisual = sec.visualization && sec.visualization.numOfVisualization > 0;
+                    // TODO: blocker pass
+                    // const isVisual = sec.visualization && sec.visualization.numOfVisualization > 0;
+                    const isVisual = false
                     let searchResults = [];
                     let visualizations = [];
                     let SearchCitations = [];
@@ -444,12 +446,13 @@ Instructions:
                             tasks.push(perplexityWithRetry(query));
                         }
                     }
-                    if (sec?.visualization?.numOfVisualization > 0) {
-                        tasks.push(visualWithRetry({
-                            description: sec?.visualization?.description || sec?.sectionInfo || "no description",
-                            numOfVisualization: sec?.visualization?.numOfVisualization || 1
-                        }));
-                    }
+                    // TODO: blocker pass
+                    // if (sec?.visualization?.numOfVisualization > 0) {
+                    //     tasks.push(visualWithRetry({
+                    //         description: sec?.visualization?.description || sec?.sectionInfo || "no description",
+                    //         numOfVisualization: sec?.visualization?.numOfVisualization || 1
+                    //     }));
+                    // }
                     await Promise.allSettled(tasks);
                     logActivity("createDocumentToolCore", `Tasks completed for section: ${sec.sectionInfo || "not yet"} : ${index}`, {});
                     const res = await openaiLLm(GPT4_1).invoke([
@@ -724,7 +727,6 @@ ${JSON.stringify(formatCitation(SearchCitations), null, 2)}
         <knowledge>
         ${ctx.knowledgeData || "not yet"}
         <knowledge> 
-    
         - it doesn't mean you always just dump this knowledge, use it only when it is required and make sure to use it properly, there can be cases where you need it in some part and there can be cases where you dont need this at all.
         `),
                         new SystemMessage(`${isVisual ?
