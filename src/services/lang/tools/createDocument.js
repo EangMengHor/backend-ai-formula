@@ -14,7 +14,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { runPdflatex } from "../../../../renderPdf.js";
 import fs from 'fs/promises';
-import { formatCitation, robustLatexPreamble, wrapWithRetry } from "../../../libs/utils.js";
+import { formatCitation, robustLatexPreamble, sanitizeGraphics, wrapWithRetry } from "../../../libs/utils.js";
 import { Visualization } from "../visualizations/visualization.js";
 import { currDateInStr } from "../prompts/arx_system_config.js";
 import { uploadGenerateDocument } from "../../../db/services/bucket/uploadGeneratedDocument.js";
@@ -981,16 +981,42 @@ ${JSON.stringify(formatCitation(SearchCitations), null, 2)}
 
         logActivity("createDocumentToolCore", `Preparing LaTeX content for file creation`, { id, contentLength: results.join('\n\n').length });
         let contentToPaint = results.join('\n\n');
+
+        // --- Inject preamble ---
+        contentToPaint = robustLatexPreamble(contentToPaint, {
+            isFirst: true,
+            documentclass: "article",
+            geometry: "\\usepackage[a4paper,margin=1in,top=0.7in]{geometry}",
+            additionalPackages: []
+        });
+
+        // --- Sanitize graphics ---
+        const { content: cleanedContent, report } = sanitizeGraphics(contentToPaint, {
+            fsBaseDir: path.resolve(process.cwd(), "visual"), // adjust to your images dir
+            allowedExts: [".png", ".jpg", ".jpeg", ".pdf"]
+        });
+        contentToPaint = cleanedContent;
+        console.log("removed things", report)
+        // --- Ensure only one \end{document} ---
         if (!/\\end\{document\}/i.test(contentToPaint)) {
             contentToPaint += '\n\\end{document}';
         }
-        contentToPaint = ensureSingleEndDocument(contentToPaint);
-        logActivity("createDocumentToolCore", `LaTeX content prepared for file creation`, { id, contentLength: contentToPaint.length });
-        const safeName = (fileName.content || ctx?.prompt?.slice(0, 100) || "file")
-            .replace(/[^a-zA-Z0-9 ]/g, '')       // remove unsafe characters
-            .replace(/\s+/g, '-')                // replace spaces with underscores
-            .trim();
+        contentToPaint = contentToPaint
+            .replace(/\\end\{document\}/gi, '') // remove all
+            .trim() + '\n\\end{document}';       // re-add one
 
+        logActivity("createDocumentToolCore", `LaTeX content prepared for file creation`, {
+            id,
+            contentLength: contentToPaint.length,
+            keptGraphics: report.kept,
+            removedGraphics: report.removed
+        });
+
+        // --- Safe file name ---
+        const safeName = (fileName.content || ctx?.prompt?.slice(0, 100) || "file")
+            .replace(/[^a-zA-Z0-9 ]/g, '') // remove unsafe characters
+            .replace(/\s+/g, '-')          // replace spaces with hyphens
+            .trim();
         const fileNameWithNoExtention = `${safeName}-${uuid()}`;
         logActivity("createDocumentToolCore", `Creating LaTeX file: ${fileNameWithNoExtention}.tex`, { id, fileName: fileNameWithNoExtention });
         // Create .tex file in the files folder instead of project root
@@ -1000,6 +1026,7 @@ ${JSON.stringify(formatCitation(SearchCitations), null, 2)}
         // Ensure the files directory exists
         await fs.mkdir(filesDir, { recursive: true });
         await fs.writeFile(texFilePath, contentToPaint, "utf-8");
+
         try {
             // Add more detailed logging
             await runPdflatex(texFilePath, filesDir); // Use files directory as cwd
