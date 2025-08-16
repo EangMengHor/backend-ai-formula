@@ -52,7 +52,7 @@ export async function storeUnconditionalTrigger(req, res) {
         }
 
         // Compute next run in UTC using the separate module
-        const nextRunUTC = computeNextRunUTC({ frequency, times, weekDays, monthDays, timezone });
+        const { nextRunUTC } = computeNextRunUTC({ frequency, times, weekDays, monthDays, timezone });
         console.log("Computed nextRunUTC:", nextRunUTC);
 
         const triggerMetadata = await generateTriggerMetadataWithRetry({

@@ -128,10 +128,10 @@ export async function perplexityWithHighMultiMediaContent({
     const url = "https://api.perplexity.ai/chat/completions";
 
     const headers = {
-        Authorization: `Bearer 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`,
+        Authorization: `Bearer ${envVariables.PERPLEXITY_API_KEY}`,
         "Content-Type": "application/json",
     };
-
+    
     const body = {
         model,
         messages: [

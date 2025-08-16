@@ -735,6 +735,14 @@ export const emailSummary = z.object({
     content: z.string().describe("The main content/body of the email summary. message as described in system and human prompt"),
 })
 
+export const emailSummarySimple = z.object({
+    title: z.string().describe("give the title of the content passed to you"),
+})
+
 export const compareResult = z.object({
     isDifferent: z.boolean().describe("this is the boolean value indicating whether the new trigger data is different from the previous trigger data. so that we can decide whether to update the trigger with new data.")
+})
+
+export const getListOfVectorStoredata = z.object({
+    listOfFrameworkAndFormulas: z.array(z.string().describe("provide the vector store friendly framework or formula name as a stand alone keyword for easy retrieval of the framework or formula from vector store")).describe(`you need to provide the list of framework and formulas that you want to retrieve from vector store. perform your reasoning and fetch all necessary frameworks and formulas , embed the apply all the frameworks into your response to make the response most superior`)
 })

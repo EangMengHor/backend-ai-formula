@@ -4,9 +4,9 @@ import { getUtcAndEasternTimestamps } from "../../libs/utils.js";
 
 function getContent({
     header = "",
-    content = "",
     footer = "",
-    citations = []
+    citations = [],
+    option = {}
 }) {
     // Get current timestamp information
     const timestamps = getUtcAndEasternTimestamps();
@@ -37,6 +37,12 @@ function getContent({
         </div>
     `;
 
+    const triggerRedirectionButton = `
+        <div style="margin-top: 20px; text-align: center;">
+            <a href="${envVariables.FRONTEND_URL}/triggersDetail/${option?.triggerOutputId || 0}" style="background-color: #1a2b49; color: #ffffff; padding: 10px 20px; text-decoration: none; border-radius: 5px;">View Trigger</a>
+        </div>
+    `;
+
     return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -58,15 +64,23 @@ function getContent({
           <!-- Content -->
           <tr>
             <td style="padding: 20px 40px; font-size: 16px; line-height: 1.6; color: #333333;">
-              ${content}
-              ${timestampInfo}
+              --%%content%%--
               ${citationsHtml}
+              ${timestampInfo}
+
+              ${option?.triggerOutputId ? triggerRedirectionButton : ""}
             </td>
           </tr>
           <!-- Footer -->
           <tr>
             <td style="background-color: #1a2b49; padding: 20px; text-align: center; color: #ffffff;">
               ${footer}
+            </td>
+          </tr>
+        
+          <tr>
+            <td style="background-color: #1a2b49; padding: 20px; text-align: center; color: #ffffff;">
+            You Received This Message From ARX Trigger System 
             </td>
           </tr>
         </table>
@@ -82,19 +96,22 @@ export async function triggerEmailTemplate({
     content = " ",
     footer = " ",
     citations = [],
-    email = ""
+    email = "",
+    type = "conditional",
+    option = {}
 }) {
     try {
         console.log("sending email💌")
 
         // Add interval information to footer
         const enhancedFooter = footer.trim() === "" ?
-            "Next trigger notification will be available after a minimum 15-minute interval if new updates are available as per your configurations to prevent spam. " :
-            `${footer}\n\nNext trigger notification will be available after a minimum 15-minute interval if new updates are available as per your configurations to prevent spam. `;
+            `${type == "conditional" ? `We’ll send your next trigger notification in at least 15 minutes—only if there are new updates based on your settings. This helps keep your inbox clutter-free and prevent your triggers from spam.` : ""}` :
+            `${footer}\n\n${type == "conditional" ? `We’ll send your next trigger notification in at least 15 minutes—only if there are new updates based on your settings. This helps keep your inbox clutter-free and prevent your triggers from spam.` : ""}`;
 
         const res = await axios.post(`${envVariables.N8N_SERVER_URL}/send-email`, {
             email,
-            template: getContent({ header, content, footer: enhancedFooter, citations }),
+            template: getContent({ header, footer: enhancedFooter, citations, option }),
+            content,
             title: header
         });
     } catch (error) {

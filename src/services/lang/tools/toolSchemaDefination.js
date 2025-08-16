@@ -1,5 +1,5 @@
 import { currDateInStr } from "../../../libs/fun.js";
-import { agenticWorkflowName, alphafoldToolSchame, crawlWholePageSchema, createVectorStoreScrapperSchema, deepResearchOnInternet, fileDataSchema, financialModelSchema, financialRealtimedata, generateDocToolSchema, getKnowledgeGraphSchema, internetSearch, osintQuery, OSINTSchema, personalKnowledgeToolSchema, urlScraperSchema, userVectorStoreGetter, vectorDatabaseToolItem, visualizationToolSchema } from "../../../Schema.js";
+import { agenticWorkflowName, alphafoldToolSchame, crawlWholePageSchema, createVectorStoreScrapperSchema, deepResearchOnInternet, fileDataSchema, financialModelSchema, financialRealtimedata, generateDocToolSchema, getKnowledgeGraphSchema, getListOfVectorStoredata, internetSearch, osintQuery, OSINTSchema, personalKnowledgeToolSchema, urlScraperSchema, userVectorStoreGetter, vectorDatabaseToolItem, visualizationToolSchema } from "../../../Schema.js";
 
 export const quickSearchToolSchemaDefination = {
     name: "Internet_Quick_Search",
@@ -203,3 +203,10 @@ ex. crawl the below given web pages [pages]
 `,
     schema: crawlWholePageSchema
 };
+
+
+export const getListOfVectorStoreDataToolSchemeDefination = {
+    name:"get_list_of_vector_store_data",
+    description:"this is the tool that helps you to get the data of list of frameworks and formulas that you can use to solve any basic to advance problem with hyper optimized frameworks",
+    schema:  getListOfVectorStoredata
+}

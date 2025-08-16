@@ -1,10 +1,8 @@
 import { getSupabaseClient } from "../../connectdb.db.js";
 import { triggerExecutionLogs } from "../../tables.js";
 
-export async function storeTriggerLogs(triggerId, logs) {
-
+export async function storeTriggerLogs(triggerId, logs, isTriggered = false) {
     try {
-
         const supabaseClient = await getSupabaseClient();
 
         const { data, error } = await supabaseClient
@@ -13,7 +11,7 @@ export async function storeTriggerLogs(triggerId, logs) {
                 {
                     triggerId: triggerId,
                     action: logs,
-                    istriggered: logs.find(log => log.isTriggered) ? true : false
+                    istriggered: isTriggered ? true : (logs.find(log => log.isTriggered) ? true : false)
                 }
             ])
             .select("*")

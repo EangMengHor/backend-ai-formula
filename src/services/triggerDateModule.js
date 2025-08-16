@@ -1,154 +1,108 @@
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc.js";
 import timezonePlugin from "dayjs/plugin/timezone.js";
+import relativeTime from "dayjs/plugin/relativeTime.js";
 
-// Extend dayjs with required plugins
 dayjs.extend(utc);
 dayjs.extend(timezonePlugin);
+dayjs.extend(relativeTime);
 
 /**
- * Computes the next run time in UTC for an unconditional trigger
- * @param {Object} params - Trigger parameters
- * @param {string} params.frequency - Trigger frequency: "daily", "weekly", or "monthly"
- * @param {string[]} params.times - Array of times in HH:MM:SS format
- * @param {number[]} params.weekDays - Array of weekday numbers (1-7, Monday=1) for weekly frequency
- * @param {number[]} params.monthDays - Array of month day numbers (1-31) for monthly frequency
- * @param {string} params.timezone - Timezone string (e.g., "UTC", "America/New_York")
- * @returns {string} Next run time in UTC ISO string format
- * @throws {Error} If times array is empty or invalid parameters
+ * Map Day.js .day() (0=Sun..6=Sat) -> (1=Mon..7=Sun)
  */
-export function computeNextRunUTC({ frequency, times, weekDays, monthDays, timezone }) {
-    console.log("computeNextRunUTC input:", { frequency, times, weekDays, monthDays, timezone });
+function dayToMon1Sun7(djs) {
+    const dow0Sun = djs.day();
+    return dow0Sun === 0 ? 7 : dow0Sun;
+}
 
-    // Validation
-    if (!times || !times.length) {
-        throw new Error("Times must be non-empty");
+/**
+ * Decide if a local date matches the frequency constraints.
+ * - daily: every day
+ * - weekly: only when weekday in weekDays (1..7, Mon=1)
+ * - monthly: only when date in monthDays (1..31)
+ */
+function isValidDateForFrequency(localDate, frequency, weekDays, monthDays) {
+    if (frequency === "daily") return true;
+    if (frequency === "weekly") {
+        if (!Array.isArray(weekDays) || weekDays.length === 0) return false;
+        return weekDays.includes(dayToMon1Sun7(localDate));
     }
-
-    if (!frequency) {
-        throw new Error("Frequency is required");
+    if (frequency === "monthly") {
+        if (!Array.isArray(monthDays) || monthDays.length === 0) return false;
+        return monthDays.includes(localDate.date());
     }
+    return false;
+}
 
-    if (!timezone) {
-        throw new Error("Timezone is required");
-    }
+/**
+ * Simple, single entry-point:
+ * Pass { frequency, times, weekDays, monthDays, timezone }.
+ * Returns nextRunUTC (ISO) and a human-friendly relative string.
+ *
+ * @param {Object} p
+ * @param {"daily"|"weekly"|"monthly"} p.frequency
+ * @param {string[]} p.times - "HH:MM" or "HH:MM:SS"
+ * @param {number[]} [p.weekDays] - 1..7 (Mon=1) for weekly
+ * @param {number[]} [p.monthDays] - 1..31 for monthly
+ * @param {string} p.timezone - IANA tz, e.g. "Asia/Kolkata"
+ * @param {dayjs.Dayjs} [p.nowUtc] - (optional) override current UTC (for tests)
+ * @returns {{ nextRunUTC: string, relative: string, picked: { local: string, time: string, weekdayMon1Sun7: number|null } }}
+ */
+export function computeNextRunUTC({
+    frequency,
+    times,
+    weekDays,
+    monthDays,
+    timezone,
+    nowUtc = dayjs.utc(),
+}) {
+    // basic validation
+    if (!frequency) throw new Error("frequency is required (daily|weekly|monthly)");
+    if (!timezone) throw new Error("timezone is required");
+    if (!Array.isArray(times) || times.length === 0)
+        throw new Error("times must be a non-empty array like ['09:00:00', '15:00:00']");
 
-    const validFrequencies = ["daily", "weekly", "monthly"];
-    if (!validFrequencies.includes(frequency)) {
-        throw new Error(`Frequency must be one of: ${validFrequencies.join(", ")}`);
-    }
+    // normalize & sort times as HH:MM:SS
+    const normTimes = [...times]
+        .map((t) => {
+            const [H = 0, M = 0, S = 0] = t.split(":").map(Number);
+            const pad = (n) => String(n).padStart(2, "0");
+            return `${pad(H)}:${pad(M)}:${pad(S)}`;
+        })
+        .sort();
 
-    // Validate frequency-specific parameters
-    if (frequency === "weekly" && (!weekDays || !weekDays.length)) {
-        throw new Error("weekDays must be provided for weekly frequency");
-    }
+    const startLocal = nowUtc.tz(timezone);
 
-    if (frequency === "monthly" && (!monthDays || !monthDays.length)) {
-        throw new Error("monthDays must be provided for monthly frequency");
-    }
+    // Scan forward (date by date, time by time) and return the first slot > now
+    const MAX_DAYS = 400; // safety bound
+    for (let dayOffset = 0; dayOffset <= MAX_DAYS; dayOffset++) {
+        const dateLocal = startLocal.add(dayOffset, "day").startOf("day");
 
-    // Sort times to ensure we process them in chronological order
-    const sortedTimes = [...times].sort();
+        if (!isValidDateForFrequency(dateLocal, frequency, weekDays, monthDays)) continue;
 
-    // Get current time in UTC and convert to target timezone
-    const nowUtc = dayjs.utc();
-    let baseLocal = nowUtc.tz(timezone);
-    console.log("nowUtc:", nowUtc.toISOString(), "baseLocal:", baseLocal.toISOString());
-
-    /**
-     * Determines if a given date should trigger based on frequency settings
-     * @param {dayjs.Dayjs} d - Date to check
-     * @returns {boolean} Whether the date is a trigger date
-     */
-    const isTriggerDate = (d) => {
-        if (frequency === "daily") {
-            return true;
-        }
-
-        if (frequency === "weekly") {
-            // dayjs.isoWeekday() returns 1-7 (Monday=1), dayjs.day() returns 0-6 (Sunday=0)
-            const dayOfWeek = d.isoWeekday?.() || d.day() || d.day();
-            return weekDays.includes(dayOfWeek);
-        }
-
-        if (frequency === "monthly") {
-            return monthDays.includes(d.date());
-        }
-
-        return false;
-    };
-
-    // Start with today and check if it's a valid trigger date
-    let candidateDate = baseLocal.startOf("day");
-
-    // If today is not a trigger date, find the next valid date
-    if (!isTriggerDate(candidateDate)) {
-        for (let i = 1; i <= 370; i++) { // Search up to ~1 year ahead
-            const tryDate = candidateDate.add(i, "day");
-            if (isTriggerDate(tryDate)) {
-                candidateDate = tryDate;
-                break;
-            }
-        }
-    }
-
-    // If candidate date is today, check if there's a future time slot available
-    if (candidateDate.isSame(baseLocal, "day")) {
-        for (const timeString of sortedTimes) {
-            const [H, M = 0, S = 0] = timeString.split(":").map(Number);
-            const candidateLocal = candidateDate.hour(H).minute(M).second(S);
-
-            if (candidateLocal.isAfter(baseLocal)) {
+        for (const t of normTimes) {
+            const [H, M, S] = t.split(":").map(Number);
+            const candidateLocal = dateLocal.hour(H).minute(M).second(S);
+            if (candidateLocal.isAfter(startLocal)) {
                 const nextRunUTC = candidateLocal.utc().toISOString();
-                console.log("Next run (today):", nextRunUTC);
-                return nextRunUTC;
+                const relative = candidateLocal.from(startLocal, true); // e.g., "2 hours 10 minutes"
+                return {
+                    nextRunUTC,
+                    relative: `in ${relative}`,
+                    picked: {
+                        local: candidateLocal.toISOString(), // local time ISO with offset
+                        time: t,
+                        weekdayMon1Sun7:
+                            frequency === "weekly" ? dayToMon1Sun7(candidateLocal) : null,
+                    },
+                };
             }
         }
-
-        // No time slots left today, find the next trigger date
-        for (let i = 1; i <= 370; i++) {
-            const tryDate = candidateDate.add(i, "day");
-            if (isTriggerDate(tryDate)) {
-                const [H, M = 0, S = 0] = sortedTimes[0].split(":").map(Number);
-                const nextRunUTC = tryDate.hour(H).minute(M).second(S).utc().toISOString();
-                console.log("Next run (future):", nextRunUTC);
-                return nextRunUTC;
-            }
-        }
-    } else {
-        // Candidate date is in the future, use the first time slot
-        const [H, M = 0, S = 0] = sortedTimes[0].split(":").map(Number);
-        const nextRunUTC = candidateDate.hour(H).minute(M).second(S).utc().toISOString();
-        console.log("Next run (other):", nextRunUTC);
-        return nextRunUTC;
     }
 
-    // If we reach here, no valid next run time was found
-    throw new Error("Unable to compute next run time within the search range");
+    throw new Error("Unable to compute next run within the search range");
 }
 
-/**
- * Wrapper function that provides a simpler interface for computing next run times
- * @param {Object} triggerConfig - Complete trigger configuration
- * @returns {string} Next run time in UTC ISO string format
- */
-export function calculateNextTriggerRun(triggerConfig) {
-    const {
-        frequency,
-        times,
-        weekDays,
-        monthDays,
-        timezone
-    } = triggerConfig;
-
-    return computeNextRunUTC({
-        frequency,
-        times,
-        weekDays,
-        monthDays,
-        timezone
-    });
-}
 
 /**
  * Validates trigger configuration before computing next run time

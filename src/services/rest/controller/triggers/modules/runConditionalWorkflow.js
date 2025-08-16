@@ -188,7 +188,7 @@ async function runNormalStep(step, inputData, options = {}) {
         const response = await llm.invoke([
             new SystemMessage(`answer the prompt`),
             new SystemMessage(`${inputData?.trim() !== "" ? inputData : "-"}`),
-            new SystemMessage(`${options?.isEmailSummary ? `be flexible with the overall context and match the client's expectation : this is their preferred Output format(be flexible with verbosity and length)  : ${options.emailOutputFormat} | markdown` : "-"}`),
+            new SystemMessage(`${options?.isEmailSummary ? `be flexible with the overall context and match the client's expectation : this is their preferred Output format(be flexible with verbosity and length)  : ${options.emailOutputFormat} | markdown` : "-"} ,Generate the output in markdown formatting (expect Tables, dont use tables ,use every other markdown formatting)`),
             new HumanMessage(`
                 <prompt>${step.stepGoal}</prompt>
                 here are some data from context(if any , otherwise continue).
@@ -327,13 +327,14 @@ export async function runConditionalWorkflow({
         if (executedNodeData.length > 0 && executedNodeData[executedNodeData.length - 1].isTriggered) {
             // console.log(`\n🚀 ${'\x1b[1m\x1b[32m'}SUCCESS: All conditions matched!${'\x1b[0m'}`);
             // console.log(`📧 Sending notification...`);
+            console.log({ workflow, executedNodeData, isEmailSummary: true, emailOutputFormat: outputFormat }, "data");
             const summary = await runNormalStep(
                 "Output only the final result as a short, clear, plain-language statement. \
 Do not explain the reasoning, do not show comparisons or workflow details, \
 do not mention context, steps, or sources. \
 Write it as a direct human-readable update or alert, like a news headline. \
 Example: 'Bitcoin price hit $118,838.03, above $118,500.' \
-Never include 'based on context' or similar phrasing. ",
+Never include 'based on context', ",
                 "",
                 { workflow, executedNodeData, isEmailSummary: true, emailOutputFormat: outputFormat }
             );
