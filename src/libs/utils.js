@@ -644,7 +644,7 @@ export function getUtcAndEasternTimestamps(date = new Date()) {
         }
     };
 }
-} export function sanitizeGraphics(content, {
+export function sanitizeGraphics(content, {
     fsBaseDir,
     allowedExts = [".png", ".jpg", ".jpeg", ".pdf", ".eps"],
     removeOrphanCaptions = true,
