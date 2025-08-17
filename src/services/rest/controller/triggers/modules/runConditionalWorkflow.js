@@ -144,8 +144,6 @@ async function runBooleanStep(step, inputData = "", options = {}) {
         debugLog("Boolean Input Data", inputData, 'data');
         debugLog("Boolean Options", options, 'data');
 
-
-
         const llm = openaiLLm(GPT4_1);
         const structureResponseSchema = step.terminateWorkflowIfFalse ? booleanTriggerDecisionNode_false : booleanTriggerDecisionNode_true;
         const llmWithStructuredResponse = llm.withStructuredOutput(structureResponseSchema);

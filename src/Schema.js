@@ -641,7 +641,7 @@ export const workflowElement = z.object({
     ),
 
     terminateWorkflowIfFalse: z.boolean().describe(
-        "Valid **only when isBooleanOutput is TRUE**. This flag determines if the workflow should **stop immediately when this step outputs FALSE**, skipping all future steps. \
+        " in most case dont use this ,try to use the terminateIfTrue and strecture the workflow such way that , Valid **only when isBooleanOutput is TRUE**. This flag determines if the workflow should **stop immediately when this step outputs FALSE**, skipping all future steps. \
     - **For final steps:** Set TRUE **only if a FALSE result means the workflow ends without sending a notification**. \
         • ✅ **Example 1:** Final step checks 'Did the system detect a critical server breach?' → Returns FALSE (no breach). We don’t want to send a false alert, so set terminateWorkflowIfFalse = TRUE (workflow stops silently). \
         • ❌ **Example 2:** Final step checks 'Is user's portfolio loss > 10%?' → Returns FALSE. But we still want to send a 'No significant loss' notification. Do **NOT** set terminateWorkflowIfFalse (keep FALSE). \

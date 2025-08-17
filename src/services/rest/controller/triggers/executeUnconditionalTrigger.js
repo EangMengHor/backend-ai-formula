@@ -6,8 +6,7 @@ import { removeThinkingTokens, wrapWithRetry, mergeSearchResultsWithCitations, c
 import { openaiLLm, perplexityLLm, perplexityWithHighMultiMediaContent } from "../../../lang/llms.js";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { currDateInStr, outputCompiler } from "../../../../libs/fun.js";
-import { GPT4_1, sonar, sonarPro, sonarReason, sonarReasonPro } from "../../../lang/llmModels.js";
-import { fetchUrlsMetadata } from "../../../../getMetadataOfUrl.js";
+import { GPT4_1, sonarPro, sonarReason, sonarReasonPro } from "../../../lang/llmModels.js";
 import pLimit from "p-limit";
 import { createReactAgent } from "@langchain/langgraph/prebuilt";
 import { queryPinecone } from "../../../pineconeStore.js";
@@ -21,6 +20,7 @@ import { agentCapabilityUnderstanding, createAgentPrompt, executorAgentsSystemPr
 import groupByExecutionThread from "../../../../libs/utils.js";
 import fs from "fs";
 import { updateNextRun } from "../../../../db/services/trigger/updateNextRun.js";
+import { waitAndChangeStatus } from "./modules/waitAndChangeTriggerStatus.js";
 
 // Limit concurrent searches to avoid overwhelming the API
 // 5 concurrent requests is a good balance between speed and API rate limits
@@ -643,11 +643,6 @@ you have to create seperate standalone response, dont try to go one by one as pe
                 }
             ]
         }
-        // Get the search tools
-        const tools = getTools();
-        const llm = openaiLLm(GPT4_1);
-
-        console.log(options, "is option")
 
         response = await getFinalAnswer({
             prompt: triggerData?.prompt || "",
@@ -660,7 +655,7 @@ you have to create seperate standalone response, dont try to go one by one as pe
         // image finder
         const perplexityImagedata = await perplexityWithHighMultiMediaContent({
             userPrompt: `You are an expert image research agent. Find accurate, high-resolution, cinematic images that match the subject, tone, and theme of the content I provide. Images must be clean, relevant, and free of clutter. Avoid generic stock photos. Return only the best image(s), with no extra text. When done, reply: image done!
-: here is content : ${triggerData?.name} ${triggerData?.prompt} high definition cinematic image most latest fresh and clean    
+: here is content : ${triggerData?.name} ${triggerData?.prompt.slice(0, 1000)} high definition cinematic image most latest fresh and clean    
 `,
             returnImages: true,
         });
@@ -684,7 +679,6 @@ you have to create seperate standalone response, dont try to go one by one as pe
 
         console.log(JSON.stringify(storeOutput, null, 2), "storeOutput");
 
-
         // update next run
         const dateData = computeNextRunUTC({
             frequency: triggerData?.frequency || "daily",
@@ -695,22 +689,21 @@ you have to create seperate standalone response, dont try to go one by one as pe
         });
         console.log("Computed next run data:", dateData);
 
-
         // send email
         await triggerEmailTemplate({
             header: triggerData?.name || "Unconditional Trigger Notification",
             citations: [],
-            content: response || "",
+            content: response.slice(0, 1000) + "....." || "",
             email: triggerData?.email || "",
             footer: `Next Unconditional Trigger Report Will Be Available ${dateData?.relative}`,
             type: "unconditional",
             option: {
                 triggerOutputId: storeOutput?.id || 0
             }
-        })
-
+        });
+        console.log("Email sent successfully📩");
         await updateNextRun(triggerData?.triggerId || 0, dateData?.nextRunUTC);
-
+        await waitAndChangeStatus(triggerData?.triggerId || 0, 100);
     } catch (error) {
         console.error("Error executing unconditional trigger:", error);
         throw new Error(`Failed to execute unconditional trigger: ${error.message}`);
