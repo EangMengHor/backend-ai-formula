@@ -14,7 +14,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { runPdflatex } from "../../../../renderPdf.js";
 import fs from 'fs/promises';
-import { formatCitation, robustLatexPreamble, wrapWithRetry } from "../../../libs/utils.js";
+import { formatCitation, robustLatexPreamble, sanitizeGraphics, wrapWithRetry } from "../../../libs/utils.js";
 import { Visualization } from "../visualizations/visualization.js";
 import { currDateInStr } from "../prompts/arx_system_config.js";
 import { uploadGenerateDocument } from "../../../db/services/bucket/uploadGeneratedDocument.js";
@@ -319,7 +319,9 @@ async function createDocumentToolCore({ ctx, props, id, section }) {
                     });
                     const isFirst = results.length === 0;
                     const isLast = index === section.length - 1;
-                    const isVisual = sec.visualization && sec.visualization.numOfVisualization > 0;
+                    // TODO: blocker pass
+                    // const isVisual = sec.visualization && sec.visualization.numOfVisualization > 0;
+                    const isVisual = false
                     let searchResults = [];
                     let visualizations = [];
                     let SearchCitations = [];
@@ -444,12 +446,13 @@ Instructions:
                             tasks.push(perplexityWithRetry(query));
                         }
                     }
-                    if (sec?.visualization?.numOfVisualization > 0) {
-                        tasks.push(visualWithRetry({
-                            description: sec?.visualization?.description || sec?.sectionInfo || "no description",
-                            numOfVisualization: sec?.visualization?.numOfVisualization || 1
-                        }));
-                    }
+                    // TODO: blocker pass
+                    // if (sec?.visualization?.numOfVisualization > 0) {
+                    //     tasks.push(visualWithRetry({
+                    //         description: sec?.visualization?.description || sec?.sectionInfo || "no description",
+                    //         numOfVisualization: sec?.visualization?.numOfVisualization || 1
+                    //     }));
+                    // }
                     await Promise.allSettled(tasks);
                     logActivity("createDocumentToolCore", `Tasks completed for section: ${sec.sectionInfo || "not yet"} : ${index}`, {});
                     const res = await openaiLLm(GPT4_1).invoke([
@@ -522,7 +525,31 @@ make sure to generate actually usable,large and complete form with all the detai
     `),
                         // file data
                         new SystemMessage(`${ctx.isFileData ? `File data (use only when needed as per intent, otherwise you can also ignore this): ${fileData}` : '-'}`),
-                        new SystemMessage(`${JSON.stringify(results) || "not yet"} — these are the results that have already been generated; your task is to continue seamlessly from here. 
+                        new SystemMessage(`
+>>>When generating tables for LaTeX:
+- Never output a table that is wider than the document’s \\textwidth.
+- If the table would have more than 4–5 columns, or any column contains long text that could overflow, split the table into multiple smaller tables. even if user have forced more columns then dont obey that , must obey the 4-5 column limit per table.
+- Keep the same row order in each split table so they align logically.
+- Preserve the header row for each split table.
+- If splitting, reuse the same main caption with “(Part 1)”, “(Part 2)” appended.
+- Group columns logically when splitting:
+  - Example: First table → key identifiers and concise fields.
+  - Second table → verbose text fields like “Description” or “Notes”.
+- Never truncate cell content; wrap long text within the column width.
+- Keep column widths proportionate and ensure all tables fit neatly on the page without scaling.
+- Apply the same styling, alignment, and formatting across all parts so they appear as a cohesive set.
+- Do not merge the split parts back together — each part must be a standalone valid LaTeX table.
+
+
+never use italic font just normal bold while highlighting
+`),
+                        new SystemMessage(`${(() => {
+                            const TOKEN_LIMIT = 700_000;
+                            const CHARS_PER_TOKEN = 4;
+                            const CHAR_LIMIT = TOKEN_LIMIT * CHARS_PER_TOKEN;
+                            const str = JSON.stringify(results) || "not yet";
+                            return str.length > CHAR_LIMIT ? str.slice(-CHAR_LIMIT) : str;
+                        })()} — these are the results that have already been generated; your task is to continue seamlessly from here. 
     Do not include \\end{document}, as it will be added automatically later. Never try to add it yourself.
     
     ${isFirst ? `
@@ -700,7 +727,6 @@ ${JSON.stringify(formatCitation(SearchCitations), null, 2)}
         <knowledge>
         ${ctx.knowledgeData || "not yet"}
         <knowledge> 
-    
         - it doesn't mean you always just dump this knowledge, use it only when it is required and make sure to use it properly, there can be cases where you need it in some part and there can be cases where you dont need this at all.
         `),
                         new SystemMessage(`${isVisual ?
@@ -955,16 +981,42 @@ ${JSON.stringify(formatCitation(SearchCitations), null, 2)}
 
         logActivity("createDocumentToolCore", `Preparing LaTeX content for file creation`, { id, contentLength: results.join('\n\n').length });
         let contentToPaint = results.join('\n\n');
+
+        // --- Inject preamble ---
+        contentToPaint = robustLatexPreamble(contentToPaint, {
+            isFirst: true,
+            documentclass: "article",
+            geometry: "\\usepackage[a4paper,margin=1in,top=0.7in]{geometry}",
+            additionalPackages: []
+        });
+
+        // --- Sanitize graphics ---
+        const { content: cleanedContent, report } = sanitizeGraphics(contentToPaint, {
+            fsBaseDir: path.resolve(process.cwd(), "visual"), // adjust to your images dir
+            allowedExts: [".png", ".jpg", ".jpeg", ".pdf"]
+        });
+        contentToPaint = cleanedContent;
+        console.log("removed things", report)
+        // --- Ensure only one \end{document} ---
         if (!/\\end\{document\}/i.test(contentToPaint)) {
             contentToPaint += '\n\\end{document}';
         }
-        contentToPaint = ensureSingleEndDocument(contentToPaint);
-        logActivity("createDocumentToolCore", `LaTeX content prepared for file creation`, { id, contentLength: contentToPaint.length });
-        const safeName = (fileName.content || ctx?.prompt?.slice(0, 100) || "file")
-            .replace(/[^a-zA-Z0-9 ]/g, '')       // remove unsafe characters
-            .replace(/\s+/g, '-')                // replace spaces with underscores
-            .trim();
+        contentToPaint = contentToPaint
+            .replace(/\\end\{document\}/gi, '') // remove all
+            .trim() + '\n\\end{document}';       // re-add one
 
+        logActivity("createDocumentToolCore", `LaTeX content prepared for file creation`, {
+            id,
+            contentLength: contentToPaint.length,
+            keptGraphics: report.kept,
+            removedGraphics: report.removed
+        });
+
+        // --- Safe file name ---
+        const safeName = (fileName.content || ctx?.prompt?.slice(0, 100) || "file")
+            .replace(/[^a-zA-Z0-9 ]/g, '') // remove unsafe characters
+            .replace(/\s+/g, '-')          // replace spaces with hyphens
+            .trim();
         const fileNameWithNoExtention = `${safeName}-${uuid()}`;
         logActivity("createDocumentToolCore", `Creating LaTeX file: ${fileNameWithNoExtention}.tex`, { id, fileName: fileNameWithNoExtention });
         // Create .tex file in the files folder instead of project root
@@ -974,6 +1026,7 @@ ${JSON.stringify(formatCitation(SearchCitations), null, 2)}
         // Ensure the files directory exists
         await fs.mkdir(filesDir, { recursive: true });
         await fs.writeFile(texFilePath, contentToPaint, "utf-8");
+
         try {
             // Add more detailed logging
             await runPdflatex(texFilePath, filesDir); // Use files directory as cwd

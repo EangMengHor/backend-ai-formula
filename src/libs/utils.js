@@ -644,3 +644,138 @@ export function getUtcAndEasternTimestamps(date = new Date()) {
         }
     };
 }
+} export function sanitizeGraphics(content, {
+    fsBaseDir,
+    allowedExts = [".png", ".jpg", ".jpeg", ".pdf", ".eps"],
+    removeOrphanCaptions = true,
+} = {}) {
+    if (!fsBaseDir) throw new Error("sanitizeGraphics: fsBaseDir is required");
+
+    // Capture all includegraphics occurrences
+    const incGfxRE = /\\includegraphics(?:\s*\[[^\]]*\])?\s*\{([^}]+)\}/g;
+    const figureBlockRE = /\\begin\{figure\}[\s\S]*?\\end\{figure\}/g;
+
+    // Keep a map of includegraphics matches with their resolved decision
+    const decisions = []; // {original, path, resolvedPath, exists, replacement}
+
+    // Helper: resolve candidate with/without extension
+    function resolvePath(p) {
+        // Unescape common LaTeX escapes in paths (basic)
+        const unescaped = p.replace(/\\_/g, "_").replace(/\\ /g, " ");
+        // If it's quoted, strip quotes
+        const raw = unescaped.replace(/^"(.*)"$/, "$1").replace(/^'(.*)'$/, "$1");
+
+        const hasExt = path.extname(raw) !== "";
+        const tryPaths = [];
+        if (hasExt) {
+            tryPaths.push(raw);
+        } else {
+            for (const ext of allowedExts) tryPaths.push(raw + ext);
+        }
+
+        for (const candidate of tryPaths) {
+            const abs = path.isAbsolute(candidate) ? candidate : path.resolve(fsBaseDir, candidate);
+            if (fs.existsSync(abs)) return { abs, used: candidate };
+        }
+        return null;
+    }
+
+    // First pass: decide which images exist
+    let m;
+    while ((m = incGfxRE.exec(content)) !== null) {
+        const fullMatch = m[0];
+        const relPath = m[1].trim();
+        const resolved = resolvePath(relPath);
+
+        if (resolved) {
+            decisions.push({
+                original: fullMatch,
+                path: relPath,
+                resolvedPath: resolved.abs,
+                exists: true,
+                replacement: fullMatch.replace(relPath, resolved.used) // normalize to the found ext if we added one
+            });
+        } else {
+            decisions.push({
+                original: fullMatch,
+                path: relPath,
+                resolvedPath: null,
+                exists: false,
+                replacement: "" // will be removed (or whole figure block removed)
+            });
+        }
+    }
+
+    let output = content;
+    const kept = [];
+    const removed = [];
+
+    // Second pass: remove/keep in context
+    // Remove entire figure block if it contains a non-existent includegraphics
+    // Do multiple passes to handle multiple figures
+    output = output.replace(figureBlockRE, (block) => {
+        const hasInclude = [...block.matchAll(incGfxRE)];
+        if (hasInclude.length === 0) return block;
+
+        // If ANY includegraphics in this block is invalid, remove the whole block
+        const hasInvalid = hasInclude.some(mm => {
+            const full = mm[0];
+            const decision = decisions.find(d => d.original === full);
+            return decision && !decision.exists;
+        });
+
+        if (hasInvalid) {
+            // Log removed ones contained here
+            for (const mm of hasInclude) {
+                const decision = decisions.find(d => d.original === mm[0]);
+                if (decision) {
+                    if (decision.exists) kept.push(decision.path);
+                    else removed.push(decision.path);
+                }
+            }
+            return ""; // drop the entire figure env
+        }
+
+        // Otherwise, rewrite any includegraphics to normalized path if needed
+        let newBlock = block;
+        for (const mm of hasInclude) {
+            const decision = decisions.find(d => d.original === mm[0]);
+            if (decision && decision.exists && decision.replacement !== decision.original) {
+                newBlock = newBlock.replace(decision.original, decision.replacement);
+            }
+        }
+        return newBlock;
+    });
+
+    // Third pass: for any invalid includegraphics NOT inside a figure env, remove just the line
+    for (const dec of decisions) {
+        if (!dec.exists) {
+            const before = output;
+            output = output.replace(dec.original, "");
+            if (before !== output) removed.push(dec.path);
+        } else if (dec.replacement !== dec.original) {
+            output = output.replace(dec.original, dec.replacement);
+            kept.push(dec.path);
+        } else {
+            kept.push(dec.path);
+        }
+    }
+
+    // Optional: remove orphan captions/labels left behind after figure removal
+    if (removeOrphanCaptions) {
+        // Remove standalone \caption{...} or \label{...} lines that are not within figure envs
+        output = output
+            .replace(/^\s*\\caption\{[^}]*\}\s*$/gm, "")
+            .replace(/^\s*\\label\{[^}]*\}\s*$/gm, "");
+        // Collapse excessive blank lines
+        output = output.replace(/\n{3,}/g, "\n\n");
+    }
+
+    return {
+        content: output,
+        report: {
+            kept: Array.from(new Set(kept)),
+            removed: Array.from(new Set(removed)),
+        }
+    };
+}
