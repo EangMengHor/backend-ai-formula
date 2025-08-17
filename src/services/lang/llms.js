@@ -76,7 +76,7 @@ export function perplexityLLm(
         topP: 0.1, // More deterministic output
         maxTokens: maxToken,
         timeout: timeout,
-        maxRetries: maxRetries || 2,
+        maxRetries: maxRetries || 5,
         apiKey: envVariables.PERPLEXITY_API_KEY,
     });
 }
@@ -128,10 +128,10 @@ export async function perplexityWithHighMultiMediaContent({
     const url = "https://api.perplexity.ai/chat/completions";
 
     const headers = {
-        Authorization: `Bearer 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`,
+        Authorization: `Bearer ${envVariables.PERPLEXITY_API_KEY}`,
         "Content-Type": "application/json",
     };
-
+    
     const body = {
         model,
         messages: [

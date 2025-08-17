@@ -34,7 +34,7 @@ function getModelFromComplexity(complexity) {
 }
 
 // Wrap performSearch with retry logic (3 retries, 2s delay for search API calls)
-const performSearchWithRetry = wrapWithRetry(async function performSearch(query, complexity, recommendedSides) {
+export const performSearchWithRetry = wrapWithRetry(async function performSearch(query, complexity, recommendedSides) {
     try {
         const recommendation = recommendedSides?.join(", ") || "use credible and reliable sides dont use low quality blogs or un authorized website for any topics, ";
         const perplexityLLM = await perplexityLLm(getModelFromComplexity(complexity)).invoke([

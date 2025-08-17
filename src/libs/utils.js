@@ -362,7 +362,7 @@ export function sanitizeMetadata(obj) {
 
 // retry promise 
 
-export function wrapWithRetry(fn, retries = 3, delay = 1000) {
+export function wrapWithRetry(fn, retries = 5, delay = 2000) {
     return async function wrappedFn(...args) {
         for (let attempt = 1; attempt <= retries; attempt++) {
             try {
@@ -578,6 +578,72 @@ export function formatCitation(searchCitations) {
     });
 
     return formatted.length > 0 ? formatted.join('\n') : "No citations found.";
+}
+
+
+export function getUtcAndEasternTimestamps(date = new Date()) {
+    const pad = (n) => String(n).padStart(2, "0");
+
+    const fmtParts = (d, timeZone) => {
+        const dtf = new Intl.DateTimeFormat("en-CA", { // en-CA => YYYY-MM-DD order
+            timeZone,
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: false
+        });
+        const parts = Object.fromEntries(dtf.formatToParts(d).map(p => [p.type, p.value]));
+        return {
+            y: parts.year, M: parts.month, d: parts.day,
+            h: parts.hour, m: parts.minute, s: parts.second
+        };
+    };
+
+    const formatYMD_HMS = ({ y, M, d, h, m, s }) => `${y}-${M}-${d} ${h}:${m}:${s}`;
+
+    // Compute numeric GMT offset for a given IANA zone at the instant `date`
+    const getOffsetMinutes = (d, timeZone) => {
+        const { y, M, d: dd, h, m, s } = fmtParts(d, timeZone);
+        // Interpret the zone’s wall time as if it were UTC to find the offset
+        const asUTC = Date.UTC(+y, +M - 1, +dd, +h, +m, +s);
+        return (asUTC - d.getTime()) / 60000;
+    };
+    const formatOffset = (mins) => {
+        const sign = mins >= 0 ? "+" : "-";
+        const abs = Math.abs(mins);
+        return `${sign}${pad(Math.floor(abs / 60))}:${pad(abs % 60)}`;
+    };
+
+    // UTC string in your preferred style
+    const utcStr = date.toISOString().replace("T", " ").split(".")[0];
+
+    // Eastern (auto Daylight/Standard via America/New_York)
+    const easternParts = fmtParts(date, "America/New_York");
+    const easternStr = formatYMD_HMS(easternParts);
+
+    // Friendly zone name -> abbreviation (EDT/EST)
+    const easternName = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/New_York",
+        timeZoneName: "long"
+    }).formatToParts(date).find(p => p.type === "timeZoneName")?.value || "Eastern Time";
+    const easternAbbr = /Daylight/i.test(easternName) ? "EDT" : "EST";
+
+    const easternOffsetMins = getOffsetMinutes(date, "America/New_York");
+    const easternOffset = `UTC${formatOffset(easternOffsetMins)}`;
+
+    return {
+        utc: utcStr,                                      // e.g., "2025-08-11 02:05:33"
+        eastern: `${easternStr} ${easternAbbr} (${easternOffset})`, // "2025-08-10 22:05:33 EDT (UTC-04:00)"
+        meta: {
+            utcISO: date.toISOString(),
+            easternZoneName: easternName,
+            easternOffsetMinutes: easternOffsetMins
+        }
+    };
+}
 } export function sanitizeGraphics(content, {
     fsBaseDir,
     allowedExts = [".png", ".jpg", ".jpeg", ".pdf", ".eps"],

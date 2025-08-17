@@ -48,3 +48,11 @@ export const osintSnovDynamicWorkflowTable = "osintSnovDynamicWorkflow";
 export const generatedDocTable = "generatedDoc"
 
 export const bucketImage = "bucketImages"
+
+
+// trigger
+export const triggers = "triggers";
+export const triggerOutput = "triggerOutput";
+export const triggerExecutionLogs = "triggerExecutionLogs";
+export const conditionalTrigger = "conditionalTrigger";
+export const unconditionalTrigger = "unconditionalTrigger";
