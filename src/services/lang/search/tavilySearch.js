@@ -112,4 +112,4 @@ async function testFinanceCrypto() {
     }
 }
 
-testFinanceCrypto(); // uncomment to run
+// testFinanceCrypto(); // uncomment to run
