@@ -89,6 +89,7 @@ export class userContext {
         this.globalSystemPrompt = []
         this.plan = ""
         this.intermFrameworks = ""
+        this.images = []
         /*      
         ==================User Context Data========================
         */
@@ -250,8 +251,6 @@ export class userContext {
     initializeAllTools() {
         // TODO: make it wrapper
         // const alphafoldUniProt = queryUniProt(this.socket);
-
-
 
         // functions requires wrapper
         // dont reorder this 
