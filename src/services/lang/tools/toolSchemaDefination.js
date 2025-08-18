@@ -74,12 +74,14 @@ DO / DO NOT
     • “BTC–ETH correlation this week” → ["BTC price","ETH price"] (agent computes correlation)
     • “US CPI last print” → ["US CPI release","US CPI"] or lock source ["US CPI site:bls.gov"]
     - never try to search for computational + fact data, just try to get the facts and do the computation 
+    only try to specify the date. 
   DO NOT:
     • Send reasoning prompts (“fair value”, “should I buy”, “why rising”) to the tool.
     • Bundle (“BTC ETH correlation this week best source”)—split them.
     • Omit dates when the user asked for a specific day.
     • Use operators unless a specific source is mandatory.
     - if this tool fail to give you answer based on functionality or response quality is bad , they must try to rephrase the query rather then just dropping the plan to search.
+    - dont mention the time , only date (e.g. "2025-08-17")
 ERROR & EDGE POLICY
   • If zero/low-confidence results: emit one fallback query per missing fact using the canonical entity only (no operators).
   • If market is closed/holiday and “today’s close” is requested before close: return “last price” and mark status; agent must caveat.
