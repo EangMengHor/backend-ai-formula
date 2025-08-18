@@ -7,9 +7,6 @@ import { storeChat } from "../../../../db/services/storeChats.js";
 import { outputGurardrail } from "../../guardrails/outputGuardrail.js";
 import { exploitationLoggingModule } from "../../../exploitationLoggingModule.js";
 import { finalReportGenerationError } from "../../../../content/error.js";
-import sanitizeUnicode from "../../../../libs/sanitizer.js";
-import { setRedisData } from "../../../../db/redis.js";
-import { intentModelToSystemPrompt } from "../../../../constants.js";
 
 // Helper to build the system prompt in a more maintainable and extendable way
 function buildSystemPrompt(ctx) {
@@ -272,7 +269,7 @@ export async function storeAndGuardrail(ctx, sessionId, prompt, gatheredResponse
 
     // Store the final response in the database
     console.log("storing chat data", ctx);
-    await storeChat(sessionId, dataToStore, ctx.citations, ctx.cot || "", ctx.swarmCitations || []);
+    await storeChat(sessionId, dataToStore, ctx.citations, ctx.cot || "", ctx.swarmCitations || [], ctx.images);
 
     // Output guardrail for non-admins
     if (!isAdmin) {
@@ -449,7 +446,38 @@ no one cares about that , answer must be superior and advanced with applied fram
             role: "system",
             content: `there are 2 osint tools given, 1. create new osint : which will be used when user want to search for any data. and start scrapping the data from osint tool. ${ctx.osintNamespaces && `2nd tool is get osint , means there is already a instance of osint that you created . and when user try to fetch the data from that existing osint then call that tool`}`
         })
+        systemPromptMessages.push({
+            role: "system",
+            content: `When generating LaTeX output, always escape the following characters so they appear literally in the rendered document: 
+# → \\#, 
+$ → \\$, 
+% → \\%, 
+& → \\&, 
+_ → \\_, 
+{ → \\{, 
+} → \\}, 
+~ → \\textasciitilde{}, 
+^ → \\textasciicircum{}, 
+\\ → \\textbackslash{}.
 
+Do not create new math blocks when these characters are meant to be shown literally. Ensure they are properly escaped for safe use in LaTeX text mode.
+
+that means that if you want to use those special character for latex then then use it normally but if you want to show that directly without being cleaned by latex renderer then you have to escape them properly.
+
+ex.
+
+price value
+
+\\$123 is the price < correct way to show $ literally
+
+formula 
+
+\\$E = mc^2$ is the mass-energy equivalence formula.  < correct way to use $ as latex worker
+
+
+
+`
+        })
         systemPromptMessages.push({
             role: "system",
             content: `

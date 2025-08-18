@@ -76,63 +76,24 @@ export const vectorDatabaseToolSchema = z
 
 
 
-export const internetSearch = z.object({
-    searchQueries: z
-        .array(
-            z.object({
-                query: z
-                    .string()
-                    .describe(
-                        [
-                            "A fully self-contained, unambiguous web search string.",
-                            "Do not rely on prior context or pronouns.",
-                            "Explicitly include key entities, scope, constraints, and versions.",
-                            "Use operators when useful: site:, filetype:, intitle:, quotes, OR, minus-terms.",
-                            "Disambiguate acronyms; if freshness matters, pin dates/years.",
-                            "Keep it concise and laser-focused—no filler."
-                        ].join(" ")
-                    ),
-                recommendedSites: z
-                    .array(z.string())
-                    .describe(
-                        "List of high-quality, authoritative websites or domains to prioritize when searching for this query. " +
-                        "Use only primary or Tier-1 sources relevant to the topic (e.g., official government/regulator domains, " +
-                        "major exchanges, central banks, standards bodies, peer-reviewed journals, or top-tier financial/media outlets). " +
-                        "Entries should be full domains or subdomains (e.g., 'cmegroup.com', 'newyorkfed.org'). " +
-                        "Avoid low-credibility, aggregator, user-generated, or outdated sources. give the clear list of sources and sides you want this search result from."
-                    ),
-                complexityScore: z
-                    .number()
-                    .describe(
-                        [
-                            "Normalized difficulty in [0–1].",
-                            "0.00–0.19 = trivial fact; 0.20–0.39 = bounded lookup;",
-                            "0.40–0.59 = multi-hop with filters; 0.60–0.79 = multi-source synthesis;",
-                            "0.80–1.00 = niche/ambiguous/fast-moving; requires deep verification.",
-                            "Lower scores favor speed (direct retrieval). Higher scores favor reasoning (slower, more thorough).",
-                            "Set using all available context."
-                        ].join(" ")
-                    ),
-            })
-        )
-        .describe(
-            [
-                "For every prompt, first conduct an in-depth silent reasoning process to explore the complete knowledge space of the topic before creating queries.",
-                "Map: (a) all key entities, parameters, and constraints, (b) all distinct informational dimensions, timelines, and cause-effect links, (c) gaps or missing data requiring targeted retrieval, and (d) independent verification paths using authoritative sources.",
-                "From this comprehensive map, generate a deduplicated, ranked set of search queries that are fully self-contained, context-complete, and unambiguous.",
-                "Each query must explicitly encode every critical detail with no reliance on prior conversation or implied context.",
-                "Ensure both precision and recall by balancing surgical specificity with strategic breadth for maximum authoritative coverage.",
-                "Minimize the total number of queries while ensuring coverage of all mapped dimensions—add multiples only when addressing distinct investigative angles.",
-                "For complex topics, create layered or multi-hop queries that connect subtopics, related entities, or sequential events to uncover hidden insights.",
-                "Employ advanced search operators (site:, intitle:, exact quotes, Boolean logic, date ranges, filetype:) to target Tier-1 authoritative domains.",
-                "Design queries to run in parallel with minimal overlap while maximizing complementary coverage.",
-                "Keep queries concise—remove filler—while ensuring exhaustive capture of their intended facet.",
-                "this tool dont know what user is taking about so make your search queries explicit and complete , convey your requirements with clear sentence which is going to be searched on internet directly",
-                "make sure you chunk the intent and give large number of search queries to this tool if intent is complex , if you try to bundle everything in one search query you will get less depth and accurate , so try to chunk the search query and give them appropriate sentent to search and complexity to get the best results. the more better you chunk them the better you get large and depth in answer."
-            ].join(" ")
 
-        )
+export const internetSearch = z.object({
+    // Always an array of ultra-compact queries.
+    query: z.array(z.string()).describe(
+        [
+            // Goal: short, unambiguous, high-recall head terms that rank well on the open web.
+            "Keep each query 1–6 tokens. Prefer canonical entities + intent (e.g., 'BTC price', 'US CPI YoY').",
+            "No filler, no prose, no dates unless essential; avoid quotes and Boolean unless unavoidable.",
+            "Use market/ticker/ISO symbols when known: BTC, ETH, AAPL, USD, EUR, CPI, FOMC.",
+            "Prefer generic head terms over verbose specifics for ranking: 'bitcoin price' not 'bitcoin price as of today site:…'.",
+            "Only add operators (site:, filetype:, intitle:) when targeting a truly necessary source.",
+            "One facet per query; chunk complex intents into multiple short queries; deduplicate near-duplicates.",
+            "Disambiguate with 1 compact token if needed (e.g., 'jaguar animal' vs 'jaguar car').",
+            "Examples: ['bitcoin price','BTC ticker','US CPI release','AAPL earnings','EURUSD rate']"
+        ].join(" ")
+    )
 });
+
 
 export const deepResearchOnInternet = z.object({
     searchQuery: z

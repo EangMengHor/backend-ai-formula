@@ -110,9 +110,8 @@ class SSEEmitter {
         this.send("swarmId", { swarmId: id });
     }
 
-    async emitSearchUrls(urls) {
-        this.send("searchUrls", { urls: urls });
-
+    async emitSearchUrls(citations) {
+        this.send("searchUrls", { urls: [], citations });
     }
 
     async emitFinish() {
