@@ -44,7 +44,7 @@ export async function chatCore(
         })
 
         const data = await contextObject.compileUserContext();
-        
+
         await contextObject.getKnowledge()
 
         if (data && (data?.isExploiting || false)) {
@@ -101,6 +101,9 @@ export async function chatCore(
 
             // simualtion config 
             userChatModeConfig: Annotation, // Object: Configuration for agentic simulation
+
+            // left over response
+            leftOverRespons: Annotation // <Array: Left over responses for the process>
         });
 
         // wrapped function with user context
@@ -125,10 +128,8 @@ export async function chatCore(
             .addEdge("finalResult", "__end__")
             .compile();
 
-
-
         // invoke the graph
-        const endData = await chatWorkflow.invoke(
+        await chatWorkflow.invoke(
             {
                 userPrompt: prompt,
                 responseMode: mode,
@@ -139,8 +140,6 @@ export async function chatCore(
                 recursionLimit: 100,
             }
         );
-
-
     } catch (error) {
         console.error("Error in chatWorkflow:", error);
         socket.emit("error", {

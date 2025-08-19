@@ -125,7 +125,6 @@ export class userContext {
             })
             console.log(`Added intent model prompt for: ${intent}`);
         })
-
     }
 
 
@@ -183,7 +182,6 @@ export class userContext {
                     isExploiting: true,
                 };
             }
-
 
             const intentDetectionWithRetry = wrapWithRetry(async () => await this.intentFinder(), 3, 1000);
 
@@ -635,7 +633,6 @@ export class userContext {
                 new HumanMessage(`User Prompt: ${this.prompt}`),
             ]
 
-
             const intentAgent = openaiLLm(GPT4_1)
 
             const intentAgentWithStructuredResponse = intentAgent.withStructuredOutput(intentDetectionSchema)
@@ -723,6 +720,22 @@ testing feed back : the constant wrong behaviour was seen that you are not relia
         } catch (error) {
             console.error("Error in intentFinder:", error);
             throw new Error("Intent detection failed: " + (error.message || "Unknown error"));
+        }
+    }
+
+    async verbosityFinder(){
+        try {   
+
+            const llm = openaiLLm(GPT4_1)
+
+            const 
+
+
+            
+        } catch (error) {
+
+            console.error("Error in verbosityFinder:", error);
+            throw new Error("Verbosity detection failed: " + (error.message || "Unknown error"));
         }
     }
 

@@ -19,38 +19,30 @@ export function grokLLm(
     return mainModel;
 }
 
+export function openaiLLm(model, reason = "medium", maxToken, maxRetries = 10) {
+    const maxOut =
+        maxToken ?? (model === "gpt-4.1" ? 25000 : model === "gpt-4.1-nano" ? 4000 : 8000);
 
-export function openaiLLm(
-    model,
-    reason = "medium",
-    maxToken,
-    maxRetries = 10
-) {
-    const defaultConfig = {
-        model: model || GPT4_1,
+    const cfg = {
+        model: model || "gpt-4.1",
+        temperature: 0.3,
+        topP: 1,
+        frequencyPenalty: 0.0,
+        presencePenalty: 0.3,
+        maxTokens: maxOut,                 // ✅ Chat Completions knob
+        // DO NOT set maxCompletionTokens or modelKwargs.max_completion_tokens here
         maxRetries: maxRetries || 5,
         apiKey: envVariables.OPENAI_API_KEY,
-        temperature: 0.3, // still deterministic but allows topic growth
-        topP: 1,
-        frequencyPenalty: 0.0, // don’t penalize repetition too much
-        presencePenalty: 0.3, // actively encourages new content and topic exploration
     };
 
-    // Set appropriate maxTokens based on model and use case
-    if (maxToken) {
-        defaultConfig.maxTokens = maxToken;
-    } else if (model === GPT4_1) {
-        // Use higher token limit for GPT-4.1 to enable longer responses
-        defaultConfig.maxTokens = 25000; // Using half of 32K to leave room for prompt
-    } else if (model === GPT4_1_NANO) {
-        defaultConfig.maxTokens = 4000;
+    if (model === "gpt-4.1-mini" || model === "o4-mini") {
+        // Only if your LangChain version maps this properly for Chat Completions
+        cfg.reasoning = { effort: reason };
     }
 
-    if (model == GPTo3_mini) {
-        defaultConfig.reasoningEffort = reason;
-    }
-    return new ChatOpenAI(defaultConfig);
+    return new ChatOpenAI(cfg);
 }
+
 
 export function anthropicLLm(model, maxToken, timeout, maxRetries) {
     return new ChatAnthropic({
@@ -131,7 +123,7 @@ export async function perplexityWithHighMultiMediaContent({
         Authorization: `Bearer ${envVariables.PERPLEXITY_API_KEY}`,
         "Content-Type": "application/json",
     };
-    
+
     const body = {
         model,
         messages: [
