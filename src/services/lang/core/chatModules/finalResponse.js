@@ -294,6 +294,7 @@ export async function storeAndGuardrail(ctx, sessionId, prompt, gatheredResponse
 }
 
 export async function finalResult(ctx, state) {
+    console.log(ctx.processedChatHistory, "chat memory")
     const { socket, prompt, sessionId, isAdmin, userId } = ctx;
     socket.emitLoadingStatus("Generating");
     // check if citations are coming from agentic simulation or deep thinking
@@ -302,10 +303,32 @@ export async function finalResult(ctx, state) {
     }
     logger(ctx, "Final Result Context: ")
     let gatheredResponse = "";
+    // 
+
 
     try {
         let finalResponseLLM = openaiLLm(GPT4_1)
         const tools = ctx.initializeAllTools();
+        console.log(ctx.getSelectedTools(), "is the selected tools");
+        console.log(ctx.getSelectedTools({
+            varient: "agents"
+        }))
+        console.log(
+            ctx.getSelectedTools({
+                custom: {
+                    excludeTools: ["crawl_page_tool"]
+                }
+            })
+        )
+        console.log(
+            ctx.getSelectedTools({
+                custom: {
+                    includeTools: ["crawl_page_tool"]
+                }
+            })
+        )
+
+
         console.log(ctx, "19328798127983148374-093827")
         // Build system prompt messages for the agent
         const systemPromptMessages = buildSystemPromptMessages(ctx);
@@ -318,12 +341,7 @@ export async function finalResult(ctx, state) {
                 content: `file data from reasoning process is available : File data from reasoning process : ${ctx.cotFileData}`
             });
         }
-        if (ctx.citations.length > 0) {
-            systemPromptMessages.push({
-                role: "system",
-                content: `here are some citations from previous process use that to mark the content from citations as [1] [2] etc. ${ctx.citations.map((i, index) => `[${index + 1}] : ${i}`)}`
-            });
-        }
+
         if (ctx?.swarmCitations && ctx?.swarmCitations.length > 0) {
             systemPromptMessages.push({
                 role: "system",
@@ -337,16 +355,15 @@ export async function finalResult(ctx, state) {
             content: `there is major tool that you should be aware of called : 'generate_large_document' , this is the tool that can help user to generate the content which require more then 8000 token or more than 2000 character. means if user ask for 'report' , 'pdf' ,'document' or any form of output that require large , visualization oriented and internetSearch searched content which is verbose and large then must call that tool. must call that when you have words like 'report', 'pdf', 'document'.`
         })
         // Add the user message at the end
-        // systemPromptMessages.push({
-        //     role: "system",
-        //     content: `this is the chat memory that user's current conversation have , so utilize this chat memory , make sure to properly invoke some last conversations if the prompt is some followup prompt from some previous context , in this chat memory the last chat elements are the most latest ones that happened , so make sure not to pick wrong context for the response  : here is chat memory : ${ctx.processedChatHistory || ctx.longerProcessedChatHistory || ""}`
-        // })
+        systemPromptMessages.push({
+            role: "system",
+            content: `this is the chat memory that user's current conversation have , so utilize this chat memory , make sure to properly invoke some last conversations if the prompt is some followup prompt from some previous context , in this chat memory the last chat elements are the most latest ones that happened , so make sure not to pick wrong context for the response  : here is chat memory : ${ctx.processedChatHistory || ctx.longerProcessedChatHistory || ""}`
+        })
         systemPromptMessages.push({
             role: "system",
             content: "you have been given access to tool create_visualization_tool ,and it have specific output format . so never try to generate the dummy data for that , otherwise it will show error on user's frontend. only use the data from chat memory other wise call the tool to generate new visualization and use that. never try to generate dummy data for that tool. after you get the data you have to perform data integrity analysis since the visualization data can be manipulated by tool call.- make sure to embed the visualization properly with the text response to give smooth flow to the response. > important concept : only call create_visualization_tool when user want data visualizations like realtime data. there is another type of visualization which is workflow or flow chart visualization (aka [workflow visualization ,diagram, mermaid diagram]) so if user want that then dont call create_visualization_tool rather just generate the mermaid diagram and give that to user as a text response. so there are 2 types of visualization that you can generate, one is data visualization which is realtime data and other is workflow visualization which is just a flow chart or diagram. so use the right tool for the right purpose. make error free mermaid diagram and use that in response.(note: which using different colors in the workflow make sure that it contrast with text, means we need to prevent the behaviour where text inside the workflow is not readable, so for light boxes , use dark text and visaversa.) `"
         })
         systemPromptMessages.push({ role: "system", content: userMessage });
-        systemPromptMessages.push({ role: "human", content: ctx.prompt || "" })
         systemPromptMessages.push({ role: "system", content: `for any formula or framework wrap then into $$…$$ and for inline latex wrap then in $..$` })
         if (ctx.collectionIds && ctx.collectionIds.length > 0) {
             systemPromptMessages.push({ role: "system", content: `user have uploaded ${ctx.collectionIds.length} knowledge blocks ,so use the tool user_knowledge_block_or_vector_store to get the rich data. from user's attached knowledge, always query that if you dont have context , or just take a look it everytime since there can be some data which can be embedded for every response. ` })
@@ -368,9 +385,8 @@ export async function finalResult(ctx, state) {
         systemPromptMessages.push({
             role: "system",
             content: `agent testing feedback: after regirouse testing of you as ai agent there are some feedback points that are concluded after testing your response and quality. you have to perform more well and as expected 
-            1. citations mismatch : when you are given citations you are not embedding them with facts , rather you are mention that in end of the section or paragraph, this is not adding value.
-            recalibration : you need to provide citations with actual figures and facts rather then end of the sections
-            for search citations always use [1] [2] etc. and for agent citations use [|agentId|] where agentId is the id of the agent which is passed (if any)
+            1. clean and PHD level response structure :make sure to give proper structure to your responses, use headings, bullet points and clear formatting to enhance readability.
+            =  for agent citations use [|agentId|] where agentId is the id of the agent which is passed (if any)
             2. Question answer quality : you response was consistatly failing to answer user question :because lot of inputs are provided you are not focusing on addressing user question, rather behaviour is seen that you are just dumping the frameworks and formula randomly
             recalibration : all the input data provided to add the intelligence to you as a agent, you have to take all the input data and then provide user centric and clear answer. without dumping the input data. intelligently create framework and formula based on question requriment
             3. response length : consistant behaviour was seen that even though user explicitly mention the length of the response, you as a agent is ignoring that and not focusing length, 
@@ -501,56 +517,159 @@ dont just show formula ,some sub heading and small description ,properly explain
 `
         });
 
-        console.log("final agent got plan", ctx.plan)
-        let isGenerating = false;
-        console.log(systemPromptMessages)
-        console.log("agent citations : ", ctx.swarmCitations)
+        console.log("accessing verbosity", ctx.isVerbosity, "<---", ctx.verboseSection)
+
+        const currSection = ctx.currSection || 0;
+        const totalSections = ctx.verboseSection?.length || 0;
+        const isFirstSection = currSection === 0;
+        const isLastSection = currSection === totalSections - 1;
+
+        // ---------------- SYSTEM PROMPT MESSAGES ----------------
+        if (ctx.isVerbosity) {
+            let systemContent = "";
+
+            if (isFirstSection) {
+                systemContent = `You are generating a multi-call longer response.  
+Do not attempt to complete the full answer yet — this is just the beginning.  
+
+Main task: ${ctx.prompt || "no main prompt provided"}  
+Your current sub-task: ${ctx.verboseSection?.[currSection] || "no sub-task provided"}  
+
+⚠️ Important: Keep the tone cohesive with a natural flow, as if part of one continuous response.  
+Do not finalize, summarize, or conclude here.`;
+            } else if (isLastSection) {
+                systemContent = `You are generating the concluding part of a multi-call longer response.  
+This is the last part, so make sure the writing flows naturally from the earlier parts and provide a complete, polished conclusion.  
+
+Main task: ${ctx.prompt || "no main prompt provided"}  
+Your final sub-task: ${ctx.verboseSection?.[currSection] || "no sub-task provided"}  
+
+Here is the context of all previously generated sections:  
+${ctx.leftOverAnswer.join("\n\n")}`;
+            } else {
+                systemContent = `You are generating a continuation of a multi-call longer response.  
+Do not finalize or conclude yet — later sections will continue building on this.  
+
+Main task: ${ctx.prompt || "no main prompt provided"}  
+Your current sub-task: ${ctx.verboseSection?.[currSection] || "no sub-task provided"}  
+The next sub-task after this will be: ${ctx.verboseSection?.[currSection + 1] || "no section provided"}  
+
+Here is the context of all previously generated sections:  
+${ctx.leftOverAnswer.join("\n\n")}`;
+            }
+
+            systemPromptMessages.push({ role: "system", content: systemContent });
+        }
+
+        // ---------------- ADJUSTED PROMPT ----------------
+        let verboseAdjustedPrompt = ctx.prompt;
+
+        if (ctx.isVerbosity) {
+            if (isLastSection) {
+                verboseAdjustedPrompt = `This is the final part of the multi-part task.  
+Earlier sections have already been completed, so generate only the last part and bring everything together with a smooth, cohesive conclusion.  
+
+Sub-task for you: ${ctx.verboseSection?.[currSection] || "no section provided"}  
+Main task: ${ctx.prompt || "no prompt provided"}  
+
+Here is the context of all sections so far:  
+${ctx.leftOverAnswer.join("\n\n")}`;
+            } else if (isFirstSection) {
+                verboseAdjustedPrompt = `This is the beginning of the multi-part task.  
+Generate only the opening part — set up the response but do not finalize or conclude.  
+
+Sub-task for you: ${ctx.verboseSection?.[currSection] || "no sub-task provided"}  
+Main task: ${ctx.prompt || "no prompt provided"}`;
+            } else {
+                verboseAdjustedPrompt = `You are working on a continuation of the multi-part task.  
+Generate this part only and keep it flowing naturally — do not conclude.  
+
+Sub-task for you: ${ctx.verboseSection?.[currSection] || "no sub-task provided"}  
+Main task: ${ctx.prompt || "no prompt provided"}  
+(For context only: the following section will build on this — ${ctx.verboseSection?.[currSection + 1] || "no section provided"})  
+
+Here is the context of all sections so far (you may call tools as needed to build accurate context, but do not simply rely on this data):  
+${ctx.leftOverAnswer.join("\n\n")}`;
+            }
+            verboseAdjustedPrompt = verboseAdjustedPrompt + ` Do your best about calling tools, utilizing the tools etc. for delivering the sub-task response. Make sure to not perform any brevity. Do not expose any info related to the next section (no 'next section preview').`
+        }
+
+        systemPromptMessages.push({
+            role: "human",
+            content:
+                verboseAdjustedPrompt || "hi",
+        });
+
+        // ---------------- EXECUTION ----------------
+        console.log("final agent got plan", ctx.plan);
+        console.log("agent citations : ", ctx.swarmCitations);
+
         await ctx.socket.emitAgentCitations(ctx.swarmCitations || []);
+
+        let isGenerating = false;
+        let sectionResponse = "\n\n"; // only this section
         let finalResponseStream = null;
 
         const finalWithRetry = wrapWithRetry(async function () {
             try {
-                finalResponseStream = finalResponseAgent.streamLog({
-                    messages: systemPromptMessages,
-                }, {
-                    signal: ctx?.controller?.signal || null
-                });
+                await socket.emitFinalResponse("\n\n");
 
+                finalResponseStream = finalResponseAgent.streamLog(
+                    { messages: systemPromptMessages },
+                    { signal: ctx?.controller?.signal || null }
+                );
             } catch (error) {
                 console.error("Error in finalWithRetry:", error);
                 throw new Error("Error in finalWithRetry: " + error.message);
             }
-        }, 5, 1000)
+        }, 5, 1000);
+
         await finalWithRetry();
+
         for await (const messages of finalResponseStream) {
             messages.ops.forEach(async (msg) => {
-                if (
-                    msg?.path.includes("streamed_output") &&
-                    msg?.path?.toLowerCase().includes("openai")
-                ) {
+                if (msg?.path.includes("streamed_output") && msg?.path?.toLowerCase().includes("openai")) {
                     if (!isGenerating) {
                         socket.emitLoadingStatus("Generating");
                         isGenerating = true;
                     }
-                    gatheredResponse += msg?.value?.text || "";
+                    sectionResponse += msg?.value?.text || "";
                     await socket.emitFinalResponse(msg?.value?.text || "");
                 }
             });
         }
-        socket.emitFinish();
 
+        // ---------------- FINISH / STATE UPDATE ----------------
+        if (ctx.isVerbosity) {
+            ctx.currSection = currSection + 1;
+            ctx.leftOverAnswer = [...(ctx.leftOverAnswer || []), sectionResponse];
+            console.log("verbose status", {
+                currSection: ctx.currSection,
+                leftOverAnswer: ctx.leftOverAnswer,
+            });
 
-        return { finalResponse: gatheredResponse };
+            if (ctx.currSection >= totalSections) {
+                // ✅ All sections done → end conversation + persist
+                await socket.emitFinish();
+                await storeAndGuardrail(ctx, sessionId, prompt, ctx.leftOverAnswer.join("\n\n"), isAdmin, state, userId);
+                return { finalResponse: sectionResponse, status: "__end__" };
+            } else {
+                // ✅ More sections left → continue
+                return { finalResponse: sectionResponse, status: "finalResult" };
+            }
+        } else {
+            // ✅ Non-verbose mode, finish immediately
+            await socket.emitFinish();
+            await storeAndGuardrail(ctx, sessionId, prompt, sectionResponse, isAdmin, state, userId);
+            return { finalResponse: sectionResponse, status: "__end__" };
+        }
     } catch (error) {
         socket.emit("error", {
-            message: finalReportGenerationError + error?.message || "An error occurred while generating the final report.",
+            message: finalReportGenerationError + (error?.message || "An error occurred while generating the final report."),
             isBreakage: true,
         });
         await socket.stopConversationPolling();
-
         console.error("Error in finalResult:", error);
-        throw new Error(error.messages)
-    } finally {
-        await storeAndGuardrail(ctx, sessionId, prompt, gatheredResponse, isAdmin, state, userId);
+        throw new Error(error.message);
     }
 }

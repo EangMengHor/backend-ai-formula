@@ -55,6 +55,7 @@ export class userContext {
         conversationId = null, // Optional conversation ID
         intentModel = [], // Optional intent model
     }) {
+        console.log(intentModel, "is the intent model selected by user.")
         if (!userId || !socket) {
             throw new Error("userId and socket are required parameters");
         }
@@ -92,8 +93,10 @@ export class userContext {
         this.images = []
 
         // verbosity
-        this.verboseSection = []
-
+        this.verboseSection = [] // list of sections for verbose
+        this.isVerbosity = false
+        this.currSection = 0 // current section that is being processed
+        this.leftOverAnswer = [] // ai worked on list of sections in the from verboseSection
         /*      
         ==================User Context Data========================
         */
@@ -130,8 +133,6 @@ export class userContext {
             console.log(`Added intent model prompt for: ${intent}`);
         })
     }
-
-
 
     wrapUserContext(fn) {
         // Returns a function that, when called, passes the userContext instance and any arguments to fn
@@ -305,6 +306,52 @@ export class userContext {
         this.allTools = wrappingFn.map(fn => fn(this))
 
         return this.allTools;
+    }
+
+    getSelectedTools({
+        varient = "all",
+        custom = { includeTools: [], excludeTools: [] }
+    } = {}) {
+        console.log(this.allTools.map(tool => tool.name), "is the list of tools that we have right now!");
+
+        let result = [...this.allTools];
+
+        if (custom?.includeTools?.length > 0) {
+            result = result.filter(tool => custom.includeTools.includes(tool.name));
+        }
+
+        if (custom?.excludeTools?.length > 0) {
+            result = result.filter(tool => !custom.excludeTools.includes(tool.name));
+        }
+
+        if (varient && varient !== "") {
+            if (varient === "all") {
+                // no change, result already = allTools
+            }
+            if (varient === "agents") {
+                const selectedTools = [
+                    "Internet_Quick_Search",
+                    "url_scraper_tool",
+                    "crawl_page_tool",
+                    "alphafold_tool",
+                    "vector_database_knowledge_base",
+                    "get_file_data",
+                    "user_knowledge_block_or_vector_store"
+                ];
+                result = result.filter(tool => selectedTools.includes(tool.name));
+            }
+            if (varient === "finalContinueAgent") {
+                const selectedTools = [
+                    "Internet_Quick_Search",
+                    "user_knowledge_block_or_vector_store",
+                    "get_file_data",
+                    "crawl_page_tool",
+                ];
+                result = result.filter(tool => selectedTools.includes(tool.name));
+            }
+        }
+
+        return result;
     }
 
     //  get the short and long chat history using sessionId
@@ -710,48 +757,79 @@ testing feed back : the constant wrong behaviour was seen that you are not relia
             throw new Error("Intent detection failed: " + (error.message || "Unknown error"));
         }
     }
-
     async verbosityFinder() {
         try {
+            if (this.intentModel?.includes("documentation")) {
+                console.log("user already requested documentations.");
+                return;
+            }
+
             const chatMemory = this.processedChatHistory || "no chat memory , continue without chat memory";
             const prompt = this.prompt || "no user prompt, continue without user prompt";
             const llm = openaiLLm(GPT4_1);
+
+            // STEP 1: Decision Finder (checks if verbosity is required)
             const verboseDecisionFinderWithStructuredResponse = llm.withStructuredOutput(isVerboseSection);
-            const verboseSectionFinder = llm.withStructuredOutput(verboseSection);
             const verboseDecisionFinder = await verboseDecisionFinderWithStructuredResponse.invoke([
-                new SystemMessage(`You will be given the chat memory and the user’s prompt.  
-                Your task is to determine if the user requires a large, verbose response.  
-                - If the user’s request is general, casual, or does not explicitly/implicitly ask for extended detail, return false.  
-                - If the user directly or indirectly specifies the need for detailed, extended, or verbose output, return true.  
-                Always return the result :  
-                 true | false 
-                 if you think that the response can't be given under 1000 tokens then return true so verbosity can be marked`),
+                new SystemMessage(`
+You are given the chat memory and the user’s latest prompt.
+
+Your task: Decide if the user’s request requires a verbose (long, expanded, multi-section) response.
+
+Mark as **true** if:
+- The user explicitly asks for detailed, comprehensive, or in-depth output.
+- The user implicitly requires more than ~1000 tokens to answer (e.g., long lists, multi-step reasoning, structured reports).
+- The user asks for truncated / summarized / shortened answers that could be **expanded** (e.g., ellipses "...", "give me short version", "just bullets", "list quickly").
+- The user asks for tasks that naturally require chunking or expansion (hundreds of items, lengthy guides, multi-part analysis).
+
+Mark as **false** if:
+- The request is casual, short, or answerable in under 1000 tokens.
+- The user explicitly requests brevity and you should *not* override (e.g., “just 2 lines” or “only one sentence”).
+
+⚠️ Rule: If you are unsure, choose **true** (better to expand than under-deliver).
+Return only:
+true | false
+      `),
                 new HumanMessage(`Chat Memory : ${chatMemory}`),
                 new HumanMessage(`User Prompt : ${prompt}`),
             ]);
-            console.log(verboseDecisionFinder.verbosityRequirement);
+
+            console.log(verboseDecisionFinder.verbosityRequirement, "is the verbose intent for the user.!");
+            this.isVerbosity = verboseDecisionFinder.verbosityRequirement;
+
+            // STEP 2: If verbose required → Generate Blueprint Sections
             if (verboseDecisionFinder.verbosityRequirement) {
+                const verboseSectionFinder = llm.withStructuredOutput(verboseSection);
                 const verboseResponse = await verboseSectionFinder.invoke([
-                    new SystemMessage(`you will be given the chat memory and user prompt and need to understand the user's intent and expand and create the complete blueprint of the response. so other agent can follow the  blueprint to get the complete and verbose response. you can assume that every item or section will be of 1200 tokens (less if section is last section) so based on that generate group of sections.`),
-                    new SystemMessage(`make sure that this is not just expanding any question to generic blueprint like - intro - description - appendix - conclusion etc. you need to provide a intelligent blueprint that is tailored to the user's specific request.`),
-                    new SystemMessage(`some examples can be like
-                        1. give me complete report on sales data. 
-                        - your answer can be complete section by section blueprint of the report
-                        2. give me 400 topics on why AI can't be morally aware
-                        - your answer should glue each section and instruct the other agent to go chunk by chunk
-                        - ["process 1-50 sections","process 51-100 sections", ... ,"process 350-400 sections"]
-                        that means that based on the intent you dont just have to generate generic normal sections your answer must be tailored and glued so when multiple agent work on your instruction then the overall response doesn't look like unaware of the context of previous response and overall rhythm of the response`),
+                    new SystemMessage(`
+You are given chat memory and a user prompt.  
+Your job is to expand the user’s intent into a **blueprint of response sections**.
+
+Guidelines:
+1. Break the response into coherent sections of ~1200 tokens each (last section can be shorter).  
+2. Ensure sections are **tailored to the prompt**, not generic placeholders like "intro, body, conclusion".  
+3. If user wanted brevity / truncation (e.g. "...", "just list"), expand it intelligently into **full coverage**.  
+   - Example: If asked for "list of 400 reasons", expand as ["reasons 1-50", "reasons 51-100", ...].  
+4. Maintain logical flow between sections so the combined answer reads as one unified response.  
+5. Glue the sections with awareness of context, not independent fragments.
+
+Output:  
+An array of section instructions that other agents can follow to generate the full verbose response.
+        `),
                     new HumanMessage(`Chat Memory : ${chatMemory}`),
                     new HumanMessage(`User Prompt : ${prompt}`),
                 ]);
+
                 console.log("verboseResponse", verboseResponse.verboseSection);
                 this.verboseSection = verboseResponse.verboseSection;
             }
+
         } catch (error) {
             console.error("Error in verbosityFinder:", error);
             throw new Error("Verbosity detection failed: " + (error.message || "Unknown error"));
         }
     }
+
 
     async errorEvent(error, isBreakage = false) {
         this.socket.emit("error", {

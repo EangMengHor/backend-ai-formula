@@ -1,7 +1,7 @@
 import { Annotation, StateGraph } from "@langchain/langgraph";
 import { userContext } from "./context.js";
 import { chainOfThoughts } from "./chatModules/ChainOfThoughts.js";
-import { divertUserIntent } from "./routers.js";
+import { divertUserFlowToVerbosity, divertUserIntent } from "./routers.js";
 import { swarmRunner } from "./chatModules/agenticSimulation.js";
 import { finalResult } from "./chatModules/finalResponse.js";
 import { setRedisData } from "../../../db/redis.js";
@@ -102,21 +102,22 @@ export async function chatCore(
             // simualtion config 
             userChatModeConfig: Annotation, // Object: Configuration for agentic simulation
 
-            // left over response
-            leftOverRespons: Annotation // <Array: Left over responses for the process>
+
+
         });
 
         // wrapped function with user context
         const wrappedCotFn = contextObject.wrapUserContext(chainOfThoughts)
         const wrappedFinalFn = contextObject.wrapUserContext(finalResult)
         const wrappedSwarmRunner = contextObject.wrapUserContext(swarmRunner)
-
+        const wrappedFlowVerbosityFn = contextObject.wrapUserContext(divertUserFlowToVerbosity)
         // graph
         const chatWorkflow = new StateGraph(StateAnnotation)
             .addNode("finalResult", wrappedFinalFn)
             .addNode("intentDetector", () => { })
             .addNode("cotAgent", wrappedCotFn)
             .addNode("swarm", wrappedSwarmRunner)
+            .addNode("checkVerbosity", () => { })
             .addEdge("__start__", "intentDetector")
             .addConditionalEdges("intentDetector", divertUserIntent, [
                 "cotAgent",
@@ -125,7 +126,11 @@ export async function chatCore(
             ])
             .addEdge("cotAgent", "finalResult")
             .addEdge("swarm", "finalResult")
-            .addEdge("finalResult", "__end__")
+            .addEdge("finalResult", "checkVerbosity")
+            .addConditionalEdges("checkVerbosity", wrappedFlowVerbosityFn, [
+                "finalResult",
+                "__end__"
+            ])
             .compile();
 
         // invoke the graph

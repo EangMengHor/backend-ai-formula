@@ -1,5 +1,3 @@
-import { GPT4_1 } from "../llmModels";
-import { openaiLLm } from "../llms";
 
 export function divertUserIntent(state) {
     const config = state.userChatModeConfig
@@ -18,23 +16,12 @@ export function divertUserIntent(state) {
     }
 }
 
+export function divertUserFlowToVerbosity(ctx) {
+    const currSection = ctx.currSection || 0;
+    const totalSections = ctx.verboseSection?.length || 0;
 
-export function intentDetector(state){
-    try {
-        // is verbose section
-
-        const llm = openaiLLm(GPT4_1);
-
-        
-
-
-    
-
-
-    } catch (error) {
-
-        console.error("Error occurred while detecting intent:", error);
-        throw error;
+    if (ctx.isVerbosity && currSection < totalSections) {
+        return "finalResult"; // keep looping
     }
+    return "__end__"; // conversation done
 }
-
