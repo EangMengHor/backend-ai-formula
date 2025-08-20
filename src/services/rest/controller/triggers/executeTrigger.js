@@ -11,8 +11,8 @@ import { waitAndChangeStatus } from "./modules/waitAndChangeTriggerStatus.js";
 
 
 export async function executeConditionalTrigger(req, res) {
+    const { triggerData } = req.body;
     try {
-        const { triggerData } = req.body;
 
         const result = await runConditionalWorkflow({
             workflow: triggerData?.conditionalTriggerData?.workflow || [],
@@ -62,6 +62,7 @@ export async function executeConditionalTrigger(req, res) {
     } catch (error) {
 
         console.error("Error executing trigger:", error.message, error);
+        waitAndChangeStatus(triggerData?.trigger?.id || "", 1000 * 10).catch(console.error);
         return res.status(500).json(
             new apiError(500, `Internal Server Error While executing the trigger ${error.message}`)
         );

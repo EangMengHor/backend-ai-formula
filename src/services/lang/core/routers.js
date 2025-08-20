@@ -1,3 +1,4 @@
+
 export function divertUserIntent(state) {
     const config = state.userChatModeConfig
     if (config && config.isSimulationOn) {
@@ -15,3 +16,12 @@ export function divertUserIntent(state) {
     }
 }
 
+export function divertUserFlowToVerbosity(ctx) {
+    const currSection = ctx.currSection || 0;
+    const totalSections = ctx.verboseSection?.length || 0;
+
+    if (ctx.isVerbosity && currSection < totalSections) {
+        return "finalResult"; // keep looping
+    }
+    return "__end__"; // conversation done
+}

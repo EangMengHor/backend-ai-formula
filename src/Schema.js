@@ -460,7 +460,7 @@ export const decSchema = z.object({
 export const intentDetectionSchema = z.object({
     intents: z.array(
         z.object({
-            intent: z.string().describe(`this is the intent that you want to detect from the given query , it must be from the list of intent that you were provided  ${intentDetectionCategory.map(i => i.category).join(", ")}`),
+            intent: z.string().describe(`this is the intent that you want to detect from the given query , it must be from the list of intent that you were provided  ${intentDetectionCategory.map(i => `${i.category}`).join(", ")}`),
             confidence: z.number().describe("this is the confidence level of the intent detection, it should be between 0 and 1. number must be between ")
         })
     ).describe(`you can select multiple`),
@@ -706,4 +706,17 @@ export const compareResult = z.object({
 
 export const getListOfVectorStoredata = z.object({
     listOfFrameworkAndFormulas: z.array(z.string().describe("provide the vector store friendly framework or formula name as a stand alone keyword for easy retrieval of the framework or formula from vector store")).describe(`you need to provide the list of framework and formulas that you want to retrieve from vector store. perform your reasoning and fetch all necessary frameworks and formulas , embed the apply all the frameworks into your response to make the response most superior`)
+})
+
+
+export const isVerboseSection = z.object({
+    verbosityRequirement: z.boolean().describe("this is the verbosity requirement for the user, it should be true if the section requires verbose output (ex. specified long quantified output etc.) and false otherwise")
+})
+
+
+
+export const verboseSection = z.object({
+    verboseSection: z.array(
+        z.string().describe(`properly describe the goal of the section. it can be continueing the previous section or starting new section`)
+    ).describe("this is the list of verbose sections that you want to generate for the given query, it should be well thoughted and should include all the sections that are required to complete the task and goal of the verbose section. properly ingist the chat memory and user prompt to generate precise and accurate output."),
 })

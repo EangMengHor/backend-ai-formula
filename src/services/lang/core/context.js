@@ -34,7 +34,7 @@ import { validatorAgent } from "../validatorAgent.js";
 import { knowledgeAgent } from "./knowledge.js";
 import { openaiLLm } from "../llms.js";
 import { GPT4_1 } from "../llmModels.js";
-import { intentDetectionSchema } from "../../../Schema.js";
+import { intentDetectionSchema, isVerboseSection, verboseSection } from "../../../Schema.js";
 import { framework } from "./framework.js";
 import { polygonIO } from "../../rest/polygon/api.js";
 import createDocument from "../tools/createDocument.js";
@@ -55,6 +55,7 @@ export class userContext {
         conversationId = null, // Optional conversation ID
         intentModel = [], // Optional intent model
     }) {
+        console.log(intentModel, "is the intent model selected by user.")
         if (!userId || !socket) {
             throw new Error("userId and socket are required parameters");
         }
@@ -90,6 +91,12 @@ export class userContext {
         this.plan = ""
         this.intermFrameworks = ""
         this.images = []
+
+        // verbosity
+        this.verboseSection = [] // list of sections for verbose
+        this.isVerbosity = false
+        this.currSection = 0 // current section that is being processed
+        this.leftOverAnswer = [] // ai worked on list of sections in the from verboseSection
         /*      
         ==================User Context Data========================
         */
@@ -125,10 +132,7 @@ export class userContext {
             })
             console.log(`Added intent model prompt for: ${intent}`);
         })
-
     }
-
-
 
     wrapUserContext(fn) {
         // Returns a function that, when called, passes the userContext instance and any arguments to fn
@@ -184,9 +188,8 @@ export class userContext {
                 };
             }
 
-
             const intentDetectionWithRetry = wrapWithRetry(async () => await this.intentFinder(), 3, 1000);
-
+            const verboseFinderWithRetry = wrapWithRetry(async () => await this.verbosityFinder(), 3, 1000);
             const [
                 chatMemory,
                 fileData,
@@ -207,8 +210,10 @@ export class userContext {
                 })),
             ]);
 
-
-            await intentDetectionWithRetry()
+            const [intentData, verboseSection] = await Promise.all([
+                await intentDetectionWithRetry(),
+                await verboseFinderWithRetry()
+            ]);
 
             console.log("got Session Data", this.sessionData);
             console.log("chatMemory", chatMemory);
@@ -301,6 +306,52 @@ export class userContext {
         this.allTools = wrappingFn.map(fn => fn(this))
 
         return this.allTools;
+    }
+
+    getSelectedTools({
+        varient = "all",
+        custom = { includeTools: [], excludeTools: [] }
+    } = {}) {
+        console.log(this.allTools.map(tool => tool.name), "is the list of tools that we have right now!");
+
+        let result = [...this.allTools];
+
+        if (custom?.includeTools?.length > 0) {
+            result = result.filter(tool => custom.includeTools.includes(tool.name));
+        }
+
+        if (custom?.excludeTools?.length > 0) {
+            result = result.filter(tool => !custom.excludeTools.includes(tool.name));
+        }
+
+        if (varient && varient !== "") {
+            if (varient === "all") {
+                // no change, result already = allTools
+            }
+            if (varient === "agents") {
+                const selectedTools = [
+                    "Internet_Quick_Search",
+                    "url_scraper_tool",
+                    "crawl_page_tool",
+                    "alphafold_tool",
+                    "vector_database_knowledge_base",
+                    "get_file_data",
+                    "user_knowledge_block_or_vector_store"
+                ];
+                result = result.filter(tool => selectedTools.includes(tool.name));
+            }
+            if (varient === "finalContinueAgent") {
+                const selectedTools = [
+                    "Internet_Quick_Search",
+                    "user_knowledge_block_or_vector_store",
+                    "get_file_data",
+                    "crawl_page_tool",
+                ];
+                result = result.filter(tool => selectedTools.includes(tool.name));
+            }
+        }
+
+        return result;
     }
 
     //  get the short and long chat history using sessionId
@@ -634,14 +685,9 @@ export class userContext {
                 new HumanMessage(`Human conversations : ${this.processedChatHistory}  < where last conversations are most recent onces and highly confidence`),
                 new HumanMessage(`User Prompt: ${this.prompt}`),
             ]
-
-
             const intentAgent = openaiLLm(GPT4_1)
-
             const intentAgentWithStructuredResponse = intentAgent.withStructuredOutput(intentDetectionSchema)
-
             const intentAgentInvoke = await intentAgentWithStructuredResponse.invoke(intentAgentMessages)
-
             console.log("intentAgentInvoke", intentAgentInvoke);
             console.log(`[intent] Human conversations : ${this.processedChatHistory}  < where last conversations are most recent onces and highly confidence`)
 
@@ -684,24 +730,14 @@ export class userContext {
                                 if (!resilienceData || resilienceData === "null" || resilienceData === "") return;
                                 this.intermFrameworks = this.intermFrameworks + `here is omni resilience framework output
 this is highly valuable insights for user so directly show this tags (not in code block directly as plain text) 
-
 so frontnend handles that 
-
 ${resilienceData}
-
-
 must make sure that you have responded same exact tag group
-
 exact this , not in starting ,but in semi starting of the response so there will be small title then this tag block and then other ongoing response . it must come on top side of response .
-
 you dont just have to show that , you also have to use this content to structure your answer because this is valuable data to tune your response.
-
 dont try to repeat this, since user already see that, rather try to add your reasoning and intelligence on this data, so user get more value from this.
-
 testing feed back : the constant wrong behaviour was seen that you are not reliabaly providing that block rather given this kind of output: "omni resilience framework output", or "null" etc. this must be avoided and you must provide the omni resilience framework output in this tag block. nothing more or less
-
 - make sure that this is not directly searched data , even though this is the good rich data , you must with 100% obeyment search the internet for realtime data. dont rely on this,
-
  dont try to give information without internet search.
 `;
                                 this.socket.emitLoadingStatus(`Optimizations Using Omni Resilience Framework Completed !`);
@@ -711,20 +747,89 @@ testing feed back : the constant wrong behaviour was seen that you are not relia
                             break;
                     }
                 }
-
             }
             else {
                 console.warn("No intents detected, returning empty array.");
                 return [];
             }
-
-
-
         } catch (error) {
             console.error("Error in intentFinder:", error);
             throw new Error("Intent detection failed: " + (error.message || "Unknown error"));
         }
     }
+    async verbosityFinder() {
+        try {
+            if (this.intentModel?.includes("documentation")) {
+                console.log("user already requested documentations.");
+                return;
+            }
+
+            const chatMemory = this.processedChatHistory || "no chat memory , continue without chat memory";
+            const prompt = this.prompt || "no user prompt, continue without user prompt";
+            const llm = openaiLLm(GPT4_1);
+
+            // STEP 1: Decision Finder (checks if verbosity is required)
+            const verboseDecisionFinderWithStructuredResponse = llm.withStructuredOutput(isVerboseSection);
+            const verboseDecisionFinder = await verboseDecisionFinderWithStructuredResponse.invoke([
+                new SystemMessage(`
+You are given the chat memory and the user’s latest prompt.
+
+Your task: Decide if the user’s request requires a verbose (long, expanded, multi-section) response.
+
+Mark as **true** if:
+- The user explicitly asks for detailed, comprehensive, or in-depth output.
+- The user implicitly requires more than ~1000 tokens to answer (e.g., long lists, multi-step reasoning, structured reports).
+- The user asks for truncated / summarized / shortened answers that could be **expanded** (e.g., ellipses "...", "give me short version", "just bullets", "list quickly").
+- The user asks for tasks that naturally require chunking or expansion (hundreds of items, lengthy guides, multi-part analysis).
+
+Mark as **false** if:
+- The request is casual, short, or answerable in under 1000 tokens.
+- The user explicitly requests brevity and you should *not* override (e.g., “just 2 lines” or “only one sentence”).
+
+⚠️ Rule: If you are unsure, choose **true** (better to expand than under-deliver).
+Return only:
+true | false
+      `),
+                new HumanMessage(`Chat Memory : ${chatMemory}`),
+                new HumanMessage(`User Prompt : ${prompt}`),
+            ]);
+
+            console.log(verboseDecisionFinder.verbosityRequirement, "is the verbose intent for the user.!");
+            this.isVerbosity = verboseDecisionFinder.verbosityRequirement;
+
+            // STEP 2: If verbose required → Generate Blueprint Sections
+            if (verboseDecisionFinder.verbosityRequirement) {
+                const verboseSectionFinder = llm.withStructuredOutput(verboseSection);
+                const verboseResponse = await verboseSectionFinder.invoke([
+                    new SystemMessage(`
+You are given chat memory and a user prompt.  
+Your job is to expand the user’s intent into a **blueprint of response sections**.
+
+Guidelines:
+1. Break the response into coherent sections of ~1200 tokens each (last section can be shorter).  
+2. Ensure sections are **tailored to the prompt**, not generic placeholders like "intro, body, conclusion".  
+3. If user wanted brevity / truncation (e.g. "...", "just list"), expand it intelligently into **full coverage**.  
+   - Example: If asked for "list of 400 reasons", expand as ["reasons 1-50", "reasons 51-100", ...].  
+4. Maintain logical flow between sections so the combined answer reads as one unified response.  
+5. Glue the sections with awareness of context, not independent fragments.
+
+Output:  
+An array of section instructions that other agents can follow to generate the full verbose response.
+        `),
+                    new HumanMessage(`Chat Memory : ${chatMemory}`),
+                    new HumanMessage(`User Prompt : ${prompt}`),
+                ]);
+
+                console.log("verboseResponse", verboseResponse.verboseSection);
+                this.verboseSection = verboseResponse.verboseSection;
+            }
+
+        } catch (error) {
+            console.error("Error in verbosityFinder:", error);
+            throw new Error("Verbosity detection failed: " + (error.message || "Unknown error"));
+        }
+    }
+
 
     async errorEvent(error, isBreakage = false) {
         this.socket.emit("error", {
