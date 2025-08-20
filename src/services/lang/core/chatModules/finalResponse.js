@@ -357,7 +357,7 @@ export async function finalResult(ctx, state) {
         // Add the user message at the end
         systemPromptMessages.push({
             role: "system",
-            content: `this is the chat memory that user's current conversation have , so utilize this chat memory , make sure to properly invoke some last conversations if the prompt is some followup prompt from some previous context , in this chat memory the last chat elements are the most latest ones that happened , so make sure not to pick wrong context for the response  : here is chat memory : ${ctx.processedChatHistory || ctx.longerProcessedChatHistory || ""}`
+            content: `this is the chat memory that user's current conversation have , so utilize this chat memory , make sure to properly invoke some last conversations if the prompt is some followup prompt from some previous context , in this chat memory the last chat elements are the most latest ones that happened , so make sure not to pick wrong context for the response  : here is chat memory : ${ctx?.processedChatHistory  || "no memory, continue without that"}`
         })
         systemPromptMessages.push({
             role: "system",
