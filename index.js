@@ -32,6 +32,7 @@ import search from "./src/services/rest/routes/search.route.js";
 import genDocRouter from "./src/services/rest/routes/genDoc.route.js";
 import realtimeFinanceFeed from "./src/services/rest/routes/realtimeFinanceFeed.js";
 import triggers from "./src/services/rest/routes/triggers.route.js";
+import { changeAllTriggerStatus } from "./src/db/services/trigger/changeAllTriggerStatus.js";
 
 // Initialize Express application
 const app = express();
@@ -204,6 +205,8 @@ initializeRedis();
 testConnection();
 // neo4j for files
 testFileConnection();
+
+changeAllTriggerStatus(false)
 // Create an HTTP server using Express
 const server = http.createServer(app);
 server.keepAliveTimeout = 65000; // 65 seconds
