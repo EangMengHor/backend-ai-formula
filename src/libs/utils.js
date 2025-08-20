@@ -779,3 +779,13 @@ export function sanitizeGraphics(content, {
         }
     };
 }
+export function middleTrim(str, keepChars = 10000) {
+    if (str.length <= keepChars) return str; // no trimming needed
+
+    const half = Math.floor(keepChars / 2);
+    const start = str.slice(0, half);
+    const end = str.slice(-half);
+    const omittedCount = str.length - keepChars;
+
+    return `${start} ....[ ignorable ${omittedCount} characters ].... ${end}`;
+}

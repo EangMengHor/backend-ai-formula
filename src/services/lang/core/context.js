@@ -816,6 +816,7 @@ Guidelines:
 Output:  
 An array of section instructions that other agents can follow to generate the full verbose response.
         `),
+        new SystemMessage(`only suggest text based sections no images or visualizations etc.`),
                     new HumanMessage(`Chat Memory : ${chatMemory}`),
                     new HumanMessage(`User Prompt : ${prompt}`),
                 ]);
