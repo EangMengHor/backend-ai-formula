@@ -34,7 +34,7 @@ import { validatorAgent } from "../validatorAgent.js";
 import { knowledgeAgent } from "./knowledge.js";
 import { openaiLLm } from "../llms.js";
 import { GPT4_1 } from "../llmModels.js";
-import { intentDetectionSchema } from "../../../Schema.js";
+import { intentDetectionSchema, isVerboseSection, verboseSection } from "../../../Schema.js";
 import { framework } from "./framework.js";
 import { polygonIO } from "../../rest/polygon/api.js";
 import createDocument from "../tools/createDocument.js";
@@ -90,6 +90,10 @@ export class userContext {
         this.plan = ""
         this.intermFrameworks = ""
         this.images = []
+
+        // verbosity
+        this.verboseSection = []
+
         /*      
         ==================User Context Data========================
         */
@@ -184,7 +188,7 @@ export class userContext {
             }
 
             const intentDetectionWithRetry = wrapWithRetry(async () => await this.intentFinder(), 3, 1000);
-
+            const verboseFinderWithRetry = wrapWithRetry(async () => await this.verbosityFinder(), 3, 1000);
             const [
                 chatMemory,
                 fileData,
@@ -205,8 +209,10 @@ export class userContext {
                 })),
             ]);
 
-
-            await intentDetectionWithRetry()
+            const [intentData, verboseSection] = await Promise.all([
+                await intentDetectionWithRetry(),
+                await verboseFinderWithRetry()
+            ]);
 
             console.log("got Session Data", this.sessionData);
             console.log("chatMemory", chatMemory);
@@ -632,13 +638,9 @@ export class userContext {
                 new HumanMessage(`Human conversations : ${this.processedChatHistory}  < where last conversations are most recent onces and highly confidence`),
                 new HumanMessage(`User Prompt: ${this.prompt}`),
             ]
-
             const intentAgent = openaiLLm(GPT4_1)
-
             const intentAgentWithStructuredResponse = intentAgent.withStructuredOutput(intentDetectionSchema)
-
             const intentAgentInvoke = await intentAgentWithStructuredResponse.invoke(intentAgentMessages)
-
             console.log("intentAgentInvoke", intentAgentInvoke);
             console.log(`[intent] Human conversations : ${this.processedChatHistory}  < where last conversations are most recent onces and highly confidence`)
 
@@ -681,24 +683,14 @@ export class userContext {
                                 if (!resilienceData || resilienceData === "null" || resilienceData === "") return;
                                 this.intermFrameworks = this.intermFrameworks + `here is omni resilience framework output
 this is highly valuable insights for user so directly show this tags (not in code block directly as plain text) 
-
 so frontnend handles that 
-
 ${resilienceData}
-
-
 must make sure that you have responded same exact tag group
-
 exact this , not in starting ,but in semi starting of the response so there will be small title then this tag block and then other ongoing response . it must come on top side of response .
-
 you dont just have to show that , you also have to use this content to structure your answer because this is valuable data to tune your response.
-
 dont try to repeat this, since user already see that, rather try to add your reasoning and intelligence on this data, so user get more value from this.
-
 testing feed back : the constant wrong behaviour was seen that you are not reliabaly providing that block rather given this kind of output: "omni resilience framework output", or "null" etc. this must be avoided and you must provide the omni resilience framework output in this tag block. nothing more or less
-
 - make sure that this is not directly searched data , even though this is the good rich data , you must with 100% obeyment search the internet for realtime data. dont rely on this,
-
  dont try to give information without internet search.
 `;
                                 this.socket.emitLoadingStatus(`Optimizations Using Omni Resilience Framework Completed !`);
@@ -708,32 +700,54 @@ testing feed back : the constant wrong behaviour was seen that you are not relia
                             break;
                     }
                 }
-
             }
             else {
                 console.warn("No intents detected, returning empty array.");
                 return [];
             }
-
-
-
         } catch (error) {
             console.error("Error in intentFinder:", error);
             throw new Error("Intent detection failed: " + (error.message || "Unknown error"));
         }
     }
 
-    async verbosityFinder(){
-        try {   
-
-            const llm = openaiLLm(GPT4_1)
-
-            const 
-
-
-            
+    async verbosityFinder() {
+        try {
+            const chatMemory = this.processedChatHistory || "no chat memory , continue without chat memory";
+            const prompt = this.prompt || "no user prompt, continue without user prompt";
+            const llm = openaiLLm(GPT4_1);
+            const verboseDecisionFinderWithStructuredResponse = llm.withStructuredOutput(isVerboseSection);
+            const verboseSectionFinder = llm.withStructuredOutput(verboseSection);
+            const verboseDecisionFinder = await verboseDecisionFinderWithStructuredResponse.invoke([
+                new SystemMessage(`You will be given the chat memory and the user’s prompt.  
+                Your task is to determine if the user requires a large, verbose response.  
+                - If the user’s request is general, casual, or does not explicitly/implicitly ask for extended detail, return false.  
+                - If the user directly or indirectly specifies the need for detailed, extended, or verbose output, return true.  
+                Always return the result :  
+                 true | false 
+                 if you think that the response can't be given under 1000 tokens then return true so verbosity can be marked`),
+                new HumanMessage(`Chat Memory : ${chatMemory}`),
+                new HumanMessage(`User Prompt : ${prompt}`),
+            ]);
+            console.log(verboseDecisionFinder.verbosityRequirement);
+            if (verboseDecisionFinder.verbosityRequirement) {
+                const verboseResponse = await verboseSectionFinder.invoke([
+                    new SystemMessage(`you will be given the chat memory and user prompt and need to understand the user's intent and expand and create the complete blueprint of the response. so other agent can follow the  blueprint to get the complete and verbose response. you can assume that every item or section will be of 1200 tokens (less if section is last section) so based on that generate group of sections.`),
+                    new SystemMessage(`make sure that this is not just expanding any question to generic blueprint like - intro - description - appendix - conclusion etc. you need to provide a intelligent blueprint that is tailored to the user's specific request.`),
+                    new SystemMessage(`some examples can be like
+                        1. give me complete report on sales data. 
+                        - your answer can be complete section by section blueprint of the report
+                        2. give me 400 topics on why AI can't be morally aware
+                        - your answer should glue each section and instruct the other agent to go chunk by chunk
+                        - ["process 1-50 sections","process 51-100 sections", ... ,"process 350-400 sections"]
+                        that means that based on the intent you dont just have to generate generic normal sections your answer must be tailored and glued so when multiple agent work on your instruction then the overall response doesn't look like unaware of the context of previous response and overall rhythm of the response`),
+                    new HumanMessage(`Chat Memory : ${chatMemory}`),
+                    new HumanMessage(`User Prompt : ${prompt}`),
+                ]);
+                console.log("verboseResponse", verboseResponse.verboseSection);
+                this.verboseSection = verboseResponse.verboseSection;
+            }
         } catch (error) {
-
             console.error("Error in verbosityFinder:", error);
             throw new Error("Verbosity detection failed: " + (error.message || "Unknown error"));
         }

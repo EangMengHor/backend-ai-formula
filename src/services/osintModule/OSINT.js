@@ -691,7 +691,8 @@ export class OSINT {
     // ========== EXISTING METHODS CONTINUE BELOW ==========
     async init() {
         try {
-            if (!this.osintNamespaces || this.osintNamespaces === "") {
+            if (!this.
+                 || this.osintNamespaces === "") {
                 this.statusUpdate("no vector store namespaces found for OSINT");
                 console.log("[OSINT] No vector store namespaces found, creating new one...");
                 await this.createNewOsintVectorStore();

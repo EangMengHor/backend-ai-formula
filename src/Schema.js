@@ -718,5 +718,5 @@ export const isVerboseSection = z.object({
 export const verboseSection = z.object({
     verboseSection: z.array(
         z.string().describe(`properly describe the goal of the section. it can be continueing the previous section or starting new section`)
-    ).describe("this is the list of verbose sections that you want to generate for the given query, it should be well thoughted and should include all the sections that are required to complete the task and goal of the verbose section. properly ingist the chat memory and user prompt to generate precise and accurate output.")
+    ).describe("this is the list of verbose sections that you want to generate for the given query, it should be well thoughted and should include all the sections that are required to complete the task and goal of the verbose section. properly ingist the chat memory and user prompt to generate precise and accurate output."),
 })
