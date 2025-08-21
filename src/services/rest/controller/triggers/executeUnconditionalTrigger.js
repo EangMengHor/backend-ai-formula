@@ -555,7 +555,7 @@ you have to create seperate standalone response, dont try to go one by one as pe
         await triggerEmailTemplate({
             header: triggerData?.name || "Unconditional Trigger Notification",
             citations: [],
-            content: response.slice(0, 1000) + "....." || "",
+            content: response || "",
             email: triggerData?.email || "",
             footer: `Next Unconditional Trigger Report Will Be Available ${dateData?.relative}`,
             type: "unconditional",
