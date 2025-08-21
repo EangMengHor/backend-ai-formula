@@ -227,6 +227,7 @@ async function runAgenticSimulation(triggerData) {
             const superiorPersonaCreatorStructureOp = superiorPersonaCreatorLLm.withStructuredOutput(superiorPersonaSchema);
             const rawResponse = await superiorPersonaCreatorStructureOp.invoke([
                 new SystemMessage(createAgentPrompt + processedChatHistory + (!isAdmin ? restrictedAccessOfSystem : "")),
+                new SystemMessage(`dont try to brevity the agent creation instruction and create complete set of the agents as user need. dont show any cut off on creating agent  `),
                 new HumanMessage(`here are your inputs :user query : ${prompt} | properly define the quantity of the persona based on the depth and complexity of the user's query.`),
                 new HumanMessage(`${triggerData?.outputFormat ? "output Format: " + triggerData.outputFormat : "-"}`)
             ], {
@@ -283,6 +284,10 @@ Input:
 1. End goal(prompt): ${prompt}
 2. Agents: ${JSON.stringify(refinedSuperiorPersona)}
 3. ${knowledgeDataPrefix}: ${JSON.stringify(knowledge) || ""}`,
+                },
+                {
+                    role: "system",
+                    content: `dont try to brevity the agent creation instruction and create complete set of the agents as user need. dont show any cut off on creating agent. at the same time the order, grouping and interaction must make sense.`
                 },
                 {
                     role: "user",
