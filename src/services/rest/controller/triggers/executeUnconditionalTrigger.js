@@ -566,6 +566,17 @@ you have to create seperate standalone response, dont try to go one by one as pe
         throw new Error(`Failed to execute unconditional trigger: ${error.message}`);
     }
 }
+
+const executeUnconditionalTriggerCoreWithRetry = wrapWithRetry(async (triggerData) => {
+    try {
+        await executeUnconditionalTriggerCore(triggerData);
+    } catch (error) {
+        console.error("Error executing unconditional trigger in retry wrapper:", error);
+        await waitAndChangeStatus(triggerData?.triggerId || 0, 100);
+        throw error; // Re-throw to allow retry logic
+    }
+});
+
 export async function executeUnconditionalTrigger(req, res) {
     try {
         const { triggerData } = req.body;
@@ -573,19 +584,17 @@ export async function executeUnconditionalTrigger(req, res) {
             throw new apiError(400, "Invalid trigger data");
         }
 
-        // fire and forget
-        executeUnconditionalTriggerCore(triggerData);
+        executeUnconditionalTriggerCoreWithRetry(triggerData).catch((error) => {
+            console.error("Unhandled error in fire-and-forget trigger:", error);
+        });
 
         return res.status(200).json(
-            new apiResponse(200, "Unconditional trigger started successfully !")
+            new apiResponse(200, "Unconditional trigger started successfully!")
         );
     } catch (error) {
         console.error("Error executing unconditional trigger:", error);
-        res.status(500).json(
-            new apiError(
-                500,
-                "Failed to execute unconditional trigger"
-            )
+        return res.status(500).json(
+            new apiError(500, "Failed to execute unconditional trigger")
         );
     }
 }
