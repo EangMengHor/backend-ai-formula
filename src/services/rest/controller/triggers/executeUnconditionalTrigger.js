@@ -179,6 +179,7 @@ async function getFinalAnswer({
             new SystemMessage(`you are hyper advanced agent that helps user to get the optimal results from their querie. using all the tools that are available . behave as a ai agent that understand and figure out the way for most accurate answer.`),
             new SystemMessage(`you are given with tool internet search : current date is  ${currDateInStr()}, according to this data you need to use the internet search tool to get any realtime data, never use your training data to answer the realtime related questions , always call the search tool and pass all search queries that you want to perform and that tool get your most accurate and latest data from internet , you need to provide the search query and it can get your any type of the data from stock, crypto ,news or anything else that is available in the internet , so be use your reasoning power to figure or implicit or explicit use of internet search tool and use that tool to tackle the question.`),
             new SystemMessage(`you are given with tool vector store search tool: you are provided with {vectorStoreKnowledge} which is the complete blueprint on what frameworks and formulas are available in the vector store and you can gather the more indepth knowledge of that framework as per your plan. so the rule is that when you are solving the problem you need to use those frameworks and formulas for that prompt. you need to figure out and plan how you are going to use those framework and knowledge and then apply that knowledge. make sure not to overkill the problem with frameworks and formulas but use them efficiently`),
+            new SystemMessage(`${restrictedAccessOfSystem || "-"}`),
             new SystemMessage(`this is vectorStoreKnowledge: this is the complete blueprint on what is available in vector store , so optimally plan and gather the intelligent framework : ${knowledge}`),
             new SystemMessage(`you are not chatbot you are just one time agent , so dont try to structure any interactivity like followup etc.  make it clean response as per the user's requirement. and you can always assume that the response will be one time process and providing everything without any interogation or question just answer with whatever context we have.`),
             new SystemMessage(`dont use table formatting from markdown, use every other markdown format except tables`),
@@ -367,18 +368,22 @@ ${currDateInStr() + "this is current date so must use this as base for your cont
                                     content: "never try to give sample or dummy data for anything. all the data must be real and accurate."
                                 },
                                 {
+                                    role: "system",
+                                    content: `${restrictedAccessOfSystem || ""}`
+                                },
+                                {
                                     role: "user",
-                                    content: `${!isAdmin ? restrictedAccessOfSystem : ""}
+                                    content: `
 Here are your input variables:
-1. Sub-goal: <SubGoal>${agent.goal}</SubGoal>
+                                1. Sub - goal: <SubGoal>${agent.goal}</SubGoal>
 2. Agent that are Working With you: <Agents>${JSON.stringify(collectedInputs.map((item) => item?.response || " ") || "")}</Agents>
 Description of this persona: ${refinedSuperiorPersona.find((r) => r?.id == agent?.id)?.description || ""}
-- never repeat any prompts and retains given in question or system prompt just directly jump to execution of the sub goal
-- you have to properly use tools available to gather information and provide comprehensive response.
+                                - never repeat any prompts and retains given in question or system prompt just directly jump to execution of the sub goal
+                                - you have to properly use tools available to gather information and provide comprehensive response.
 - make sure not to use deep research tool, never use deep research tool.
-- Focus on providing specific, actionable insights related to your sub-goal.
-${triggerData?.outputFormat ? "output Format: " + triggerData.outputFormat : "-"}
-`,
+- Focus on providing specific, actionable insights related to your sub - goal.
+                                    ${triggerData?.outputFormat ? "output Format: " + triggerData.outputFormat : "-"}
+                                    `,
                                 },
                             ],
                         }, {
@@ -421,7 +426,7 @@ ${triggerData?.outputFormat ? "output Format: " + triggerData.outputFormat : "-"
                         logAgentProgress(agent.name, "completed", { goal: agent.goal });
                         return { response: compiled || "", id: agent.id };
                     } catch (error) {
-                        console.error(`Error in agent ${agent.name}:`, error);
+                        console.error(`Error in agent ${agent.name}: `, error);
                         // Return partial data instead of throwing to prevent overall failure
                         return {
                             response: `Error: ${error.message}`,
@@ -449,10 +454,9 @@ ${triggerData?.outputFormat ? "output Format: " + triggerData.outputFormat : "-"
 
             responseData = responseData.flat();
 
-
             // Update thread completion progress
             completedThreads++;
-            console.log(`Thread ${completedThreads}/${totalThreads} completed`);
+            console.log(`Thread ${completedThreads} / ${totalThreads} completed`);
         }
 
         function getPersonaDataById(personaArr, id) {
@@ -472,7 +476,7 @@ ${triggerData?.outputFormat ? "output Format: " + triggerData.outputFormat : "-"
         const totalAgents = responseData.length;
         const successRate = ((totalAgents - errorCount) / totalAgents) * 100;
 
-        console.log(`Swarm completed with ${successRate.toFixed(1)}% success rate (${errorCount} errors out of ${totalAgents} agents)`);
+        console.log(`Swarm completed with ${successRate.toFixed(1)} % success rate(${errorCount} errors out of ${totalAgents} agents)`);
 
         return responseData.map(i => i.response).join("\n\n") || "No response generated";
     } catch (error) {
@@ -496,10 +500,10 @@ async function executeUnconditionalTriggerCore(triggerData) {
                 {
                     instruction: `- These are the agents that have worked together.
 - Your job is to combine their work and create a final report on the user's question.
-- Do not summarize; use the data as processed data to create the final report.
+                        - Do not summarize; use the data as processed data to create the final report.
 - Apply that knowledge.
 - Always mention all the agents you used for the response.
-you have to create seperate standalone response, dont try to go one by one as per the agent. create 1 solid consolidated report. where you mention which agent contributed at the last section "agent contributions" with list of name and 1 liner description of their contribution. 
+you have to create seperate standalone response, dont try to go one by one as per the agent.create 1 solid consolidated report.where you mention which agent contributed at the last section "agent contributions" with list of name and 1 liner description of their contribution. 
 `,
                     agents: agentOutput
                 }
@@ -512,12 +516,12 @@ you have to create seperate standalone response, dont try to go one by one as pe
             options: options || {}
         })
 
-        console.log(`Final response: ${response}`);
+        console.log(`Final response: ${response} `);
 
         // image finder
         const perplexityImagedata = await perplexityWithHighMultiMediaContent({
-            userPrompt: `You are an expert image research agent. Find accurate, high-resolution, cinematic images that match the subject, tone, and theme of the content I provide. Images must be clean, relevant, and free of clutter. Avoid generic stock photos. Return only the best image(s), with no extra text. When done, reply: image done!
-: here is content : ${triggerData?.name} ${triggerData?.prompt.slice(0, 1000)} high definition cinematic image most latest fresh and clean    
+            userPrompt: `You are an expert image research agent.Find accurate, high - resolution, cinematic images that match the subject, tone, and theme of the content I provide.Images must be clean, relevant, and free of clutter.Avoid generic stock photos.Return only the best image(s), with no extra text.When done, reply: image done!
+: here is content: ${triggerData?.name} ${triggerData?.prompt.slice(0, 1000)} high definition cinematic image most latest fresh and clean    
 `,
             returnImages: true,
         });
@@ -557,7 +561,7 @@ you have to create seperate standalone response, dont try to go one by one as pe
             citations: [],
             content: response || "",
             email: triggerData?.email || "",
-            footer: `Next Unconditional Trigger Report Will Be Available ${dateData?.relative}`,
+            footer: `Next Unconditional Trigger Report Will Be Available ${dateData?.relative} `,
             type: "unconditional",
             option: {
                 triggerOutputId: storeOutput?.id || 0
@@ -568,7 +572,7 @@ you have to create seperate standalone response, dont try to go one by one as pe
         await waitAndChangeStatus(triggerData?.triggerId || 0, 100);
     } catch (error) {
         console.error("Error executing unconditional trigger:", error);
-        throw new Error(`Failed to execute unconditional trigger: ${error.message}`);
+        throw new Error(`Failed to execute unconditional trigger: ${error.message} `);
     }
 }
 
