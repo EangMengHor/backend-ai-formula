@@ -3,6 +3,7 @@ import { GPT4_1, sonarPro } from "../../../../lang/llmModels.js";
 import { openaiLLm, perplexityLLm } from "../../../../lang/llms.js";
 import { booleanTriggerDecisionNode_false, booleanTriggerDecisionNode_true, emailSummary } from "../../../../../Schema.js";
 import { getUtcAndEasternTimestamps } from "../../../../../libs/utils.js";
+import { restrictedAccessOfSystem } from "../../../../lang/chat/SYSTEM_PROMPT.js";
 
 function debugLog(label, data, type = 'info') {
     const colors = {
@@ -187,6 +188,7 @@ async function runNormalStep(step, inputData, options = {}) {
             new SystemMessage(`answer the prompt`),
             new SystemMessage(`${inputData?.trim() !== "" ? inputData : "-"}`),
             new SystemMessage(`${options?.isEmailSummary ? `be flexible with the overall context and match the client's expectation : this is their preferred Output format(be flexible with verbosity and length)  : ${options.emailOutputFormat} | markdown` : "-"} ,Generate the output in markdown formatting (expect Tables, dont use tables ,use every other markdown formatting)`),
+            new SystemMessage(`${options?.isEmailSummary ? restrictedAccessOfSystem : "-"}`),
             new HumanMessage(`
                 <prompt>${step.stepGoal}</prompt>
                 here are some data from context(if any , otherwise continue).
