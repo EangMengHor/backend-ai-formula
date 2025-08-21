@@ -6,6 +6,7 @@ function getContent({
     header = "",
     footer = "",
     citations = [],
+    content = "",
     option = {}
 }) {
     // Get current timestamp information
@@ -37,11 +38,8 @@ function getContent({
         </div>
     `;
 
-    const triggerRedirectionButton = `
-        <div style="margin-top: 20px; text-align: center;">
-            <a href="${envVariables.FRONTEND_URL}/triggersDetail/${option?.triggerOutputId || 0}" style="background-color: #1a2b49; color: #ffffff; padding: 10px 20px; text-decoration: none; border-radius: 5px;">View Trigger</a>
-        </div>
-    `;
+    // NOTE: this is button for direction
+    // ${option?.triggerOutputId ? triggerRedirectionButton : ""}
 
     return `<!DOCTYPE html>
 <html lang="en">
@@ -64,11 +62,9 @@ function getContent({
           <!-- Content -->
           <tr>
             <td style="padding: 20px 40px; font-size: 16px; line-height: 1.6; color: #333333;">
-              --%%content%%--
+              ${content}
               ${citationsHtml}
               ${timestampInfo}
-
-              ${option?.triggerOutputId ? triggerRedirectionButton : ""}
             </td>
           </tr>
           <!-- Footer -->
@@ -110,8 +106,7 @@ export async function triggerEmailTemplate({
 
         const res = await axios.post(`${envVariables.N8N_SERVER_URL}/send-email`, {
             email,
-            template: getContent({ header, footer: enhancedFooter, citations, option }),
-            content,
+            template: getContent({ header, footer: enhancedFooter, citations, content, option }),
             title: header
         });
     } catch (error) {
