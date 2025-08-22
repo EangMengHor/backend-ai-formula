@@ -782,7 +782,7 @@ export function sanitizeGraphics(content, {
         }
     };
 }
-export function middleTrim(str, keepChars = 10000) {
+export function middleTrim(str, keepChars = 6000) {
     if (str.length <= keepChars) return str; // no trimming needed
 
     const half = Math.floor(keepChars / 2);

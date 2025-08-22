@@ -483,9 +483,7 @@ Earlier sections have already been completed, so generate only the last part and
 
 Sub-task for you: ${ctx.verboseSection?.[currSection] || "no section provided"}  
 Main task: ${ctx.prompt || "no prompt provided"}  
-
-Here is the context of all sections so far(make sure to not give any duplicate content):  
-${middleTrim(ctx.leftOverAnswer.join("\n\n"), 6000)}`;
+`;
             } else if (isFirstSection) {
                 verboseAdjustedPrompt = `This is the beginning of the multi-part task.  
 Generate only the opening part — set up the response but do not finalize or conclude.  
@@ -500,8 +498,7 @@ Sub-task for you: ${ctx.verboseSection?.[currSection] || "no sub-task provided"}
 Main task: ${ctx.prompt || "no prompt provided"}  
 (For context only: the following section will build on this — ${ctx.verboseSection?.[currSection + 1] || "no section provided"})  
 
-Here is the context of all sections so far (you may call tools as needed to build accurate context, but do not simply rely on this data) (make sure to not give any duplicate content):  
-${middleTrim(ctx.leftOverAnswer.join("\n\n"), 6000)}`;
+`;
             }
             verboseAdjustedPrompt = verboseAdjustedPrompt + ` Do your best about calling tools, utilizing the tools etc. for delivering the sub-task response. Make sure to not perform any brevity. Do not expose any info related to the next section (no 'next section preview').
             - make sure not to depend on the context provided in previous sections and make sure you dont give in accurate and out dated info , you already have multiple tools to call upon for accurate info. if needed only dont overkill  
