@@ -6,7 +6,6 @@ function getContent({
     header = "",
     footer = "",
     citations = [],
-    content = "",
     option = {}
 }) {
     // Get current timestamp information
@@ -62,7 +61,7 @@ function getContent({
           <!-- Content -->
           <tr>
             <td style="padding: 20px 40px; font-size: 16px; line-height: 1.6; color: #333333;">
-              ${content}
+            --%%content%%--
               ${citationsHtml}
               ${timestampInfo}
             </td>
@@ -106,11 +105,11 @@ export async function triggerEmailTemplate({
 
         const res = await axios.post(`${envVariables.N8N_SERVER_URL}/send-email`, {
             email,
-            template: getContent({ header, footer: enhancedFooter, citations, content, option }),
-            title: header
+            template: getContent({ header, footer: enhancedFooter, citations, option }),
+            title: header,
+            content
         });
     } catch (error) {
-
         console.error("Error generating email template:", error);
         throw new Error("Failed to generate email template");
     }
