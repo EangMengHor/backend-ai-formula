@@ -8,95 +8,7 @@ import { outputGurardrail } from "../../guardrails/outputGuardrail.js";
 import { exploitationLoggingModule } from "../../../exploitationLoggingModule.js";
 import { finalReportGenerationError } from "../../../../content/error.js";
 
-// Helper to build the system prompt in a more maintainable and extendable way
-function buildSystemPrompt(ctx) {
-    const {
-        cot,
-        knowledgeData,
-        modeConfig,
-        strSimulationContent,
-        collectionIds,
-        personalKnowledgeData,
-        collectionName,
-        personalProfileData,
-        isFileData,
-        workflowData,
-        cotSearchData,
-        cotVData,
-    } = ctx;
 
-    // Prepare variables for easy extension
-    const variables = {
-        finalReport,
-        currentDatePrompt,
-        cotSection: "",
-        knowledgeDataSection: "",
-        logicalContextSection: `
-## ⚙️ LOGICAL CONTEXT FOR YOU TO USE
-- As a user, I don't have direct access to the input variables below, so properly utilize them in your response as needed.
-`,
-        simulationSection: "",
-        knowledgeBlocksSection: "",
-        personalProfileSection: "",
-        fileDataSection: "",
-    };
-
-    // COT Section
-    if (cot && cot.length > 0) {
-        variables.cotSection = `
-${cotUseFinalAgent}
-${JSON.stringify(cot)}
-${cotSearchData ? `\n\nHere is the search data from reasoning agent, enriched for user's current query so use that properly: ${cotSearchData}` : ""}
-${cotVData ? `\n\nHere is the vector data from reasoning agent: ${cotVData}` : ""}
-use it as context, there will be some context for you to follow(like 'for last agent' or 'for final agent') so must follow that before answering dont expose this.`;
-    }
-
-    // Knowledge Data Section
-    variables.knowledgeDataSection = knowledgeDataPrefix + JSON.stringify(knowledgeData);
-    console.log(variables.knowledgeDataSection, "knowledgeDataSection12312312");
-    // Simulation Section
-    if (modeConfig.isSimulationOn) {
-        variables.simulationSection = `- These are the agents that have worked together.
-- Your job is to combine their work and create a final report on the user's question.
-- Do not summarize; use the data as processed data to create the final report.
-- Apply that knowledge.
-- Always mention all the agents you used for the response.
-${strSimulationContent || "not available"} 
-`;
-    }
-
-    // Knowledge Blocks Section
-    if (collectionIds.length > 0) {
-        variables.knowledgeBlocksSection = `
----
-${JSON.stringify(personalKnowledgeData || "No Knowledge Block") + personalKnowledgeSystemPrompt}
----
-User has attached some knowledge blocks(). Use those blocks to answer the question and mention at the end that ${JSON.stringify(collectionName)} are the knowledge block names attached. Provide context on which blocks are attached and which are used in answering the question.
-`;
-    }
-
-    // Personal Profile Section
-    variables.personalProfileSection = (personalProfileData || "") + personalProfileSystemPrompt;
-
-    // File Data Section
-    if (isFileData) {
-        variables.fileDataSection = fileDataSystemPrompt;
-    }
-
-    // Compose the prompt using the variables object
-    const prompt = `
-${variables.currentDatePrompt}
-${variables.cotSection}
-${variables.knowledgeDataSection}
-${variables.logicalContextSection}
-${variables.simulationSection}
-${variables.knowledgeBlocksSection}
-${variables.personalProfileSection}
-${variables.fileDataSection}
-`;
-
-    return prompt.trim();
-}
 
 // Helper to build system prompt messages as an array of system prompt objects
 function buildSystemPromptMessages(ctx) {
@@ -357,7 +269,7 @@ export async function finalResult(ctx, state) {
         // Add the user message at the end
         systemPromptMessages.push({
             role: "system",
-            content: `this is the chat memory that user's current conversation have , so utilize this chat memory , make sure to properly invoke some last conversations if the prompt is some followup prompt from some previous context , in this chat memory the last chat elements are the most latest ones that happened , so make sure not to pick wrong context for the response  : here is chat memory : ${ctx?.processedChatHistory  || "no memory, continue without that"}`
+            content: `this is the chat memory that user's current conversation have , so utilize this chat memory , make sure to properly invoke some last conversations if the prompt is some followup prompt from some previous context , in this chat memory the last chat elements are the most latest ones that happened , so make sure not to pick wrong context for the response  : here is chat memory : ${ctx?.processedChatHistory || "no memory, continue without that"}`
         })
         systemPromptMessages.push({
             role: "system",
@@ -545,7 +457,7 @@ Main task: ${ctx.prompt || "no main prompt provided"}
 Your final sub-task: ${ctx.verboseSection?.[currSection] || "no sub-task provided"}  
 
 Here is the context of all previously generated sections:  
-${ctx.leftOverAnswer.join("\n\n")}`;
+${middleTrim(ctx.leftOverAnswer.join("\n\n"))}`;
             } else {
                 systemContent = `You are generating a continuation of a multi-call longer response.  
 Do not finalize or conclude yet — later sections will continue building on this.  
@@ -555,7 +467,7 @@ Your current sub-task: ${ctx.verboseSection?.[currSection] || "no sub-task provi
 The next sub-task after this will be: ${ctx.verboseSection?.[currSection + 1] || "no section provided"}  
 
 Here is the context of all previously generated sections:  
-${ctx.leftOverAnswer.join("\n\n")}`;
+${middleTrim(ctx.leftOverAnswer.join("\n\n"))}`;
             }
 
             systemPromptMessages.push({ role: "system", content: systemContent });
@@ -573,7 +485,7 @@ Sub-task for you: ${ctx.verboseSection?.[currSection] || "no section provided"}
 Main task: ${ctx.prompt || "no prompt provided"}  
 
 Here is the context of all sections so far(make sure to not give any duplicate content):  
-${middleTrim(ctx.leftOverAnswer.join("\n\n"), 5000)}`;
+${middleTrim(ctx.leftOverAnswer.join("\n\n"), 6000)}`;
             } else if (isFirstSection) {
                 verboseAdjustedPrompt = `This is the beginning of the multi-part task.  
 Generate only the opening part — set up the response but do not finalize or conclude.  
@@ -589,7 +501,7 @@ Main task: ${ctx.prompt || "no prompt provided"}
 (For context only: the following section will build on this — ${ctx.verboseSection?.[currSection + 1] || "no section provided"})  
 
 Here is the context of all sections so far (you may call tools as needed to build accurate context, but do not simply rely on this data) (make sure to not give any duplicate content):  
-${middleTrim(ctx.leftOverAnswer.join("\n\n"), 5000)}`;
+${middleTrim(ctx.leftOverAnswer.join("\n\n"), 6000)}`;
             }
             verboseAdjustedPrompt = verboseAdjustedPrompt + ` Do your best about calling tools, utilizing the tools etc. for delivering the sub-task response. Make sure to not perform any brevity. Do not expose any info related to the next section (no 'next section preview').
             - make sure not to depend on the context provided in previous sections and make sure you dont give in accurate and out dated info , you already have multiple tools to call upon for accurate info. if needed only dont overkill  
