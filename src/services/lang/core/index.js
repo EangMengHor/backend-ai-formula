@@ -117,7 +117,7 @@ export async function chatCore(
             .addNode("intentDetector", () => { })
             .addNode("cotAgent", wrappedCotFn)
             .addNode("swarm", wrappedSwarmRunner)
-            .addNode("checkVerbosity", () => { })
+            // .addNode("checkVerbosity", () => { })
             .addEdge("__start__", "intentDetector")
             .addConditionalEdges("intentDetector", divertUserIntent, [
                 "cotAgent",
@@ -126,11 +126,12 @@ export async function chatCore(
             ])
             .addEdge("cotAgent", "finalResult")
             .addEdge("swarm", "finalResult")
-            .addEdge("finalResult", "checkVerbosity")
-            .addConditionalEdges("checkVerbosity", wrappedFlowVerbosityFn, [
-                "finalResult",
-                "__end__"
-            ])
+            .addEdge("finalResult", "__end__")
+            // .addEdge("finalResult", "checkVerbosity")
+            // .addConditionalEdges("checkVerbosity", wrappedFlowVerbosityFn, [
+            //     "finalResult",
+            //     "__end__"
+            // ])
             .compile();
 
         // invoke the graph
@@ -143,6 +144,7 @@ export async function chatCore(
             },
             {
                 recursionLimit: 100,
+                
             }
         );
     } catch (error) {
