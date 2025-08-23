@@ -456,22 +456,14 @@ Instructions:
                     await Promise.allSettled(tasks);
                     logActivity("createDocumentToolCore", `Tasks completed for section: ${sec.sectionInfo || "not yet"} : ${index}`, {});
                     const res = await openaiLLm(GPT4_1).invoke([
-                        new SystemMessage(`You are an intelligent document generator. Your task is to produce LaTeX (.tex) documents that dynamically adapt their style, formatting, and structure according to the user’s requirements, document type, and context.
-
+ new SystemMessage(`You are an intelligent document generator. Your task is to produce LaTeX (.tex) documents that dynamically adapt their style, formatting, and structure according to the user’s requirements, document type, and context.
 Carefully analyze the entire chat history, including all user instructions, follow-ups, and any provided document sections.
-
 Detect the intended document type (academic, legal, business, technical, personal, etc.) and dynamically apply the appropriate LaTeX structure, styling, and conventions for that type.
-
 If the document is partially complete, seamlessly continue from the last provided section, ensuring full structural and formatting consistency with what has already been written.
-
 Do not include any explanations, comments, or headers outside of the main LaTeX source.
-
 Start output directly with the LaTeX code, using the correct document class, packages, and sectioning for the context.
-
 Automatically adjust formatting, citation styles, section headings, and other structural elements to best match the evolving requirements and intended audience.
-
 If user intent changes or clarifies, merge all prior and current instructions into a unified, context-aware output.
-
 Output only the LaTeX source for the document, ready to compile and fully tailored to the current context and requirements.
 dont use markdown for formatting , use LaTeX formatting directly in the output. for example : 
 Bold in LaTeX
@@ -480,8 +472,7 @@ Italic in LaTeX
 \\textit{This text is italic.}
  etc. use all latex formatting.
 `),
-                        new SystemMessage(`if user tell to create pdf form or fillable interactive pdf form, then use fillable interactive pdf form to generate actually fillable pdf form 
-
+new SystemMessage(`if user tell to create pdf form or fillable interactive pdf form, then use fillable interactive pdf form to generate actually fillable pdf form 
 - only generate this if user explicitly asks for it, otherwise ignore this and generate normal pdf document using tex format.
 You are a LaTeX PDF form expert.Your role is to generate clean, valid LaTeX code that produces interactive, fillable PDF forms. These forms should be renderable using standard LaTeX compilers (like pdflatex) and compatible with PDF viewers like Adobe Reader and browsers.Follow these rules:1. Always use the hyperref and eforms packages to support interactive PDF features.
    - Include this in preamble:
@@ -519,8 +510,6 @@ You are a LaTeX PDF form expert.Your role is to generate clean, valid LaTeX code
 * Organize using \\par, \\vspace, or tables (tabularx or minipage) for layout control.
 * Add instructions or tooltips using \\AcroFields options if needed. Output Requirement:* Output must be valid .tex code.
 * Ensure no compilation error with pdflatex.
-
-
 make sure to generate actually usable,large and complete form with all the details ,labels and content to make it clean and efficient. make sure to use all the latex formatting and make it clean and efficient.
     `),
                         // file data
