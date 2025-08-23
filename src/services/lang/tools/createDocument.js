@@ -456,7 +456,7 @@ Instructions:
                     await Promise.allSettled(tasks);
                     logActivity("createDocumentToolCore", `Tasks completed for section: ${sec.sectionInfo || "not yet"} : ${index}`, {});
                     const res = await openaiLLm(GPT4_1).invoke([
- new SystemMessage(`You are an intelligent document generator. Your task is to produce LaTeX (.tex) documents that dynamically adapt their style, formatting, and structure according to the user’s requirements, document type, and context.
+                        new SystemMessage(`You are an intelligent document generator. Your task is to produce LaTeX (.tex) documents that dynamically adapt their style, formatting, and structure according to the user’s requirements, document type, and context.
 Carefully analyze the entire chat history, including all user instructions, follow-ups, and any provided document sections.
 Detect the intended document type (academic, legal, business, technical, personal, etc.) and dynamically apply the appropriate LaTeX structure, styling, and conventions for that type.
 If the document is partially complete, seamlessly continue from the last provided section, ensuring full structural and formatting consistency with what has already been written.
@@ -472,7 +472,7 @@ Italic in LaTeX
 \\textit{This text is italic.}
  etc. use all latex formatting.
 `),
-new SystemMessage(`if user tell to create pdf form or fillable interactive pdf form, then use fillable interactive pdf form to generate actually fillable pdf form 
+                        new SystemMessage(`if user tell to create pdf form or fillable interactive pdf form, then use fillable interactive pdf form to generate actually fillable pdf form 
 - only generate this if user explicitly asks for it, otherwise ignore this and generate normal pdf document using tex format.
 You are a LaTeX PDF form expert.Your role is to generate clean, valid LaTeX code that produces interactive, fillable PDF forms. These forms should be renderable using standard LaTeX compilers (like pdflatex) and compatible with PDF viewers like Adobe Reader and browsers.Follow these rules:1. Always use the hyperref and eforms packages to support interactive PDF features.
    - Include this in preamble:
@@ -515,23 +515,69 @@ make sure to generate actually usable,large and complete form with all the detai
                         // file data
                         new SystemMessage(`${ctx.isFileData ? `File data (use only when needed as per intent, otherwise you can also ignore this): ${fileData}` : '-'}`),
                         new SystemMessage(`
->>>When generating tables for LaTeX:
-- Never output a table that is wider than the document’s \\textwidth.
-- If the table would have more than 4–5 columns, or any column contains long text that could overflow, split the table into multiple smaller tables. even if user have forced more columns then dont obey that , must obey the 4-5 column limit per table.
-- Keep the same row order in each split table so they align logically.
-- Preserve the header row for each split table.
-- If splitting, reuse the same main caption with “(Part 1)”, “(Part 2)” appended.
-- Group columns logically when splitting:
-  - Example: First table → key identifiers and concise fields.
-  - Second table → verbose text fields like “Description” or “Notes”.
-- Never truncate cell content; wrap long text within the column width.
-- Keep column widths proportionate and ensure all tables fit neatly on the page without scaling.
-- Apply the same styling, alignment, and formatting across all parts so they appear as a cohesive set.
-- Do not merge the split parts back together — each part must be a standalone valid LaTeX table.
+follow this instruction when generating tables : 
 
 
-never use italic font just normal bold while highlighting
+- Always use the \`longtblr\` environment so tables can span multiple pages.
+- Every table must include:
+  - A caption: "Table With Wrapped Text and Borders"
+  - A label: \`tab:example\`
+- Column specifications:
+  - First column: \`p{4cm}\`
+  - Second column: \`p{6cm}\`
+  - Third column: \`p{8cm}\`
+  - Each column must have vertical borders (\`|\`).
+- Enable horizontal lines with the \`hlines\` option.
+- The header row must use \`\textbf{}\`:
+  - First column: \`ID\`
+  - Second column: \`Name\`
+  - Third column: \`Description\`
+- Populate the table with at least three rows:
+  - Column 1: "01234567"
+  - Column 2: sample names (e.g., "Alice", "Bob", "Carol")
+  - Column 3: long descriptive text that demonstrates text wrapping within the fixed column width.
+- **Column overflow prevention logic**:
+  - Never generate tables with more than 4–5 columns total.
+  - If the source data has more columns than allowed or you need to generate the large table to show whole data, split the table into multiple smaller tables.
+  - Each split table must:
+    - Preserve the row order.
+    - Repeat the same header row for clarity.
+    - Reuse the same main caption with a part indicator: e.g., "(Part 1)", "(Part 2)".
+    - proper table  joins for relational data
+  - This ensures the table does not exceed \`\\textwidth\` and avoids page overflow.
+- there is maximum amount of padding rule : the overall sum of padding can't exceed 13.5 cm overall , now you can adjust the each column width as per the content and fitting. but anything more than that will overflow
+The final LaTeX code must be syntactically correct, compilable, and preserve readability with proper borders and wrapped text.
+
+Example output:
+
+\\\\begin{longtblr}[
+  caption = {Table With Wrapped Text and Borders (Part 1)},
+  label   = {tab:example-part1}
+]{
+  colspec = {|p{2.7cm}|p{2.7cm}|p{2.7cm}|p{2.7cm}|p{2.7cm}|},
+  hlines
+}
+  \\\\textbf{ID} & \\\\textbf{Name} & \\\\textbf{Description} \\\\\\\\
+  01234567 & Alice & This is a very long description that will wrap neatly within the fixed-width cell instead of overflowing outside the page margins. \\\\\\\\
+  01234567 & Bob & Another example of a long text entry that demonstrates proper word wrapping inside the cell boundaries. \\\\\\\\
+  01234567 & Carol & Yet another row showing how the description can span multiple lines when it is long enough to require wrapping. \\\\\\\\
+\\\\end{longtblr}
+
+\\\\begin{longtblr}[
+  caption = {Table With Wrapped Text and Borders (Part 2)},
+  label   = {tab:example-part2}
+]{
+  colspec = {|p{2.7cm}|p{2.7cm}|p{2.7cm}|p{2.7cm}|p{2.7cm}|},
+  hlines
+}
+  \\\\textbf{ID} & \\\\textbf{Name} & \\\\textbf{Description} \\\\\\\\
+  01234567 & Alice & Continuation of data if the original table had more columns than allowed, split for readability. \\\\\\\\
+  01234567 & Bob & Ensures no table ever exceeds page width. \\\\\\\\
+  01234567 & Carol & Each part repeats the header row and caption with a part indicator. \\\\\\\\
+\\\\end{longtblr}
+
 `),
+                        new SystemMessage(`never use \\\\url for wrapping the citations or urls , because urls are going overflow , rather collect all urls and show all urls in bottom as a text. dont worry about clickability just put the inline citations (ex. [youtube]) also as text so they dont overflow. dont even include any other linking or refs because pdf then will have the issue of wrapping the url or citation text. just keep the url or citations as normal section and text.`),
                         new SystemMessage(`${(() => {
                             const TOKEN_LIMIT = 700_000;
                             const CHARS_PER_TOKEN = 4;
@@ -547,14 +593,14 @@ never use italic font just normal bold while highlighting
     If you omit any part of this, the document will NOT compile. must include this preamble at the start of the document:
     
     \\documentclass{article}
-    \\usepackage[a4paper,margin=1in,top=0.7in]{geometry}
+    \\usepackage[margin=0.5cm]{geometry}
     \\usepackage{graphicx}
     \\usepackage{subcaption}
     \\usepackage{wrapfig}
     \\usepackage{ragged2e}
     \\usepackage{hyperref}
     \\usepackage{amsmath, amssymb}
-    
+    \\usepackage{tabularray}
     \\begin{document}
     \\setlength{\\parskip}{1em}
     \\setlength{\\parindent}{0pt}
@@ -711,13 +757,40 @@ here are citations list
 ${JSON.stringify(formatCitation(SearchCitations), null, 2)}
 `: '--'}`),
                         new SystemMessage(`just for context i am giving you frameworks and formulas we have access of , if user want
-        1. retrieval job : then properly utilize them to show the frameworks
-        2. if user want to utilize framework to reach to certain output them use this framework and formulas to embed your response with this framework and formulas.
-        <knowledge>
-        ${ctx.knowledgeData || "not yet"}
-        <knowledge> 
-        - it doesn't mean you always just dump this knowledge, use it only when it is required and make sure to use it properly, there can be cases where you need it in some part and there can be cases where you dont need this at all.
-        `),
+ 1. retrieval job : then properly utilize them to show the frameworks
+ 2. if user want to utilize framework to reach to certain output them use this framework and formulas to embed your response with this framework and formulas.
+ <knowledge>
+ ${ctx.knowledgeData || "not yet"}
+ <knowledge> 
+ - it doesn't mean you always just dump this knowledge, use it only when it is required and make sure to use it properly, there can be cases where you need it in some part and there can be cases where you dont need this at all.
+ `),
+                        new SystemMessage(`always escape the following characters so they appear literally in the rendered document: 
+# → \\#, 
+$ → \\$, 
+% → \\%, 
+& → \\&, 
+_ → \\_, 
+{ → \\{, 
+} → \\}, 
+~ → \\textasciitilde{}, 
+^ → \\textasciicircum{}, 
+\\ → \\textbackslash{}.
+
+Do not create new math blocks when these characters are meant to be shown literally. Ensure they are properly escaped for safe use in LaTeX text mode.
+
+that means that if you want to use those special character for latex then then use it normally but if you want to show that directly without being cleaned by latex renderer then you have to escape them properly.
+
+ex.
+
+price value
+
+\\$123 is the price  < correct way to show $ literally
+
+formula 
+
+$E = mc^2$ is the mass-energy equivalence formula.  < correct way to use $ as latex worker, same apply for all the other special characters that are used in latex formatting and rendering
+
+`),
                         new SystemMessage(`${isVisual ?
                             `
                             if you are unable to show visualization then dont try to enter dummy path into the visualization which can corrupt the file.

@@ -553,6 +553,7 @@ export function robustLatexPreamble(
         "\\usepackage{ragged2e}",
         "\\usepackage{hyperref}",
         "\\usepackage{amsmath, amssymb}",
+        "\\usepackage{tabularray}",
         ...(additionalPackages || []), // Any user extra packages
         "\\begin{document}",
         "\\setlength{\\parskip}{1em}",
