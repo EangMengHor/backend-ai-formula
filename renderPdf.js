@@ -1,31 +1,23 @@
 import { spawn } from 'child_process';
 import fs from 'fs/promises';
 import path from 'path';
-import { access, constants } from 'fs';
-
+import { constants } from 'fs';
 async function fileExists(filePath) {
     return await fs.access(filePath, constants.F_OK).then(() => true).catch(() => false);
 }
-
-
 function spawnWithTimeout(command, args, options, timeoutMs = 35000) {
     return new Promise((resolve, reject) => {
         const proc = spawn(command, args, options);
-
         let output = '';
         let error = '';
         let timedOut = false;
-
         const timeout = setTimeout(() => {
             timedOut = true;
             proc.kill('SIGKILL');
         }, timeoutMs);
-
         proc.stdout.on('data', (data) => { output += data.toString(); });
         proc.stderr.on('data', (data) => { error += data.toString(); });
-
         proc.on('error', reject);
-
         proc.on('close', (code) => {
             clearTimeout(timeout);
             if (timedOut) {
