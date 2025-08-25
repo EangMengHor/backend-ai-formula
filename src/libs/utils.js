@@ -504,9 +504,10 @@ export function robustLatexPreamble(
         /^\\setlength\{\\parindent\}/,
         /^\\justifying/,
     ];
+    const safeIncludeRE = /^\\(re)?newcommand\{\\safeincludegraphics\}/;
 
     // --- Normalize input lines ---
-    const lines = content.split('\n').map(l => l.trimEnd());
+    const lines = content.split("\n").map((l) => l.trimEnd());
 
     // --- Filter function: remove commented-out lines for preamble scan ---
     function isUncommented(line) {
@@ -514,23 +515,22 @@ export function robustLatexPreamble(
         return !noWhitespace.startsWith("%");
     }
 
-    // --- Remove ALL preamble lines anywhere (even commented, but only remove if not %...) ---
+    // --- Remove ALL preamble lines anywhere ---
     const userLines = [];
     for (let line of lines) {
         const trimmed = line.trim();
-        // Remove commented-out lines from preamble check (leave in body)
         if (!isUncommented(trimmed)) {
-            userLines.push(line); // Preserve pure comments
+            userLines.push(line); // keep comments
             continue;
         }
-        // Remove preamble anywhere
         if (
             docclassRE.test(trimmed) ||
             pkgRE.test(trimmed) ||
             beginDocRE.test(trimmed) ||
-            setupLines.some(re => re.test(trimmed))
+            setupLines.some((re) => re.test(trimmed)) ||
+            safeIncludeRE.test(trimmed) // 🚀 filter duplicate safeincludegraphics
         ) {
-            continue; // strip
+            continue; // strip this line
         }
         userLines.push(line);
     }
@@ -540,7 +540,7 @@ export function robustLatexPreamble(
 
     if (!isFirst) {
         // Not first section, just return cleaned body
-        return userLines.join('\n');
+        return userLines.join("\n");
     }
 
     // --- Compose the definitive preamble ---
@@ -554,21 +554,23 @@ export function robustLatexPreamble(
         "\\usepackage{hyperref}",
         "\\usepackage{amsmath, amssymb}",
         "\\usepackage{tabularray}",
-        ...(additionalPackages || []), // Any user extra packages
+        ...(additionalPackages || []),
+        // --- Safe graphics command (only once) ---
+        "\\newcommand{\\safeincludegraphics}[2][]{%\n  \\IfFileExists{#2}{\\includegraphics[#1]{#2}}{}%\n}",
+        // --- Document setup ---
         "\\begin{document}",
         "\\setlength{\\parskip}{1em}",
         "\\setlength{\\parindent}{0pt}",
         "\\justifying",
-        ""
+        "",
     ];
 
-    // --- Ensure exactly ONE preamble, at the very top, followed by clean body ---
-    // Deduplicate blank lines
-    let cleanBody = userLines.join('\n').replace(/\n{3,}/g, '\n\n');
-    // Remove any blank lines before first non-blank content
-    cleanBody = cleanBody.replace(/^\s*\n/, "");
 
-    return [...preamble, cleanBody].join('\n');
+    // --- Deduplicate blank lines in body ---
+    let cleanBody = userLines.join("\n").replace(/\n{3,}/g, "\n\n");
+    cleanBody = cleanBody.replace(/^\s*\n/, ""); // remove leading blank line
+
+    return [...preamble, cleanBody].join("\n");
 }
 
 

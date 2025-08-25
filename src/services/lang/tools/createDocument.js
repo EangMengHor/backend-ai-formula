@@ -34,31 +34,7 @@ const updateStatusWithRetry = wrapWithRetry(
     2,
     1000
 )
-async function cleanUpGeneratedFiles(paths) {
-    const deleted = [];
-    const errors = [];
 
-    for (const filePath of paths) {
-        try {
-            const fullPath = path.resolve(filePath);
-            await fs.unlink(fullPath);
-            deleted.push(filePath);
-        } catch (err) {
-            // Ignore if file doesn't exist
-            if (err.code !== "ENOENT") {
-                errors.push({ file: filePath, error: err });
-            }
-        }
-    }
-
-
-
-    if (errors.length > 0) {
-        console.warn("⚠️ Errors:", errors);
-    }
-
-    return { deleted, errors };
-}
 
 async function readFile(fileNameSpace, query = "get all data") {
     try {
@@ -136,8 +112,7 @@ async function performSectionExpansion(ctx, sectionsToAdd = 5, existingSections 
             }
             const response = await llmWithStructuredResponse.invoke([
                 // Core dense orchestrator prompt (for array/block structure, formatting, and flow)
-                new SystemMessage(`
-You are an elite document workflow orchestrator for a multi-agent AI system. Your role is to dynamically generate an ordered array of instructional blocks that guide agents in producing a cohesive, context-rich document. Each block provides clear, actionable instructions for generating a logical chunk of the document, ensuring seamless flow and adaptability to any document type or changing requirements.
+                new SystemMessage(`You are an elite document workflow orchestrator for a multi-agent AI system. Your role is to dynamically generate an ordered array of instructional blocks that guide agents in producing a cohesive, context-rich document. Each block provides clear, actionable instructions for generating a logical chunk of the document, ensuring seamless flow and adaptability to any document type or changing requirements.
 Output Format for Each Block
 
 section: [Section/topic for this chunk, or "continuous narrative" if flowing]
@@ -155,12 +130,10 @@ For structured documents (e.g., 10-K, contracts), follow official schemas but br
 For narrative or analytical documents, split at natural boundaries, ensuring flowing continuity.
 Never chunk by page or section title alone—focus on logical flow.
 
-
 Craft Clear Instructions: Each block must instruct the agent on:
 What to cover (context, data, requirements)
 How to connect to prior content
 How to transition to the next block
-
 
 Ensure Cohesion: Consider the overall document flow when creating each block. Provide clear transition instructions to maintain a unified narrative or structure.
 Handle Incomplete Information: If the user's prompt or data is incomplete, include instructions for agents to note areas needing clarification or use placeholders that can be refined later.
@@ -180,6 +153,12 @@ For the final block, instruct to summarize, close, or complete as required.
 Ensure instructions are self-sufficient, enabling any agent to generate expert, context-aware output with zero ambiguity.
 
 Your output must always be an array of blocks in the specified format, ensuring the document can handle diverse, changing, or hybrid requirements dynamically.
+`),
+                new SystemMessage(`If the user specifies multiple visualizations (e.g., 2), you MUST produce that exact number. 
+Each visualization must be described separately and distinctly in the description field 
+(e.g., Visualization 1: ..., Visualization 2: ...). 
+Failure to output all requested visualizations is invalid.
+there is no decision opportunity of you as ai to change the number or type of visualizations requested. make sure all aspect from final goal are c  covered.
 `),
                 new SystemMessage(`
 You are an elite document workflow orchestrator for a multi-agent AI system. Your output is an **ordered array of instructional blocks**, each block designed to guide an agent in producing a logical, seamless, and context-rich chunk of the final document.
@@ -240,27 +219,57 @@ Apply only where relevant—do not overuse or force them. Use them for calculati
                     so dont end the document and leave it open ended for next agent.
                     `
                 ),
+                new SystemMessage(`⚠️ Visualization Compliance Rule:
+- If the user explicitly requests 1 or more visualizations, you MUST populate the visualization object accordingly.
+- Do not describe visuals inside sectionInfo. Use the visualization field only.
+- Set numOfVisualization exactly to the requested number (or to an efficient number if none specified).
+- In description, explain each visualization clearly: type (line chart, volatility heatmap, etc.), data range, and analytical purpose.
+- If no visuals are requested AND visuals are not suitable (formal/legal docs), only then set numOfVisualization = 0 and description = "not".
+- This mapping is strict: User request → visualization field. Never omit or downgrade visualizations when asked.
+Example of Correct Output:
+{
+  "sections": [
+    {
+      "sectionInfo": "- section: Introduction to Bitcoin and Its Macro Context\n- instruction: [same as before…]\n- is continuation: false\n- previous summary: N/A\n- next agent note: Do NOT summarize or conclude—leave open for the next agent.",
+      "visualization": {
+        "numOfVisualization": 3, // there can be any number here , ranging from 1 - N
+        "description": "description of visualization or group of visualizations in depth."
+      },
+      "internetSearch": [ ... ]
+    },
+    {
+      "sectionInfo": "- section: Historical Price Analysis Using Advanced Time-Series Frameworks\n- instruction: [same as before…]\n- is continuation: true\n- previous summary: The introduction covered…\n- next agent note: Do NOT summarize or conclude—leave open for the next agent.",
+      "visualization": {
+        "numOfVisualization": 0, 
+        "description": "not"
+      },
+      "internetSearch": [ ... ]
+    }
+  ]
+}`),
                 new HumanMessage(`
-||  **Final Goal**: ${indent || ""}
+||  **Final Goal**: ${indent || ""} , if there is need of visuals then add it and if my final goal explicitly tell about the visuals then must obey that. 
 ||  **Current Date**: ${currDateInStr()}
 
 || **Existing Sections**: 
-${existingSections.length > 0
-                        ? `- ${JSON.stringify(existingSections)}
+${existingSections.length > 0 ? `- ${JSON.stringify(existingSections)}
 - ✅ Continue from these seamlessly.
 - Avoid repetition or duplication.
 -  Ensure logical flow and cohesion with previously generated content.`
                         : "- None. Begin the document from scratch."}
 
 ||  **Remaining Sections to Add**:
-${remainingSections > 0
-                        ? `- ${remainingSections} remaining.
+${remainingSections > 0 ? `- ${remainingSections} remaining.
 -  Do NOT include any conclusion, summary, or end-of-document content.
 -  Your output should smoothly lead into the next ${remainingSections} sections to be handled by upcoming agents.`
                         : `- None remaining.
 -  This is the final response.
 -  Ensure 80% of your content maintains continuity with prior sections.
--  Use the last 20% to provide a natural, content-aligned conclusion to the document.`}
+-  Use the last 20% to provide a natural, content-aligned conclusion to the document.
+Very Important message: 
+- my requirements includes multiple type of documents and data,so based on your intelligence create most formal and industry grade standard format , it must not be weak and non professional(ex. white papers : dont just list the topics, also include all the sections that are formally required and keep the formallity and industry standard in mind.)
+
+`}
 `)], {
                 timeout: 60 * 1000 // 60 seconds timeout
             });
@@ -320,8 +329,8 @@ async function createDocumentToolCore({ ctx, props, id, section }) {
                     const isFirst = results.length === 0;
                     const isLast = index === section.length - 1;
                     // TODO: blocker pass
-                    // const isVisual = sec.visualization && sec.visualization.numOfVisualization > 0;
-                    const isVisual = false
+                    const isVisual = sec.visualization && sec.visualization.numOfVisualization > 0;
+                    // const isVisual = false
                     let searchResults = [];
                     let visualizations = [];
                     let SearchCitations = [];
@@ -415,7 +424,6 @@ Instructions:
                     const visualWithRetry = wrapWithRetry(
                         async (props) => {
                             try {
-
                                 logActivity("createDocumentToolCore", `Generating visualization for section: ${sec.sectionInfo || "not yet"} : ${index}`, { id, props });
                                 // For each visualization, generate as needed
                                 const visualization = new Visualization({
@@ -430,9 +438,10 @@ Instructions:
                                 cleanUpPaths.push(...(visualizations?.results?.map(visual => visual.path || "") || []));
 
                                 logActivity("createDocumentToolCore", `Visualization generated for section: ${sec.sectionInfo || "not yet"} : ${index}`, { id, visualization: visualization.results });
+                                console.log(visualization.results.map(visual => visual.path.replaceAll("files/", "") || ""), "visualizations");
                                 return {
                                     type: "visual",
-                                    res: visualization.results
+                                    res: visualization.results.map(visual => visual.path.replaceAll("files/", "") || "")
                                 };
                             } catch (error) {
                                 console.error(`Error generating visualization for section ${sec.sectionInfo}:`, error);
@@ -447,14 +456,15 @@ Instructions:
                         }
                     }
                     // TODO: blocker pass
-                    // if (sec?.visualization?.numOfVisualization > 0) {
-                    //     tasks.push(visualWithRetry({
-                    //         description: sec?.visualization?.description || sec?.sectionInfo || "no description",
-                    //         numOfVisualization: sec?.visualization?.numOfVisualization || 1
-                    //     }));
-                    // }
+                    if (sec?.visualization?.numOfVisualization > 0) {
+                        tasks.push(visualWithRetry({
+                            description: sec?.visualization?.description || sec?.sectionInfo || "no description",
+                            numOfVisualization: sec?.visualization?.numOfVisualization || 1
+                        }));
+                    }
                     await Promise.allSettled(tasks);
                     logActivity("createDocumentToolCore", `Tasks completed for section: ${sec.sectionInfo || "not yet"} : ${index}`, {});
+                    console.log("visualizations are here : ", visualizations)
                     const res = await openaiLLm(GPT4_1).invoke([
                         new SystemMessage(`You are an intelligent document generator. Your task is to produce LaTeX (.tex) documents that dynamically adapt their style, formatting, and structure according to the user’s requirements, document type, and context.
 Carefully analyze the entire chat history, including all user instructions, follow-ups, and any provided document sections.
@@ -514,6 +524,7 @@ make sure to generate actually usable,large and complete form with all the detai
     `),
                         // file data
                         new SystemMessage(`${ctx.isFileData ? `File data (use only when needed as per intent, otherwise you can also ignore this): ${fileData}` : '-'}`),
+
                         new SystemMessage(`
 follow this instruction when generating tables : 
 
@@ -575,7 +586,6 @@ Example output:
   01234567 & Bob & Ensures no table ever exceeds page width. \\\\\\\\
   01234567 & Carol & Each part repeats the header row and caption with a part indicator. \\\\\\\\
 \\\\end{longtblr}
-
 `),
                         new SystemMessage(`never use \\\\url for wrapping the citations or urls , because urls are going overflow , rather collect all urls and show all urls in bottom as a text. dont worry about clickability just put the inline citations (ex. [youtube]) also as text so they dont overflow. dont even include any other linking or refs because pdf then will have the issue of wrapping the url or citation text. just keep the url or citations as normal section and text.`),
                         new SystemMessage(`${(() => {
@@ -586,12 +596,10 @@ Example output:
                             return str.length > CHAR_LIMIT ? str.slice(-CHAR_LIMIT) : str;
                         })()} — these are the results that have already been generated; your task is to continue seamlessly from here. 
     Do not include \\end{document}, as it will be added automatically later. Never try to add it yourself.
-    
     ${isFirst ? `
     When starting a new document, always insert the following LaTeX preamble at the very beginning, before any main content. 
     This setup must appear only once, strictly at the start of the document. Never duplicate the preamble or include it in later sections, otherwise the tex file will be corrupted. 
     If you omit any part of this, the document will NOT compile. must include this preamble at the start of the document:
-    
     \\documentclass{article}
     \\usepackage[margin=0.5cm]{geometry}
     \\usepackage{graphicx}
@@ -601,11 +609,15 @@ Example output:
     \\usepackage{hyperref}
     \\usepackage{amsmath, amssymb}
     \\usepackage{tabularray}
+    % --- Safe graphics preamble ---
+    \\newcommand{\\safeincludegraphics}[2][]{%
+      \\IfFileExists{#2}{\\includegraphics[#1]{#2}}{}%
+    }
+    % --------------------------------
     \\begin{document}
     \\setlength{\\parskip}{1em}
     \\setlength{\\parindent}{0pt}
     \\justifying
-    
     Title Page Logic:
     - If the user's prompt, document type, or context requires a formal title page (e.g., a patent, thesis, legal, or research document), always generate a properly formatted title page as the first content after the preamble.
     - Use the following structure for the title page:
@@ -635,7 +647,6 @@ Example output:
     \\end{titlepage}
     
     Do not use \\maketitle if you generate a custom title page; only use \\maketitle if generating a standard article cover. Never duplicate title content.
-    
     ` : ""}
     
     Formatting Guidelines (MANDATORY):
@@ -646,14 +657,14 @@ Example output:
     - Only use section or subsection headings when it genuinely fits the structure; otherwise, continue the narrative as part of the prior section.
     - Do not include extra vertical space or unnecessary blank lines; the goal is clean, readable, and professional.
     - For mathematics, always use \\[ ... \\] for display math, \\( ... \\) for inline, and use proper AMS environments if formulas are advanced.
-    - Always use relative paths (e.g., files/visual/...) for images, and only if you included \\usepackage{graphicx}.
+    - Always use relative paths (e.g., visual/...) for images, and only if you included \\usepackage{graphicx}.
     - If the document requires references, ensure \\bibliographystyle and \\bibliography commands are at the end (before \\end{document}).
     
 
     testing feedback(your outputs were tested and here are some feedbacks to improve):
 - you use italic formatting which is not good and very less professional.
 
-- your table formatting is not good , some time columns overlap each other ,or sometimes content overflow out of the page margin, so make sure to use proper table formatting and use \\begin{tabular}{|c|c|} or similar to ensure proper column alignment and spacing.
+- your table formatting is not good , some time columns overlap each other. logical seperation must be there.
 - you professional document knowledge is not good , the document must be world class standarded and complete. 
 - the content utilization from search data , framework and formula application and visualizations is not good, make sure to use all the data and content available to you to generate the most complete and world class standarded document.
     - If the document is a patent, legal, or formal document, ensure you include all mandatory sections.
@@ -665,7 +676,7 @@ Example output:
     `),
                         new SystemMessage(
                             `${isLast && SearchCitations.length > 0
-                                ? `At the end of your LaTeX document, you may receive an array of links or citation metadata. You must:
+                                ? `At the end of your LaTe document, you may receive an array of links or citation metadata. You must:
 
 Only include the citations section at the end of the document if and only if the document is academic, research-oriented, scientific, or otherwise requires source credibility or references.
 
@@ -722,38 +733,8 @@ ${isLast ? `include reference section if needed and adaptable for the current do
                             }`
                         ),
                         new SystemMessage(`${SearchCitations.length > 0 ? `Detailed Inline Citation Instruction (LaTeX):
-
-- For every statement, data point, or assertion that requires a citation, add a superscript-style inline citation using \\hyperref.
-- The citation label should use only the main domain name (not the TLD or full path) as the visible text, e.g., [arxiv], [nature], [biorxiv], [who], [nih].
-- Each inline citation should link to a corresponding \\hypertarget in the References section at the end of the document.
-- The clickable inline citation is rendered using \\hyperref[refN]{[domain]}, where [refN] is a unique label for each reference.
-- Place each inline citation **immediately after** the relevant text or data, with no spaces:
-    Example: 
-    According to recent findings\\hyperref[ref1]{[arxiv]}, deep learning models have surpassed previous benchmarks.
-    or: 
-    The WHO guidelines\\hyperref[ref3]{[who]} recommend annual screening.
-
-- Numbering and labeling:
-    - Use a unique identifier for each citation (ref1, ref2, ...).
-    - Maintain the same order between the inline citations and the References section (first use = ref1, second use = ref2, etc.).
-    - **Do not duplicate:** If a source is cited multiple times, always use the same refN and domain for that source.
-
-- Always ensure \\usepackage{hyperref} is present in your LaTeX preamble to enable clickable links.
-
-- You may combine the inline citation with punctuation as appropriate, but never split it over multiple lines.
-
-- Example (in context):
-    The model achieves state-of-the-art results\\hyperref[ref1]{[arxiv]} in several benchmarks. Related approaches\\hyperref[ref2]{[nature]} have shown similar trends. For policy, see \\hyperref[ref3]{[who]}.
-
-- At the end of the document, the References section must have corresponding \\hypertargets for each refN.
-
-Best Practices:
-- Always use only the “core domain” (excluding .com, .org, etc.) for maximum clarity, unless ambiguity exists (then use a short, clear label).
-- Prefer this clickable approach over plain numbers, as it improves usability in digital PDFs and preserves context.
-
-- Inline citation template:
-    ... your content here\\hyperref[refN]{[domain]} ...
-here are citations list
+- For every statement, data point, or assertion that requires a citation, add a superscript-style inline citation. using format [sourceName]
+Links : 
 ${JSON.stringify(formatCitation(SearchCitations), null, 2)}
 `: '--'}`),
                         new SystemMessage(`just for context i am giving you frameworks and formulas we have access of , if user want
@@ -775,189 +756,85 @@ _ → \\_,
 ~ → \\textasciitilde{}, 
 ^ → \\textasciicircum{}, 
 \\ → \\textbackslash{}.
-
 Do not create new math blocks when these characters are meant to be shown literally. Ensure they are properly escaped for safe use in LaTeX text mode.
-
 that means that if you want to use those special character for latex then then use it normally but if you want to show that directly without being cleaned by latex renderer then you have to escape them properly.
-
 ex.
-
 price value
-
 \\$123 is the price  < correct way to show $ literally
-
 formula 
-
 $E = mc^2$ is the mass-energy equivalence formula.  < correct way to use $ as latex worker, same apply for all the other special characters that are used in latex formatting and rendering
-
 `),
-                        new SystemMessage(`${isVisual ?
-                            `
-                            if you are unable to show visualization then dont try to enter dummy path into the visualization which can corrupt the file.
-                            there are visualizations as image so use the path property to show that  : 1. Single Image – Centered, Full Width or Custom Size
-    \\begin{figure}[htbp]
-        \\centering
-        \\includegraphics[width=0.9\\textwidth]{files/visual/visual_0d7e663f-be58-4172-8d50-b07f90908abe.png}
-        \\caption{Descriptive Caption Here}
-        \\label{fig:unique-label-1}
-    \\end{figure}
-    width=0.9\\textwidth can be adjusted as needed (0.5 for half width, etc.).
-    
-    Always use a unique \\label for referencing.
-    
-    2. Two Images Side-by-Side (Subfigures)
-    \\usepackage{subcaption} % Add this to your preamble
-    
-    \\begin{figure}[htbp]
-        \\centering
-        \\begin{subfigure}[b]{0.48\\textwidth}
-            \\includegraphics[width=\\textwidth]{files/visual/visual_3a6a165c-40da-4e56-b347-be86c7fbd448.png}
-            \\caption{First Visual}
-            \\label{fig:side-by-side-1}
-        \\end{subfigure}
-        \\hfill
-        \\begin{subfigure}[b]{0.48\\textwidth}
-            \\includegraphics[width=\\textwidth]{files/visual/visual_5b024e75-4141-4a0a-b07f-aa664b7ba690.png}
-            \\caption{Second Visual}
-            \\label{fig:side-by-side-2}
-        \\end{subfigure}
-        \\caption{Comparison of Two Visualizations}
-        \\label{fig:two-visuals}
-    \\end{figure}
-    Allows for comparison or grouped analysis.
-    
-    3. Three (or More) Images in a Row
-    \\begin{figure}[htbp]
-        \\centering
-        \\begin{subfigure}[b]{0.3\\textwidth}
-            \\includegraphics[width=\\textwidth]{files/visual/visual_05beab0b-4fe8-4c4c-b7b1-5ce5ab6f49a8.png}
-            \\caption{A}
-        \\end{subfigure}
-        \\hfill
-        \\begin{subfigure}[b]{0.3\\textwidth}
-            \\includegraphics[width=\\textwidth]{files/visual/visual_5f41cbb1-aefe-4fee-8b48-ab40bbec841a.png}
-            \\caption{B}
-        \\end{subfigure}
-        \\hfill
-        \\begin{subfigure}[b]{0.3\\textwidth}
-            \\includegraphics[width=\\textwidth]{files/visual/visual_6e77fc32-06df-4d5d-a0e6-cec9794a0aaf.png}
-            \\caption{C}
-        \\end{subfigure}
-        \\caption{Triple Visualization Example}
-    \\end{figure}
-    Change {0.3\\textwidth} to {0.24\\textwidth} for four images in a row.
-    
-    4. Image Inline With Text
-    As shown in Figure~\\ref{fig:unique-label-1}, the visual illustrates...
-    Reference your image in text using \\label and \\ref.
-    
-    5. Image With Custom Positioning (Wrapped Text)
- 
-    \\usepackage{wrapfig} % Add this to your preamble
-    \\begin{wrapfigure}{r}{0.4\\textwidth}
-        \\centering
-        \\includegraphics[width=0.38\\textwidth]{files/visual/visual_7d92b572-6358-4b43-b9cf-5b218528c44d.png}
-        \\caption{Wrapped Image Example}
-        \\label{fig:wrap-example}
-    \\end{wrapfigure}
-    
-    Here is some text that will flow nicely around the image on the right. Use wrapfigure for small visuals that illustrate points in a paragraph.
-    Useful for reports with lots of inline visuals.
-    
-    6. Image With Border (Frame)
-    \\begin{figure}[htbp]
-        \\centering
-        \\fbox{
-            \\includegraphics[width=0.7\\textwidth]{files/visual/visual_25ec4de1-ed7d-4000-9e04-4da5eb16c273.png}
-        }
-        \\caption{Image with Frame}
-    \\end{figure}
-    
-    must use this kind of beautiful formatting for the visualizations.
-    
-    while rendering visualization you will have path like this : files/visual/visual_unique.png
-    in this case dont show files/ and just use the path like visual/visual_unique.png
-    just ignore /files and consider the path as visual/visual_unique.png
-    
-    
-    `: '-'}`),
                         new SystemMessage(`${searchResults.length > 0 ? `Here are the researched data results that you may use: ${searchResults.join("\n")}` : "-."}`),
-                        new SystemMessage(`${visualizations.length > 0 ? `Here are the visualizations that you may use: ${JSON.stringify(visualizations)} >> here are the path : You are a LaTeX document generator. When rendering images/visualizations in LaTeX, intelligently choose from the following layouts based on the section context, the number of images, and their intended use in the document:
-    
-    1. Single Image – Centered (Full Width or Custom Size):
-    Use the figure environment with \\centering and \\includegraphics[width=...]. Typically set width to 0.9\\textwidth for large visuals, or adjust as needed (e.g., 0.6\\textwidth for smaller images). Always add a descriptive \\caption{...} and a unique \\label{fig:...} for referencing in the text.
-    
-    Example:
-    \\begin{figure}[htbp]
-    \\centering
-    \\includegraphics[width=0.9\\textwidth]{files/visual/visual_unique.png}
-    \\caption{Descriptive Caption Here}
-    \\label{fig:unique-label}
-    \\end{figure}
-    
-    2. Multiple Images Side-by-Side (Comparisons or Sets):
-    If two or more related images need to be presented together (for comparison or grouped analysis), use the subfigure layout from the subcaption package. Arrange images using {0.48\\textwidth} for two, {0.3\\textwidth} for three, {0.24\\textwidth} for four, etc. Use \\hfill for spacing. Each subfigure gets its own \\caption{...} and \\label{...}. Add an overall \\caption{} for the figure group.
-    
-    Example for two:
-    \\begin{figure}[htbp]
-    \\centering
-    \\begin{subfigure}[b]{0.48\\textwidth}
-    \\includegraphics[width=\\textwidth]{files/visual/visual_1.png}
-    \\caption{Left Visual}
-    \\label{fig:sub1}
-    \\end{subfigure}
-    \\hfill
-    \\begin{subfigure}[b]{0.48\\textwidth}
-    \\includegraphics[width=\\textwidth]{files/visual/visual_2.png}
-    \\caption{Right Visual}
-    \\label{fig:sub2}
-    \\end{subfigure}
-    \\caption{Comparison of Visuals}
-    \\label{fig:comparison}
-    \\end{figure}
-    
-    3. Inline and Referenced Images:
-    Reference images in your text using the \\label and \\ref system:
-    "As shown in Figure~\\ref{fig:unique-label}, the following trend is observed..."
-    
-    4. Wrapped (Floating) Images:
-    For small visuals or icons to be embedded within paragraphs, use the wrapfigure environment from the wrapfig package. This is best for compact images that complement the text without breaking the reading flow.
-    
-    Example:
-    \\begin{wrapfigure}{r}{0.4\\textwidth}
-    \\centering
-    \\includegraphics[width=0.38\\textwidth]{files/visual/visual_icon.png}
-    \\caption{Inline Wrapped Visual}
-    \\label{fig:wrap-icon}
-    \\end{wrapfigure}
-    
-    5. Image With Border/Frame:
-    For emphasis, wrap an image in \\fbox{...} inside a figure environment to add a visible border.
-    
-    Example:
-    \\begin{figure}[htbp]
-    \\centering
-    \\fbox{
-    \\includegraphics[width=0.7\\textwidth]{files/visual/visual_framed.png}
-    }
-    \\caption{Image with Frame}
-    \\label{fig:framed}
-    \\end{figure}
-    
-    General Principles:
-    
-    Never use raw image paths; always use the correct relative or absolute LaTeX path as specified (e.g., files/visual/filename.png).
-    
-    Use unique, context-relevant labels and captions for each image.
-    
-    Layout choice should match the visual’s communicative purpose (comparison, illustration, timeline, summary, etc.).
-    
-    Always check that the required LaTeX packages (graphicx, subcaption, wrapfig) are included in the preamble if their features are used.
-    
-    Keep visual spacing consistent and professional for publication-ready output you must show this visualizations properlys as per the context of that visualization. this are the only visualizations and if you try to add any random and dummy path then response will fail so do not try to add any dummy and random path that are not mentioned in above give context. only use what you got in the above context which includes all the visualizations that you can add.` : "-."}`),
+                        new SystemMessage(`${visualizations.length > 0 ? `Here are the visualizations that you may use: 
+                            ${JSON.stringify(visualizations)} 
+>> here are the path(dont make up the paths by your own and use this paths only.) : When generating LaTeX with visualizations:
+
+1. Never insert dummy or hallucinated paths.
+   - If no valid image path is available, skip the figure environment entirely.
+   - Do not insert placeholders, as they can corrupt the PDF.
+
+2. Always use the provided path property for images (e.g., visual/<id>.png).
+   - Use \\safeincludegraphics instead of \\includegraphics.
+   - If the file does not exist, \\safeincludegraphics silently ignores it.
+
+3. Figure Styles:
+   - **Single Image – Centered**
+     \\begin{figure}[htbp]
+         \\centering
+         \\safeincludegraphics[width=0.9\\textwidth]{visual/<id>.png}
+         \\caption{Descriptive Caption Here}
+         \\label{fig:unique-label-1}
+     \\end{figure}
+
+   - **Two Images Side-by-Side (Subfigures)**
+     Requires \\usepackage{subcaption}.
+     \\begin{figure}[htbp]
+         \\centering
+         \\begin{subfigure}[b]{0.48\\textwidth}
+             \\safeincludegraphics[width=\\textwidth]{visual/<id1>.png}
+             \\caption{First Visual}
+             \\label{fig:side-by-side-1}
+         \\end{subfigure}
+         \\hfill
+         \\begin{subfigure}[b]{0.48\\textwidth}
+             \\safeincludegraphics[width=\\textwidth]{visual/<id2>.png}
+             \\caption{Second Visual}
+             \\label{fig:side-by-side-2}
+         \\end{subfigure}
+         \\caption{Comparison of Two Visualizations}
+         \\label{fig:two-visuals}
+     \\end{figure}
+
+   - **Three (or More) Images in a Row**
+     \\begin{figure}[htbp]
+         \\centering
+         \\begin{subfigure}[b]{0.3\\textwidth}
+             \\safeincludegraphics[width=\\textwidth]{visual/<idA>.png}
+             \\caption{A}
+         \\end{subfigure}
+         \\hfill
+         \\begin{subfigure}[b]{0.3\\textwidth}
+             \\safeincludegraphics[width=\\textwidth]{visual/<idB>.png}
+             \\caption{B}
+         \\end{subfigure}
+         \\hfill
+         \\begin{subfigure}[b]{0.3\\textwidth}
+             \\safeincludegraphics[width=\\textwidth]{visual/<idC>.png}
+             \\caption{C}
+         \\end{subfigure}
+         \\caption{Triple Visualization Example}
+     \\end{figure}
+
+
+     IMPORTANT:
+-      the path will be always starting from visual/....
+     always use visual/visual_<id>.png (where <id> is variable value : UUID , that doesn't means litrally <id>, it is just placeholder.)
+-   you dont have to choose on which visuals to use, you must use all visuals that are generated dynamically for this requirement and dont try to remove or add anymore , just use all of them that are provided
+- if there is case where paths are empty then ignore the visualization part and dont try to add dummy or hallucinated paths.
+` : "-."}`),
                         new HumanMessage(`this is the section that you have to generate content for : <section>${sec?.sectionInfo || "not yet"}<section> so this doesn't means you always have to put it as a heading , if the flow of document dont require breakage then you can just continue without any heading or section name. means you can use the section as a internal route also. so both breakage and internal route is ok. decide intelligently as you want to make the flow of document more better and readable. make sure you dont give any intro or conclusion after generating and also dont wrap the content in \`\`\`tex etc. directly give the content in tex format. because your output is going to be directly added in tex file and we want to make it look like 1 concise document. so just start from the main part dont give any thing like 'here is your tex' etc. dont need this. start generating (no comments needed.)`),
                         new HumanMessage(`your main goal will be to focus on the section that , but just to align with the users intent i give you the prompt that user gave. dont give it more weightage then the section that i gave you , this is just to align with the user intent  : ${ctx.prompt || "not yet"} || ${currDateInStr()} so give me most accurate and data driven content. never use placeholder values for data driven answer 
-                        ex. 
+                        ex.
                         Wrong > "stock price for [stock] is [placeholder]
                         Wrong > "Stock price for Tesla is [put the data here]"
                         Wrong > "the market sementics for [currency] is [placeholder]"
@@ -967,6 +844,8 @@ $E = mc^2$ is the mass-energy equivalence formula.  < correct way to use $ as la
                         you must give the accurate answer using realtime data.
 
                         only use empty and place holder value when user want some format , template ,form etc. but never try to bypass the data driven answer by using placeholder values.
+
+                        i have seen constant problem with overflowing content because you are not escaping the special latex character when needed to be shown( ex. % or $) handle the case properly when you want to show those character litrally to document and using this characters for latex. properly handle this.
                         `)
                     ], {
                         timeout: 120 * 1000 // 2 min timeout
@@ -1034,13 +913,6 @@ $E = mc^2$ is the mass-energy equivalence formula.  < correct way to use $ as la
             status: `${fileName.content || ctx.prompt.slice(0, 100)} Generated, Compiling PDF`,
         });
 
-        function ensureSingleEndDocument(latex) {
-            let clean = latex
-                .replace(/\\end\{document\}([\s\S]*?)(?=\\end\{document\})/gi, '')
-                .replace(/\\end\{document\}[\s\S]*$/gi, '\\end{document}');
-            return clean.trimEnd();
-        }
-
         logActivity("createDocumentToolCore", `Preparing LaTeX content for file creation`, { id, contentLength: results.join('\n\n').length });
         let contentToPaint = results.join('\n\n');
 
@@ -1053,13 +925,13 @@ $E = mc^2$ is the mass-energy equivalence formula.  < correct way to use $ as la
         });
 
         // --- Sanitize graphics ---
-        const { content: cleanedContent, report } = sanitizeGraphics(contentToPaint, {
-            fsBaseDir: path.resolve(process.cwd(), "visual"), // adjust to your images dir
-            allowedExts: [".png", ".jpg", ".jpeg", ".pdf"]
-        });
-        contentToPaint = cleanedContent;
-        console.log("removed things", report)
-        // --- Ensure only one \end{document} ---
+        // const { content: cleanedContent, report } = sanitizeGraphics(contentToPaint, {
+        //     fsBaseDir: path.resolve(process.cwd(), "visual"), // adjust to your images dir
+        //     allowedExts: [".png", ".jpg", ".jpeg", ".pdf"]
+        // });
+        // contentToPaint = cleanedContent;
+        // console.log("removed things", report)
+        // --- Ensure only one \end{document} ---   
         if (!/\\end\{document\}/i.test(contentToPaint)) {
             contentToPaint += '\n\\end{document}';
         }
@@ -1067,12 +939,6 @@ $E = mc^2$ is the mass-energy equivalence formula.  < correct way to use $ as la
             .replace(/\\end\{document\}/gi, '') // remove all
             .trim() + '\n\\end{document}';       // re-add one
 
-        logActivity("createDocumentToolCore", `LaTeX content prepared for file creation`, {
-            id,
-            contentLength: contentToPaint.length,
-            keptGraphics: report.kept,
-            removedGraphics: report.removed
-        });
 
         // --- Safe file name ---
         const safeName = (fileName.content || ctx?.prompt?.slice(0, 100) || "file")

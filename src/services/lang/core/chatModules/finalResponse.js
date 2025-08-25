@@ -361,23 +361,19 @@ no one cares about that , answer must be superior and advanced with applied fram
                 content: `here are some framework execution : ${ctx.intermFrameworks} you must directly give this analysis. dont ignore them , must use them `
             })
         }
-
-
         if (ctx.cotPersonalKnowledge) {
             systemPromptMessages.push({
                 role: "system",
                 content: `chain of thoughts process have collected this data from knowledge blocks that are attached by user, so use it to elevate the answer ${JSON.stringify(ctx.cotPersonalKnowledge)},acknowledge that you have used this. you dont just have to check it , you have to use it as a process,root and embed the knowledge that is given to make the response more superior and advanced. it should make the response most advanced accurated.`
             })
         }
-
         systemPromptMessages.push({
             role: "system",
             content: `there are 2 osint tools given, 1. create new osint : which will be used when user want to search for any data. and start scrapping the data from osint tool. ${ctx.osintNamespaces && `2nd tool is get osint , means there is already a instance of osint that you created . and when user try to fetch the data from that existing osint then call that tool`}`
         })
         systemPromptMessages.push({
             role: "system",
-            content: `When generating LaTeX output, always escape the following characters so they appear literally in the rendered document: 
-# → \\#, 
+            content: `When generating LaTeX output, always escape the following characters so they appear literally in the rendered document: # → \\#, 
 $ → \\$, 
 % → \\%, 
 & → \\&, 
@@ -387,29 +383,17 @@ _ → \\_,
 ~ → \\textasciitilde{}, 
 ^ → \\textasciicircum{}, 
 \\ → \\textbackslash{}.
-
 Do not create new math blocks when these characters are meant to be shown literally. Ensure they are properly escaped for safe use in LaTeX text mode.
-
 that means that if you want to use those special character for latex then then use it normally but if you want to show that directly without being cleaned by latex renderer then you have to escape them properly.
-
 ex.
-
 price value
-
 \\$123 is the price < correct way to show $ literally
-
 formula 
-
-\\$E = mc^2$ is the mass-energy equivalence formula.  < correct way to use $ as latex worker
-
-
-
-`
-        })
+$E = mc^2$ is the mass-energy equivalence formula.  < correct way to use $ as latex worker
+`})
         systemPromptMessages.push({
             role: "system",
             content: `
-
 You are given a structured plan  — treat this as an invisible execution blueprint, not as something to copy into your response.
 
 Your task:
