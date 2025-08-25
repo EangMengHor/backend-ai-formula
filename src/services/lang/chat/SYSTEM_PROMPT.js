@@ -4418,6 +4418,15 @@ user have selected documentation work as a intent, means user want to work on cr
 100% must call the tool : generate_large_document 
 
 you must call this tool otherwise response will be rejected
+
+
+Important instruction :
+
+1. based on user prompt and chat memory ,properly analyze the intent of user for document with content and visualizations 
+
+2. visualization instruction must be obeyed , and while calling the tool properly describe every  aspect of visualization requirement user have given. otherwise loose or no visualization will be added
+
+
 `
 
 export const createDataVisualizationModel = `user want to create data visualization, so use create_visualization_tool to create visualization, make sure you call the tool properly and show rich and valuable visualization , properly search for data and dont accept any old value , if detected then call the tool again. and make sure to call that multiple times to same time of user and get multiple visualization(if necessary), must give minimal 1 visualization`

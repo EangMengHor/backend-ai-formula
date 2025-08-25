@@ -390,8 +390,6 @@ export const createVectorStoreScrapperSchema = z.object({
 
 
 
-
-
 export const dataChart = z.object({
     dataStructure: z.string().describe("JSON parsable data,array of objects"),  // serialized or loosely typed
     chartConfig: z.string().describe("json parsable array of colors"),
@@ -516,11 +514,29 @@ const eachReportSection = z.object({
 - The **goal** is to make each block so precise and contextually aware that, when followed in sequence, the entire document is cohesive, professional, and tailored to the user's intent—regardless of length, document type, or flow.
 
 Strictly follow this format for every section info block to ensure adaptive, intelligent, and high-quality document generation across all use cases.
-        `),
+`),
     visualization: z.object({
-        numOfVisualization: z.number().describe("this is the number of visualization that you want to generate for this section. efficiently pick the number."),
-        description: z.string().describe("this is the description of visualization(s) that you want to show to this. means if you have selected multiple visualizations then describe each of them. ")
-    }).describe("this is the visualization option where you can decide to generate visualizations. make sure that if you are using this then you it must make sense for the overall intent user is trying to archive. if you dont want to generate then just put numOfVisualization as 0 and description as 'not'"),
+        numOfVisualization: z.number().describe(
+            "⚠️ STRICT: The exact number of visualizations required for this section. \
+If the user explicitly specifies a number (e.g., 2), you MUST set this field to exactly that number. \
+Never reduce, omit, or change this number. \
+If the user does not specify a number, decide based only on the section’s content needs—but if a number is given, it overrides everything."
+        ),
+        description: z.string().describe(
+            "A precise description of EVERY visualization included in this section. \
+If numOfVisualization > 1, you must separately describe each visualization (e.g., Visualization 1: ..., Visualization 2: ...). \
+Each description must specify chart type, data focus, analytical purpose, and any highlights/annotations needed. \
+The descriptions must be detailed enough that another agent could generate the exact visuals without assumptions."
+        )
+    }).describe(
+        "⚠️ Visualization Compliance Rule: \
+- This field is mandatory in every section. \
+- If the user explicitly requests visualizations, you MUST set numOfVisualization to that exact number and provide equally detailed descriptions. \
+- Do NOT place visualization details inside sectionInfo—ONLY use this visualization object. \
+- The only valid case for numOfVisualization = 0 and description = 'not' is when (a) the user has not requested any visualization, \
+AND (b) the document type makes visualizations inappropriate (e.g., legal/regulatory text). \
+- Explicit user request → STRICTLY honored. Never omit or downgrade."
+    ),
     internetSearch: z.array(z.string().describe("internet search query")).describe("this is the list of internet search queries that you want to perform for this section, it should be well thoughted and should include all the sections that are required to complete the task and goal of the section. if content is already there in chat memory or in other context then dont add anything , just put empty array []. you should only add queries when you want something from internet."),
 }).describe(`make sure to only include visualizations when it make sense to show the content in more proper way , for formal ,legal etc. kind of document dont include visualizations and visualizations are only for analytics and complex task where adding visualization is ok, adding visuals in legal or formal document is not good idea.`);
 
@@ -531,7 +547,11 @@ export const expandedDocSectionSchema = (pages) => {
 }
 
 export const generateDocToolSchema = z.object({
-    pages: z.number().describe(`how much pages user want generated document to be. `),
+    pages: z.number().describe(`how much pages user want generated document to be. Important note: 
+
+based on the requirement make sure you provide enough room to ai for the content , that means based on standard format of the document you need to choose the right number for pages and completeGoal.
+for example if you provide less pages for usally longer document then document will be low in quality, same apply for short pages document.
+so rather type to be extra on upper side of pages rather then providing very less number`),
     completeGoal: z.string().describe(`
 Analyze the entire chat context—including the user's current prompt, previous instructions, and any follow-up messages—to clearly articulate the final end goal of this document or workflow. Your output should:
 
@@ -542,6 +562,10 @@ Analyze the entire chat context—including the user's current prompt, previous 
 - Ensure the final goal is concise, actionable, and leaves no ambiguity about what should be produced, including any constraints or special requirements the user provided.
 
 This description must always reflect the merged, up-to-date intent of the entire conversation—not just the most recent message. If the chat contains conflicting or unclear requirements, resolve them by prioritizing the latest explicit instruction, but do not lose important previous context.
+
+make sure to include all the visualizations that are needed in the document so next agent can follow that . it is ok if completeGoal field become large string
+
+
 `)
 
     // visualizations:z.ob

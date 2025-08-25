@@ -7,9 +7,6 @@ async function fileExists(filePath) {
     return await fs.access(filePath, constants.F_OK).then(() => true).catch(() => false);
 }
 
-function isPDF(path) {
-    return path.endsWith('.pdf');
-}
 
 function spawnWithTimeout(command, args, options, timeoutMs = 35000) {
     return new Promise((resolve, reject) => {
@@ -42,9 +39,12 @@ function spawnWithTimeout(command, args, options, timeoutMs = 35000) {
 export async function runPdflatex(texFilePath, cwd, { runs = 2, timeout = 35000 } = {}) {
     const texFileName = path.basename(texFilePath);
     const baseName = texFileName.replace(/\.tex$/, '');
-    const logPath = path.join(cwd, baseName + '.log');
-    const pdfPath = path.join(cwd, baseName + '.pdf');
-    const outLogPath = path.join(cwd, 'pdflatex-output.log');
+    // Always look for outputs in the same folder as the .tex file
+    const texDir = path.dirname(texFilePath);
+    const logPath = path.join(texDir, baseName + '.log');
+    const pdfPath = path.join(texDir, baseName + '.pdf');
+    const outLogPath = path.join(texDir, 'pdflatex-output.log');
+
 
     let allOutput = '';
     let allError = '';
