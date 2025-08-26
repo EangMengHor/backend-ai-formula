@@ -33,6 +33,7 @@ const __dirname = path.dirname(__filename);
 // Create .tex file in the files folder instead of project root
 const projectRoot = path.resolve(__dirname, '../../../../'); // Go up to project root
 const filesDir = path.join(projectRoot, 'files');
+const visualDir = path.join(filesDir, "visual")
 const updateStatusWithRetry = wrapWithRetry(
     updateIndexElement,
     2,
@@ -497,7 +498,7 @@ Instructions:
                                 visualizations.push(visualization.results);
 
                                 // add to clean up paths.
-                                cleanUpPaths.push(...(visualizations?.results?.map(visual => visual.path || "") || []));
+                                cleanUpPaths.push(...((path.join(visualDir, visualizations?.results?.map(visual => visual.path)) || "") || []));
 
                                 logActivity("createDocumentToolCore", `Visualization generated for section: ${sec.sectionInfo || "not yet"} : ${index}`, { id, visualization: visualization.results });
                                 console.log(visualization.results.map(visual => visual.path.replaceAll("files/", "") || ""), "visualizations");
@@ -525,10 +526,6 @@ Instructions:
                         }));
                     }
                     await Promise.allSettled(tasks);
-                    cleanUpPaths.push(
-                        visualizations?.results?.map(result => path.join(filesDir, result?.path || "")).filter(Boolean)
-                    )
-                    cleanUpPaths.push(path.join(projectRoot))
                     logActivity("createDocumentToolCore", `Tasks completed for section: ${sec.sectionInfo || "not yet"} : ${index}`, {});
                     console.log("visualizations are here : ", visualizations)
                     console.log(isLast, "is last 1231231243546345", isLast && isEndCover)
@@ -1137,7 +1134,7 @@ ${res.content || ""}
                 cleanUpPaths.push(path.join(filesDir, `${fileNameWithNoExtention}.aux`)); // Add aux file path to cleanup
                 cleanUpPaths.push(path.join(filesDir, `${fileNameWithNoExtention}.out`)); // Add toc file path to cleanup
                 cleanUpPaths.push(
-                    coverImage.map(img => path.join(projectRoot, img?.path)).filter(Boolean) // cover images
+                    coverImage?.map(img => path.join(filesDir, (img?.path || ""))).filter(Boolean) // cover images
                 )
                 cleanUpGeneratedFiles(cleanUpPaths)
             }
