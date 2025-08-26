@@ -91,7 +91,29 @@ ${fileDataMerged}`;
         };
     }
 }
+async function cleanUpGeneratedFiles(paths) {
+    const deleted = [];
+    const errors = [];
 
+    for (const filePath of paths) {
+        try {
+            const fullPath = path.resolve(filePath);
+            await fs.unlink(fullPath);
+            deleted.push(filePath);
+        } catch (err) {
+            // Ignore if file doesn't exist
+            if (err.code !== "ENOENT") {
+                errors.push({ file: filePath, error: err });
+            }
+        }
+    }
+
+    if (errors.length > 0) {
+        console.warn("⚠️ Errors:", errors);
+    }
+
+    return { deleted, errors };
+}
 async function performSectionExpansion(ctx, sectionsToAdd = 5, existingSections = [], isLastBatch = false, indent, remainingSections) {
     try {
         const llm = grokLLm(GROK_3);
