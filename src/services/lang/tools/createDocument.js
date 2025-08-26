@@ -498,7 +498,9 @@ Instructions:
                                 visualizations.push(visualization.results);
 
                                 // add to clean up paths.
-                                cleanUpPaths.push(...((path.join(visualDir, visualizations?.results?.map(visual => visual.path)) || "") || []));
+                                cleanUpPaths.push(
+                                    ...(visualizations?.results?.map(visual => path.join(visualDir, visual.path)) || [])
+                                );
 
                                 logActivity("createDocumentToolCore", `Visualization generated for section: ${sec.sectionInfo || "not yet"} : ${index}`, { id, visualization: visualization.results });
                                 console.log(visualization.results.map(visual => visual.path.replaceAll("files/", "") || ""), "visualizations");
