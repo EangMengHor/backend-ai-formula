@@ -505,6 +505,8 @@ export function robustLatexPreamble(
         /^\\justifying/,
     ];
     const safeIncludeRE = /^\\(re)?newcommand\{\\safeincludegraphics\}/;
+    const bgHelperRE = /^\\(re)?newcommand\{\\SetContentBackground\}/;
+    const clearBgRE = /^\\(re)?newcommand\{\\ClearBackground\}/;
 
     // --- Normalize input lines ---
     const lines = content.split("\n").map((l) => l.trimEnd());
@@ -528,7 +530,9 @@ export function robustLatexPreamble(
             pkgRE.test(trimmed) ||
             beginDocRE.test(trimmed) ||
             setupLines.some((re) => re.test(trimmed)) ||
-            safeIncludeRE.test(trimmed) // 🚀 filter duplicate safeincludegraphics
+            safeIncludeRE.test(trimmed) ||
+            bgHelperRE.test(trimmed) ||   // 🚀 strip SetContentBackground
+            clearBgRE.test(trimmed)       // 🚀 strip ClearBackground
         ) {
             continue; // strip this line
         }
@@ -554,9 +558,16 @@ export function robustLatexPreamble(
         "\\usepackage{hyperref}",
         "\\usepackage{amsmath, amssymb}",
         "\\usepackage{tabularray}",
+        "\\usepackage{eso-pic}", // full-page backgrounds
         ...(additionalPackages || []),
+
         // --- Safe graphics command (only once) ---
         "\\newcommand{\\safeincludegraphics}[2][]{%\n  \\IfFileExists{#2}{\\includegraphics[#1]{#2}}{}%\n}",
+
+        // --- Background helpers (only once) ---
+        "\\newcommand{\\SetContentBackground}[1]{%\n  \\AddToShipoutPictureBG{%\n    \\includegraphics[width=\\paperwidth,height=\\paperheight]{#1}%\n  }%\n}",
+        "\\newcommand{\\ClearBackground}{%\n  \\ClearShipoutPictureBG\n}",
+
         // --- Document setup ---
         "\\begin{document}",
         "\\setlength{\\parskip}{1em}",
@@ -565,13 +576,13 @@ export function robustLatexPreamble(
         "",
     ];
 
-
     // --- Deduplicate blank lines in body ---
     let cleanBody = userLines.join("\n").replace(/\n{3,}/g, "\n\n");
     cleanBody = cleanBody.replace(/^\s*\n/, ""); // remove leading blank line
 
     return [...preamble, cleanBody].join("\n");
 }
+
 
 
 export function formatCitation(searchCitations) {

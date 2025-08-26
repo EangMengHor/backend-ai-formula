@@ -564,9 +564,12 @@ Analyze the entire chat context—including the user's current prompt, previous 
 This description must always reflect the merged, up-to-date intent of the entire conversation—not just the most recent message. If the chat contains conflicting or unclear requirements, resolve them by prioritizing the latest explicit instruction, but do not lose important previous context.
 
 make sure to include all the visualizations that are needed in the document so next agent can follow that . it is ok if completeGoal field become large string
-
-
-`)
+`),
+    coverPage: z.object({
+        isCreativeCoverPage: z.boolean().describe(`analyze the user intent and if intent is not formal  or legal document and requirement is for some personal document (like a presentation or templates etc.) or anything else that doesn't have a strict government formal format then return 'true' , this boolean decide if we need creative assets in content and creative visual for cover page, so decide wisely `),
+        title: z.string().describe(`provide clean and short words title for the overall intent(ex. bitcoin 5 year analysis, tsla stock analysis etc.) only if isCreativeCoverPage is true otherwise just put 'not'`),
+        themeColorCode: z.string().describe(`this is the theme color code that you want to use for the cover page and overall document, it should be in hex code format (ex. #FFFFFF for white, #000000 for black etc.) only if isCreativeCoverPage is true otherwise just put 'not'`),
+    })
 
     // visualizations:z.ob
 })
