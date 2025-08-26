@@ -284,8 +284,7 @@ ${existingSections.length > 0 ? `- ${JSON.stringify(existingSections)}
 ${remainingSections > 0 ? `- ${remainingSections} remaining.
 -  Do NOT include any conclusion, summary, or end-of-document content.
 -  Your output should smoothly lead into the next ${remainingSections} sections to be handled by upcoming agents.
-- if table of content is present then make sure the sections that you generate comply with that table.
-- make sure to include visuals if document formatting allow that.
+- so dont include appendix, conclusion etc. just expand it further and dont do anything that shows the document is ending.
 ` : `- None remaining.
 -  This is the final response.
 -  Ensure 80% of your content maintains continuity with prior sections.
@@ -945,7 +944,9 @@ ${isFrontCover ? `
 \\newgeometry{margin=0cm}
 \\begin{titlepage}
   \\AddToShipoutPictureBG*{%
-    \\includegraphics[width=\\paperwidth,height=\\paperheight]{${coverImage.find(img => img.type === "front")?.path}}%
+    \\IfFileExists{${coverImage.find(img => img.type === "front")?.path}}{%
+      \\includegraphics[width=\\paperwidth,height=\\paperheight]{${coverImage.find(img => img.type === "front")?.path}}%
+    }{}%
   }
   \\centering
   \\vspace*{0.6\\textheight}
@@ -954,7 +955,12 @@ ${isFrontCover ? `
 ` : ""}
 
 % --- Apply content background for all following pages ---
-${isContentCover ? `\\SetContentBackground{${coverImage.find(img => img.type === "content")?.path}}` : ""}
+${isContentCover ? `
+\\AddToShipoutPictureBG{%
+  \\IfFileExists{${coverImage.find(img => img.type === "content")?.path}}{%
+    \\includegraphics[width=\\paperwidth,height=\\paperheight]{${coverImage.find(img => img.type === "content")?.path}}%
+  }{}%
+}` : ""}
 
 ${body}
         `;
@@ -969,7 +975,9 @@ ${res.content || ""}
 \\newgeometry{margin=0cm}
 \\begin{titlepage}
   \\AddToShipoutPictureBG*{%
-    \\includegraphics[width=\\paperwidth,height=\\paperheight]{${coverImage.find(img => img.type === "back")?.path}}%
+    \\IfFileExists{${coverImage.find(img => img.type === "back")?.path}}{%
+      \\includegraphics[width=\\paperwidth,height=\\paperheight]{${coverImage.find(img => img.type === "back")?.path}}%
+    }{}%
   }
   \\centering
   \\vspace*{0.6\\textheight}
@@ -977,6 +985,7 @@ ${res.content || ""}
 \\restoregeometry
 `
                                 : (res.content || ""));
+
 
 
                     // update status
@@ -1115,14 +1124,17 @@ ${res.content || ""}
                 isCompleted: true,
             });
             const updatedData = await getDbDoc(id);
-            // if (updatedData?.fileBucketPath) {
-            //     cleanUpPaths.push(pdfFilePath);
-            //     cleanUpPaths.push(texFilePath);
-            //     cleanUpPaths.push(path.join(filesDir, `${fileNameWithNoExtention}.log`)); // Add log file path to cleanup
-            //     cleanUpPaths.push(path.join(filesDir, `${fileNameWithNoExtention}.aux`)); // Add aux file path to cleanup
-            //     cleanUpPaths.push(path.join(filesDir, `${fileNameWithNoExtention}.out`)); // Add toc file path to cleanup
-            //     cleanUpGeneratedFiles(cleanUpPaths)
-            // }
+            if (updatedData?.fileBucketPath) {
+                cleanUpPaths.push(pdfFilePath);
+                cleanUpPaths.push(texFilePath);
+                cleanUpPaths.push(path.join(filesDir, `${fileNameWithNoExtention}.log`)); // Add log file path to cleanup
+                cleanUpPaths.push(path.join(filesDir, `${fileNameWithNoExtention}.aux`)); // Add aux file path to cleanup
+                cleanUpPaths.push(path.join(filesDir, `${fileNameWithNoExtention}.out`)); // Add toc file path to cleanup
+                cleanUpPaths.push(
+                    coverImage.map(img => img?.path).filter(Boolean) // cover images
+                )
+                cleanUpGeneratedFiles(cleanUpPaths)
+            }
         }
         else {
             console.error("❌ PDF file creation failed, no PDF found after Creation.");
