@@ -30,6 +30,9 @@ function logActivity(func = "", message = "", data = null) {
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+// Create .tex file in the files folder instead of project root
+const projectRoot = path.resolve(__dirname, '../../../../'); // Go up to project root
+const filesDir = path.join(projectRoot, 'files');
 const updateStatusWithRetry = wrapWithRetry(
     updateIndexElement,
     2,
@@ -329,6 +332,7 @@ async function createDocumentToolCore({ ctx, props, id, section }) {
         let results = [];
         let fileData = ""
         let cleanUpPaths = []
+
         let allSections = section.map(sec => sec.sectionInfo || "not yet").slice(0, 10);
         let index = 0;
         logActivity("createDocumentToolCore", "Initial sections to process", { id, allSections });
@@ -521,6 +525,10 @@ Instructions:
                         }));
                     }
                     await Promise.allSettled(tasks);
+                    cleanUpPaths.push(
+                        visualizations?.results?.map(result => path.join(filesDir, result?.path || "")).filter(Boolean)
+                    )
+                    cleanUpPaths.push(path.join(projectRoot))
                     logActivity("createDocumentToolCore", `Tasks completed for section: ${sec.sectionInfo || "not yet"} : ${index}`, {});
                     console.log("visualizations are here : ", visualizations)
                     console.log(isLast, "is last 1231231243546345", isLast && isEndCover)
@@ -1081,9 +1089,7 @@ ${res.content || ""}
             .trim();
         const fileNameWithNoExtention = `${safeName}-${uuid()}`;
         logActivity("createDocumentToolCore", `Creating LaTeX file: ${fileNameWithNoExtention}.tex`, { id, fileName: fileNameWithNoExtention });
-        // Create .tex file in the files folder instead of project root
-        const projectRoot = path.resolve(__dirname, '../../../../'); // Go up to project root
-        const filesDir = path.join(projectRoot, 'files');
+
         const texFilePath = path.join(filesDir, `${fileNameWithNoExtention}.tex`);
         // Ensure the files directory exists
         await fs.mkdir(filesDir, { recursive: true });
@@ -1131,7 +1137,7 @@ ${res.content || ""}
                 cleanUpPaths.push(path.join(filesDir, `${fileNameWithNoExtention}.aux`)); // Add aux file path to cleanup
                 cleanUpPaths.push(path.join(filesDir, `${fileNameWithNoExtention}.out`)); // Add toc file path to cleanup
                 cleanUpPaths.push(
-                    coverImage.map(img => img?.path).filter(Boolean) // cover images
+                    coverImage.map(img => path.join(projectRoot, img?.path)).filter(Boolean) // cover images
                 )
                 cleanUpGeneratedFiles(cleanUpPaths)
             }
