@@ -1,0 +1,104 @@
+\documentclass{article}
+\usepackage[a4paper,margin=1in,top=0.7in]{geometry}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{wrapfig}
+\usepackage{ragged2e}
+\usepackage{hyperref}
+\usepackage{amsmath, amssymb}
+\usepackage{tabularray}
+\usepackage{eso-pic}
+\newcommand{\safeincludegraphics}[2][]{%
+  \IfFileExists{#2}{\includegraphics[#1]{#2}}{}%
+}
+\newcommand\\SetContentBackground[1]{%
+  \\AddToShipoutPictureBG{%
+    \\includegraphics[width=\\paperwidth,height=\\paperheight]{#1}%
+  }%
+}
+\newcommand\\ClearBackground{%
+  \\ClearShipoutPictureBG
+}
+\begin{document}
+\setlength{\parskip}{1em}
+\setlength{\parindent}{0pt}
+\justifying
+
+\newgeometry{margin=0cm}
+\begin{titlepage}
+  \AddToShipoutPictureBG*{%
+    \includegraphics[width=\paperwidth,height=\paperheight]{frontCover_89bc7222-15c7-4b07-bd85-e0f02de4bec5.png}%
+  }
+  \centering
+  \vspace*{2.5cm}
+  {\Huge\bfseries Bitcoin Market Update: August 2025 \par}
+  \vspace{1.2em}
+  {\Large\bfseries Executive Brief on Volatility, Institutional Flows, and Regulatory Shifts \par}
+  \vspace{2.5cm}
+  \begin{minipage}{0.82\textwidth}
+    \RaggedRight
+    \large
+    The Bitcoin market in August 2025 is defined by pronounced volatility, record-setting price levels, and an unprecedented surge in institutional participation. This executive brief distills the latest data and analysis to equip decision-makers with a rapid, actionable overview of current market dynamics. Key focus areas include real-time price action, drivers of volatility, shifting institutional sentiment, and the evolving regulatory landscape. Designed for high-level investors and executives, this report delivers concise insights and forward-looking perspectives critical for strategic positioning in a rapidly changing digital asset environment.
+  \end{minipage}
+  \vfill
+  \begin{minipage}{0.95\textwidth}
+    \centering
+    \safeincludegraphics[width=0.45\textwidth]{visual/visual_b81a1853-bb04-4c32-968a-39e052e48337.png}
+    \hspace{1.5em}
+    \safeincludegraphics[width=0.45\textwidth]{visual/visual_9f48f934-53c8-4300-b609-32c2e25402ab.png}
+  \end{minipage}
+  \vspace{2em}
+  \begin{minipage}{0.82\textwidth}
+    \RaggedRight
+    \normalsize
+    \textbf{Next:} The following pages provide a deep dive into the latest price data, volatility metrics, institutional flows, and regulatory developments shaping the Bitcoin market as of August 2025.
+  \end{minipage}
+\end{titlepage}
+\restoregeometry
+
+\SetContentBackground{contentTheme_9082a65a-e993-4e98-8318-be14197d7bfe.png}
+
+    \section*{Bitcoin Price Action and Volatility Events: August 2025}
+\vspace{0.5em}
+
+Bitcoin experienced pronounced volatility throughout August 2025, with prices fluctuating between a monthly low of \$109,882.20 (August 25) and a high exceeding \$124,000 (August 13) \cite{statista, vaneck}. The month opened near \$112,000 and peaked mid-month, before retracing to the \$110,000–\$118,800 range by August 26. Overall, Bitcoin posted a 10.72\% gain over the last 30 days, with a 1.21\% increase in the past week, reflecting both bullish momentum and heightened risk \cite{charts.bitbo.io}.
+
+\subsection*{Major Volatility Events}
+\vspace{0.5em}
+
+\begin{itemize}
+    \item \textbf{August 11: Implied Volatility Spike and Spot Rally} \\
+    Implied volatility (DVOL) surged from 33 to 37, marking a transition from multi-year lows to sudden turbulence. This triggered a spot rally, driving Bitcoin from \$116,000 to \$122,000 as open interest trended lower, signaling aggressive position unwinding and increased speculative activity \cite{coindesk}.
+    
+    \item \textbf{August 13: CPI Data Release and Fed Policy Uncertainty} \\
+    The release of US CPI data, coupled with uncertainty surrounding Federal Reserve policy and political developments, led to heightened volatility. Bitcoin faced a risk of breakdown below \$110,530, with \$1.1 billion in liquidations—92\% of which were Bybit long positions—underscoring the impact of leveraged trading and macroeconomic triggers \cite{ainvest}.
+    
+    \item \textbf{August 25: Institutional Order Book Manipulation and Market Cap Drop} \\
+    Institutional players targeted key liquidity clusters (\$102,349, \$105,000, \$112,000, \$120,000), resulting in mass liquidations and a sharp price drop below \$112,000—a six-week low. This coincided with Federal Reserve comments that erased \$200 billion from the total crypto market cap, highlighting the sensitivity of digital assets to macro policy signals \cite{ainvest, onesafe}.
+\end{itemize}
+
+\subsection*{Macroeconomic and Regulatory Developments}
+\vspace{0.5em}
+
+August 2025 saw several pivotal regulatory and macroeconomic shifts influencing Bitcoin’s price trajectory. The Federal Reserve Board announced the sunset of its "novel activities supervision program," integrating digital asset oversight into standard supervisory processes and signaling greater regulatory clarity for banks engaged in crypto activities \cite{lw}. Concurrently, the SEC and CFTC advanced initiatives to modernize custody requirements and facilitate regulated trading of both security and non-security crypto assets, while state regulators advocated for robust antifraud protections as federal legislation progressed \cite{dlapiper, sidley, gibsondunn}. These developments, alongside elevated CME basis funding rates (9\%) and a record 31.5\% US share of global mining hashrate, shaped both market sentiment and institutional positioning \cite{vaneck}.
+
+\begin{figure}[htbp]
+    \centering
+    \safeincludegraphics[width=0.9\textwidth]{visual/visual_5257c476-a775-4a63-a757-6fed760e1baf.png}
+    \caption{Bitcoin daily price movement for August 2025, annotated with major volatility events and macroeconomic triggers.}
+    \label{fig:btc-aug2025-daily}
+\end{figure}
+
+As the next section will explore, institutional flows and sentiment provide critical insight into the underlying dynamics driving these pronounced market moves.
+    \clearpage
+    % Clear persistent content background before end cover
+    \ClearShipoutPictureBG
+    \newgeometry{margin=0cm}
+    \begin{titlepage}
+      \AddToShipoutPictureBG*{%
+        \includegraphics[width=\paperwidth,height=\paperheight]{endCover_79eabef0-8542-4d05-a105-9fdaa871740b.png}%
+      }
+      \centering
+      \vspace*{0.6\textheight}
+    \end{titlepage}
+    \restoregeometry
