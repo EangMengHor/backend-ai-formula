@@ -39,7 +39,38 @@ const updateStatusWithRetry = wrapWithRetry(
     2,
     1000
 )
+const LATEX_PREAMBLE = `
+\\documentclass{article}
+\\usepackage[margin=0.5cm]{geometry}
+\\usepackage{graphicx}
+\\usepackage{subcaption}
+\\usepackage{wrapfig}
+\\usepackage{ragged2e}
+\\usepackage{hyperref}
+\\usepackage{amsmath, amssymb}
+\\usepackage{tabularray}
+\\usepackage{eso-pic}   % for full-page background images
 
+% --- Safe graphics ---
+\\newcommand{\\safeincludegraphics}[2][]{%
+  \\IfFileExists{#2}{\\includegraphics[#1]{#2}}{}%
+}
+
+% --- Background helpers ---
+\\newcommand{\\SetContentBackground}[1]{%
+  \\AddToShipoutPictureBG{%
+    \\IfFileExists{#1}{\\includegraphics[width=\\paperwidth,height=\\paperheight]{#1}}{}%
+  }%
+}
+\\newcommand{\\ClearBackground}{%
+  \\ClearShipoutPictureBG
+}
+
+\\begin{document}
+\\setlength{\\parskip}{1em}
+\\setlength{\\parindent}{0pt}
+\\justifying
+`;
 
 async function readFile(fileNameSpace, query = "get all data") {
     try {
@@ -96,7 +127,9 @@ ${fileDataMerged}`;
         };
     }
 }
+
 async function cleanUpGeneratedFiles(paths) {
+    console.log(paths, "is the clean up paths.")
     const deleted = [];
     const errors = [];
     for (const filePath of paths) {
@@ -361,6 +394,14 @@ async function createDocumentToolCore({ ctx, props, id, section }) {
                         path: imageResponse?.endCover || ""
                     }
                 ]
+
+                // Add cover image paths to cleanup
+                const coverPaths = coverImage
+                    .filter(img => img.path) // Only add non-empty paths
+                    .map(img => path.resolve(filesDir, img.path)); // Convert to absolute paths
+
+                cleanUpPaths.push(...coverPaths);
+                logActivity("createDocumentToolCore", "Added cover image paths to cleanup", { coverPaths });
             }
             logActivity("createDocumentToolCore", "Cover images generated", { coverImage });
         }
@@ -497,13 +538,17 @@ Instructions:
                                 await visualization.init();
                                 visualizations.push(visualization.results);
 
-                                // add to clean up paths.
-                                cleanUpPaths.push(
-                                    ...(visualizations?.results?.map(visual => path.join(visualDir, visual.path)) || [])
-                                );
+                                // // add to clean up paths.
+                                // if (visualization.results && Array.isArray(visualization.results)) {
+                                //     const visualPaths = visualization.results.map(visual => path.join(visualDir, visual.path));
+                                //     cleanUpPaths.push(...visualPaths);
+                                //     logActivity("createDocumentToolCore", "Added visualization paths to cleanup", { visualPaths });
+                                // }
 
                                 logActivity("createDocumentToolCore", `Visualization generated for section: ${sec.sectionInfo || "not yet"} : ${index}`, { id, visualization: visualization.results });
-                                console.log(visualization.results.map(visual => visual.path.replaceAll("files/", "") || ""), "visualizations");
+                                console.log(visualization.results.map(visual => visual.path.replaceAll("files/", "") || ""), "visualizations", visualization.results.map(visual => path.join(projectRoot, visual.path)));
+
+                                cleanUpPaths.push(...visualization.results.map(visual => path.join(projectRoot, visual.path)));
                                 return {
                                     type: "visual",
                                     res: visualization.results.map(visual => visual.path.replaceAll("files/", "") || "")
@@ -662,95 +707,7 @@ Example output:
                             return str.length > CHAR_LIMIT ? str.slice(-CHAR_LIMIT) : str;
                         })()} — these are the results that have already been generated; your task is to continue seamlessly from here. 
     Do not include \\end{document}, as it will be added automatically later. Never try to add it yourself.
-${isFirst && !isFrontCover ? `
-When starting a new document, always insert the following LaTeX preamble at the very beginning, before any main content. 
-This setup must appear only once, strictly at the start of the document. Never duplicate the preamble or include it in later sections, otherwise the tex file will be corrupted. 
-If you omit any part of this, the document will NOT compile. Must include this preamble at the start of the document:
 
-\\documentclass{article}
-\\usepackage[margin=0.5cm]{geometry}
-\\usepackage{graphicx}
-\\usepackage{subcaption}
-\\usepackage{wrapfig}
-\\usepackage{ragged2e}
-\\usepackage{hyperref}
-\\usepackage{amsmath, amssymb}
-\\usepackage{tabularray}
-\\usepackage{eso-pic}   % for full-page background images
-
-% --- Safe graphics preamble ---
-\\newcommand{\\safeincludegraphics}[2][]{%
-  \\IfFileExists{#2}{\\includegraphics[#1]{#2}}{}%
-}
-
-% --- Background helpers ---
-\\newcommand\\SetContentBackground[1]{%
-  \\AddToShipoutPictureBG{%
-    \\IfFileExists{#1}{\\includegraphics[width=\\paperwidth,height=\\paperheight]{#1}}{}%
-  }%
-}
-\\newcommand\\ClearBackground{%
-  \\ClearShipoutPictureBG
-}
-
-\\begin{document}
-\\setlength{\\parskip}{1em}
-\\setlength{\\parindent}{0pt}
-\\justifying
-
-Title Page Logic:
-- If the user's prompt, document type, or context requires a formal title page (e.g., a patent, thesis, legal, or research document), always generate a properly formatted title page as the first content after the preamble.
-- Use the following structure for the title page:
-    - Centered and large document title
-    - Document type (e.g., "Patent Filing", "Research Paper")
-    - Applicant/Author name(s)
-    - Date (use \\today for dynamic date)
-    - Optional: short abstract or summary (in a justified minipage, indented and readable)
-    - Use \\begin{titlepage} ... \\end{titlepage}, not just \\maketitle
-
-Example:
-\\begin{titlepage}
-    \\centering
-    {\\Huge\\bfseries [TITLE HERE]\\par}
-    \\vspace{1.5cm}
-    {\\LARGE [Document Type Here]\\par}
-    \\vspace{1.5cm}
-    {\\large Applicant: [Applicant/Author]\\par}
-    \\vspace{0.5cm}
-    {\\large Date: \\today\\par}
-    \\vfill
-    \\begin{minipage}{0.85\\textwidth}
-        \\justifying
-        \\textbf{Abstract:} \\\\
-        [Insert concise, advanced summary or abstract for the document’s scope and goals.]
-    \\end{minipage}
-\\end{titlepage}
-
-Do not use \\maketitle if you generate a custom title page; only use \\maketitle if generating a standard article cover. Never duplicate title content.
-` : ""}
-
-
-    Formatting Guidelines (MANDATORY):
-    - make sure to be aware of this : if you use \\\\ then \\ will be escaped by another \\ that means it will be treated as a backslash shown to user rather then using for latex , so if you want to use \\ for latex you need to write \\ rather then \\\\.
-    - Always leave a blank line between every paragraph. LaTeX uses blank lines to create proper vertical spacing.
-    - Do not use double backslashes (\\\\) to start new paragraphs; use blank lines only.
-    - After every \\section or \\subsection, insert \\vspace{0.5em} before the main text to provide subtle space.
-    - Only use section or subsection headings when it genuinely fits the structure; otherwise, continue the narrative as part of the prior section.
-    - Do not include extra vertical space or unnecessary blank lines; the goal is clean, readable, and professional.
-    - For mathematics, always use \\[ ... \\] for display math, \\( ... \\) for inline, and use proper AMS environments if formulas are advanced.
-    - Always use relative paths (e.g., visual/...) for images, and only if you included \\usepackage{graphicx}.
-    - If the document requires references, ensure \\bibliographystyle and \\bibliography commands are at the end (before \\end{document}).
-testing feedback(your outputs were tested and here are some feedbacks to improve):
-- you use italic formatting which is not good and very less professional.
-- your table formatting is not good , some time columns overlap each other. logical seperation must be there.
-- you professional document knowledge is not good , the document must be world class standarded and complete. 
-- the content utilization from search data , framework and formula application and visualizations is not good, make sure to use all the data and content available to you to generate the most complete and world class standarded document.
-    - If the document is a patent, legal, or formal document, ensure you include all mandatory sections.
-    - If the document is a research paper, ensure you include all mandatory sections.
-    - if user require pdf form then you are generating normal form , but we need intractive ,fillable pdf form (aka digital pdf form) so if user has that request then use fillable interactive pdf form to generate actually fillable pdf form.
-
-    If any required section (preamble, \\begin{document}, or first page) is missing from the generated content, the document WILL fail. 
-    Review your output for all mandatory structure elements and formatting commands as specified.
     `),
                         new SystemMessage(
                             `${isLast && SearchCitations.length > 0
@@ -805,9 +762,7 @@ here are citations:
 ${JSON.stringify(formatCitation(SearchCitations), null, 2)}
 
 ${isLast ? `include reference section if needed and adaptable for the current document type.` : `do not include bibliography or references section, as this is not the last section.`}
- `
-                                : `--`
-                            }`
+ ` : `--`}`
                         ),
                         new SystemMessage(`${SearchCitations.length > 0 ? `Detailed Inline Citation Instruction (LaTeX):
 - For every statement, data point, or assertion that requires a citation, add a superscript-style inline citation. using format [sourceName]
@@ -853,6 +808,8 @@ $E = mc^2$ is the mass-energy equivalence formula.  < correct way to use $ as la
 2. Always use the provided path property for images (e.g., visual/<id>.png).
    - Use \\safeincludegraphics instead of \\includegraphics.
    - If the file does not exist, \\safeincludegraphics silently ignores it.
+   - never use dummy paths or placeholders.
+   - never use includegraphics, only \\safeincludegraphics.
 
 3. Figure Styles:
    - **Single Image – Centered**
@@ -908,7 +865,8 @@ $E = mc^2$ is the mass-energy equivalence formula.  < correct way to use $ as la
      always use visual/visual_<id>.png (where <id> is variable value : UUID , that doesn't means litrally <id>, it is just placeholder.)
 -   you dont have to choose on which visuals to use, you must use all visuals that are generated dynamically for this requirement and dont try to remove or add anymore , just use all of them that are provided
 - if there is case where paths are empty then ignore the visualization part and dont try to add dummy or hallucinated paths.
-` : "-."}`),
+` : "you dont have any visualizations, either previous agent has already included the visual or next agent is going to add that , dont try to use graphics"}`),
+                        new SystemMessage(`only use \\safeincludegraphics rather then \\includegraphics`),
                         new HumanMessage(`this is the section that you have to generate content for : <section>${sec?.sectionInfo || "not yet"}<section> so this doesn't means you always have to put it as a heading , if the flow of document dont require breakage then you can just continue without any heading or section name. means you can use the section as a internal route also. so both breakage and internal route is ok. decide intelligently as you want to make the flow of document more better and readable. make sure you dont give any intro or conclusion after generating and also dont wrap the content in \`\`\`tex etc. directly give the content in tex format. because your output is going to be directly added in tex file and we want to make it look like 1 concise document. so just start from the main part dont give any thing like 'here is your tex' etc. dont need this. start generating (no comments needed.)`),
                         new HumanMessage(`your main goal will be to focus on the section that , but just to align with the users intent i give you the prompt that user gave. dont give it more weightage then the section that i gave you , this is just to align with the user intent  : ${ctx.prompt || "not yet"} || ${currDateInStr()} so give me most accurate and data driven content. never use placeholder values for data driven answer 
                         ex.
@@ -931,22 +889,7 @@ $E = mc^2$ is the mass-energy equivalence formula.  < correct way to use $ as la
                     logActivity("createDocumentToolCore", `OpenAI response received for section: ${sec.sectionInfo || "not yet"} : ${index}`, { id, response: res.content });
                     const finalItem =
                         isFirst
-                            ? (() => {
-                                const tex = res.content || "";
-
-                                // split into [preamble, content]
-                                const splitIndex = tex.indexOf("\\begin{document}");
-                                let preamble = "";
-                                let body = tex;
-                                if (splitIndex !== -1) {
-                                    preamble = tex.slice(0, splitIndex + "\\begin{document}".length);
-                                    body = tex.slice(splitIndex + "\\begin{document}".length);
-                                }
-
-                                return `
-${preamble}
-
-% --- Insert Front Cover if enabled ---
+                            ? `${LATEX_PREAMBLE}
 ${isFrontCover ? `
 \\newgeometry{margin=0cm}
 \\begin{titlepage}
@@ -963,19 +906,12 @@ ${isFrontCover ? `
 
 % --- Apply content background for all following pages ---
 ${isContentCover ? `
-\\AddToShipoutPictureBG{%
-  \\IfFileExists{${coverImage.find(img => img.type === "content")?.path}}{%
-    \\includegraphics[width=\\paperwidth,height=\\paperheight]{${coverImage.find(img => img.type === "content")?.path}}%
-  }{}%
-}` : ""}
+\\SetContentBackground{${coverImage.find(img => img.type === "content")?.path}}
+` : ""}
 
-${body}
-        `;
-                            })()
-                            : (isLast && isEndCover
-                                ? `
 ${res.content || ""}
-
+` : (isLast && isEndCover ? `
+${res.content || ""}
 \\clearpage
 % Clear persistent content background before end cover
 \\ClearShipoutPictureBG
@@ -990,12 +926,7 @@ ${res.content || ""}
   \\vspace*{0.6\\textheight}
 \\end{titlepage}
 \\restoregeometry
-`
-                                : (res.content || ""));
-
-
-
-                    // update status
+` : (res.content || ""));
                     await updateStatusWithRetry({
                         id,
                         index: index,
@@ -1135,10 +1066,9 @@ ${res.content || ""}
                 cleanUpPaths.push(path.join(filesDir, `${fileNameWithNoExtention}.log`)); // Add log file path to cleanup
                 cleanUpPaths.push(path.join(filesDir, `${fileNameWithNoExtention}.aux`)); // Add aux file path to cleanup
                 cleanUpPaths.push(path.join(filesDir, `${fileNameWithNoExtention}.out`)); // Add toc file path to cleanup
-                cleanUpPaths.push(
-                    coverImage?.map(img => path.join(filesDir, (img?.path || ""))).filter(Boolean) // cover images
-                )
-                cleanUpGeneratedFiles(cleanUpPaths)
+
+                logActivity("createDocumentToolCore", "Cleanup paths prepared", { cleanUpPaths });
+                await cleanUpGeneratedFiles(cleanUpPaths);
             }
         }
         else {

@@ -38,7 +38,7 @@ Design a professional content page background for the topic: "${title}".
 Strict Rules:
 - This image will be used as the repeating background for report content pages.
 - Keep the central ~80% of the page completely empty and plain (for text readability).
-- Decorative elements must remain only in the outer border area, covering 10% to 20% (as per the choice) of the edges.
+- Decorative elements must remain only in the outer border area, covering 10% of the edges.
 - Color theme: Incorporate ${theme} as accent color in the decorative elements
 - Do NOT use literal icons, flags, text, numbers, or obvious clipart symbols.
 - Instead, use abstract patterns, gradients, geometric lines, or subtle thematic motifs inspired by "${title}".
@@ -53,8 +53,7 @@ Creative Guidance:
 - Use ${theme} color strategically in the border elements with soft colors in low opacity code wash or background will be white only just use this theme color with some other good colors for some assets
 - try to make the overall image more aligned and meaningful with real world. not too much dummy designs
 `;
-
-        const endCoverPrompt = `
+const endCoverPrompt = `
 Create a professional back cover page for the report.
 
 - intent: "${title}"
