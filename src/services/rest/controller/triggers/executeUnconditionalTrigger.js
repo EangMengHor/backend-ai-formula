@@ -15,38 +15,21 @@ import { storeTriggerLogs } from "../../../../db/services/trigger/storeTriggerLo
 import { storeTriggerOutput } from "../../../../db/services/trigger/storeTriggerOutput.js";
 import { computeNextRunUTC } from "../../../triggerDateModule.js";
 import { triggerEmailTemplate } from "../../../emails/triggerEmailTemplate.js";
-import { superiorPersonaSchema, swarmSelectorSchema } from "../../../../Schema.js";
+import { generateDocToolSchema, superiorPersonaSchema, swarmSelectorSchema } from "../../../../Schema.js";
 import { agentCapabilityUnderstanding, createAgentPrompt, executorAgentsSystemPrompt, knowledgeDataPrefix, restrictedAccessOfSystem, selectorAndCreatorAgentSystemPrompt } from "../../../lang/chat/SYSTEM_PROMPT.js";
 import groupByExecutionThread from "../../../../libs/utils.js";
 import fs from "fs";
 import { updateNextRun } from "../../../../db/services/trigger/updateNextRun.js";
 import { waitAndChangeStatus } from "./modules/waitAndChangeTriggerStatus.js";
 import { performSearchWithRetry } from "../../../lang/tools/quickSearchTool.js";
+import { DocumentGenerator } from "../../../docGenModule/doc.js";
 
 // Limit concurrent searches to avoid overwhelming the API
 // 5 concurrent requests is a good balance between speed and API rate limits
 const limit = pLimit(5);
 
-function getModelFromComplexity(complexity) {
-    try {
-        if (complexity <= 0.3) {
-            return sonarPro;
-        }
-        else if (complexity <= 0.55) {
-            return sonarReason;
-        } else {
-            return sonarReasonPro;
-        }
-    } catch (error) {
-        console.error("Error getting model from complexity:", error);
-        throw error;
-    }
-}
-
 
 function getTools() {
-
-
     const vectorStoreSearch = tool(
         async function ({ listOfFrameworkAndFormulas }) {
             try {
@@ -125,13 +108,11 @@ Keywords : ${item.metadata?.framework.join("#") || "No Keywords"}
                     summary: {
                         totalQueries: query.length,
                         successfulQueries: searchResult.results.length,
-                        failedQueries: 0, // Tavily doesn't separate success/failure like the old system
                         totalCitations: searchResult.citations.length,
                     },
                     aggregatedContent: aggregatedContent,
                     searchSummary: `Successfully processed ${query.length} queries with ${searchResult.citations.length} citations and ${searchResult.images.length} images.`
                 };
-
             } catch (error) {
                 console.error("Error in quickSearchTool:", error);
                 ctx.socket.emit("error", {
@@ -144,7 +125,6 @@ Keywords : ${item.metadata?.framework.join("#") || "No Keywords"}
                     summary: {
                         totalQueries: 0,
                         successfulQueries: 0,
-                        failedQueries: 0,
                         totalCitations: 0,
                     },
                     queryResults: [],
@@ -187,6 +167,7 @@ async function getFinalAnswer({
             new SystemMessage(`${(options && Object.keys(options).length > 0) ? "context: " + JSON.stringify(options) : "-"}`),
             new HumanMessage(`${(prompt && prompt.length > 0) ? "my Prompt: " + prompt : "-"}`),
             new HumanMessage(`${(outputFormat && outputFormat.length > 0) ? "output Format: " + outputFormat : "-"}`),
+            new HumanMessage(`${(options && Array.isArray(options) && options.find(i => i.type === "document")) ? "previous agent have generated document , if user's final intent is to have document then just summurize this context otherwise respond based on final intent. " + JSON.stringify(options) : "-"}`)
         ]
     });
 
@@ -489,10 +470,75 @@ async function executeUnconditionalTriggerCore(triggerData) {
     console.log(triggerData, "is unconditional trigger data !");
     try {
         let response = "";
-
         let options = []
-        let agentOutput = ""
-        if (triggerData?.isAgentInvokation) {
+        let agentOutput = "";
+
+        //         {
+        //   id: 25,
+        //   type: 'unconditional',
+        //   name: 'BTC Trading Signal Validation and Compliance Check',
+        //   createdAt: '2025-08-21T08:18:57.149383+00:00',
+        //   outputformat: ' IMPORTANT: \r\n' +
+        //     ' make sure to only return the following json structure , if you are agent with agent goal then you are not applied for this rule, you can generate anything 
+        //     '}\r\n',
+        //   prompt: 'BTC Institutional Gold Standard Signal Prompt (Sharpe³ Enhanced, ARCS-Perfected) \r\n' +
+        //     ' \r\n' +
+
+        //     '\r\n' +
+        //     '  "risk_overla'... 1495 more characters,
+        //   userId: '53a57dca-83d9-4395-b041-d5ce480da73c',
+        //   priority: 0,
+        //   isAgentInvokation: true,
+        //   nextRun: '2025-08-28T07:31:51+00:00',
+        //   isProcessing: false,
+        //   email: 'nikunjsheth402@gmail.com',
+        //   isDocGen: true,
+        //   docGenPrompt: 'create document on that.',
+        //   triggerId: 54,
+        //   frequency: 'daily',
+        //   times: [
+        //     '02:00:00', '04:00:00',
+        //     '06:00:00', '08:00:00',
+        //     '10:00:00', '12:00:00',
+        //     '14:00:00', '16:00:00',
+        //     '18:00:00', '20:00:00'
+        //   ],
+        //   weekDays: [],
+        //   monthDays: [],
+        //   timezone: 'Asia/Calcutta',
+        //   lastRun: null
+        // }
+        if (triggerData?.isDocGen) {
+
+            const llm = openaiLLm(GPT4_1);
+            const llmWithDocStructure = llm.withStructuredOutput(generateDocToolSchema, {
+                strict: true
+            });
+
+            const docGenData = await llmWithDocStructure.invoke([
+                new SystemMessage(`i am going to give you some user prompt and you need to provide the structured response for document generation`),
+                new HumanMessage(`Prompt :${triggerData?.prompt || ""}`),
+                new HumanMessage(`output format : ${triggerData?.outputFormat || ""}`),
+            ])
+
+            const doc = new DocumentGenerator()
+            const documentInvoke = await doc.generate({
+                pages: docGenData.pages || 1,
+                completeGoal: docGenData.completeGoal || "",
+                coverPage: docGenData.coverPage || {
+                    isCreativeCoverPage: false
+                }
+            })
+            console.log("Document generation complete:", documentInvoke);
+            options = [
+                {
+                    type: "document",
+                    url: documentInvoke.url || "",
+                    sections: JSON.stringify(documentInvoke.sections) || []
+                }
+            ]
+        }
+        else if (triggerData?.isAgentInvokation) {
             // Execute agentic simulation
             console.log("Starting Agentic Simulation for trigger:", triggerData.name);
             agentOutput = await runAgenticSimulation(triggerData);
@@ -564,7 +610,8 @@ you have to create seperate standalone response, dont try to go one by one as pe
             footer: `Next Unconditional Trigger Report Will Be Available ${dateData?.relative} `,
             type: "unconditional",
             option: {
-                triggerOutputId: storeOutput?.id || 0
+                triggerOutputId: storeOutput?.id || 0,
+                documentInvoke: options.find(i => i?.type === "document")?.url || {}
             }
         });
         console.log("Email sent successfully📩");

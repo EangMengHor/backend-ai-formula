@@ -107,7 +107,8 @@ export async function triggerEmailTemplate({
             email,
             template: getContent({ header, footer: enhancedFooter, citations, option }),
             title: header,
-            content
+            content,
+            documentInvoke: option?.documentInvoke 
         });
     } catch (error) {
         console.error("Error generating email template:", error);

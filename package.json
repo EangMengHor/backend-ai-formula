@@ -45,6 +45,7 @@
         "neo4j-driver": "^5.28.1",
         "node-abort-controller": "^3.1.1",
         "node-cache": "^5.1.2",
+        "node-url-shortener": "^2.0.3",
         "nodemon": "^3.1.9",
         "openai": "^4.104.0",
         "p-limit": "^6.2.0",
