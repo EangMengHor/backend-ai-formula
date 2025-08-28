@@ -45,6 +45,7 @@ const requiredEnvVariables = [
     "POLYGON_API_KEY",
     "VISUAL_URL",
     "FRONTEND_URL",
+    "SUPABASE_GENERATED_DOC_BUCKET",
     // "FUTURE_HOUSE_URL"
 ];
 
@@ -134,6 +135,7 @@ const envVariables = {
     XAI_API_KEY: process.env.XAI_API_KEY,
     VISUAL_URL: process.env.VISUAL_URL,
     FRONTEND_URL: process.env.FRONTEND_URL,
+    SUPABASE_GENERATED_DOC_BUCKET: process.env.SUPABASE_GENERATED_DOC_BUCKET,
     // FUTURE_HOUSE_URL: process.env.FUTURE_HOUSE_URL
 };
 

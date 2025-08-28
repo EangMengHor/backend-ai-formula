@@ -1,5 +1,6 @@
 import path from "path";
 import fs from "fs";
+import envVariables from "../envConfig.js";
 
 export default function groupByExecutionThread(agents) {
     const grouped = {};
@@ -805,4 +806,8 @@ export function middleTrim(str, keepChars = 6000) {
     const omittedCount = str.length - keepChars;
 
     return `${start} ....[ ignorable ${omittedCount} characters ].... ${end}`;
+}
+
+export function getGeneratedDocumentUrl(fileName) {
+    return `${envVariables.SUPABASE_GENERATED_DOC_BUCKET}${fileName}`
 }

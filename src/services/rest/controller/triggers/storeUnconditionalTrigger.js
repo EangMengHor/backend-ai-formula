@@ -27,7 +27,8 @@ export async function storeUnconditionalTrigger(req, res) {
             timezone = "",
             isAgentInvokation = false,
             userId,
-            email
+            email,
+            isDocGen
         } = req.body;
 
         // Basic validation
@@ -80,7 +81,8 @@ export async function storeUnconditionalTrigger(req, res) {
             userId,
             priority: 0,
             isAgentInvokation,
-            email
+            email,
+            isDocGen 
         });
         console.log("Saved workflow:", saved);
 

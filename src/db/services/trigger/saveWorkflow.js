@@ -83,6 +83,7 @@ export async function saveWorkflow({
     priority,
     email = "",
     isAgentInvokation = false,
+    isDocGen = false
 }) {
     try {
         const supabaseClient = await getSupabaseClient();
@@ -98,7 +99,8 @@ export async function saveWorkflow({
                 priority,
                 nextRun,
                 isAgentInvokation,
-                email
+                email,
+                isDocGen
             }])
             .select("*")
             .single();
