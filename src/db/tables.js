@@ -56,3 +56,7 @@ export const triggerOutput = "triggerOutput";
 export const triggerExecutionLogs = "triggerExecutionLogs";
 export const conditionalTrigger = "conditionalTrigger";
 export const unconditionalTrigger = "unconditionalTrigger";
+
+
+// MTR
+export const autoFormFillerTable = "MTR_autofill_doc_template";
