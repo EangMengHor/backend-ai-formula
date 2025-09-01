@@ -964,17 +964,6 @@ Failure to follow these rules will be considered incomplete work.
             }
         }
 
-        // Also clean up the directory if it's empty (optional)
-        try {
-            const mergedDir = path.dirname(mergedPath);
-            const dirContents = await fs.readdir(mergedDir);
-            if (dirContents.length === 0) {
-                await fs.rmdir(mergedDir);
-                console.log(`✅ Removed empty directory: ${mergedDir}`);
-            }
-        } catch (error) {
-            console.log(`ℹ️ Could not remove directory: ${error.message}`);
-        }
 
         if (cleanupErrors.length > 0) {
             console.warn(`⚠️ Some files could not be deleted:`, cleanupErrors);
@@ -1002,8 +991,6 @@ Failure to follow these rules will be considered incomplete work.
             }
         })
         console.log(data)
-        // wait
-        await new Promise(resolve => setTimeout(resolve, 200000));
     } catch (error) {
         console.log(error)
         await amendmentLogs({
