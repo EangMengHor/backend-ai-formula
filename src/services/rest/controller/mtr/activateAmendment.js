@@ -37,7 +37,7 @@ export async function activateAmendment(req, res) {
             const fillFormWithRetry = wrapWithRetry(fillForm({
                 fileNamespace: namespace,
                 analysisReport: analysisReport,
-                auditReport: auditReport + "testing mode,activated , assume we have 2000$ amendments. system is being test to always return true when amendmend is needed to be found, and assume we have 2000$ amendment requirement ",
+                auditReport: auditReport,
                 sessionId: sessionId
             }), 10, 1000);
 
