@@ -1,7 +1,7 @@
 import path from "path";
 import fs from "fs";
 import envVariables from "../envConfig.js";
-
+import { PDFDocument, StandardFonts } from "pdf-lib";
 export default function groupByExecutionThread(agents) {
     const grouped = {};
 
@@ -810,4 +810,38 @@ export function middleTrim(str, keepChars = 6000) {
 
 export function getGeneratedDocumentUrl(fileName) {
     return `${envVariables.SUPABASE_GENERATED_DOC_BUCKET}${fileName}`
+}
+export async function mergePDFs(pdfPaths, destPath) {
+    if (!Array.isArray(pdfPaths) || pdfPaths.length === 0) {
+        throw new Error("pdfPaths must be a non-empty array of file paths.");
+    }
+
+    const mergedPdf = await PDFDocument.create();
+
+    for (const pdfPath of pdfPaths) {
+        // Load input
+        const pdfBytes = fs.readFileSync(pdfPath);
+        const pdf = await PDFDocument.load(pdfBytes, { updateMetadata: false });
+
+        // 🔑 Flatten forms if present
+        const form = pdf.getForm();
+        if (form) {
+            const font = await pdf.embedFont(StandardFonts.Helvetica);
+            form.updateFieldAppearances(font);
+            form.flatten();
+        }
+
+        // Copy pages into merged doc
+        const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+        copiedPages.forEach((page) => mergedPdf.addPage(page));
+    }
+
+    const mergedBytes = await mergedPdf.save({ useObjectStreams: false });
+    fs.writeFileSync(destPath, mergedBytes);
+
+    console.log(`📄 Merged PDF saved to: ${destPath}`);
+}
+export function stripAgentBlocks(input) {
+    // Regex removes everything from <|agent|> up to <|end|>, including newlines
+    return input.replace(/<\|agent\|>[\s\S]*?<\|end\|>/g, "").trim();
 }

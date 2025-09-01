@@ -1,0 +1,374 @@
+[
+    [
+        {
+            "name": "topmostSubform[0].Page1[0].f1_1[0]",
+            "enhancedLabel": "Header Info (Left)",
+            "labelConfidence": 0.6,
+            "labelReasoning": "Top-left position",
+            "position": {
+                "x": 36,
+                "y": 684
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_2[0]",
+            "enhancedLabel": "Header Info (Right)",
+            "labelConfidence": 0.6,
+            "labelReasoning": "Top-right position",
+            "position": {
+                "x": 475.2,
+                "y": 684
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_3[0]",
+            "enhancedLabel": "Header Info (Right)",
+            "labelConfidence": 0.6,
+            "labelReasoning": "Top-right position",
+            "position": {
+                "x": 417.6,
+                "y": 660.002
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_4[0]",
+            "enhancedLabel": "Personal Information",
+            "labelConfidence": 0.7,
+            "labelReasoning": "Early field in middle section",
+            "position": {
+                "x": 331.2,
+                "y": 648
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_5[0]",
+            "enhancedLabel": "Personal Information",
+            "labelConfidence": 0.7,
+            "labelReasoning": "Early field in middle section",
+            "position": {
+                "x": 417.6,
+                "y": 636.001
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_6[0]",
+            "enhancedLabel": "Personal Information",
+            "labelConfidence": 0.7,
+            "labelReasoning": "Early field in middle section",
+            "position": {
+                "x": 504,
+                "y": 624.002
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].c1_1[0]",
+            "enhancedLabel": "Personal Information",
+            "labelConfidence": 0.7,
+            "labelReasoning": "Early field in middle section",
+            "position": {
+                "x": 388,
+                "y": 566.001
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_7[0]",
+            "enhancedLabel": "Personal Information",
+            "labelConfidence": 0.7,
+            "labelReasoning": "Early field in middle section",
+            "position": {
+                "x": 417.6,
+                "y": 564.001
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_8[0]",
+            "enhancedLabel": "Personal Information",
+            "labelConfidence": 0.7,
+            "labelReasoning": "Early field in middle section",
+            "position": {
+                "x": 417.6,
+                "y": 552.002
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_9[0]",
+            "enhancedLabel": "Personal Information",
+            "labelConfidence": 0.7,
+            "labelReasoning": "Early field in middle section",
+            "position": {
+                "x": 417.6,
+                "y": 540
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_10[0]",
+            "enhancedLabel": "Personal Information",
+            "labelConfidence": 0.7,
+            "labelReasoning": "Early-middle field typically personal info",
+            "position": {
+                "x": 417.6,
+                "y": 528.001
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_11[0]",
+            "enhancedLabel": "Personal Information",
+            "labelConfidence": 0.7,
+            "labelReasoning": "Early-middle field typically personal info",
+            "position": {
+                "x": 417.6,
+                "y": 504
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_12[0]",
+            "enhancedLabel": "Form Data",
+            "labelConfidence": 0.5,
+            "labelReasoning": "Middle section field",
+            "position": {
+                "x": 256.195,
+                "y": 492.001
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_13[0]",
+            "enhancedLabel": "Form Data",
+            "labelConfidence": 0.5,
+            "labelReasoning": "Middle section field",
+            "position": {
+                "x": 115.2,
+                "y": 480.002
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_14[0]",
+            "enhancedLabel": "Form Data",
+            "labelConfidence": 0.5,
+            "labelReasoning": "Middle section field",
+            "position": {
+                "x": 417.6,
+                "y": 480.002
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_15[0]",
+            "enhancedLabel": "Form Data",
+            "labelConfidence": 0.5,
+            "labelReasoning": "Middle section field",
+            "position": {
+                "x": 504,
+                "y": 468
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].Line8_ReadOrder[0].c1_2[0]",
+            "enhancedLabel": "Checkbox Option",
+            "labelConfidence": 0.6,
+            "labelReasoning": "Field type is checkbox; Narrow width suggests short input",
+            "position": {
+                "x": 388,
+                "y": 434
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_16[0]",
+            "enhancedLabel": "Form Data",
+            "labelConfidence": 0.5,
+            "labelReasoning": "Middle section field",
+            "position": {
+                "x": 417.6,
+                "y": 408.002
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_17[0]",
+            "enhancedLabel": "Form Data",
+            "labelConfidence": 0.5,
+            "labelReasoning": "Middle section field",
+            "position": {
+                "x": 115.2,
+                "y": 348.001
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_18[0]",
+            "enhancedLabel": "Form Data",
+            "labelConfidence": 0.5,
+            "labelReasoning": "Middle section field",
+            "position": {
+                "x": 115.2,
+                "y": 336.002
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_19[0]",
+            "enhancedLabel": "Form Data",
+            "labelConfidence": 0.5,
+            "labelReasoning": "Middle section field",
+            "position": {
+                "x": 417.6,
+                "y": 360
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_20[0]",
+            "enhancedLabel": "Form Data",
+            "labelConfidence": 0.5,
+            "labelReasoning": "Middle section field",
+            "position": {
+                "x": 417.6,
+                "y": 312.001
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_21[0]",
+            "enhancedLabel": "Form Data",
+            "labelConfidence": 0.5,
+            "labelReasoning": "Middle section field",
+            "position": {
+                "x": 417.6,
+                "y": 300.002
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_22[0]",
+            "enhancedLabel": "Form Data",
+            "labelConfidence": 0.5,
+            "labelReasoning": "Middle section field",
+            "position": {
+                "x": 417.6,
+                "y": 288
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_23[0]",
+            "enhancedLabel": "Form Data",
+            "labelConfidence": 0.5,
+            "labelReasoning": "Middle section field",
+            "position": {
+                "x": 417.6,
+                "y": 276.001
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_24[0]",
+            "enhancedLabel": "Form Data",
+            "labelConfidence": 0.5,
+            "labelReasoning": "Middle section field",
+            "position": {
+                "x": 504,
+                "y": 264.002
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_25[0]",
+            "enhancedLabel": "Form Data",
+            "labelConfidence": 0.5,
+            "labelReasoning": "Middle section field",
+            "position": {
+                "x": 417.6,
+                "y": 240.001
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_26[0]",
+            "enhancedLabel": "Form Data",
+            "labelConfidence": 0.5,
+            "labelReasoning": "Middle section field",
+            "position": {
+                "x": 417.6,
+                "y": 216
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_27[0]",
+            "enhancedLabel": "Form Data",
+            "labelConfidence": 0.5,
+            "labelReasoning": "Middle section field",
+            "position": {
+                "x": 417.6,
+                "y": 204.001
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_28[0]",
+            "enhancedLabel": "Signature/Total Section",
+            "labelConfidence": 0.7,
+            "labelReasoning": "Bottom section position",
+            "position": {
+                "x": 504,
+                "y": 192.002
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_29[0]",
+            "enhancedLabel": "Signature/Total Section",
+            "labelConfidence": 0.7,
+            "labelReasoning": "Bottom section position",
+            "position": {
+                "x": 504,
+                "y": 156.002
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_30[0]",
+            "enhancedLabel": "Signature/Total Section",
+            "labelConfidence": 0.7,
+            "labelReasoning": "Bottom section position",
+            "position": {
+                "x": 331.79,
+                "y": 144
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_31[0]",
+            "enhancedLabel": "Signature/Total Section",
+            "labelConfidence": 0.7,
+            "labelReasoning": "Bottom section position",
+            "position": {
+                "x": 115.2,
+                "y": 132.001
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_32[0]",
+            "enhancedLabel": "Signature/Total Section",
+            "labelConfidence": 0.7,
+            "labelReasoning": "Bottom section position",
+            "position": {
+                "x": 115.2,
+                "y": 120.002
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_33[0]",
+            "enhancedLabel": "Signature/Total Section",
+            "labelConfidence": 0.7,
+            "labelReasoning": "Bottom section position",
+            "position": {
+                "x": 504,
+                "y": 120.002
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].f1_34[0]",
+            "enhancedLabel": "Signature/Total Section",
+            "labelConfidence": 0.7,
+            "labelReasoning": "Bottom section position",
+            "position": {
+                "x": 504,
+                "y": 96.001
+            }
+        },
+        {
+            "name": "topmostSubform[0].Page1[0].Line18_ReadOrder[0].c1_3[0]",
+            "enhancedLabel": "Signature/Total Section",
+            "labelConfidence": 0.7,
+            "labelReasoning": "Bottom section position",
+            "position": {
+                "x": 474.4,
+                "y": 74.25
+            }
+        }
+    ]
+]

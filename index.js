@@ -33,6 +33,7 @@ import genDocRouter from "./src/services/rest/routes/genDoc.route.js";
 import realtimeFinanceFeed from "./src/services/rest/routes/realtimeFinanceFeed.js";
 import triggers from "./src/services/rest/routes/triggers.route.js";
 import { changeAllTriggerStatus } from "./src/db/services/trigger/changeAllTriggerStatus.js";
+import mtrRouter from "./src/services/rest/routes/mtr.route.js";
 
 // Initialize Express application
 const app = express();
@@ -186,6 +187,8 @@ app.use("/files", express.static("test"));
 app.use("/finance", realtimeFinanceFeed);
 
 app.use("/api/triggers", triggers);
+// MTR
+app.use("/api/mtr", mtrRouter);
 
 app.get("/test-cors", (req, res) => {
     res.setHeader("Access-Control-Allow-Origin", req.headers.origin);

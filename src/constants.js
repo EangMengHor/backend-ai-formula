@@ -9268,13 +9268,85 @@ Description: Quantum-enhanced, AI-driven system synthesizing multi-domain data f
 `
 
 
-export const intentDetectionCategory = [{
-    category: "prediction",
-    prompt: `this intent category which checks if user want the predictions as a output. this activates "omni resilience framework" so if user ask directly for this then turn this up. to 0.5 above. only activate this for financial prediction questions like stock, crypto etc.  `
-},
-{
-    category: "financials",
-    prompt: `this intent category should be activated when intent is financial question, if user say anything about "QASF" then must pick this financial intent with 0.99 as a value, this is broader topic which can be applied for any financial question like stock, investment, crypto anything. to activate this make the value around 0.5 based on intent confidence. you can make both up like predictions and financials so user get both , if user specifically say "resilience' or something simular then dont up this. `
-}
+export const intentDetectionCategory = [
+    {
+        category: "prediction",
+        prompt: `this intent category which checks if user want the predictions as a output. this activates "omni resilience framework" so if user ask directly for this then turn this up. to 0.5 above. only activate this for financial prediction questions like stock, crypto etc.  `
+    },
+    {
+        category: "financials",
+        prompt: `this intent category should be activated when intent is financial question, if user say anything about "QASF" then must pick this financial intent with 0.99 as a value, this is broader topic which can be applied for any financial question like stock, investment, crypto anything. to activate this make the value around 0.5 based on intent confidence. you can make both up like predictions and financials so user get both , if user specifically say "resilience' or something simular then dont up this. `
+    }
 ]
 
+// MTR
+export const amendmentForms =      [
+    { "form": "Form1040X", "description": "Amended U.S. Individual Income Tax Return (\"1040-X\"). Used to amend Form 1040/1040-SR/1040-NR. Attach any changed schedules and statements.", "id": 0 },
+    { "form": "Form843", "description": "Claim for Refund and Request for Abatement. Used to claim certain refunds/abatements outside a standard amended return; sometimes paired with amendments.", "id": 1 },
+
+    { "form": "Form1065X", "description": "Amended Return or Administrative Adjustment Request (\"1065-X\"). Paper method to correct partnership returns or file an AAR when e-filing isn’t used.", "id": 2 },
+    { "form": "Form1120X", "description": "Amended U.S. Corporation Income Tax Return (\"1120-X\"). Used by C-corps to correct Form 1120 and make certain late elections.", "id": 3 },
+    { "form": "Form941X", "description": "Adjusted Employer’s Quarterly Federal Tax Return or Claim for Refund (\"941-X\"). Corrects prior 941s; adjustment/claim processes apply.", "id": 4 },
+    { "form": "Form943X", "description": "Adjusted Employer’s Annual Federal Tax Return for Agricultural Employees or Claim for Refund (\"943-X\"). Corrects prior Form 943.", "id": 5 },
+    { "form": "Form944X", "description": "Adjusted Employer’s Annual Federal Tax Return or Claim for Refund (\"944-X\"). Corrects prior Form 944.", "id": 6 },
+    { "form": "Form945X", "description": "Adjusted Annual Return of Withheld Federal Income Tax (\"945-X\"). Corrects administrative errors on Form 945 (non-payroll withholding).", "id": 7 },
+    { "form": "FormCT1X", "description": "Adjusted Employer’s Annual Railroad Retirement Tax Return or Claim for Refund (\"CT-1 X\"). Corrects prior CT-1 returns.", "id": 8 },
+    { "form": "Form720X", "description": "Amended Quarterly Federal Excise Tax Return (\"720-X\"). Used to adjust liabilities reported on prior Forms 720.", "id": 9 },
+
+    { "form": "Form8082", "description": "Notice of Inconsistent Treatment or Administrative Adjustment Request (AAR). Used by partners/shareholders, and by partnerships for AARs.", "id": 10 },
+    { "form": "Form8985", "description": "Pass-Through—Transmittal/Partnership Adjustment Tracking (BBA AAR). Summarizes/pushes adjustments and related imputed underpayment data.", "id": 11 },
+    { "form": "Form8986", "description": "Partner’s Share of Adjustment(s) to Partnership-Related Item(s). Furnished to partners for push-out or tracking AAR/audit adjustments.", "id": 12 },
+
+    { "form": "FormW2c", "description": "Corrected Wage and Tax Statement (W-2c). Replacement for incorrect W-2; attach or reference when amending impacted returns.", "id": 13 },
+    { "form": "FormW3c", "description": "Transmittal of Corrected Wage and Tax Statements (W-3c). Used to transmit Copy A of W-2c to SSA (employer filing).", "id": 14 },
+    { "form": "Form1096", "description": "Annual Summary and Transmittal of U.S. Information Returns. Paper transmittal for corrected 1099/1098/5498/W-2G series forms.", "id": 15 },
+    { "form": "Form1095A", "description": "Health Insurance Marketplace Statement (1095-A). Marketplace issues corrected 1095-A when needed; used to recompute Form 8962 on amendment.", "id": 16 },
+
+    { "form": "Schedule1", "description": "Schedule 1 (Form 1040) – Additional Income and Adjustments. Include when amending items like unemployment, other income, or above-the-line deductions.", "id": 17 },
+    { "form": "Schedule2", "description": "Schedule 2 (Form 1040) – Additional Taxes. Include when changes affect AMT, other taxes, or assorted add-on taxes.", "id": 18 },
+    { "form": "Schedule3", "description": "Schedule 3 (Form 1040) – Additional Credits and Payments. Include when changing nonrefundable/refundable credits or payments.", "id": 19 },
+    { "form": "ScheduleA", "description": "Schedule A (Form 1040) – Itemized Deductions (aka “Schedule A”). Use to amend medical, taxes, interest, gifts, casualty/theft (disaster years), etc.", "id": 20 },
+    { "form": "ScheduleB", "description": "Schedule B (Form 1040) – Interest and Ordinary Dividends. Include when amending interest/dividend reporting or foreign accounts checkboxes.", "id": 21 },
+    { "form": "ScheduleC", "description": "Schedule C (Form 1040) – Profit or Loss From Business. Include when amending sole-prop income/expenses.", "id": 22 },
+    { "form": "ScheduleD", "description": "Schedule D (Form 1040) – Capital Gains and Losses. Include when changing investment gains/losses.", "id": 23 },
+    { "form": "ScheduleE", "description": "Schedule E (Form 1040) – Supplemental Income and Loss. Include when amending rental, royalties, partnerships/S-corps, trusts, REMICs.", "id": 24 },
+    { "form": "ScheduleF", "description": "Schedule F (Form 1040) – Profit or Loss From Farming. Include when changing farm income/expenses.", "id": 25 },
+    { "form": "ScheduleSE", "description": "Schedule SE (Form 1040) – Self-Employment Tax. Include when SE income or deductions change affecting SE tax.", "id": 26 },
+
+    { "form": "Form8949", "description": "Sales and Other Dispositions of Capital Assets (\"Form 8949\"). Used with Schedule D to amend transaction-level details.", "id": 27 },
+    { "form": "Form8962", "description": "Premium Tax Credit (\"Form 8962\"). Reconcile PTC using corrected 1095-A when amending ACA amounts.", "id": 28 },
+    { "form": "Form2441", "description": "Child and Dependent Care Expenses. Include when amending CDCC eligibility or amounts.", "id": 29 },
+    { "form": "Form8863", "description": "Education Credits (American Opportunity/Lifetime Learning). Include to adjust education credits.", "id": 30 },
+    { "form": "Form1116", "description": "Foreign Tax Credit (Individual). Include when changing foreign tax credit amounts.", "id": 31 },
+    { "form": "Form6251", "description": "Alternative Minimum Tax—Individuals. Include if an amendment triggers/changes AMT.", "id": 32 },
+    { "form": "Form2210", "description": "Underpayment of Estimated Tax by Individuals. Include if amended changes affect underpayment penalties/exception calculations.", "id": 33 },
+    { "form": "Form5329", "description": "Additional Taxes on Qualified Plans/IRAs/Other Accounts. Include for early distributions, excess contributions, etc.", "id": 34 },
+    { "form": "Form8889", "description": "Health Savings Accounts (HSAs). Include when amending HSA contributions/distributions or related taxes.", "id": 35 },
+    { "form": "Form8606", "description": "Nondeductible IRAs, Roth conversions/basis. Include when IRA basis or conversions change.", "id": 36 },
+    { "form": "Form4797", "description": "Sales of Business Property. Include for amended §1231/§1245/§1250 results.", "id": 37 },
+    { "form": "Form6781", "description": "Gains/Losses from §1256 Contracts and Straddles. Include when amending commodities/regulated futures/1256 items.", "id": 38 },
+    { "form": "Form8829", "description": "Expenses for Business Use of Your Home. Include when home-office amounts change.", "id": 39 },
+    { "form": "Form2555", "description": "Foreign Earned Income Exclusion/Housing Exclusion. Include when FEIE/FEH changes.", "id": 40 },
+    { "form": "Form5405", "description": "Repayment of First-Time Homebuyer Credit. Include for amended repayment/recapture calculations.", "id": 41 },
+    { "form": "Form8960", "description": "Net Investment Income Tax (NIIT). Include if changes alter NIIT liability.", "id": 42 },
+    { "form": "Form8379", "description": "Injured Spouse Allocation. Include if an amended refund should be protected from spouse’s debts.", "id": 43 },
+    { "form": "Form4684", "description": "Casualties and Thefts. Include when amending federally declared disaster losses or other qualifying losses.", "id": 44 },
+    { "form": "Form8582", "description": "Passive Activity Loss Limitations. Include if amended changes affect PAL computations.", "id": 45 },
+    { "form": "Form8853", "description": "Archer MSAs & Long-Term Care Insurance Contracts. Include when those items change.", "id": 46 },
+    { "form": "Form4952", "description": "Investment Interest Expense Deduction. Include when Schedule A investment interest changes.", "id": 47 },
+    { "form": "Form8814", "description": "Parent’s Election to Report Child’s Interest/Dividends. Include when that election/amounts change.", "id": 48 },
+    { "form": "Form8815", "description": "Exclusion of Interest From U.S. Savings Bonds for Education. Include if exclusion amounts change.", "id": 49 },
+    { "form": "Form6252", "description": "Installment Sale Income. Include when amending installment computations.", "id": 50 },
+    { "form": "Form4835", "description": "Farm Rental Income and Expenses. Include for amended farm rental changes (not Schedule E).", "id": 51 },
+    { "form": "Form8995", "description": "Qualified Business Income Deduction (Simplified). Include when QBI changes.", "id": 52 },
+    { "form": "Form8995A", "description": "Qualified Business Income Deduction (Full). Include for complex QBI amendments.", "id": 53 },
+    { "form": "ScheduleH", "description": "Schedule H (Form 1040) – Household Employment Taxes. Include if nanny-tax items change.", "id": 54 },
+    { "form": "Form8862", "description": "Information to Claim EITC After Disallowance. Include if claiming EITC again on an amended return after prior disallowance.", "id": 55 },
+    { "form": "Form8867", "description": "Paid Preparer’s Due Diligence Checklist. Required for preparers when certain credits (like EITC/CTC/AOTC/HOH) are claimed on an amendment.", "id": 56 },
+    { "form": "ScheduleK1Form1065", "description": "Schedule K-1 (Form 1065) – Partner’s Share. Attach revised K-1 if partnership items changed and affect the amendment.", "id": 57 },
+    { "form": "ScheduleK1Form1120S", "description": "Schedule K-1 (Form 1120-S) – Shareholder’s Share. Attach revised K-1 if S-corp items changed and affect the amendment.", "id": 58 },
+    { "form": "ScheduleK1Form1041", "description": "Schedule K-1 (Form 1041) – Beneficiary’s Share. Attach revised K-1 when estate/trust items changed.", "id": 59 },
+    { "form": "Form1310", "description": "Statement of Person Claiming Refund Due a Deceased Taxpayer. Used with amended returns to route refunds properly when the taxpayer is deceased.", "id": 60 },
+
+    { "form": "Form1045", "description": "Application for Tentative Refund (\"1045\"). Optional alternative for quick refunds from NOL/credit carrybacks instead of or in addition to a 1040-X.", "id": 61 }
+]
