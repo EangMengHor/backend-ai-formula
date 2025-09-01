@@ -60,3 +60,4 @@ export const unconditionalTrigger = "unconditionalTrigger";
 
 // MTR
 export const autoFormFillerTable = "MTR_autofill_doc_template";
+export const amendments = "MTR_amendments";

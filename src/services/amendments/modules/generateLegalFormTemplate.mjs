@@ -25,6 +25,7 @@ import { storeAutoFormFiller } from "../../../db/services/MTR/storeAutoFormFille
 import { getStore } from "@langchain/langgraph";
 import { getAutoFormFiller } from "../../../db/services/MTR/getAutoFormFiller.js";
 import path from "path";
+import { snapshotAndUpload } from "./snapshotAndUpload.js";
 
 
 const limit = pLimit(5); // Limit to 5 concurrent operations
@@ -51,9 +52,9 @@ async function getOCROfDoc(filePath) {
 (
     async function () {
         try {
-            const filePath = path.join(process.cwd(), '/forms/f1040x.pdf');
+            const filePath = path.join(process.cwd(), '/forms/f1040sb.pdf');
             console.log("Processing file:", filePath);
-            const formName = "f1040x"
+            const formName = "f1040sb"
 
             const storedData = await getAutoFormFiller({
                 documentName: formName
@@ -101,7 +102,7 @@ async function getOCROfDoc(filePath) {
             })
             await fs.writeFileSync(path.join(process.cwd(), 'ocr.json'), JSON.stringify(ocrData, null, 2));
             const EachAiFormRefinementSchema = z.object({
-                accurateFormLabel: z.string().describe("using the OCr content give the label of the form field, if you are totally confused and not confident at all then give value 'void' to this field. and keep all the other object for this element 'void'"),
+                accurateFormLabel: z.string().describe("using the OCr content give the label of the form field"),
                 whatToFill: z.string().describe("what computer is supposed to fill in this field, assume data needed to be pulled from 1040 returns. make sure to not include large sentence , just quick quote on this field "),
                 i: z.number().describe(`index number of this field in the given context.`),
             })
@@ -110,23 +111,21 @@ async function getOCROfDoc(filePath) {
             })
             const llm = new ChatOpenAI({
                 apiKey: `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`,
-                model: GPT4_1
+                model: "o3-2025-04-16"
             });
 
             const llmWithStructureResponse = llm.withStructuredOutput(aiFormRefinementSchema)
-            console.log(`
-    OCR Content
-    Page Number : ${refinedFormWithOcr[0].page + 1}
-    OCR Text : ${refinedFormWithOcr[0].content}
 
-    Form Fields Metadata:
-    ${JSON.stringify(refinedFormWithOcr[0].fields || [], null, 2)}
-                    `)
-            console.log("Refining form fields with OCR data...", typeof refinedFormWithOcr, refinedFormWithOcr.length);
             const mergedData = await Promise.all(
                 refinedFormWithOcr.map(
                     (item, index) => limit(
                         async () => {
+                            const image = await snapshotAndUpload(
+                                filePath,   // local PDF
+                                index + 1,                      // Page N
+                                `snapshots/f1040x-page${index + 1}.png` // path in Supabase bucket
+                            );
+                            console.log(`📷 Uploaded snapshot for page ${index + 1}:`, image);
                             const data = await llmWithStructureResponse.invoke([
                                 new SystemMessage(`
                     You are an expert document labeling agent specialized in IRS and government forms.  
@@ -136,7 +135,7 @@ Your task is to analyze form field metadata together with OCR text extracted fro
 1. An array of form field objects. Each object includes:
    - name: the technical field identifier (e.g., "topmostSubform[0].Page1[0].Line18_ReadOrder[0].c1_3[0]")  
    - position: { x, y } coordinates on the page  for this field to predict the direction and placement when necessary.
-   - datatype: the extracted field type (text, dropdown, checkbox, radio, button, signature, unknown)
+   - datatype: the extracted field type (text, dropdown, checkbox, radio, button, signature)
    - index: the sequential field index on the page  
 
 2. OCR text of the page as plain text. This is the ground-truth visible content.
@@ -152,7 +151,6 @@ Your task is to analyze form field metadata together with OCR text extracted fro
   - Form context (e.g., IRS forms usually follow standard labels like "Social Security Number," "Filing Status," "Signature," etc.)
 - When confident, assign the precise label from OCR text.  
 - If uncertain, fall back to heuristic + position reasoning.  
-- If still ambiguous, use Unknown as the label.
 ---
 ### Key rules:
 - Do not hallucinate labels that are not present in OCR or consistent with IRS form structure.  
@@ -160,18 +158,33 @@ Your task is to analyze form field metadata together with OCR text extracted fro
 - Provide reasoning that clearly explains how the decision was made (OCR match, positional context, or heuristic support).  
 - Confidence values should reflect actual certainty rather than being always high.  
  `),
-                                new SystemMessage(`there can be complex form , so dont think like it is direct one to one mapping, use your intelligence to map the fields correctly, and make sure to have as less as possible 'void' values, only use 'void' when you are totally confused and not confident at all, otherwise make your best guess`),
+                                new SystemMessage(`there can be complex form , so dont think like it is direct one to one mapping, use your intelligence to map the fields correctly.`),
                                 new HumanMessage(`
         OCR Content
         Page Number : ${item.page + 1}
         OCR Text : ${item.content}
         Form Fields Metadata:
         ${JSON.stringify(item.fields || [], null, 2)}
-                    `)
+                    `),
+                                new HumanMessage({
+                                    content: [
+                                        {
+                                            type: "image_url",
+                                            image_url: {
+                                                url: image
+                                            }
+                                        },
+                                        {
+                                            type: "text",
+                                            text: "this is the image of the form that you are processing, i have gave you OCR and form fields for this ,  you need to check the positioning and layout and very accuratly predict the form fields of the IRS form."
+                                        }
+                                    ]
+                                })
                             ])
                             console.log("Refining form fields with OCR data...", JSON.stringify(data, null, 2));
                             return {
                                 page: refinedFormWithOcr[index].page,
+                                ocr: refinedFormWithOcr[index],
                                 fields: refinedFormWithOcr[index].fields.map(field => {
                                     const aiField = data.fields.find(f => f.i === field.index);
                                     return {

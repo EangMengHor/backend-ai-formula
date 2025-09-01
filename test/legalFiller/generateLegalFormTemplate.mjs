@@ -48,7 +48,7 @@ export async function getOCROfDoc(filePath) {
         const formData = new FormData();
         // Change 'file' to whatever field name the API expects
         formData.append("data", fs.createReadStream(filePath), {
-            filename: "f1040x.pdf",
+            filename: "f1040sa.pdf",
             contentType: "application/pdf",
         });
         const { data } = await axios.post(api, formData, {
@@ -65,7 +65,7 @@ export async function getOCROfDoc(filePath) {
 (
     async function () {
         try {
-            const filePath = './test/legalFiller/f1040x.pdf';
+            const filePath = './test/legalFiller/f1040sa.pdf';
             const ocrData = await getOCROfDoc(filePath);
             const basicFormData = await extractPdfFormData(filePath);
             const enhancedFormData = await LabelEnhancementService.enhanceLabels(basicFormData);

@@ -4,7 +4,7 @@ import fs from "fs"; // note: NOT fs/promises
 
 export async function generateLegalDoc() {
     const api = "https://backend.jamesscott.tech/webhook-test/pdf-ocr";
-    const filePath = "./test/legalFiller/f1040x.pdf";
+    const filePath = "./test/legalFiller/f1040sa.pdf";
 
     try {
         const formData = new FormData();
