@@ -14,6 +14,9 @@ import { uploadAmendmentDocument } from "../../../../db/services/bucket/uploadAm
 import { v4 as uuidv4 } from 'uuid';
 import { mergePDFs } from "../../../../libs/utils.js";
 import pLimit from "p-limit";
+import fs from 'fs/promises';
+import path from 'path';
+
 const limit = pLimit(5)
 export function getFormFillerTools({
     fileDataNamespace,
@@ -934,6 +937,51 @@ Failure to follow these rules will be considered incomplete work.
         );
 
         console.log("amendment filled successfully ", upload)
+
+        // Clean up temporary files after successful upload
+        console.log("🧹 Starting cleanup of temporary PDF files...");
+
+        const filesToCleanup = [
+            ...mergablePath, // Individual form PDFs
+            mergedPath       // Merged PDF
+        ];
+
+        let cleanupErrors = [];
+
+        for (const filePath of filesToCleanup) {
+            try {
+                // Check if file exists before trying to delete
+                await fs.access(filePath);
+                await fs.unlink(filePath);
+                console.log(`✅ Deleted: ${filePath}`);
+            } catch (error) {
+                if (error.code === 'ENOENT') {
+                    console.log(`ℹ️ File not found (already deleted?): ${filePath}`);
+                } else {
+                    console.error(`❌ Failed to delete ${filePath}:`, error.message);
+                    cleanupErrors.push({ file: filePath, error: error.message });
+                }
+            }
+        }
+
+        // Also clean up the directory if it's empty (optional)
+        try {
+            const mergedDir = path.dirname(mergedPath);
+            const dirContents = await fs.readdir(mergedDir);
+            if (dirContents.length === 0) {
+                await fs.rmdir(mergedDir);
+                console.log(`✅ Removed empty directory: ${mergedDir}`);
+            }
+        } catch (error) {
+            console.log(`ℹ️ Could not remove directory: ${error.message}`);
+        }
+
+        if (cleanupErrors.length > 0) {
+            console.warn(`⚠️ Some files could not be deleted:`, cleanupErrors);
+
+        } else {
+            console.log("✅ All temporary files cleaned up successfully");
+        }
 
         const data = await amendmentLogs({
             inputData: {
