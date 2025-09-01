@@ -33,18 +33,18 @@ export function getFormFillerTools({
                 const numOfDocuments = props.numOfDocuments || 50;
                 console.log("📊 Search parameters - Query:", searchQuery, "Num docs:", numOfDocuments);
                 let pineConeData = []
+                const docsToFetch = Math.min(Math.max(numOfDocuments || 50, 50), 500);
 
                 pineConeData = await queryPinecone(
                     searchQuery || "",
-                    typeof numOfDocuments == "number" && numOfDocuments < 50
-                        ? numOfDocuments
-                        : 50,
+                    docsToFetch,
                     {
                         indexName: vectorStoreFile,
                         namespace: namespace || "",
                         embeddingModel: embeddingModel,
                     }
-                )
+                );
+
                 console.log("📦 Pinecone query result - Found", pineConeData.length, "chunks");
                 const fileNames = []
                 // merge all the embedded data into one string
@@ -81,11 +81,8 @@ export function getFormFillerTools({
                 searchQuery: z
                     .string()
                     .describe("provide query of what to search inside file for user "),
-                numOfDocuments: z
-                    .number()
-                    .describe(
-                        "number of documents chunks to be fetched from file(range must be 50-500)"
-                    ),
+                numOfDocuments: z.number().describe("number of documents chunks to be fetched from file(range must be 50-500)")
+
             }),
         }
     )
@@ -98,7 +95,9 @@ export function getFormFillerTools({
                 console.log("filling form", props.dataToFill.length, " being filled")
                 console.log("🎯 Target form:", props.formName, "Available forms:", availableIRSForms.map(item => item.name));
                 if (props?.formName && availableIRSForms.find(item => item.name == props.formName)) {
-                    const formDetails = availableIRSForms.find(item => item.name == props.formName);
+                    const formDetails = availableIRSForms.find(
+                        item => item.name.toLowerCase() === (props.formName || "").toLowerCase()
+                    );
                     console.log("📋 Form details found:", formDetails);
                     if (props?.dataToFill && Array.isArray(props?.dataToFill) && props?.dataToFill.length > 0) {
                         console.log("🔄 Starting to fill", props.dataToFill.length, "fields");
@@ -134,26 +133,34 @@ export function getFormFillerTools({
                 return {
                     res: "error occurred while filling the form, please try again" + error.message
                 }
+
             } finally {
                 console.log("🛑 fillForm tool finished");
-                await amendmentLogs({
-                    inputData: {
-                        sessionId: sessionId,
-                        formFillingLogs: [
-                            {
-                                date: new Date().toISOString(),
-                                lifeCyclePhase: "fillingForm",
-                                data: {
-                                    formName: props.formName,
-                                    amountOfFields: props?.dataToFill?.length || -1
+
+                if (props?.formName) {
+                    await amendmentLogs({
+                        inputData: {
+                            sessionId: sessionId,
+                            formFillingLogs: [
+                                {
+                                    date: new Date().toISOString(),
+                                    lifeCyclePhase: "fillingForm",
+                                    data: {
+                                        formName: props.formName,
+                                        amountOfFields: Array.isArray(props?.dataToFill)
+                                            ? props.dataToFill.length
+                                            : -1
+                                    }
                                 }
-                            }
-                        ]
-                    },
-                    options: {
-                        appendToLogs: true,
-                    }
-                })
+                            ]
+                        },
+                        options: {
+                            appendToLogs: true,
+                        }
+                    });
+                } else {
+                    console.log("⚠️ Skipped amendmentLogs: formName not provided");
+                }
             }
         },
         {
@@ -531,7 +538,11 @@ Always return JSON strictly matching:
         });
 
         // start filling
-        availableIRSForms = availableIRSForms.filter(item => listOfFormsInvoker.listOfForms.find(f => f.formName.toLowerCase() == item.name.toLowerCase()))
+        availableIRSForms = availableIRSForms.filter(item =>
+            listOfFormsInvoker.listOfForms.some(
+                f => (f.formName || "").toLowerCase() === item.name.toLowerCase()
+            )
+        );
         availableIRSForms = availableIRSForms.map(item => ({
             ...item,
             path: copyWithUUID(item.path)
@@ -542,7 +553,7 @@ Always return JSON strictly matching:
         }
         console.log(availableIRSForms)
         const llm = new ChatOpenAI({
-            model: "o3-2025-04-16"
+            model: "gpt-5-2025-08-07"
         })
         const IRSAmendmentFormFiller = createReactAgent({
             llm,
@@ -553,13 +564,13 @@ Always return JSON strictly matching:
             })
         });
         console.log("IRS Amendment Form Filler Started ... ", availableIRSForms)
-        const files = await Promise.all(
-            availableIRSForms.map(
-                (item, index) => limit(async (_) => {
-                    console.log(item, "is processing ...  filling....")
-                    const agentInvoker = await IRSAmendmentFormFiller.invoke({
-                        messages: [
-                            new SystemMessage(`Role & Mission
+        const summary = []
+        for (const item of availableIRSForms) {
+            await limit(async () => {
+                console.log(item, "is processing ...  filling....")
+                const agentInvoker = await IRSAmendmentFormFiller.invoke({
+                    messages: [
+                        new SystemMessage(`Role & Mission
         You are IRS Amendment Form Filler, a compliance-grade AI agent that fills IRS amendment PDFs (starting with Form 1040-X, expanding later) using:
         the user’s uploaded return data (queried via vector search),
         an analysis report, and an audit report.
@@ -805,73 +816,123 @@ Always return JSON strictly matching:
 
         available forms are , dont focus on filling anything else and use this exact name when required.: 
         ${item.name}
-        `),
-                            new HumanMessage(`you need to start filling the IRS amendments 
+                        `),
+                        new SystemMessage(`
+You as AI agent being tested for IRS form-filling tasks. The following are **mandatory performance improvements** based on prior feedback:
+
+1. **Do not leave required fields blank.**
+
+   * Some fields may legitimately remain empty (per IRS rules), but you must not ignore or skip important fields.
+   * As a general practice, there will be multiple fields that are not needed because they are not applicable to the specific tax situation. In that case, correctly leave them empty.
+   * However, never miss or skip critical fields that must be filled.
+
+2. **Be proactive and fast with tool usage.**
+
+   * Your job is to complete the form-filling task without hesitation.
+   * Continuously call the available tools (get\_file\_data, get\_IRS\_form\_structure, fill\_form) until all pages are fully processed.
+   * Do not stall or wait for user input if you already have enough context to proceed.
+
+3. **Always process all pages.**
+
+   * Many IRS amendment forms have multiple pages.
+   * The get_IRS_form_structure tool clearly provides page numbers and remaining pages.
+   * You must go through each page in order (0, 1, 2, …) and ensure that all pages are filled.
+   * Never stop prematurely after the first page.
+
+4. **No fake or hallucinated data.**
+
+   * Do not use fake or invented data to fill in form fields.
+   * If you cannot find the necessary information in the provided documents, analysis reports, or audit reports, flag the field for review in the final summary.
+   * Never insert placeholder, dummy, or artificial values. The user’s submission goes directly to the IRS.
+5. **Accurate handling of conditional, derived, and calculated values.**
+   * Be precise when handling fields that depend on calculations, cross-field references, or conditional logic.
+   * Always use correct arithmetic and apply IRS rules as documented in the form instructions.
+   * Example:
+   * make sure to follow the form instructions precisely.
+   * then correctly recompute Line 3 and subsequent affected lines. Do not misplace the adjustment or create conflicting entries across lines.
+   another example while testing was : you just leaved following field just empty , which is highly dangerous
+   '22 Amount of line 21 you want refunded to you'
+   * When calculations span multiple pages (e.g., tax liability flowing into refund/owed amounts), carry values forward consistently.
+**Critical Principles**
+* Work page-by-page and ensure 100% coverage.
+* Always ground your field values in user-provided files, analysis reports, or audit reports.
+* If uncertain, flag for review instead of skipping.
+* Continue until all form pages are processed and filled to the maximum possible extent.
+Failure to follow these rules will be considered incomplete work.
+            `),
+                        new SystemMessage(`you should provid reasoning before filling the data, because there maybe need of context awareness from user uploaded files and reasoning effort to derive some values.
+                            you must follow this workflow
+                            1. extract the file data
+                            2. extract the form structure data
+                            3. fill the batch of fields
+                            4. pick the next part from form structure
+                            5. extract relevant context from user uploaded files
+                            6. repeat until you hit the last page of the amendment document
+                            7. after last page is hit and confirmation is given by the form structure tool that last page is filled then only provide the message of summary
+                            the only thing to ensure is to fill the value to the correct form field and cover all the pages with 100% accuracy.
+                            start the task 
+                            dont leave the form loosely filled.
+                            only respond when you have completed filling the file with all pages. then only give the final summary
+                            dont provide any updates in response, just keep the boundary of work to tool calling until you are done filling the complete form with last page.
+                            no need for partial updates or intermediate summaries. just do the task by calling the tools and at the very end provide a comprehensive summary of the work done
+                            `),
+                        new HumanMessage(`${summary.length > 0 ? "this is the current progress of documents in this amendment job(just use this as a context) " + summary.join("\n") : "-"}`),
+                        new HumanMessage(`you need to start filling the IRS amendments 
                             your job is to fill ${item.name} forms 
                             here is analysis report : ${analysisReport}
                             Here is audit report   :${auditReport}
                             use all tools and resources and be completelly context aware and fill each field.
                             dont leave the pending form , complete it till last page 
                             take the page > check the file as you go > fill it as you go.
-
-                            dont try to fill whole page at onces, because there is chance that you get the error after reaching to certain field
-                            so to make the process more faster , fail tolerant and efficient try to fill small batch of the fields and incrementally progress rather then whole page
                             `),
-                            new HumanMessage(`you should provid reasoning before filling the data, because there maybe need of context awareness from user uploaded files and reasoning effort to derive some values.
-                            you must follow this workflow
-
-                            1. extract the file data
-                            2. extract the form structure data
-                            3. fill the batch of fields
-                            4. pick the next part from form structure
-                            5. extract relevant context from user uploaded files
-                            6. repeat
-
-                            the only thing to ensure is to fill the value to the correct form field and cover all the pages with 100% accuracy.
-
-                            dont leave the form loosely filled.
-                            only respond when you have completed filling the file with all pages. then only give the final summary
-                            `)
-                        ]
-                    }, {
-                        recursionLimit: 1000
-                    })
-
-                    await amendmentLogs({
-                        inputData: {
-                            sessionId: sessionId,
-                            formFillingLogs: [
-                                {
-                                    date: new Date().toISOString(),
-                                    lifeCyclePhase: "agentSummary",
-                                    data: {
-                                        formName: item.name,
-                                        summary: agentInvoker?.messages
-                                            .filter(i => i.getType() === "ai")
-                                            .map(i => i.content)
-                                            .filter(i => i !== undefined && i !== "")?.[0] || `Completed ${item.name} form filling`
-                                    }
-                                }
-                            ]
-                        },
-                        options: {
-                            appendToLogs: true
-                        }
-                    })
-
-                    console.log("IRS Amendment Form Filler Ended !", agentInvoker.messages)
+                    ]
+                }, {
+                    recursionLimit: 100
                 })
-            )
-        )
-        const mergablePath = []
-        availableIRSForms.map(async item => {
-            console.log("amending  ...")
-            mergablePath.push(item.path)
+                const response = agentInvoker?.messages
+                    .filter(i => i.getType() === "ai")
+                    .map(i => i.content)
+                    .filter(i => i !== undefined && i !== "")?.[0] || `Completed ${item.name} form filling`
+                await amendmentLogs({
+                    inputData: {
+                        sessionId: sessionId,
+                        formFillingLogs: [
+                            {
+                                date: new Date().toISOString(),
+                                lifeCyclePhase: "agentSummary",
+                                data: {
+                                    formName: item.name,
+                                    summary: response
+                                }
+                            }
+                        ]
+                    },
+                    options: {
+                        appendToLogs: true
+                    }
+                })
+                summary.push(`Form Name : ${item?.name} : summary : ${response}`)
+
+                console.log("IRS Amendment Form Filler Ended !", agentInvoker.messages)
+            })
+        }
+        // Just build paths directly
+        const mergablePath = availableIRSForms.map(item => {
+            console.log("amending ...", item.path)
+            return item.path
         })
-        console.log(availableIRSForms)
-        const mergedPath = `forms/merged/my-tax-retriever-amendment-service-${uuidv4()}.pdf`
-        await mergePDFs(mergablePath, mergedPath)
-        const upload = await uploadAmendmentDocument(mergedPath, `my-tax-retriever-amendment-service-${uuidv4()}.pdf`)
+
+        console.log("Merging these forms:", mergablePath)
+        const amendmentId = uuidv4();
+        const mergedPath = `forms/merged/my-tax-retriever-amendment-service-${amendmentId}.pdf`;
+
+        await mergePDFs(mergablePath, mergedPath);
+
+        const upload = await uploadAmendmentDocument(
+            mergedPath,
+            `my-tax-retriever-amendment-service-${amendmentId}.pdf`
+        );
+
         console.log("amendment filled successfully ", upload)
 
         const data = await amendmentLogs({

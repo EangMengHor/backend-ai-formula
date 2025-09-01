@@ -52,9 +52,9 @@ async function getOCROfDoc(filePath) {
 (
     async function () {
         try {
-            const filePath = path.join(process.cwd(), '/forms/f1040sb.pdf');
+            const filePath = path.join(process.cwd(), '/forms/f1040x.pdf');
             console.log("Processing file:", filePath);
-            const formName = "f1040sb"
+            const formName = "Form1040X"
 
             const storedData = await getAutoFormFiller({
                 documentName: formName
@@ -165,6 +165,8 @@ Your task is to analyze form field metadata together with OCR text extracted fro
         OCR Text : ${item.content}
         Form Fields Metadata:
         ${JSON.stringify(item.fields || [], null, 2)}
+
+        Expectation : the output must contain exact length of fields and not even single field should be left unprocessed. there needed to be 100% coverage of all fields with given context of form image, OCR text and form fields.
                     `),
                                 new HumanMessage({
                                     content: [
@@ -176,7 +178,7 @@ Your task is to analyze form field metadata together with OCR text extracted fro
                                         },
                                         {
                                             type: "text",
-                                            text: "this is the image of the form that you are processing, i have gave you OCR and form fields for this ,  you need to check the positioning and layout and very accuratly predict the form fields of the IRS form."
+                                            text: "this is the image of the form that you are processing, i have gave you OCR and form fields for this ,  you need to check the positioning and layout and very accuratly predict the form fields of the IRS form. and dont miss even 1 field because that is maximum level of context that you have been given to predict 100% of the labels, there are some dark brown type area which are in dont care so ignore those form fields value areas which have dark brown background"
                                         }
                                     ]
                                 })

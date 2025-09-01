@@ -841,3 +841,7 @@ export async function mergePDFs(pdfPaths, destPath) {
 
     console.log(`📄 Merged PDF saved to: ${destPath}`);
 }
+export function stripAgentBlocks(input) {
+    // Regex removes everything from <|agent|> up to <|end|>, including newlines
+    return input.replace(/<\|agent\|>[\s\S]*?<\|end\|>/g, "").trim();
+}
