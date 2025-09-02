@@ -996,14 +996,6 @@ ${res.content || ""}
             additionalPackages: []
         });
 
-        // --- Sanitize graphics ---
-        // const { content: cleanedContent, report } = sanitizeGraphics(contentToPaint, {
-        //     fsBaseDir: path.resolve(process.cwd(), "visual"), // adjust to your images dir
-        //     allowedExts: [".png", ".jpg", ".jpeg", ".pdf"]
-        // });
-        // contentToPaint = cleanedContent;
-        // console.log("removed things", report)
-        // --- Ensure only one \end{document} ---   
         if (!/\\end\{document\}/i.test(contentToPaint)) {
             contentToPaint += '\n\\end{document}';
         }

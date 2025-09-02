@@ -5,30 +5,24 @@ import { constants } from 'fs';
 async function fileExists(filePath) {
     return await fs.access(filePath, constants.F_OK).then(() => true).catch(() => false);
 }
-function spawnWithTimeout(command, args, options, timeoutMs = 35000) {
+
+function spawnWithTimeout(command, args, options) {
     return new Promise((resolve, reject) => {
         const proc = spawn(command, args, options);
         let output = '';
         let error = '';
-        let timedOut = false;
-        const timeout = setTimeout(() => {
-            timedOut = true;
-            proc.kill('SIGKILL');
-        }, timeoutMs);
+
         proc.stdout.on('data', (data) => { output += data.toString(); });
         proc.stderr.on('data', (data) => { error += data.toString(); });
         proc.on('error', reject);
         proc.on('close', (code) => {
-            clearTimeout(timeout);
-            if (timedOut) {
-                return reject(new Error(`Process timed out after ${timeoutMs} ms`));
-            }
             resolve({ code, output, error });
         });
     });
 }
 
-export async function runPdflatex(texFilePath, cwd, { runs = 2, timeout = 35000 } = {}) {
+
+export async function runPdflatex(texFilePath, cwd, { runs = 2 } = {}) {
     const texFileName = path.basename(texFilePath);
     const baseName = texFileName.replace(/\.tex$/, '');
     // Always look for outputs in the same folder as the .tex file
@@ -56,7 +50,7 @@ export async function runPdflatex(texFilePath, cwd, { runs = 2, timeout = 35000 
     // Run pdflatex multiple times
     for (let i = 0; i < runs; i++) {
         try {
-            result = await spawnWithTimeout('xelatex', ['-interaction=nonstopmode', texFileName], { cwd }, timeout);
+            result = await spawnWithTimeout('xelatex', ['-interaction=nonstopmode', texFileName], { cwd });
             allOutput += result.output;
             allError += result.error;
         } catch (e) {
