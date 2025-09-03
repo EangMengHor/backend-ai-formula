@@ -183,9 +183,7 @@ export function getFormFillerTools({
 
     const getFormStructure = tool(
         async function (props) {
-            console.log("🏗️ getFormStructure tool called with props:", JSON.stringify(props, null, 2));
             try {
-                console.log("getting")
                 const formDetails = availableIRSForms.find(
                     item => item.name.toLowerCase() === (props.formName || "").toLowerCase()
                 ); console.log("📋 Form details lookup:", formDetails);
@@ -320,7 +318,8 @@ export async function fillForm({
         {
             name: "ScheduleB",
             path: "forms/f1040sb.pdf"
-        }
+        },
+        
     ]
 
     const newLog = await amendmentLogs({
