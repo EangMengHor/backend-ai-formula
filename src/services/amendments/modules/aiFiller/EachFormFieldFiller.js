@@ -84,11 +84,11 @@ export function copyWithUUID(filePath) {
     const dir = path.dirname(filePath);
     const ext = path.extname(filePath);
     const base = path.basename(filePath, ext);
-
     // Create new file name with UUID
     const newFileName = `processing/${base}_${uuidv4()}${ext}`;
     const newFilePath = path.join(dir, newFileName);
-
+    
+    console.log(filePath, newFilePath)
     // Copy the file
     fs.copyFileSync(filePath, newFilePath);
 

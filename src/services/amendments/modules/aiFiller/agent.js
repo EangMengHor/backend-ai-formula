@@ -16,6 +16,7 @@ import { mergePDFs } from "../../../../libs/utils.js";
 import pLimit from "p-limit";
 import fs from 'fs/promises';
 import path from 'path';
+import { resultIRS } from "../../../../IRSConstants.js";
 
 const limit = pLimit(5)
 export function getFormFillerTools({
@@ -186,7 +187,8 @@ export function getFormFillerTools({
             try {
                 const formDetails = availableIRSForms.find(
                     item => item.name.toLowerCase() === (props.formName || "").toLowerCase()
-                ); console.log("📋 Form details lookup:", formDetails);
+                );
+                console.log("📋 Form details lookup:", formDetails);
                 if (!formDetails) {
                     console.log("❌ Form not found - Requested:", props?.formName, "Available:", availableIRSForms.map(item => item.name));
                     return {
@@ -292,7 +294,7 @@ export function getFormFillerTools({
             name: "get_IRS_form_structure",
             description: "this tool helps you to get the structure of the IRS form, it will return the fiels for give page, so try to take the first page , work on it, fill the form using fill_form tool and then move to next page, this will help you to fill the form in more structured way",
             schema: z.object({
-                formName: z.string().describe("name of the available form and which you want to get the structure"),
+                formName: z.string().describe("name of the available form and which you want to get the structure." + availableIRSForms.map(item => item.name).join(", ") + "<this are the list of form names that you can use , name must be exactly matching with this."),
                 pageNumber: z.number().describe("page number for which you want to get the structure, if you want to get all the pages then pass -1")
             })
         }
@@ -306,21 +308,7 @@ export async function fillForm({
     sessionId = ""
 }) {
     // INIT
-    let availableIRSForms = [
-        {
-            name: "Form1040X",
-            path: "forms/f1040x.pdf"
-        },
-        {
-            name: "ScheduleA",
-            path: "forms/f1040sa.pdf"
-        },
-        {
-            name: "ScheduleB",
-            path: "forms/f1040sb.pdf"
-        },
-        
-    ]
+    let availableIRSForms = resultIRS;
 
     const newLog = await amendmentLogs({
         inputData: {
@@ -381,6 +369,7 @@ Be precise, conservative, and compliance-focused in your judgment. Do not return
         if (!isAmendmentRequiredInvoked) {
             throw new Error("Failed to determine if amendment is required")
         }
+        console.log("Amendment required decision:", isAmendmentRequiredInvoked);
         if (isAmendmentRequiredInvoked && !isAmendmentRequiredInvoked?.isAmendmentFound) {
             await amendmentLogs({
                 inputData: {
@@ -510,11 +499,15 @@ Always return JSON strictly matching:
 - Each reason must tie directly to a finding in the analysis or audit report.  
 - Be exhaustive but minimal: include all necessary forms, but not extras.  
 `),
-            new HumanMessage(`this are the list of forms that you need to consider and use the "form" field of this list of object for formName output : ${JSON.stringify(amendmentForms)}`),
+            new HumanMessage(`this are the list of forms that you need to consider and use the "form" field of this list of object for formName output : ${JSON.stringify(amendmentForms.map(i => ({
+                name: i.name,
+                description: i.description
+            })))}`),
             new HumanMessage(`this is analysis and audit report that you can use 
     Analysis report : ${analysisReport}
     Audit report : ${auditReport}
-        `)
+        `),
+            new HumanMessage(`make sure that list of amendment that you provide is ordered and make sense , it must be concise and precise for user's condition. it must be complete amendment package that can be directly filed.`)
         ]);
 
         if (!listOfFormsInvoker || listOfFormsInvoker.listOfForms.length == 0) {
@@ -553,7 +546,6 @@ Always return JSON strictly matching:
         if (availableIRSForms.length == 0) {
             throw new Error("No available IRS forms found");
         }
-        console.log(availableIRSForms)
         const llm = new ChatOpenAI({
             model: "gpt-5-2025-08-07"
         })
@@ -565,7 +557,6 @@ Always return JSON strictly matching:
                 availableIRSForms: availableIRSForms
             })
         });
-        console.log("IRS Amendment Form Filler Started ... ", availableIRSForms)
         const summary = []
         for (const item of availableIRSForms) {
             await limit(async () => {
@@ -818,7 +809,7 @@ Always return JSON strictly matching:
 
         available forms are , dont focus on filling anything else and use this exact name when required.: 
         ${item.name}
-                        `),
+        `),
                         new SystemMessage(`
 You as AI agent being tested for IRS form-filling tasks. The following are **mandatory performance improvements** based on prior feedback:
 
@@ -936,7 +927,7 @@ Failure to follow these rules will be considered incomplete work.
         );
 
         console.log("amendment filled successfully ", upload)
-
+        await fs.appendFile("test/amendmentDebug_PASS.log", upload + "\n");
         // Clean up temporary files after successful upload
         console.log("🧹 Starting cleanup of temporary PDF files...");
 
@@ -989,6 +980,7 @@ Failure to follow these rules will be considered incomplete work.
                 preservePrevious: true
             }
         })
+
         console.log(data)
     } catch (error) {
         console.log(error)
@@ -1008,5 +1000,7 @@ Failure to follow these rules will be considered incomplete work.
                 errorMessage: error?.message || "unknown error"
             }
         })
+        await fs.appendFile("test/amendmentDebug_FAIL.log", (error?.message || "unknown error") + "\n");
     }
 }
+

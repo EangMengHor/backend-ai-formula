@@ -28,8 +28,8 @@ import { LabelEnhancementService } from "../../../../test/legalFiller/enhanced-p
 import { storeAutoFormFiller } from "../../../db/services/MTR/storeAutoFormFiller.js";
 import { getAutoFormFiller } from "../../../db/services/MTR/getAutoFormFiller.js";
 import { snapshotAndUpload } from "./snapshotAndUpload.js";
-import { resultIRS } from "../../../../resultIRS.js";
 import { wrapWithRetry } from "../../../libs/utils.js";
+import { resultIRS } from "../../../IRSConstants.js";
 
 // ---------- Config ----------
 const FORM_CONCURRENCY = 7;          // Max forms processed in parallel

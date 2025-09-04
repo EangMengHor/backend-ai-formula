@@ -1,44 +1,235 @@
+import pLimit from "p-limit"
 import { fillForm, getFormFillerTools } from "../../src/services/amendments/modules/aiFiller/agent.js"
 import { v4 as uuidv4 } from 'uuid'
 (
-    async function () {
+   async function () {
 
-        const tool = getFormFillerTools({
-            fileDataNamespace: "cmdlupyiqq",
-            id: "some-id"
-        })
-        // test 1 : 
-        // const data = await tool[0].invoke({
-        //     searchQuery: "name",
-        //     numOfDocuments: 10
-        // })
-        // console.log(data)
+      const limit = pLimit(4) // adjust concurrency based on system resources
 
-        // test 2 : 
-        // const data1 = await tool[1].invoke({
-        //     formName: "f1040x",
-        //     dataToFill: [
-        //         {
-        //             formFieldName: "topmostSubform[0].Page1[0].f1_01[0]",
-        //             value: "vue"
-        //         },
-        //         {
-        //             formFieldName: "topmostSubform[0].Page1[0].f1_02[0]",
-        //             value: "Mianasdjsfd"
-        //         },
-        //         {
-        //             formFieldName: "topmostSubform[0].Page1[0].c1_2[0]",
-        //             value: "1"
-        //         }
-        //     ]
-        // })
+      // Hypothetical amendment situations
+      const scenarios = [
+         {
+            name: "Dividend Distribution Correction",
+            formName: "f1110",
+            forms: ["Form 1110", "Form 1040-X"],
+            auditReport: "Amendment required due to corrected 1099-DIV; dividend distribution was reported incorrectly."
+         },
+         {
+            name: "Estimated Tax Underpayment",
+            formName: "f2210",
+            forms: ["Form 2210", "Form 1040-X"],
+            auditReport: "Amendment to recalculate penalty for underpayment of estimated taxes after income adjustment."
+         },
+         {
+            name: "Foreign Earned Income Exclusion",
+            formName: "f2555",
+            forms: ["Form 2555", "Form 1040-X"],
+            auditReport: "Amendment for claiming foreign earned income exclusion that was missed in the original filing."
+         },
+         {
+            name: "Casualty Loss Claim",
+            formName: "f4684",
+            forms: ["Form 4684", "Form 1040-X"],
+            auditReport: "Amendment to include casualty loss from a natural disaster not originally reported."
+         },
+         {
+            name: "Business Property Sale Adjustment",
+            formName: "f4797",
+            forms: ["Form 4797", "Form 1040-X"],
+            auditReport: "Amendment due to incorrect classification of commercial property sale."
+         },
+         {
+            name: "Farm Rental Income Correction",
+            formName: "f4835",
+            forms: ["Form 4835", "Form 1040-X"],
+            auditReport: "Amendment for omitted or incorrect farm rental income and expenses."
+         },
+         {
+            name: "Investment Interest Deduction",
+            formName: "f4952",
+            forms: ["Form 4952", "Form 1040-X"],
+            auditReport: "Amendment to claim unreported margin interest from brokerage account."
+         },
+         {
+            name: "Retirement Plan Early Withdrawal Penalty",
+            formName: "f5329",
+            forms: ["Form 5329", "Form 1040-X"],
+            auditReport: "Amendment required to report 10% early withdrawal penalty not included in original return."
+         },
+         {
+            name: "First-Time Homebuyer Credit",
+            formName: "f5405",
+            forms: ["Form 5405", "Form 1040-X"],
+            auditReport: "Amendment to reconcile repayment or adjust claim for first-time homebuyer credit."
+         },
+         {
+            name: "Residential Energy Credits",
+            formName: "f5695",
+            forms: ["Form 5695", "Form 1040-X"],
+            auditReport: "Amendment to claim missed energy-efficient property credits."
+         },
+         {
+            name: "Alternative Minimum Tax",
+            formName: "f6251",
+            forms: ["Form 6251", "Form 1040-X"],
+            auditReport: "Amendment needed to correct AMT liability miscalculated in original return."
+         },
+         {
+            name: "Gains and Losses from Section 1256 Contracts",
+            formName: "f6781",
+            forms: ["Form 6781", "Form 1040-X"],
+            auditReport: "Amendment required for unreported gains/losses from regulated futures and options."
+         },
+         {
+            name: "Injured Spouse Allocation",
+            formName: "f8379",
+            forms: ["Form 8379", "Form 1040-X"],
+            auditReport: "Amendment to allocate refund properly between spouses after offset for federal debt."
+         },
+         {
+            name: "Orphan Drug Credit",
+            formName: "f8820",
+            forms: ["Form 8820", "Form 1040-X"],
+            auditReport: "Amendment to claim qualified clinical testing expenses for orphan drug development."
+         },
+         {
+            name: "Qualified Electric Vehicle Credit",
+            formName: "f8860",
+            forms: ["Form 8860", "Form 1040-X"],
+            auditReport: "Amendment to claim overlooked qualified electric vehicle credit."
+         },
+         {
+            name: "Tax for Certain Children with Unearned Income",
+            formName: "f8614",
+            forms: ["Form 8614", "Form 1040-X"],
+            auditReport: "Amendment needed to correct calculation of 'kiddie tax' on child’s unearned income."
+         },
+         {
+            name: "Tax for Certain Children with Investment Income",
+            formName: "f8615",
+            forms: ["Form 8615", "Form 1040-X"],
+            auditReport: "Amendment for recalculating child’s tax liability on investment income."
+         },
+         {
+            name: "Low-Income Housing Credit",
+            formName: "f8823",
+            forms: ["Form 8823", "Form 1040-X"],
+            auditReport: "Amendment to include credit or compliance adjustments for low-income housing."
+         },
+         {
+            name: "Paid Preparer Due Diligence",
+            formName: "f8867",
+            forms: ["Form 8867", "Form 1040-X"],
+            auditReport: "Amendment filed with due diligence checklist required for claiming certain credits."
+         },
+         {
+            name: "Health Savings Account",
+            formName: "f8889",
+            forms: ["Form 8889", "Form 1040-X"],
+            auditReport: "Amendment needed to correct HSA contributions and distributions reporting."
+         },
+         {
+            name: "Disaster Retirement Plan Relief",
+            formName: "f8915f",
+            forms: ["Form 8915-F", "Form 1040-X"],
+            auditReport: "Amendment to spread or adjust disaster-related retirement plan distributions."
+         },
+         {
+            name: "Additional Medicare Tax Adjustment",
+            formName: "f8959",
+            forms: ["Form 8959", "Form 1040-X"],
+            auditReport: "Amendment required for correction in Additional Medicare Tax calculation."
+         },
+         {
+            name: "Qualified Business Income Deduction",
+            formName: "f8995",
+            forms: ["Form 8995", "Form 1040-X"],
+            auditReport: "Amendment to adjust Qualified Business Income Deduction calculation."
+         },
+         {
+            name: "Detailed QBI Deduction Adjustment",
+            formName: "f8995a",
+            forms: ["Form 8995-A", "Form 1040-X"],
+            auditReport: "Amendment needed to fix detailed section 199A deduction errors."
+         },
+         {
+            name: "Corrected Wages",
+            formName: "fw2c",
+            forms: ["Form W-2c", "Form 1040-X"],
+            auditReport: "Amendment filed after receiving corrected W-2 showing different wage or withholding."
+         },
+         {
+            name: "Corrected W-3 Information",
+            formName: "fw3c",
+            forms: ["Form W-3c", "Form 1040-X"],
+            auditReport: "Amendment filed due to employer’s corrected transmittal of wage and tax statement."
+         },
+         {
+            name: "Itemized Deductions Adjustment",
+            formName: "schedulea",
+            forms: ["Schedule A (Form 1040)", "Form 1040-X"],
+            auditReport: "Amendment required to correct or add itemized deductions (mortgage, medical, state taxes)."
+         },
+         {
+            name: "Rental & Royalty Income Correction",
+            formName: "schedulee",
+            forms: ["Schedule E (Form 1040)", "Form 1040-X"],
+            auditReport: "Amendment to correct rental property income or royalty reporting."
+         },
+         {
+            name: "Earned Income Credit Schedule",
+            formName: "scheduleeic",
+            forms: ["Schedule EIC (Form 1040)", "Form 1040-X"],
+            auditReport: "Amendment for claiming Earned Income Credit with qualifying child information."
+         },
+         {
+            name: "Farm Income Adjustment",
+            formName: "schedulef",
+            forms: ["Schedule F (Form 1040)", "Form 1040-X"],
+            auditReport: "Amendment to correct income/expense reporting for farm activities."
+         },
+         {
+            name: "Household Employment Taxes",
+            formName: "scheduleh",
+            forms: ["Schedule H (Form 1040)", "Form 1040-X"],
+            auditReport: "Amendment needed for missed reporting of household employee wages."
+         },
+         {
+            name: "Income Averaging for Farmers and Fishermen",
+            formName: "schedulej",
+            forms: ["Schedule J (Form 1040)", "Form 1040-X"],
+            auditReport: "Amendment to apply income averaging rules for farm/fishery income."
+         },
+         {
+            name: "Beneficiary Share of Income (Estates/Trusts)",
+            formName: "schedulek1f1041",
+            forms: ["Schedule K-1 (Form 1041)", "Form 1040-X"],
+            auditReport: "Amendment to report distributive share of estate/trust income not included originally."
+         },
+         {
+            name: "Partner’s Share of Income (Partnerships)",
+            formName: "schedulek1f1065",
+            forms: ["Schedule K-1 (Form 1065)", "Form 1040-X"],
+            auditReport: "Amendment filed to add corrected partnership K-1 income reporting."
+         },
+         {
+            name: "Shareholder’s Share of Income (S Corps)",
+            formName: "schedulek1f1120s",
+            forms: ["Schedule K-1 (Form 1120-S)", "Form 1040-X"],
+            auditReport: "Amendment for corrected S corporation K-1 issued after return filed."
+         }
+      ]
 
-        // main agent
-        const uuid = uuidv4()
-        console.log(uuid, "is session Id!")
-        await fillForm({
-            fileNamespace: "cmdlupyiqq",
-            analysisReport: `# 🧪 Agentic Simulation
+      // main agent
+
+      const results = await Promise.allSettled(
+         scenarios.map(scenario =>
+            limit(() => {
+               const uuid = uuidv4()
+               console.log(uuid, "is session Id!")
+               fillForm({
+                  fileNamespace: "cmdlupyiqq",
+                  analysisReport: `# 🧪 Agentic Simulation
 
 
 
@@ -1458,10 +1649,15 @@ System running at 99.9% confidence, 40% faster, fully audit/compliance logged wi
 
 **All findings above are scenario-tested, consensus-backed, and triple-cited per protocol.**
 `,
-            auditReport: "currently running test so assume we have 2000$ needed to be amended. even if there is no amendment available , just create hypothetical scenarios for testing purposes. select schedule a and b with 1040X",
-            // auditReport: "",
-            sessionId: uuid
-        })
-
-    }
+                  auditReport: JSON.stringify("Currently Testing the system for multiple forms and here is hypothetical situation, so always try to fill the amendment since we must need to test amendment system so use the given conditions to file the amendment and always assume there are 3000$ amendment available in user's returnes : condtions :  " + scenario.name + scenario.auditReport + scenario.forms.join(", ")),
+                  sessionId: uuid
+               })
+            }
+            )
+         )
+      )
+      // wait for 100 ms
+      await new Promise(resolve => setTimeout(resolve, 1000000))
+   }
 )()
+

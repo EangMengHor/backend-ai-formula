@@ -11,7 +11,7 @@ export async function getAutoFormFiller({ documentName }) {
         const { data, error } = await supabaseClient
             .from(autoFormFillerTable)
             .select("*")
-            .eq("documentName", documentName)
+            .eq("documentName", documentName?.toLowerCase()?.trim())
             .single();
         if (error) {
             console.error("Error fetching auto form filler:", error);
