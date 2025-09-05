@@ -1,24 +1,25 @@
 import z from "zod";
-import { amendmentForms, textAda002 } from "../../../../constants.js";
-import { getAutoFormFiller } from "../../../../db/services/MTR/getAutoFormFiller.js";
+import { amendmentForms, textAda002 } from "../../../constants.js";
+import { getAutoFormFiller } from "../../../db/services/MTR/getAutoFormFiller.js";
 import { tool } from "@langchain/core/tools";
 
-import { queryPinecone } from "../../../pineconeStore.js";
+import { queryPinecone } from "../../pineconeStore.js";
 import { copyWithUUID, fillFormField } from "./EachFormFieldFiller.js";
-import { GPT4_1, GPT5 } from "../../../lang/llmModels.js";
+import { GPT4_1, GPT5 } from "../../lang/llmModels.js";
 import { ChatOpenAI } from "@langchain/openai";
 import { createReactAgent } from "@langchain/langgraph/prebuilt";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
-import { amendmentLogs } from "../../../../db/services/MTR/amendmentLifecycleLogging/amendmentLog.js";
-import { uploadAmendmentDocument } from "../../../../db/services/bucket/uploadAmendmentDocument.js";
+import { amendmentLogs } from "../../../db/services/MTR/amendmentLifecycleLogging/amendmentLog.js";
+import { uploadAmendmentDocument } from "../../../db/services/bucket/uploadAmendmentDocument.js";
 import { v4 as uuidv4 } from 'uuid';
-import { mergePDFs } from "../../../../libs/utils.js";
+import { mergePDFs } from "../../../libs/utils.js";
 import pLimit from "p-limit";
 import fs from 'fs/promises';
 import path from 'path';
-import { resultIRS } from "../../../../IRSConstants.js";
+import { resultIRS } from "../../../IRSConstants.js";
 
 const limit = pLimit(5)
+
 export function getFormFillerTools({
     fileDataNamespace,
     sessionId,
@@ -299,8 +300,10 @@ export function getFormFillerTools({
             })
         }
     );
+
     return [getfileData, fillForm, getFormStructure]
 }
+
 export async function fillForm({
     fileNamespace,
     analysisReport,
@@ -318,12 +321,12 @@ export async function fillForm({
             createNew: true
         }
     })
+    
     if (!newLog) {
         throw new Error("Failed to create new amendment log")
     }
 
     try {
-
         console.log(newLog, "logs")
         const llmGpt4 = new ChatOpenAI({
             model: GPT4_1
@@ -395,6 +398,7 @@ Be precise, conservative, and compliance-focused in your judgment. Do not return
             console.log("no amendment needed to be filled 1")
             return;
         }
+
         if (isAmendmentRequiredInvoked && isAmendmentRequiredInvoked?.isAmendmentFound) {
             await amendmentLogs({
                 inputData: {
@@ -413,8 +417,6 @@ Be precise, conservative, and compliance-focused in your judgment. Do not return
                 }
             })
         }
-
-        // decide the list of forms needed to be filled 
 
         // start loading status 
         await amendmentLogs({
@@ -435,11 +437,11 @@ Be precise, conservative, and compliance-focused in your judgment. Do not return
             }
         })
 
-
         const eachAmendmentForms = z.object({
             formName: z.string().describe("name of the amendment form"),
             reason: z.string().describe("reason for choosing this form")
         })
+
         const listOfAmendmentFormsSchema = z.object({
             listOfForms: z.array(eachAmendmentForms)
         })
@@ -447,6 +449,7 @@ Be precise, conservative, and compliance-focused in your judgment. Do not return
         const llmGpto3 = new ChatOpenAI({
             model: "o3-2025-04-16"
         })
+
         const listOfFormsInvokerWithStructuredResponse = llmGpto3.withStructuredOutput(listOfAmendmentFormsSchema, {
             strict: true,
         })
@@ -468,15 +471,15 @@ For each form you select, explain *why it is required* in plain language.
 1. Identify **deltas** from the analysis/audit (income changes, credit eligibility, filing status, dependents, capital gains, ACA/1095-A, QBI, AMT, penalties, etc.).  
 2. Map each delta to the amendment forms in {arrayForm}.  
    - Example mappings:  
-     - Any line change ⇒ Form 1040X (baseline).  
-     - Itemized deduction changes ⇒ Schedule A.  
-     - Interest/dividends or foreign accounts ⇒ Schedule B.  
-     - Capital gains corrections ⇒ Schedule D + 8949.  
-     - ACA reconciliation ⇒ Form 8962 (+ corrected 1095-A dependency).  
-     - QBI changes ⇒ Form 8995/8995-A.  
-     - AMT ⇒ Form 6251.  
-     - Retirement/HSA/IRA penalties ⇒ Form 5329, 8606, 8889.  
-     - Underpayment penalties ⇒ Form 2210.  
+   - Any line change ⇒ Form 1040X (baseline).  
+   - Itemized deduction changes ⇒ Schedule A.  
+   - Interest/dividends or foreign accounts ⇒ Schedule B.  
+   - Capital gains corrections ⇒ Schedule D + 8949.  
+   - ACA reconciliation ⇒ Form 8962 (+ corrected 1095-A dependency).  
+   - QBI changes ⇒ Form 8995/8995-A.  
+   - AMT ⇒ Form 6251.  
+   - Retirement/HSA/IRA penalties ⇒ Form 5329, 8606, 8889.  
+   - Underpayment penalties ⇒ Form 2210.  
 3. Include dependencies if needed (e.g., Schedule D requires 8949).  
 4. Exclude irrelevant forms — only include what is necessary.  
 5. Output must be deterministic and grounded strictly in {arrayForm}.  

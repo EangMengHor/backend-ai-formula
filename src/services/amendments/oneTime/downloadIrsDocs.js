@@ -1,8 +1,8 @@
 import fs from 'fs';
 import fetch from 'node-fetch';
-import { amendmentForms } from '../../constants.js';
+import { amendmentForms } from '../../../constants.js';
 import FirecrawlApp from '@mendable/firecrawl-js';
-import envVariables from '../../envConfig.js';
+import envVariables from '../../../envConfig.js';
 
 const firecrawlScrape = async (urlPath) => {
     const fc = new FirecrawlApp({

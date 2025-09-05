@@ -23,11 +23,11 @@ import pLimit from "p-limit";
 import { ChatOpenAI } from "@langchain/openai";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 
-import { extractPdfFormData } from "./pdf-extractor.mjs";
+import { extractPdfFormData } from "../pdf-extractor.mjs";
 import { LabelEnhancementService } from "../../../../test/legalFiller/enhanced-pdf-extractor.mjs";
 import { storeAutoFormFiller } from "../../../db/services/MTR/storeAutoFormFiller.js";
 import { getAutoFormFiller } from "../../../db/services/MTR/getAutoFormFiller.js";
-import { snapshotAndUpload } from "./snapshotAndUpload.js";
+import { snapshotAndUpload } from "../snapshotAndUpload.js";
 import { wrapWithRetry } from "../../../libs/utils.js";
 import { resultIRS } from "../../../IRSConstants.js";
 
