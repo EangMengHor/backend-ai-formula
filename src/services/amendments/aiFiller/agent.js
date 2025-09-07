@@ -15,7 +15,6 @@ import { v4 as uuidv4 } from 'uuid';
 import { mergePDFs } from "../../../libs/utils.js";
 import pLimit from "p-limit";
 import fs from 'fs/promises';
-import path from 'path';
 import { resultIRS } from "../../../IRSConstants.js";
 import { stringifedFormDependencyTreeData } from "../dump/formDependencyTree.js";
 import { IRSDataset } from "../IRSDataset.js";
