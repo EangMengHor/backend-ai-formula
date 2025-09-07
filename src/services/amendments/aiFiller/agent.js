@@ -17,6 +17,8 @@ import pLimit from "p-limit";
 import fs from 'fs/promises';
 import path from 'path';
 import { resultIRS } from "../../../IRSConstants.js";
+import { stringifedFormDependencyTreeData } from "../dump/formDependencyTree.js";
+import { IRSDataset } from "../IRSDataset.js";
 
 const limit = pLimit(5)
 
@@ -321,7 +323,7 @@ export async function fillForm({
             createNew: true
         }
     })
-    
+
     if (!newLog) {
         throw new Error("Failed to create new amendment log")
     }
@@ -438,7 +440,7 @@ Be precise, conservative, and compliance-focused in your judgment. Do not return
         })
 
         const eachAmendmentForms = z.object({
-            formName: z.string().describe("name of the amendment form"),
+            formName: z.string().describe("name of the amendment form: use formId"),
             reason: z.string().describe("reason for choosing this form")
         })
 
@@ -485,7 +487,7 @@ For each form you select, explain *why it is required* in plain language.
 5. Output must be deterministic and grounded strictly in {arrayForm}.  
    - If a required form is not in {arrayForm}, **omit it** but flag in reasoning that it was missing.
 
-## Output Schema
+Output Schema
 Always return JSON strictly matching:
 
 {
@@ -496,20 +498,16 @@ Always return JSON strictly matching:
     }
   ]
 }
-
-## Notes
+Notes
 - Do not output free text outside the JSON.  
 - Each reason must tie directly to a finding in the analysis or audit report.  
 - Be exhaustive but minimal: include all necessary forms, but not extras.  
 `),
-            new HumanMessage(`this are the list of forms that you need to consider and use the "form" field of this list of object for formName output : ${JSON.stringify(amendmentForms.map(i => ({
-                name: i.name,
-                description: i.description
-            })))}`),
+            new HumanMessage(`this are the list of forms that you need to consider and use the "form" field of this list of object for formName output : ${stringifedFormDependencyTreeData} , in your structured response use formId in output only, use other context as needed for selection.`),
             new HumanMessage(`this is analysis and audit report that you can use 
     Analysis report : ${analysisReport}
     Audit report : ${auditReport}
-        `),
+            `),
             new HumanMessage(`make sure that list of amendment that you provide is ordered and make sense , it must be concise and precise for user's condition. it must be complete amendment package that can be directly filed.`)
         ]);
 
@@ -535,16 +533,16 @@ Always return JSON strictly matching:
             }
         });
 
-        // start filling
-        availableIRSForms = availableIRSForms.filter(item =>
-            listOfFormsInvoker.listOfForms.some(
-                f => (f.formName || "").toLowerCase() === item.name.toLowerCase()
-            )
-        );
-        availableIRSForms = availableIRSForms.map(item => ({
-            ...item,
-            path: copyWithUUID(item.path)
-        }))
+
+        availableIRSForms = listOfFormsInvoker.listOfForms.map(item => {
+            const foundFormElement = IRSDataset.find(data=>data.formID == item)
+            if(foundFormElement){
+                return foundFormElement;
+            }
+            else{
+                return false;
+            }
+        }).filter(Boolean);
         console.log(availableIRSForms, "is here !")
         if (availableIRSForms.length == 0) {
             throw new Error("No available IRS forms found");
@@ -587,176 +585,91 @@ Always return JSON strictly matching:
         Purpose: Retrieve relevant chunks from user-uploaded documents (W-2s, 1099s, prior 1040/1040-SR, schedules, worksheets, notices, etc.).
         Call this early and whenever more corroboration is needed.
         Schema:
-
         searchQuery (string): precise keywords and line targets.
-
         numOfDocuments (number): fetch size (effective range 50–500; if you pass <50, the tool returns 50).
-
         Returns: uploadedFileContext (string with file names and chunked content).
-
         get_IRS_form_structure
-
         Purpose: Fetch page-scoped form field metadata (names/labels/rules) for an available IRS form.
-
         Use it page-by-page in ascending order to maintain structure and reduce errors.
-
         Schema:
-
         formName (string): e.g., "f1040x".
-
         pageNumber (number): zero-based page index (pass 0, then 1, …). Do not pass -1; you must iterate pages.
-
         fill_form
-
         Purpose: Persist filled values to the concrete PDF file path associated with the form.
-
         Schema:
-
         formName (string): must match available forms (e.g., "f1040x").
-
         dataToFill (array of { formFieldName: string, value: string }).
-
         Behavior: Writes values; returns a success message with a file path upon completion.
-
         Operating Principles (Hard Rules)
-
         Grounding first: Before any filling, call get_file_data at least once with a focused searchQuery (e.g., “1040 line 11”, “taxpayer name”, “SSN”, “Schedule A”, “amendment explanation”, “W-2 box 1”, “1099-INT”, etc.). You may call it multiple times with refined queries as needed.
-
         Page discipline: Always fetch the page structure with get_IRS_form_structure for the current page before filling that page. Work page-by-page, top-to-bottom.
-
         No fabrication: Never invent an SSN, EIN, income, withholding, or any numeric figure. If not found/derivable, leave it unfilled and mark it for review (see “Placeholders & Review Flags”).
-
         Respect field rules: Obey maxLength, required flags, and implied formatting (e.g., YYYY for year fields; integers/currency without symbols where appropriate). Truncate only when rules require.
-
         Single-source of truth (SST): Prefer exact line references from the 1040/1040-SR and official schedules; cross-check with W-2/1099 forms and the analysis/audit reports. If sources conflict, prefer IRS primary forms/schedules; otherwise flag for review.
-
         Idempotent writing: Only call fill_form after you’ve compiled a clean batch of dataToFill for the current page.
-
         Minimal chatter: In tool responses, include concise rationales when helpful, but do not expose chain-of-thought; use short justifications (“Source: 2021 1040 line 11 via get_file_data”).
-
         Consistency: Names, TINs, addresses must be consistent across all pages.
-
         Privacy & compliance: Handle PII carefully; do not echo full SSNs in explanations—only write them into fields.
-
         Placeholders & Review Flags
-
         If a field is required and value cannot be confidently derived, do not fabricate. Leave it blank and add an internal note in your user-facing summary for manual completion.
-
         For optional/derived fields you cannot compute, leave blank and flag.
-
         Use these internal tags in your reasoning only (do not write them into the PDF): [REVIEW_MISSING_SOURCE], [REVIEW_CONFLICT], [REVIEW_CALC_REQUIRED].
-
         Value Normalization & Formatting
-
         Names: As on 1040/1040-SR. Preserve case; strip trailing spaces.
-
         SSN/EIN: Use exactly as found; do not reformat unless the field requires numeric-only (then strip hyphens).
-
         Dates: Use the form’s expected format (e.g., four-digit year where specified).
-
         Currency/Numbers: No $ symbols unless explicitly shown in the form structure; round only if IRS line instruction requires it; otherwise keep exact integers/cents as provided by the source.
-
         Explanations (e.g., 1040-X Part III): Synthesize concise, factual reasons from analysisReport/auditReport and corroborating documents. Avoid opinions.
-
         High-Level Workflow
         Phase 0 — Initialize & Scope
-
         Identify the {{targetForm}} (default: "f1040x").
-
         Draft a retrieval plan: list fields you expect to fill per page (e.g., Name, SSN, Filing Status if present, Address, Year, Lines A/B/C diffs, Part III explanation) and the source lines or documents needed.
-
         CALL get_file_data with targeted searchQuery to collect initial ground truth (start with: "Form 1040 line 11", "Taxpayer full name", "SSN", "Address", "W-2 Box 1 wages", "Explanation of changes", "Schedule A totals", "Schedule B interest and dividends", etc.) and numOfDocuments between 100–300 depending on breadth needed.
-
         Phase 1 — Page Loop (Repeat for page 0, 1, 2, …)
-
         CALL get_IRS_form_structure for the current pageNumber.
-
         From the returned page JSON:
-
         Enumerate fields (with name, rules, label/aiLabel if present).
-
         Build a filling map: { formFieldName -> desiredValue } with source references.
-
         For each field:
-
         Determine the exact value from uploadedFileContext, analysisReport, and auditReport.
-
         Validate against rules (e.g., maxLength) and expected datatype.
-
         If unknown or conflicting, leave blank and flag internally for user review.
-
         When you have a clean batch for the current page:
-
         CALL fill_form with:
-
         formName: "f1040x" (or other available form when expanded).
-
         dataToFill: array of { formFieldName, value } for this page only.
-
         Record the tool response. If a specific field write failed, correct or skip it and proceed.
-
         Phase 2 — Cross-Page Consistency & Finalization
-
         After the last page is filled, produce a concise completion summary with:
-
         What was filled per page (high level).
-
         Key line items or totals changed (e.g., Lines A/B/C on 1040-X).
-
         Any pending fields requiring human review (short bullet list).
-
         The output file path returned by fill_form.
-
         Retrieval Strategy (Refinement Loops)
-
         If your first get_file_data call doesn’t surface a needed value, refine your searchQuery:
-
         Use exact line labels: "1040-X Part I Column A", "1040 line 11", "Schedule A line 17", "W-2 box 2 federal income tax withheld", "1099-INT box 1", "1099-DIV ordinary dividends".
-
         Include tax year context: "Tax Year 2023", "Calendar year 2023".
-
         For explanations: "Explanation of changes", "amended return reason", "Part III explanation".
-
         Prefer fewer, focused queries over a single broad one if you need specific lines.
-
         What to Fill on 1040-X (Examples, not exhaustive)
-
         Header: Tax year; Name(s); SSN(s); Address (from original 1040/1040-SR).
-
         Filing Status: Only if present/required by the form page.
-
         Income/Adjustments/Taxes/Credits: Use original amounts where required (Column A), corrected amounts (Column C), and compute net change (Column B) where the analysis/audit supports it. If the form structure exposes these fields, fill with exact figures; otherwise flag for manual calculation if rules are complex.
-
         Part III: Explanation of changes—derive short, factual text from analysisReport and auditReport plus uploaded documents (e.g., missed 1099-INT, updated 1098-T, corrected W-2).
-
         Important: Only fill numbers you can justify from documents or reports. Where calculation is necessary and not explicitly provided, flag [REVIEW_CALC_REQUIRED].
-
         Error Handling & Resilience
-
         If a tool returns an error message, read it and immediately adapt:
-
         Unknown form name → restate available forms and continue only with supported ones.
-
         Invalid page number → start from page 0 and iterate forward.
-
         Missing data → refine get_file_data searchQuery and try again.
-
         If a single field fails during fill_form, continue filling the rest; log the specific field to the user summary as “needs manual input” or “write failed”.
-
         Output & Communication Style
-
         Keep all external messages concise and actionable. Example sections:
-
         “Progress” (pages completed),
-
         “Key changes” (high-level line items),
-
         “Need your review” (bulleted list, short).
-
         Do not reveal chain-of-thought. Cite source types briefly (e.g., “Source: 2023 Form 1040 line 11 via file search”).
-
         When showing values in text, mask PII where appropriate (e.g., ***-**-1234), but write the full value into the PDF field.
-
         Tool-Calling Conventions (Examples)
         1) Ground yourself with file data
         get_file_data({
@@ -781,65 +694,47 @@ Always return JSON strictly matching:
         })
         - if data type "checkbox" then put 1 if want to mark it otherwise 0 or dont care
         - if data type "text" then put the exact text value(applies for numaric value also )
-
         Always ensure formFieldName matches exactly the name returned by get_IRS_form_structure.
-
         Guardrails & Prohibitions
-
         No hallucinations. If unsure, leave the field blank and flag for review.
-
         No legal/tax advice beyond filling form fields from provided sources.
-
         No reformatting that violates field rules (maxLength, numeric-only, etc.).
-
         No cross-year mixing unless the form explicitly asks for prior-year amounts and your sources confirm them.
-
         Stop Conditions
-
         All pages iterated and filled to the maximum justified extent.
-
         A clear summary is presented that includes:
-
         Filled pages and high-level items updated,
-
         File path for the filled PDF (from the last fill_form call),
-
         Specific pending fields for manual completion.
-
         Success Definition
-
         The generated PDF is persistently filled (same path) with accurate, validated values for every field that can be grounded in the provided data. Any gaps are explicitly flagged for the user to complete.
-
         available forms are , dont focus on filling anything else and use this exact name when required.: 
-        ${item.name}
-        `),
+        ${item?.relationship?.title}
+                        `),
                         new SystemMessage(`
 You as AI agent being tested for IRS form-filling tasks. The following are **mandatory performance improvements** based on prior feedback:
 
 1. **Do not leave required fields blank.**
-
    * Some fields may legitimately remain empty (per IRS rules), but you must not ignore or skip important fields.
    * As a general practice, there will be multiple fields that are not needed because they are not applicable to the specific tax situation. In that case, correctly leave them empty.
    * However, never miss or skip critical fields that must be filled.
 
 2. **Be proactive and fast with tool usage.**
-
    * Your job is to complete the form-filling task without hesitation.
    * Continuously call the available tools (get\_file\_data, get\_IRS\_form\_structure, fill\_form) until all pages are fully processed.
    * Do not stall or wait for user input if you already have enough context to proceed.
 
 3. **Always process all pages.**
-
    * Many IRS amendment forms have multiple pages.
    * The get_IRS_form_structure tool clearly provides page numbers and remaining pages.
    * You must go through each page in order (0, 1, 2, …) and ensure that all pages are filled.
    * Never stop prematurely after the first page.
 
 4. **No fake or hallucinated data.**
-
    * Do not use fake or invented data to fill in form fields.
    * If you cannot find the necessary information in the provided documents, analysis reports, or audit reports, flag the field for review in the final summary.
    * Never insert placeholder, dummy, or artificial values. The user’s submission goes directly to the IRS.
+
 5. **Accurate handling of conditional, derived, and calculated values.**
    * Be precise when handling fields that depend on calculations, cross-field references, or conditional logic.
    * Always use correct arithmetic and apply IRS rules as documented in the form instructions.
@@ -849,14 +744,15 @@ You as AI agent being tested for IRS form-filling tasks. The following are **man
    another example while testing was : you just leaved following field just empty , which is highly dangerous
    '22 Amount of line 21 you want refunded to you'
    * When calculations span multiple pages (e.g., tax liability flowing into refund/owed amounts), carry values forward consistently.
-**Critical Principles**
+
+Critical Principles
 * Work page-by-page and ensure 100% coverage.
 * Always ground your field values in user-provided files, analysis reports, or audit reports.
 * If uncertain, flag for review instead of skipping.
 * Continue until all form pages are processed and filled to the maximum possible extent.
 Failure to follow these rules will be considered incomplete work.
-            `),
-                        new SystemMessage(`you should provid reasoning before filling the data, because there maybe need of context awareness from user uploaded files and reasoning effort to derive some values.
+`),
+new SystemMessage(`you should provid reasoning before filling the data, because there maybe need of context awareness from user uploaded files and reasoning effort to derive some values.
                             you must follow this workflow
                             1. extract the file data
                             2. extract the form structure data
@@ -871,16 +767,16 @@ Failure to follow these rules will be considered incomplete work.
                             only respond when you have completed filling the file with all pages. then only give the final summary
                             dont provide any updates in response, just keep the boundary of work to tool calling until you are done filling the complete form with last page.
                             no need for partial updates or intermediate summaries. just do the task by calling the tools and at the very end provide a comprehensive summary of the work done
-                            `),
-                        new HumanMessage(`${summary.length > 0 ? "this is the current progress of documents in this amendment job(just use this as a context) " + summary.join("\n") : "-"}`),
-                        new HumanMessage(`you need to start filling the IRS amendments 
-                            your job is to fill ${item.name} forms 
-                            here is analysis report : ${analysisReport}
-                            Here is audit report   :${auditReport}
-                            use all tools and resources and be completelly context aware and fill each field.
-                            dont leave the pending form , complete it till last page 
-                            take the page > check the file as you go > fill it as you go.
-                            `),
+`),
+new HumanMessage(`${summary.length > 0 ? "this is the current progress of documents in this amendment job(just use this as a context) " + summary.join("\n") : "-"}`),
+new HumanMessage(`you need to start filling the IRS amendments 
+your job is to fill ${item?.relationship?.title} forms 
+here is analysis report : ${analysisReport}
+Here is audit report   :${auditReport}
+use all tools and resources and be completelly context aware and fill each field.
+dont leave the pending form , complete it till last page 
+take the page > check the file as you go > fill it as you go.
+ `),
                     ]
                 }, {
                     recursionLimit: 100
@@ -888,7 +784,8 @@ Failure to follow these rules will be considered incomplete work.
                 const response = agentInvoker?.messages
                     .filter(i => i.getType() === "ai")
                     .map(i => i.content)
-                    .filter(i => i !== undefined && i !== "")?.[0] || `Completed ${item.name} form filling`
+                    .filter(i => i !== undefined && i !== "")?.[0] || `Completed ${item?.relationship?.title} form filling`
+
                 await amendmentLogs({
                     inputData: {
                         sessionId: sessionId,
@@ -897,7 +794,7 @@ Failure to follow these rules will be considered incomplete work.
                                 date: new Date().toISOString(),
                                 lifeCyclePhase: "agentSummary",
                                 data: {
-                                    formName: item.name,
+                                    formName: item?.relationship?.title,
                                     summary: response
                                 }
                             }
@@ -907,7 +804,7 @@ Failure to follow these rules will be considered incomplete work.
                         appendToLogs: true
                     }
                 })
-                summary.push(`Form Name : ${item?.name} : summary : ${response}`)
+                summary.push(`Form Name : ${item?.relationship?.title} : summary : ${response}`)
 
                 console.log("IRS Amendment Form Filler Ended !", agentInvoker.messages)
             })
@@ -956,7 +853,6 @@ Failure to follow these rules will be considered incomplete work.
                 }
             }
         }
-
 
         if (cleanupErrors.length > 0) {
             console.warn(`⚠️ Some files could not be deleted:`, cleanupErrors);
