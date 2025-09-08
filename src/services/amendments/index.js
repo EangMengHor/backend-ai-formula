@@ -386,10 +386,13 @@ Notes
                         refinementChats
                     });
 
-                        refinementChats.push(new HumanMessage(`Perform this changes : ${JSON.stringify(auditResponse?.suggestion)}`));
+                    refinementChats.push(new HumanMessage(`Perform this changes : ${JSON.stringify(auditResponse?.suggestion)}`));
 
                     if (!auditResponse || auditResponse?.isRefinementNeeded === false) {
-                        mergablePath = formFillerAgent?.map(item => item?.path) || [];
+                        mergablePath = [
+                            ...(mergablePath || []),
+                            ...(formFillerAgent?.map(item => item?.path) || [])
+                        ].filter((v, i, a) => v && a.indexOf(v) === i);
                         console.log("No further amendment needed after audit:merging : ", mergablePath);
                         break; // exit the loop if no further refinement is needed
                     }
