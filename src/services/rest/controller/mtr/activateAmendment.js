@@ -1,7 +1,7 @@
 import { getChatData } from "../../../../db/services/getChatData.js";
 import { getFileOfChat } from "../../../../db/services/getFilesOfChat.js";
 import { stripAgentBlocks, wrapWithRetry } from "../../../../libs/utils.js";
-import { fillForm } from "../../../amendments/modules/aiFiller/agent.js";
+import { amendmentFillingService } from "../../../amendments/index.js";
 import { apiError } from "../../response/apiError.response.js";
 import { apiResponse } from "../../response/apiResponse.response.js";
 
@@ -34,7 +34,7 @@ export async function activateAmendment(req, res) {
         }
 
         if (namespace && analysisReport && auditReport) {
-            const fillFormWithRetry = wrapWithRetry(fillForm({
+            const fillFormWithRetry = wrapWithRetry(amendmentFillingService({
                 fileNamespace: namespace,
                 analysisReport: analysisReport,
                 auditReport: auditReport,

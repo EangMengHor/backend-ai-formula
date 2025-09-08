@@ -9280,73 +9280,317 @@ export const intentDetectionCategory = [
 ]
 
 // MTR
-export const amendmentForms =      [
-    { "form": "Form1040X", "description": "Amended U.S. Individual Income Tax Return (\"1040-X\"). Used to amend Form 1040/1040-SR/1040-NR. Attach any changed schedules and statements.", "id": 0 },
-    { "form": "Form843", "description": "Claim for Refund and Request for Abatement. Used to claim certain refunds/abatements outside a standard amended return; sometimes paired with amendments.", "id": 1 },
-
-    { "form": "Form1065X", "description": "Amended Return or Administrative Adjustment Request (\"1065-X\"). Paper method to correct partnership returns or file an AAR when e-filing isn’t used.", "id": 2 },
-    { "form": "Form1120X", "description": "Amended U.S. Corporation Income Tax Return (\"1120-X\"). Used by C-corps to correct Form 1120 and make certain late elections.", "id": 3 },
-    { "form": "Form941X", "description": "Adjusted Employer’s Quarterly Federal Tax Return or Claim for Refund (\"941-X\"). Corrects prior 941s; adjustment/claim processes apply.", "id": 4 },
-    { "form": "Form943X", "description": "Adjusted Employer’s Annual Federal Tax Return for Agricultural Employees or Claim for Refund (\"943-X\"). Corrects prior Form 943.", "id": 5 },
-    { "form": "Form944X", "description": "Adjusted Employer’s Annual Federal Tax Return or Claim for Refund (\"944-X\"). Corrects prior Form 944.", "id": 6 },
-    { "form": "Form945X", "description": "Adjusted Annual Return of Withheld Federal Income Tax (\"945-X\"). Corrects administrative errors on Form 945 (non-payroll withholding).", "id": 7 },
-    { "form": "FormCT1X", "description": "Adjusted Employer’s Annual Railroad Retirement Tax Return or Claim for Refund (\"CT-1 X\"). Corrects prior CT-1 returns.", "id": 8 },
-    { "form": "Form720X", "description": "Amended Quarterly Federal Excise Tax Return (\"720-X\"). Used to adjust liabilities reported on prior Forms 720.", "id": 9 },
-
-    { "form": "Form8082", "description": "Notice of Inconsistent Treatment or Administrative Adjustment Request (AAR). Used by partners/shareholders, and by partnerships for AARs.", "id": 10 },
-    { "form": "Form8985", "description": "Pass-Through—Transmittal/Partnership Adjustment Tracking (BBA AAR). Summarizes/pushes adjustments and related imputed underpayment data.", "id": 11 },
-    { "form": "Form8986", "description": "Partner’s Share of Adjustment(s) to Partnership-Related Item(s). Furnished to partners for push-out or tracking AAR/audit adjustments.", "id": 12 },
-
-    { "form": "FormW2c", "description": "Corrected Wage and Tax Statement (W-2c). Replacement for incorrect W-2; attach or reference when amending impacted returns.", "id": 13 },
-    { "form": "FormW3c", "description": "Transmittal of Corrected Wage and Tax Statements (W-3c). Used to transmit Copy A of W-2c to SSA (employer filing).", "id": 14 },
-    { "form": "Form1096", "description": "Annual Summary and Transmittal of U.S. Information Returns. Paper transmittal for corrected 1099/1098/5498/W-2G series forms.", "id": 15 },
-    { "form": "Form1095A", "description": "Health Insurance Marketplace Statement (1095-A). Marketplace issues corrected 1095-A when needed; used to recompute Form 8962 on amendment.", "id": 16 },
-
-    { "form": "Schedule1", "description": "Schedule 1 (Form 1040) – Additional Income and Adjustments. Include when amending items like unemployment, other income, or above-the-line deductions.", "id": 17 },
-    { "form": "Schedule2", "description": "Schedule 2 (Form 1040) – Additional Taxes. Include when changes affect AMT, other taxes, or assorted add-on taxes.", "id": 18 },
-    { "form": "Schedule3", "description": "Schedule 3 (Form 1040) – Additional Credits and Payments. Include when changing nonrefundable/refundable credits or payments.", "id": 19 },
-    { "form": "ScheduleA", "description": "Schedule A (Form 1040) – Itemized Deductions (aka “Schedule A”). Use to amend medical, taxes, interest, gifts, casualty/theft (disaster years), etc.", "id": 20 },
-    { "form": "ScheduleB", "description": "Schedule B (Form 1040) – Interest and Ordinary Dividends. Include when amending interest/dividend reporting or foreign accounts checkboxes.", "id": 21 },
-    { "form": "ScheduleC", "description": "Schedule C (Form 1040) – Profit or Loss From Business. Include when amending sole-prop income/expenses.", "id": 22 },
-    { "form": "ScheduleD", "description": "Schedule D (Form 1040) – Capital Gains and Losses. Include when changing investment gains/losses.", "id": 23 },
-    { "form": "ScheduleE", "description": "Schedule E (Form 1040) – Supplemental Income and Loss. Include when amending rental, royalties, partnerships/S-corps, trusts, REMICs.", "id": 24 },
-    { "form": "ScheduleF", "description": "Schedule F (Form 1040) – Profit or Loss From Farming. Include when changing farm income/expenses.", "id": 25 },
-    { "form": "ScheduleSE", "description": "Schedule SE (Form 1040) – Self-Employment Tax. Include when SE income or deductions change affecting SE tax.", "id": 26 },
-
-    { "form": "Form8949", "description": "Sales and Other Dispositions of Capital Assets (\"Form 8949\"). Used with Schedule D to amend transaction-level details.", "id": 27 },
-    { "form": "Form8962", "description": "Premium Tax Credit (\"Form 8962\"). Reconcile PTC using corrected 1095-A when amending ACA amounts.", "id": 28 },
-    { "form": "Form2441", "description": "Child and Dependent Care Expenses. Include when amending CDCC eligibility or amounts.", "id": 29 },
-    { "form": "Form8863", "description": "Education Credits (American Opportunity/Lifetime Learning). Include to adjust education credits.", "id": 30 },
-    { "form": "Form1116", "description": "Foreign Tax Credit (Individual). Include when changing foreign tax credit amounts.", "id": 31 },
-    { "form": "Form6251", "description": "Alternative Minimum Tax—Individuals. Include if an amendment triggers/changes AMT.", "id": 32 },
-    { "form": "Form2210", "description": "Underpayment of Estimated Tax by Individuals. Include if amended changes affect underpayment penalties/exception calculations.", "id": 33 },
-    { "form": "Form5329", "description": "Additional Taxes on Qualified Plans/IRAs/Other Accounts. Include for early distributions, excess contributions, etc.", "id": 34 },
-    { "form": "Form8889", "description": "Health Savings Accounts (HSAs). Include when amending HSA contributions/distributions or related taxes.", "id": 35 },
-    { "form": "Form8606", "description": "Nondeductible IRAs, Roth conversions/basis. Include when IRA basis or conversions change.", "id": 36 },
-    { "form": "Form4797", "description": "Sales of Business Property. Include for amended §1231/§1245/§1250 results.", "id": 37 },
-    { "form": "Form6781", "description": "Gains/Losses from §1256 Contracts and Straddles. Include when amending commodities/regulated futures/1256 items.", "id": 38 },
-    { "form": "Form8829", "description": "Expenses for Business Use of Your Home. Include when home-office amounts change.", "id": 39 },
-    { "form": "Form2555", "description": "Foreign Earned Income Exclusion/Housing Exclusion. Include when FEIE/FEH changes.", "id": 40 },
-    { "form": "Form5405", "description": "Repayment of First-Time Homebuyer Credit. Include for amended repayment/recapture calculations.", "id": 41 },
-    { "form": "Form8960", "description": "Net Investment Income Tax (NIIT). Include if changes alter NIIT liability.", "id": 42 },
-    { "form": "Form8379", "description": "Injured Spouse Allocation. Include if an amended refund should be protected from spouse’s debts.", "id": 43 },
-    { "form": "Form4684", "description": "Casualties and Thefts. Include when amending federally declared disaster losses or other qualifying losses.", "id": 44 },
-    { "form": "Form8582", "description": "Passive Activity Loss Limitations. Include if amended changes affect PAL computations.", "id": 45 },
-    { "form": "Form8853", "description": "Archer MSAs & Long-Term Care Insurance Contracts. Include when those items change.", "id": 46 },
-    { "form": "Form4952", "description": "Investment Interest Expense Deduction. Include when Schedule A investment interest changes.", "id": 47 },
-    { "form": "Form8814", "description": "Parent’s Election to Report Child’s Interest/Dividends. Include when that election/amounts change.", "id": 48 },
-    { "form": "Form8815", "description": "Exclusion of Interest From U.S. Savings Bonds for Education. Include if exclusion amounts change.", "id": 49 },
-    { "form": "Form6252", "description": "Installment Sale Income. Include when amending installment computations.", "id": 50 },
-    { "form": "Form4835", "description": "Farm Rental Income and Expenses. Include for amended farm rental changes (not Schedule E).", "id": 51 },
-    { "form": "Form8995", "description": "Qualified Business Income Deduction (Simplified). Include when QBI changes.", "id": 52 },
-    { "form": "Form8995A", "description": "Qualified Business Income Deduction (Full). Include for complex QBI amendments.", "id": 53 },
-    { "form": "ScheduleH", "description": "Schedule H (Form 1040) – Household Employment Taxes. Include if nanny-tax items change.", "id": 54 },
-    { "form": "Form8862", "description": "Information to Claim EITC After Disallowance. Include if claiming EITC again on an amended return after prior disallowance.", "id": 55 },
-    { "form": "Form8867", "description": "Paid Preparer’s Due Diligence Checklist. Required for preparers when certain credits (like EITC/CTC/AOTC/HOH) are claimed on an amendment.", "id": 56 },
-    { "form": "ScheduleK1Form1065", "description": "Schedule K-1 (Form 1065) – Partner’s Share. Attach revised K-1 if partnership items changed and affect the amendment.", "id": 57 },
-    { "form": "ScheduleK1Form1120S", "description": "Schedule K-1 (Form 1120-S) – Shareholder’s Share. Attach revised K-1 if S-corp items changed and affect the amendment.", "id": 58 },
-    { "form": "ScheduleK1Form1041", "description": "Schedule K-1 (Form 1041) – Beneficiary’s Share. Attach revised K-1 when estate/trust items changed.", "id": 59 },
-    { "form": "Form1310", "description": "Statement of Person Claiming Refund Due a Deceased Taxpayer. Used with amended returns to route refunds properly when the taxpayer is deceased.", "id": 60 },
-
-    { "form": "Form1045", "description": "Application for Tentative Refund (\"1045\"). Optional alternative for quick refunds from NOL/credit carrybacks instead of or in addition to a 1040-X.", "id": 61 }
+export const amendmentForms = [
+    {
+        "name": "Form 1040-X",
+        "description": "Primary amendment form for individual returns. Use when any line on an originally filed Form 1040/1040-SR/1040-NR changes. Attach every schedule/form affected.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f1040x.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-1040-x"
+    },
+    {
+        "name": "Schedule 1 (Form 1040)",
+        "description": "Additional income (e.g., unemployment, alimony received pre-2019) and adjustments (above-the-line deductions). Include if those amounts change.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-schedule-1-form-1040"
+    },
+    {
+        "name": "Schedule 2 (Form 1040)",
+        "description": "Additional taxes (e.g., AMT, excess advance premium tax credit). Include if these taxes change due to the amendment.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-schedule-2-form-1040"
+    },
+    {
+        "name": "Schedule 3 (Form 1040)",
+        "description": "Additional credits and payments (nonrefundable/refundable). Include when credits or payments change.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-schedule-3-form-1040"
+    },
+    {
+        "name": "Schedule A (Form 1040)",
+        "description": "Itemized deductions (medical, taxes, interest, gifts, casualty/theft in disaster years). Include if any itemized amounts change.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f1040sa.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-schedule-a-form-1040"
+    },
+    {
+        "name": "Schedule B (Form 1040)",
+        "description": "Interest and ordinary dividends; foreign account questions. Include if interest/dividend totals or foreign account status change.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f1040sb.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-schedule-b-form-1040"
+    },
+    {
+        "name": "Schedule C (Form 1040)",
+        "description": "Sole-proprietor business income/expenses. Include if business amounts change, plus any related forms (e.g., 4562, 8829).",
+        "link": "https://www.irs.gov/pub/irs-pdf/f1040sc.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-schedule-c-form-1040"
+    },
+    {
+        "name": "Schedule D (Form 1040)",
+        "description": "Capital gains and losses. Include if investment results change; attach Form 8949 when transaction details change.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f1040sd.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-schedule-d-form-1040"
+    },
+    {
+        "name": "Schedule E (Form 1040)",
+        "description": "Supplemental income/loss (rentals, royalties, partnerships/S-corps, trusts, REMICs). Include if these amounts change.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f1040se.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-schedule-e-form-1040"
+    },
+    {
+        "name": "Schedule F (Form 1040)",
+        "description": "Farm income and expenses. Include if farm results change.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f1040sf.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-schedule-f-form-1040"
+    },
+    {
+        "name": "Schedule SE (Form 1040)",
+        "description": "Self-employment tax. Include if SE income/deductions change and affect SE tax.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f1040sse.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-schedule-se-form-1040"
+    },
+    {
+        "name": "Schedule H (Form 1040)",
+        "description": "Household employment taxes (nanny tax). Include if household employee wages/taxes change.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f1040sh.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-schedule-h-form-1040"
+    },
+    {
+        "name": "Schedule 8812 (Form 1040)",
+        "description": "Credits for Qualifying Children and Other Dependents. Include if CTC/ODC amounts change.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f1040s8.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-schedule-8812-form-1040"
+    },
+    {
+        "name": "Form 8949",
+        "description": "Sales and other dispositions of capital assets. Use with Schedule D when transaction-level details change.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f8949.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-8949"
+    },
+    {
+        "name": "Form 8962",
+        "description": "Premium Tax Credit. Reconcile with corrected Form 1095-A when marketplace info changes.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f8962.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-8962"
+    },
+    {
+        "name": "Form 2441",
+        "description": "Child and Dependent Care Expenses. Include if CDCC eligibility or amounts change.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f2441.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-2441"
+    },
+    {
+        "name": "Form 8863",
+        "description": "Education credits (AOTC/LLC). Include if education credit eligibility or amounts change.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f8863.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-8863"
+    },
+    {
+        "name": "Form 1116",
+        "description": "Foreign tax credit (individual). Include if foreign income/taxes change the FTC computation.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f1116.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-1116"
+    },
+    {
+        "name": "Form 6251",
+        "description": "Alternative Minimum Tax—Individuals. Include if an amendment triggers/changes AMT.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f6251.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-6251"
+    },
+    {
+        "name": "Form 2210",
+        "description": "Underpayment of estimated tax (individuals). Include if amended changes affect estimated-tax penalties or exceptions.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f2210.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-2210"
+    },
+    {
+        "name": "Form 5329",
+        "description": "Additional taxes on qualified plans/IRAs/other accounts (e.g., early distributions, excess contributions). Include when those items change.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f5329.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-5329"
+    },
+    {
+        "name": "Form 8889",
+        "description": "Health Savings Accounts (HSAs). Include when HSA contributions/distributions or related taxes change.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f8889.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-8889"
+    },
+    {
+        "name": "Form 8606",
+        "description": "Nondeductible IRAs; basis; Roth conversions. Include when IRA basis or conversion amounts change.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f8606.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-8606"
+    },
+    {
+        "name": "Form 4797",
+        "description": "Sales of business property (§1231/§1245/§1250). Include if gains/losses recapture results change.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f4797.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-4797"
+    },
+    {
+        "name": "Form 6781",
+        "description": "Gains and losses from §1256 contracts and straddles. Include if commodities/regulated futures/1256 items change.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f6781.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-6781"
+    },
+    {
+        "name": "Form 8829",
+        "description": "Expenses for business use of your home. Include when home-office amounts change (usually with Schedule C).",
+        "link": "https://www.irs.gov/pub/irs-pdf/f8829.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-8829"
+    },
+    {
+        "name": "Form 2555",
+        "description": "Foreign earned income and housing exclusions. Include if FEIE/FEH changes.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f2555.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-2555"
+    },
+    {
+        "name": "Form 5405",
+        "description": "Repayment of First-Time Homebuyer Credit. Include for amended repayment/recapture calculations.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f5405.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-5405"
+    },
+    {
+        "name": "Form 8960",
+        "description": "Net Investment Income Tax (NIIT). Include if changes alter NIIT liability.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f8960.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-8960"
+    },
+    {
+        "name": "Form 8379",
+        "description": "Injured Spouse Allocation. Attach to protect a spouse’s share of an amended refund from offset for the other spouse’s debts.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f8379.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-8379"
+    },
+    {
+        "name": "Form 4684",
+        "description": "Casualties and thefts (including federally declared disaster losses). Include if those amounts change.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f4684.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-4684"
+    },
+    {
+        "name": "Form 8582",
+        "description": "Passive activity loss limitations. Include if PAL computations change (often with Schedule E activities).",
+        "link": "https://www.irs.gov/pub/irs-pdf/f8582.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-8582"
+    },
+    {
+        "name": "Form 8853",
+        "description": "Archer MSAs & Long-Term Care Insurance Contracts. Include when those items change.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f8853.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-8853"
+    },
+    {
+        "name": "Form 4952",
+        "description": "Investment interest expense deduction. Include when Schedule A investment interest changes.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f4952.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-4952"
+    },
+    {
+        "name": "Form 8814",
+        "description": "Parent’s election to report child’s interest/dividends. Include when that election or amounts change.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f8814.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-8814"
+    },
+    {
+        "name": "Form 8815",
+        "description": "Exclusion of interest from U.S. savings bonds for education. Include if exclusion amounts change.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f8815.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-8815"
+    },
+    {
+        "name": "Form 6252",
+        "description": "Installment sale income. Include when installment computations change.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f6252.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-6252"
+    },
+    {
+        "name": "Form 4835",
+        "description": "Farm rental income and expenses (not Schedule E). Include for amended farm rental changes.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f4835.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-4835"
+    },
+    {
+        "name": "Form 8995",
+        "description": "Qualified Business Income Deduction (simplified). Include when QBI changes for eligible taxpayers.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f8995.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-8995"
+    },
+    {
+        "name": "Form 8995-A",
+        "description": "Qualified Business Income Deduction (full). Include for complex QBI situations when amounts change.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f8995a.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-8995-a"
+    },
+    {
+        "name": "Form 8862",
+        "description": "Information to claim EITC after disallowance. Include if claiming EITC again on an amended return after prior disallowance.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f8862.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-8862"
+    },
+    {
+        "name": "Form 8867",
+        "description": "Paid Preparer’s Due Diligence Checklist (EITC/CTC/AOTC/HOH). Required for preparers when those credits are claimed on an amended return.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f8867.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-8867"
+    },
+    {
+        "name": "Form 8880",
+        "description": "Credit for Qualified Retirement Savings Contributions (Saver’s Credit). Include if eligibility or amounts change.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f8880.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-8880"
+    },
+    {
+        "name": "Form 8888",
+        "description": "Allocation of refund (split refund to multiple accounts). Include if refund allocation changes due to the amendment.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f8888.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-8888"
+    },
+    {
+        "name": "Form 8915-F",
+        "description": "Qualified disaster retirement plan distributions and repayments (current series). Include if disaster-related distributions/repayments change.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f8915f.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-8915-f"
+    },
+    {
+        "name": "Form W-2c",
+        "description": "Corrected Wage and Tax Statement. Attach when a corrected W-2 affects the 1040-X; issued by employer/SSA.",
+        "link": "https://www.irs.gov/pub/irs-pdf/fw2c.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-w-2c"
+    },
+    {
+        "name": "Form W-3c",
+        "description": "Transmittal of Corrected Wage and Tax Statements (employer to SSA). Attach copies as support if relevant to the amendment.",
+        "link": "https://www.irs.gov/pub/irs-pdf/fw3c.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-w-3c"
+    },
+    {
+        "name": "Form 1095-A",
+        "description": "Health Insurance Marketplace Statement. Use corrected 1095-A to recompute PTC on Form 8962 when amending.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f1095a.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-1095-a"
+    },
+    {
+        "name": "Schedule K-1 (Form 1065)",
+        "description": "Partner’s share of income/deductions/credits from a partnership. Attach revised K-1 if pass-through changes affect the amendment.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f1065sk1.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-schedule-k-1-form-1065"
+    },
+    {
+        "name": "Schedule K-1 (Form 1120-S)",
+        "description": "Shareholder’s share of income/deductions/credits from an S corporation. Attach revised K-1 if S-corp changes affect the amendment.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f1120ssk1.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-schedule-k-1-form-1120-s"
+    },
+    {
+        "name": "Schedule K-1 (Form 1041)",
+        "description": "Beneficiary’s share from an estate or trust. Attach revised K-1 if those items affect the amended 1040.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f1041sk1.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-schedule-k-1-form-1041"
+    },
+    {
+        "name": "Form 1310",
+        "description": "Statement of person claiming refund due a deceased taxpayer. Include with a 1040-X if the taxpayer is deceased and refund routing is needed.",
+        "link": "https://www.irs.gov/pub/irs-pdf/f1310.pdf",
+        "inst": "https://www.irs.gov/forms-pubs/about-form-1310"
+    }
 ]

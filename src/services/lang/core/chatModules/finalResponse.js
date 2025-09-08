@@ -106,7 +106,7 @@ User has attached some knowledge blocks(). Use those blocks to answer the questi
     }
 
     return messages;
-}
+}   
 
 // Helper to build the user message
 function buildUserMessage(ctx, prompt, isAdmin) {

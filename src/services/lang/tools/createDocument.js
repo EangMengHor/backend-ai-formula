@@ -637,7 +637,6 @@ make sure to generate actually usable,large and complete form with all the detai
     `),
                         // file data
                         new SystemMessage(`${ctx.isFileData ? `File data (use only when needed as per intent, otherwise you can also ignore this): ${fileData}` : '-'}`),
-
                         new SystemMessage(`
 follow this instruction when generating tables : 
 - Always use the \`longtblr\` environment so tables can span multiple pages.
@@ -650,12 +649,12 @@ follow this instruction when generating tables :
   - Third column: \`p{8cm}\`
   - Each column must have vertical borders (\`|\`).
 - Enable horizontal lines with the \`hlines\` option.
-- The header row must use \`\textbf{}\`:
+- The header row must use \`textbf{}\`:
   - First column: \`ID\`
   - Second column: \`Name\`
   - Third column: \`Description\`
 - Populate the table with at least three rows:
-  - Column 1: "01234567"
+  - Column 1: "id" (any id value if needed)
   - Column 2: sample names (e.g., "Alice", "Bob", "Carol")
   - Column 3: long descriptive text that demonstrates text wrapping within the fixed column width.
 - **Column overflow prevention logic**:
@@ -711,53 +710,14 @@ Example output:
     `),
                         new SystemMessage(
                             `${isLast && SearchCitations.length > 0
-                                ? `At the end of your LaTe document, you may receive an array of links or citation metadata. You must:
+                                ? `
+                                this is the last section so include all references and bibliography section if needed.
 
-Only include the citations section at the end of the document if and only if the document is academic, research-oriented, scientific, or otherwise requires source credibility or references.
-
-Do NOT include citations for legal, administrative, format-only, business, or general-purpose documents unless the user explicitly requests them, or the context clearly requires references.
-
-When including citations:
-
-Start a new page or visually separate the citations using:
-\\clearpage
-\\centerline{***}
-
-Add a heading:
-\\section*{References}
-
-For simple links, display as a numbered list:
-\\begin{enumerate}
-  \\item \\href{https://example.com}{https://example.com}
-  % ... repeat for each link in the array
-\\end{enumerate}
-
-If the citation contains metadata (title, author, date), format as:
-\\item Author. (Year). \\textit{Title}. Retrieved from \\href{https://example.com}{example.com}
-
-Always use the hyperref package so that links are clickable.
-Example Output for Links Array:
-\\clearpage
-\\centerline{***}
-\\section*{References}
-\\begin{enumerate}
-  \\item \\href{https://link1.com}{https://link1.com}
-  \\item \\href{https://link2.com}{https://link2.com}
-  % etc.
-\\end{enumerate}
-
-Example Output for Metadata Array:
-\\clearpage
-\\centerline{***}
-\\section*{References}
-\\begin{enumerate}
-  \\item Smith, J. (2024). \\textit{Deep Learning Advances}. Retrieved from \\href{https://deeplearn.com}{deeplearn.com}
-  % etc.
-\\end{enumerate}
-Never include this section unless the above criteria are met.
-
-Never duplicate references; do not list the same citation twice.
-
+                               - make sure not to include bibliographies if document is not academic or research paper or any other document that requires citations and references.
+                               - if the document is academic or research paper or any other document that requires citations and references then include bibliography and references section.
+                               - if there are no citations then dont include bibliography or references section.
+                               - if there are citations then include bibliography or references section.
+                              use your intelligence to determine if document require citations and references or not.   
 here are citations: 
 ${JSON.stringify(formatCitation(SearchCitations), null, 2)}
 
@@ -996,14 +956,6 @@ ${res.content || ""}
             additionalPackages: []
         });
 
-        // --- Sanitize graphics ---
-        // const { content: cleanedContent, report } = sanitizeGraphics(contentToPaint, {
-        //     fsBaseDir: path.resolve(process.cwd(), "visual"), // adjust to your images dir
-        //     allowedExts: [".png", ".jpg", ".jpeg", ".pdf"]
-        // });
-        // contentToPaint = cleanedContent;
-        // console.log("removed things", report)
-        // --- Ensure only one \end{document} ---   
         if (!/\\end\{document\}/i.test(contentToPaint)) {
             contentToPaint += '\n\\end{document}';
         }
