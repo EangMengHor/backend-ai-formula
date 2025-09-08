@@ -49,7 +49,8 @@ const ALLOWED_ORIGINS = [
     "http://localhost:3000",
     "https://tax-project-react-8abt4.ondigitalocean.app",
     "https://tax-project-react-ibsst.ondigitalocean.app",
-    "https://mytaxretriever.jamesscott.tech"
+    "https://mytaxretriever.jamesscott.tech",
+    "https://mytaxretriever-version-2.jamesscott.tech"
 ];
 
 // Middleware: Enable CORS for all origins and HTTP methods
