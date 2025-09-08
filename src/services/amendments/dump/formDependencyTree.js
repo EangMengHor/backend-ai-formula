@@ -1751,10 +1751,3 @@ export const formDependencyTreeData = [
     }
 ]
 
-// export const stringifedFormDependencyTreeData = formDependencyTreeData.map(item => `Form ID: ${item.formId}
-//     Title : ${item.title}
-//     Trigger : ${item.triggers.join('\n    - ')}
-//     Required Supporting Documents : ${item.requiredSupportingDocs.join('\n    - ')}
-//     Dependencies : ${item.dependencies.join(', ')}
-//     Conflicts With(if any) : ${item.conflictsWith.join(', ')}
-// `).join(',\n');

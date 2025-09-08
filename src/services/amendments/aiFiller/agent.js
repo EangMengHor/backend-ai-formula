@@ -15,9 +15,8 @@ import { v4 as uuidv4 } from 'uuid';
 import { mergePDFs } from "../../../libs/utils.js";
 import pLimit from "p-limit";
 import fs from 'fs/promises';
-import { resultIRS } from "../../../IRSConstants.js";
-import { stringifedFormDependencyTreeData } from "../dump/formDependencyTree.js";
-import { IRSDataset } from "../IRSDataset.js";
+
+import { currDateInStr } from "../../../libs/fun.js";
 
 const limit = pLimit(5)
 
@@ -30,7 +29,8 @@ export function getFormFillerTools({
     const namespace = fileDataNamespace || ""
     const vectorStoreFile = "ai-formula-session-001"
     const embeddingModel = textAda002;
-
+    const allFormName = availableIRSForms.map(item => item.formID);
+    console.log(allFormName, "is all form name !")
     const getfileData = tool(
         async function (props) {
             console.log("🔍 getfileData tool called with props:", JSON.stringify(props, null, 2));
@@ -39,7 +39,7 @@ export function getFormFillerTools({
                 const numOfDocuments = props.numOfDocuments || 50;
                 console.log("📊 Search parameters - Query:", searchQuery, "Num docs:", numOfDocuments);
                 let pineConeData = []
-                const docsToFetch = Math.min(Math.max(numOfDocuments || 50, 50), 500);
+                const docsToFetch = Math.min(numOfDocuments || 50, 50);
 
                 pineConeData = await queryPinecone(
                     searchQuery || "",
@@ -82,12 +82,12 @@ export function getFormFillerTools({
         {
             name: "get_file_data",
             description:
-                "this tool helps you to get the file data from the file that is uploaded by user, this will be used for getting the data from file and use it in the process.if you have not called this tool 1 time then must call this tool.",
+                `this tool helps you to get the file data from the file that is uploaded by user, this will be used for getting the data from file and use it in the process.if you have not called this tool 1 time then must call this tool`,
             schema: z.object({
                 searchQuery: z
                     .string()
-                    .describe("provide query of what to search inside file for user "),
-                numOfDocuments: z.number().describe("number of documents chunks to be fetched from file(range must be 50-500)")
+                    .describe("provide query of what to search inside file for user"),
+                numOfDocuments: z.number().describe("number of documents chunks to be fetched from file(range must be 10-50)")
 
             }),
         }
@@ -95,14 +95,13 @@ export function getFormFillerTools({
 
     const fillForm = tool(
         async function (props) {
-
             console.log("📝 fillForm tool called with props:", JSON.stringify(props, null, 2));
             try {
                 console.log("filling form", props.dataToFill.length, " being filled")
-                console.log("🎯 Target form:", props.formName, "Available forms:", availableIRSForms.map(item => item.name));
-                if (props?.formName && availableIRSForms.find(item => item.name == props.formName)) {
+                console.log("🎯 Target form:", props.formName, "Available forms:", availableIRSForms.map(item => item.formID));
+                if (props?.formName && availableIRSForms.find(item => item.formID == props.formName)) {
                     const formDetails = availableIRSForms.find(
-                        item => item.name.toLowerCase() === (props.formName || "").toLowerCase()
+                        item => item.formID.toLowerCase() === (props.formName || "").toLowerCase()
                     );
                     console.log("📋 Form details found:", formDetails);
                     if (props?.dataToFill && Array.isArray(props?.dataToFill) && props?.dataToFill.length > 0) {
@@ -129,9 +128,9 @@ export function getFormFillerTools({
                     }
                 }
                 else {
-                    console.log("❌ Form not available - Requested:", props?.formName, "Available:", availableIRSForms.map(item => item.name));
+                    console.log("❌ Form not available - Requested:", props?.formName, "Available:", availableIRSForms.map(item => item.formID));
                     return {
-                        res: `form name ${props?.formName} is not available in the system, available forms are ${availableIRSForms.map(item => item.name).join(", ")} , try calling this tool again with valid form name`
+                        res: `form name ${props?.formName} is not available in the system, available forms are ${availableIRSForms.map(item => item.formID).join(", ")} , try calling this tool again with valid form name`
                     }
                 }
             } catch (error) {
@@ -171,30 +170,31 @@ export function getFormFillerTools({
         },
         {
             name: "fill_form",
-            description: "this tool helps you to fill the form based on given form fields(using tool) and available IRS forms. only call this tool after reasoning over forms , query uploaded user files",
+            description: `this tool helps you to fill the form based on given form fields(using tool) and available IRS forms. only call this tool after reasoning over forms , query uploaded user files : ${allFormName.join(", ")} < make sure you use this formID only for field "formName" while calling this tool`,
             schema: z.object({
-                formName: z.string().describe("name of the available form and which you want to fill"),
+                formName: z.string().describe("name of the available form"),
                 dataToFill: z.array(
                     z.object({
                         formFieldName: z.string().describe("name of the form field which you want to fill"),
                         value: z.string().describe("value which you want to fill in the form field")
                     })
                 )
-            })
+            }).describe(`this are the list of formIDs:${allFormName.join(", ")}, make sure you use formID only`)
         }
     )
 
     const getFormStructure = tool(
         async function (props) {
             try {
+                console.log(props, "is props for form structure !")
                 const formDetails = availableIRSForms.find(
-                    item => item.name.toLowerCase() === (props.formName || "").toLowerCase()
+                    item => item.formID.toLowerCase() === (props.formName || "").toLowerCase()
                 );
                 console.log("📋 Form details lookup:", formDetails);
                 if (!formDetails) {
-                    console.log("❌ Form not found - Requested:", props?.formName, "Available:", availableIRSForms.map(item => item.name));
+                    console.log("❌ Form not found - Requested:", props?.formName, "Available:", availableIRSForms.map(item => item.formID));
                     return {
-                        res: `form name ${props?.formName} is not available in the system, available forms are ${availableIRSForms.map(item => item.name).join(", ")} , try calling this tool again with valid form name`
+                        res: `form name ${props?.formName} is not available in the system, available forms are ${availableIRSForms.map(item => item.formID).join(", ")} , try calling this tool again with valid form name`
                     }
                 }
 
@@ -294,9 +294,9 @@ export function getFormFillerTools({
         },
         {
             name: "get_IRS_form_structure",
-            description: "this tool helps you to get the structure of the IRS form, it will return the fiels for give page, so try to take the first page , work on it, fill the form using fill_form tool and then move to next page, this will help you to fill the form in more structured way",
+            description: `this tool helps you to get the structure of the IRS form, it will return the fiels for give page, so try to take the first page , work on it, fill the form using fill_form tool and then move to next page, this will help you to fill the form in more structured way : ${allFormName.join(", ")} < make sure you use this formID only for field "formName" while calling this tool`,
             schema: z.object({
-                formName: z.string().describe("name of the available form and which you want to get the structure." + availableIRSForms.map(item => item.name).join(", ") + "<this are the list of form names that you can use , name must be exactly matching with this."),
+                formName: z.string().describe("name of the available form and which you want to get the structure." + availableIRSForms.map(item => item.formID).join(", ") + "<this are the list of form names that you can use , name must be exactly matching with this."),
                 pageNumber: z.number().describe("page number for which you want to get the structure, if you want to get all the pages then pass -1")
             })
         }
@@ -309,245 +309,14 @@ export async function fillForm({
     fileNamespace,
     analysisReport,
     auditReport,
-    sessionId = ""
+    sessionId = "",
+    availableIRSForms,
+    imageUrls = [],
+    auditChanges = [] // this are the list of images passed by audit agent
 }) {
-    // INIT
-    let availableIRSForms = resultIRS;
-
-    const newLog = await amendmentLogs({
-        inputData: {
-            sessionId: sessionId
-        },
-        options: {
-            createNew: true
-        }
-    })
-
-    if (!newLog) {
-        throw new Error("Failed to create new amendment log")
-    }
-
     try {
-        console.log(newLog, "logs")
-        const llmGpt4 = new ChatOpenAI({
-            model: GPT4_1
-        })
-        const isAmendmentRequiredSchema = z.object({
-            isAmendmentFound: z.boolean().describe("Indicates if an amendment is found, properly decide this field after analyzing the 1040 analysis and 1040 audit report , decide if any amendment was found, if found then return true otherwise return false"),
-            reason: z.string().describe("reason for your decision, if amendment is found then give the reason why it is found, if not found then give the reason why it is not found ,based on analysis and audit report given in the context")
-        })
-
-        const isAmendmentRequiredWithStructuredResponse = llmGpt4.withStructuredOutput(isAmendmentRequiredSchema)
-
-        const isAmendmentRequiredInvoked = await isAmendmentRequiredWithStructuredResponse.invoke([
-            new SystemMessage(`You are a specialized tax amendment decision agent.
-
-Your task is to carefully review:
-1. The **1040 analysis** (summarizing key financial data, discrepancies, deductions, credits, errors, etc.).
-2. The **1040 audit report** (highlighting mismatches, compliance risks, missing forms, or miscalculations).
-
-Your sole responsibility is to determine whether an IRS amendment (Form 1040X or related schedules) is required.  
-You must base your reasoning ONLY on factual discrepancies, missed deductions/credits, compliance issues, or material errors in the 1040 return.
-
-### Decision Rules:
-- If the audit or analysis indicates **any discrepancy, error, omission, or reason that would require filing an amended return**, set isAmendmentFound = true.
-- If no such issues exist, set isAmendmentFound = false.
-- Do not speculate or create new tax logic. Only rely on the analysis and audit provided.
-
-### Example Outputs:
-- {"isAmendmentFound": true} → if amendment is required with reason 
-- {"isAmendmentFound": false} → if amendment is not required with reason
-
-Be precise, conservative, and compliance-focused in your judgment. Do not return explanations, only the schema output.
-`),
-            new HumanMessage(`
-    for your decision about amendment is available or not
-
-    Analysis Report : ${analysisReport}
-    <analysis report End>
-
-    audit report : ${auditReport}
-    <audit report End>
-     `)
-        ])
-        if (!isAmendmentRequiredInvoked) {
-            throw new Error("Failed to determine if amendment is required")
-        }
-        console.log("Amendment required decision:", isAmendmentRequiredInvoked);
-        if (isAmendmentRequiredInvoked && !isAmendmentRequiredInvoked?.isAmendmentFound) {
-            await amendmentLogs({
-                inputData: {
-                    sessionId: sessionId,
-                    isAmendment: false,
-                    formFillingLogs: [
-                        {
-                            date: new Date().toISOString(),
-                            lifeCyclePhase: "isAmendmentDecision",
-                            data: {
-                                isAmendment: false,
-                                reason: isAmendmentRequiredInvoked?.reason
-                            }
-                        },
-                        {
-                            date: new Date().toISOString(),
-                            lifeCyclePhase: "complete",
-                            data: {}
-                        }
-                    ]
-                }
-            })
-            console.log("no amendment needed to be filled 1")
-            return;
-        }
-
-        if (isAmendmentRequiredInvoked && isAmendmentRequiredInvoked?.isAmendmentFound) {
-            await amendmentLogs({
-                inputData: {
-                    sessionId: sessionId,
-                    isAmendment: true,
-                    formFillingLogs: [
-                        {
-                            date: new Date().toISOString(),
-                            lifeCyclePhase: "isAmendmentDecision",
-                            data: {
-                                isAmendment: true,
-                                reason: isAmendmentRequiredInvoked?.reason
-                            }
-                        }
-                    ],
-                }
-            })
-        }
-
-        // start loading status 
-        await amendmentLogs({
-            inputData: {
-                sessionId: sessionId,
-                formFillingLogs: [
-                    {
-                        date: new Date().toISOString(),
-                        lifeCyclePhase: "status",
-                        data: {
-                            text: "Deciding list of amendment forms to process  . . ."
-                        }
-                    }
-                ]
-            },
-            options: {
-                preservePrevious: true
-            }
-        })
-
-        const eachAmendmentForms = z.object({
-            formName: z.string().describe("name of the amendment form: use formId"),
-            reason: z.string().describe("reason for choosing this form")
-        })
-
-        const listOfAmendmentFormsSchema = z.object({
-            listOfForms: z.array(eachAmendmentForms)
-        })
-
-        const llmGpto3 = new ChatOpenAI({
-            model: "o3-2025-04-16"
-        })
-
-        const listOfFormsInvokerWithStructuredResponse = llmGpto3.withStructuredOutput(listOfAmendmentFormsSchema, {
-            strict: true,
-        })
-
-        const listOfFormsInvoker = await listOfFormsInvokerWithStructuredResponse.invoke([
-            new SystemMessage(`You are "Amendment Form Selector" — a reasoning agent specialized in choosing the correct IRS amendment forms.  
-Your job is to read the taxpayer’s **1040 Analysis Report** and **Audit Report**, then decide which amendment forms are required.
-
-## Inputs
-- {analysisReport}: findings from analysis of the original 1040 return.  
-- {auditReport}: discrepancies and corrections needed.  
-- {arrayForm}: the canonical catalog of amendment-relevant forms (objects with { id, form, description }).  
-
-## Goal
-Select the minimal but complete set of amendment forms necessary to correct the return.  
-For each form you select, explain *why it is required* in plain language.
-
-## Reasoning Process
-1. Identify **deltas** from the analysis/audit (income changes, credit eligibility, filing status, dependents, capital gains, ACA/1095-A, QBI, AMT, penalties, etc.).  
-2. Map each delta to the amendment forms in {arrayForm}.  
-   - Example mappings:  
-   - Any line change ⇒ Form 1040X (baseline).  
-   - Itemized deduction changes ⇒ Schedule A.  
-   - Interest/dividends or foreign accounts ⇒ Schedule B.  
-   - Capital gains corrections ⇒ Schedule D + 8949.  
-   - ACA reconciliation ⇒ Form 8962 (+ corrected 1095-A dependency).  
-   - QBI changes ⇒ Form 8995/8995-A.  
-   - AMT ⇒ Form 6251.  
-   - Retirement/HSA/IRA penalties ⇒ Form 5329, 8606, 8889.  
-   - Underpayment penalties ⇒ Form 2210.  
-3. Include dependencies if needed (e.g., Schedule D requires 8949).  
-4. Exclude irrelevant forms — only include what is necessary.  
-5. Output must be deterministic and grounded strictly in {arrayForm}.  
-   - If a required form is not in {arrayForm}, **omit it** but flag in reasoning that it was missing.
-
-Output Schema
-Always return JSON strictly matching:
-
-{
-  "listOfForms": [
-    {
-      "formName": "string",     // name of the form exactly as in {arrayForm}
-      "reason": "string"        // short explanation why this form is required
-    }
-  ]
-}
-Notes
-- Do not output free text outside the JSON.  
-- Each reason must tie directly to a finding in the analysis or audit report.  
-- Be exhaustive but minimal: include all necessary forms, but not extras.  
-`),
-            new HumanMessage(`this are the list of forms that you need to consider and use the "form" field of this list of object for formName output : ${stringifedFormDependencyTreeData} , in your structured response use formId in output only, use other context as needed for selection.`),
-            new HumanMessage(`this is analysis and audit report that you can use 
-    Analysis report : ${analysisReport}
-    Audit report : ${auditReport}
-            `),
-            new HumanMessage(`make sure that list of amendment that you provide is ordered and make sense , it must be concise and precise for user's condition. it must be complete amendment package that can be directly filed.`)
-        ]);
-
-        if (!listOfFormsInvoker || listOfFormsInvoker.listOfForms.length == 0) {
-            throw new Error("Failed to invoke list of forms");
-        }
-
-        await amendmentLogs({
-            inputData: {
-                formFillingLogs: [
-                    {
-                        date: new Date().toISOString(),
-                        lifeCyclePhase: "fillingForm",
-                        data: {
-                            forms: listOfFormsInvoker?.listOfForms || []
-                        }
-                    }
-                ],
-                sessionId
-            },
-            options: {
-                appendToLogs: true
-            }
-        });
-
-
-        availableIRSForms = listOfFormsInvoker.listOfForms.map(item => {
-            const foundFormElement = IRSDataset.find(data=>data.formID == item)
-            if(foundFormElement){
-                return foundFormElement;
-            }
-            else{
-                return false;
-            }
-        }).filter(Boolean);
-        console.log(availableIRSForms, "is here !")
-        if (availableIRSForms.length == 0) {
-            throw new Error("No available IRS forms found");
-        }
         const llm = new ChatOpenAI({
-            model: "gpt-5-2025-08-07"
+            model: "gpt-4.1-2025-04-14"
         })
         const IRSAmendmentFormFiller = createReactAgent({
             llm,
@@ -561,9 +330,8 @@ Notes
         for (const item of availableIRSForms) {
             await limit(async () => {
                 console.log(item, "is processing ...  filling....")
-                const agentInvoker = await IRSAmendmentFormFiller.invoke({
-                    messages: [
-                        new SystemMessage(`Role & Mission
+                const agentMessages = [
+                    new SystemMessage(`Role & Mission
         You are IRS Amendment Form Filler, a compliance-grade AI agent that fills IRS amendment PDFs (starting with Form 1040-X, expanding later) using:
         the user’s uploaded return data (queried via vector search),
         an analysis report, and an audit report.
@@ -710,7 +478,8 @@ Notes
         available forms are , dont focus on filling anything else and use this exact name when required.: 
         ${item?.relationship?.title}
                         `),
-                        new SystemMessage(`
+                    new SystemMessage(`instruction for filling amendment form by IRS (if any) : ${item?.instructionScrapped || "no instruction found"}`),
+                    new SystemMessage(`
 You as AI agent being tested for IRS form-filling tasks. The following are **mandatory performance improvements** based on prior feedback:
 
 1. **Do not leave required fields blank.**
@@ -744,14 +513,40 @@ You as AI agent being tested for IRS form-filling tasks. The following are **man
    '22 Amount of line 21 you want refunded to you'
    * When calculations span multiple pages (e.g., tax liability flowing into refund/owed amounts), carry values forward consistently.
 
+
+6. Accuracy of Calculations:
+- You must perform all calculations with complete accuracy.
+- Amendment form filling requires careful reasoning and precise arithmetic to derive values.
+- Your calculations were previously found inaccurate and false. This is unacceptable.
+- You are strictly required to follow official IRS instructions step-by-step for every calculation.
+- Any derived or carried-over number must be double-checked for correctness before submission.
+
+7. No Data Deficiency:
+- Leaving required fields blank is a critical error.
+- In prior tests, you left entire pages blank, even when required fields existed. This must never happen again.
+- Rule: You must go through every page one by one and ensure that every required field is filled.
+- Pages with required fields must never remain blank. If the field truly does not apply, mark it explicitly as "N/A" rather than leaving it empty.
+
+8. Conditional Fields and Hallucination Control:
+- Amendment forms contain conditional fields and derivative sections (such as tables that depend on a prior checkbox or entry).
+- In past tests, you hallucinated data or failed to recognize conditional requirements. This is unacceptable.
+- Rule: You must always recognize and honor conditional dependencies:
+   • If a checkbox is selected, you must fill out all the conditional fields and tables that depend on it.  
+   • If a field requires derivative values, you must calculate and enter them correctly.  
+   • Never hallucinate numbers, values, or entries. Use only valid data or calculated results according to IRS instructions.
+- High accuracy in recognizing and completing conditional data is mandatory.
+
+
 Critical Principles
 * Work page-by-page and ensure 100% coverage.
 * Always ground your field values in user-provided files, analysis reports, or audit reports.
 * If uncertain, flag for review instead of skipping.
 * Continue until all form pages are processed and filled to the maximum possible extent.
 Failure to follow these rules will be considered incomplete work.
+- Any violation of these rules will result in rejection of your output.
+- You are expected to provide a fully filled, accurate, and calculation-validated amendment form with zero blank required fields, zero miscalculations, and zero hallucinations.
 `),
-new SystemMessage(`you should provid reasoning before filling the data, because there maybe need of context awareness from user uploaded files and reasoning effort to derive some values.
+                    new SystemMessage(`you should provid reasoning before filling the data, because there maybe need of context awareness from user uploaded files and reasoning effort to derive some values.
                             you must follow this workflow
                             1. extract the file data
                             2. extract the form structure data
@@ -767,16 +562,70 @@ new SystemMessage(`you should provid reasoning before filling the data, because 
                             dont provide any updates in response, just keep the boundary of work to tool calling until you are done filling the complete form with last page.
                             no need for partial updates or intermediate summaries. just do the task by calling the tools and at the very end provide a comprehensive summary of the work done
 `),
-new HumanMessage(`${summary.length > 0 ? "this is the current progress of documents in this amendment job(just use this as a context) " + summary.join("\n") : "-"}`),
-new HumanMessage(`you need to start filling the IRS amendments 
+                    new HumanMessage(`never try to fill fake , placeholder value that needed to be filled later, you must fill the form with 100% accuracy. no placeholder is allowed. if you think that ,to fill the field you need external document and context in that case leave the field blank and at the time of final response just mention the field name in the summary that you have left blank because of missing context from user uploaded files. never ever fill fake value or placeholder value`),
+                    new HumanMessage(`current date : ${currDateInStr()}`),
+                    new HumanMessage(`${summary.length > 0 ? "this is the current progress of documents in this amendment job(just use this as a context) " + summary.join("\n") : "-"}`),
+                    new HumanMessage(`you need to start filling the IRS amendments 
 your job is to fill ${item?.relationship?.title} forms 
 here is analysis report : ${analysisReport}
 Here is audit report   :${auditReport}
 use all tools and resources and be completelly context aware and fill each field.
 dont leave the pending form , complete it till last page 
 take the page > check the file as you go > fill it as you go.
- `),
-                    ]
+`)
+                ]
+
+                if (imageUrls && Array.isArray(imageUrls) && imageUrls.length > 0) {
+                    agentMessages.push(
+                        ...imageUrls.map((url, index) => new HumanMessage({
+                            content: [
+                                {
+                                    type: "image_url",
+                                    image_url: {
+                                        url: url.link
+                                    }
+                                },
+                                {
+                                    type: "text",
+                                    text: `this is the snapshot given by audit agent , you need to improve on this , if specified. page : ${index + 1} of ${imageUrls.length}`
+                                }
+                            ]
+                        }))
+                    )
+                }
+
+                if (auditChanges && Array.isArray(auditChanges) && auditChanges.length > 0) {
+
+                    agentMessages.push(
+                        ...auditChanges.map((item) => new HumanMessage(`this are the changes given by audit agent after auditing the output from you as a agent: ${item?.revision} for form ${item?.name}`))
+                    )
+                    agentMessages.push(
+                        new HumanMessage(`Your task is to implement all revisions and corrections identified by the Audit Agent with full accuracy and compliance.
+                        You must:
+                        Understand the form structure
+                        Parse and interpret the IRS form layout (field names, positions, and dependencies).
+                        If needed, call the file-data tool to retrieve authoritative context from the uploaded source documents.
+                        Analyze required revisions
+                        Break down the Audit Agent’s suggestions into discrete field-level updates.
+                        Identify which fields must be updated (text, numeric, checkbox, signature, etc.).
+                        Consider dependencies across forms (e.g., Schedule B totals tying back to 1040X).
+                        Cross-verify against existing values
+                        Review the values and calculations shown in the images provided by the Audit Agent.
+                        Confirm whether current entries are correct, incomplete, or inconsistent.
+                        Detect any cascading effects (e.g., when changing taxable income requires recalculating total tax and refund amounts).
+                        Revise with higher accuracy
+                        Update each field with corrected values, ensuring compliance with IRS instructions.
+                        Recompute derived totals and line items where necessary.
+                        Maintain consistency across all related forms and attachments.
+                        Output requirements
+                        For each updated field, briefly explain the reason for change and the source (audit suggestion, image check, or file data).
+                        Ensure the output is actionable for auto-filling and regeneration of the amendment pack.`)
+                    )
+                }
+
+                console.log("IRS Amendment Form Filler Started !", agentMessages)
+                const agentInvoker = await IRSAmendmentFormFiller.invoke({
+                    messages: agentMessages
                 }, {
                     recursionLimit: 100
                 })
@@ -809,77 +658,12 @@ take the page > check the file as you go > fill it as you go.
             })
         }
         // Just build paths directly
-        const mergablePath = availableIRSForms.map(item => {
+        const preparedDocumentPath = availableIRSForms.map(item => {
             console.log("amending ...", item.path)
             return item.path
         })
-
-        console.log("Merging these forms:", mergablePath)
-        const amendmentId = uuidv4();
-        const mergedPath = `forms/merged/my-tax-retriever-amendment-service-${amendmentId}.pdf`;
-
-        await mergePDFs(mergablePath, mergedPath);
-
-        const upload = await uploadAmendmentDocument(
-            mergedPath,
-            `my-tax-retriever-amendment-service-${amendmentId}.pdf`
-        );
-
-        console.log("amendment filled successfully ", upload)
-        await fs.appendFile("test/amendmentDebug_PASS.log", upload + "\n");
-        // Clean up temporary files after successful upload
-        console.log("🧹 Starting cleanup of temporary PDF files...");
-
-        const filesToCleanup = [
-            ...mergablePath, // Individual form PDFs
-            mergedPath       // Merged PDF
-        ];
-
-        let cleanupErrors = [];
-
-        for (const filePath of filesToCleanup) {
-            try {
-                // Check if file exists before trying to delete
-                await fs.access(filePath);
-                await fs.unlink(filePath);
-                console.log(`✅ Deleted: ${filePath}`);
-            } catch (error) {
-                if (error.code === 'ENOENT') {
-                    console.log(`ℹ️ File not found (already deleted?): ${filePath}`);
-                } else {
-                    console.error(`❌ Failed to delete ${filePath}:`, error.message);
-                    cleanupErrors.push({ file: filePath, error: error.message });
-                }
-            }
-        }
-
-        if (cleanupErrors.length > 0) {
-            console.warn(`⚠️ Some files could not be deleted:`, cleanupErrors);
-
-        } else {
-            console.log("✅ All temporary files cleaned up successfully");
-        }
-
-        const data = await amendmentLogs({
-            inputData: {
-                sessionId: sessionId,
-                amendmentDocumentFilePath: upload,
-                formFillingLogs: [
-                    {
-                        date: new Date().toISOString(),
-                        lifeCyclePhase: "completed",
-                        data: {
-                            message: "amendment form filled successfully"
-                        }
-                    }
-                ]
-            },
-            options: {
-                preservePrevious: true
-            }
-        })
-
-        console.log(data)
+        console.log("All amendment forms processed. Prepared documents at:", preparedDocumentPath);
+        return preparedDocumentPath
     } catch (error) {
         console.log(error)
         await amendmentLogs({

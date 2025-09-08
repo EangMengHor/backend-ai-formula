@@ -1,4 +1,4 @@
-import { formDependencyTreeData } from "../dump/formDependencyTree";
+import { IRSResult as formDependencyTreeData } from "../IRSConstant.js";
 
 export default function getRecursiveFormName(coreFormNames, visited = new Set()) {
     const result = new Set();
@@ -8,17 +8,16 @@ export default function getRecursiveFormName(coreFormNames, visited = new Set())
         if (visited.has(form)) {
             continue;
         }
-        
         // Add current form to result and visited set
         result.add(form);
         visited.add(form);
         
         // Find dependencies for current form
-        const formDependencyElement = formDependencyTreeData.find(item => item.formId === form);
+        const formDependencyElement = formDependencyTreeData.find(item => item.formID === form);
         
-        if (formDependencyElement && formDependencyElement.dependencies) {
+        if (formDependencyElement && formDependencyElement.relationship.dependencies) {
             // Recursively get dependencies, excluding already visited ones
-            const unvisitedDependencies = formDependencyElement.dependencies.filter(dep => !visited.has(dep));
+            const unvisitedDependencies = formDependencyElement.relationship.dependencies.filter(dep => !visited.has(dep));
             
             if (unvisitedDependencies.length > 0) {
                 const recursiveDependencies = getRecursiveFormName(unvisitedDependencies, visited);
@@ -29,6 +28,3 @@ export default function getRecursiveFormName(coreFormNames, visited = new Set())
     
     return Array.from(result);
 }
-
-// test
-console.log(getRecursiveFormName(['1040X', 'W-3c']));

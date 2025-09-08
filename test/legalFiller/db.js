@@ -1,8 +1,9 @@
-import { getDbAmendmentJob } from "../../src/db/services/MTR/getDbAmendmentJob.js"
-
+import { getAutoFormFiller } from "../../src/db/services/MTR/getAutoFormFiller.js";
 (
     async function () {
-        const data = await getDbAmendmentJob("1b0a643f-8b73-4cf5-87da-2fbfc2d89f90")
+        const data = await getAutoFormFiller({
+            documentName:"1040X"
+        })
         console.log(JSON.stringify(data, null, 2))
     }
 )()
