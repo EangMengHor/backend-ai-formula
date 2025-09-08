@@ -312,7 +312,8 @@ export async function fillForm({
     sessionId = "",
     availableIRSForms,
     imageUrls = [],
-    auditChanges = [] // this are the list of images passed by audit agent
+    auditChanges = [], // this are the list of images passed by audit agent
+    refinementChats = [] // this is the list of chats passed by previous form filling agent 
 }) {
     try {
         const llm = new ChatOpenAI({
@@ -582,7 +583,7 @@ take the page > check the file as you go > fill it as you go.
                                 {
                                     type: "image_url",
                                     image_url: {
-                                        url: url.link
+                                        url: url
                                     }
                                 },
                                 {
@@ -593,12 +594,18 @@ take the page > check the file as you go > fill it as you go.
                         }))
                     )
                 }
-
+                if (refinementChats && Array.isArray(refinementChats) && refinementChats.length > 0) {
+                    agentMessages.push(...refinementChats)
+                }
                 if (auditChanges && Array.isArray(auditChanges) && auditChanges.length > 0) {
 
-                    agentMessages.push(
-                        ...auditChanges.map((item) => new HumanMessage(`this are the changes given by audit agent after auditing the output from you as a agent: ${item?.revision} for form ${item?.name}`))
-                    )
+                    const currSuggestion = auditChanges?.find(i => i?.name === item?.formID)
+                    console.log(currSuggestion, "is currSuggestion")
+                    if (currSuggestion) {
+                        agentMessages.push(
+                            new HumanMessage(`here are the suggestions from audit agent to improve the accuracy of form filling , please consider these suggestions very seriously and implement all the changes with full accuracy : ${currSuggestion?.revision || "no suggestion found"}`)
+                        )
+                    }
                     agentMessages.push(
                         new HumanMessage(`Your task is to implement all revisions and corrections identified by the Audit Agent with full accuracy and compliance.
                         You must:
@@ -619,7 +626,10 @@ take the page > check the file as you go > fill it as you go.
                         Maintain consistency across all related forms and attachments.
                         Output requirements
                         For each updated field, briefly explain the reason for change and the source (audit suggestion, image check, or file data).
-                        Ensure the output is actionable for auto-filling and regeneration of the amendment pack.`)
+                        Ensure the output is actionable for auto-filling and regeneration of the amendment pack.
+                        call fill form tool only for revised fields, check the images and based on form structure and revision instructions fill the form with 100% accuracy by changing the cherry picked fields only. if whole page needed to be changed then also do it.
+                        only mention what is changed in this interation to continue the chat.
+                        `)
                     )
                 }
 
@@ -631,7 +641,7 @@ take the page > check the file as you go > fill it as you go.
                 })
                 const response = agentInvoker?.messages
                     .filter(i => i.getType() === "ai")
-                    .map(i => i.content)
+                    .map(i => i?.content)
                     .filter(i => i !== undefined && i !== "")?.[0] || `Completed ${item?.relationship?.title} form filling`
 
                 await amendmentLogs({
@@ -660,10 +670,16 @@ take the page > check the file as you go > fill it as you go.
         // Just build paths directly
         const preparedDocumentPath = availableIRSForms.map(item => {
             console.log("amending ...", item.path)
-            return item.path
+            return {
+                path: item?.path,
+                name: item?.formID
+            }
         })
         console.log("All amendment forms processed. Prepared documents at:", preparedDocumentPath);
-        return preparedDocumentPath
+        return {
+            preparedDocumentPath,
+            content: summary.join("\n\n")
+        }
     } catch (error) {
         console.log(error)
         await amendmentLogs({

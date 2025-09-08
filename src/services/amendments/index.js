@@ -15,6 +15,7 @@ import z from "zod";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { uploadAmendmentDocument } from "../../db/services/bucket/uploadAmendmentDocument.js";
 import fs from "fs/promises";
+import { currDateInStr } from "../../libs/fun.js";
 
 // Wrap performSearch with retry logic (3 retries, 2s delay for search API calls)
 const performSearchWithRetry = wrapWithRetry(async function performSearch(searchQueries) {
@@ -342,11 +343,11 @@ Notes
             if (availableIRSForms.length == 0) {
                 throw new Error("No available IRS forms found");
             }
-
+            const refinementChats = []
             const formFillerAgentWithRetry = wrapWithRetry(fillForm, 2, 10_000) // 2 retries with 2 second delay
             const amendmentDocAuditWithRetry = wrapWithRetry(amendmentDocAudit, 2, 10_000) // 2 retries with 2 second delay
             let formFillerAgent = null;
-            formFillerAgent = await formFillerAgentWithRetry({
+            const fillAgentRes = await formFillerAgentWithRetry({
                 sessionId,
                 fileNamespace,
                 analysisReport,
@@ -355,54 +356,87 @@ Notes
                 imageUrls: [],
                 auditChanges: []
             });
-
+            formFillerAgent = fillAgentRes.preparedDocumentPath;
+            refinementChats.push(
+                new HumanMessage(`let's start work on amendment filling, make sure you keep progressing rather then repeating the same changes and revising for same area again and again.`),
+                new SystemMessage(`First Interation of form filling Done  : ${JSON.stringify(fillAgentRes.content)}`)
+            )
             if (!formFillerAgent || !Array.isArray(formFillerAgent) || formFillerAgent.length == 0) {
                 throw new Error("Failed to fill any form");
             }
 
             // path for final delivery
-            let mergablePath = formFillerAgent
+            let mergablePath = formFillerAgent.map(item => item?.path) || [];
             let maxRecursiveLimit = 10; // amount of filling and amendment cycle
             let currentRecursiveCount = 0;
             let imageUrls = []
             let auditChanges = []
 
             while (currentRecursiveCount < maxRecursiveLimit) {
-                // audit report 
-                console.log("Passing through amendment audit for filled forms", formFillerAgent)
-                const auditResponse = await amendmentDocAuditWithRetry({
-                    amendmentFilePaths: formFillerAgent,
-                    analysisReport,
-                    auditReport,
-                    fileNamespace
-                });
+                try {
 
-                if (!auditResponse || auditResponse?.isRefinementNeeded === false) {
-                    mergablePath = formFillerAgent;
-                    console.log("No further amendment needed after audit:merging : ", mergablePath);
-                    break; // exit the loop if no further refinement is needed
+                    // audit report 
+                    console.log(refinementChats, "refinementChats so far")
+                    console.log("Passing through amendment audit for filled forms", formFillerAgent)
+                    const auditResponse = await amendmentDocAuditWithRetry({
+                        amendmentFilePaths: formFillerAgent,
+                        analysisReport,
+                        auditReport,
+                        fileNamespace,
+                        refinementChats
+                    });
+
+                        refinementChats.push(new HumanMessage(`Perform this changes : ${JSON.stringify(auditResponse?.suggestion)}`));
+
+                    if (!auditResponse || auditResponse?.isRefinementNeeded === false) {
+                        mergablePath = formFillerAgent?.map(item => item?.path) || [];
+                        console.log("No further amendment needed after audit:merging : ", mergablePath);
+                        break; // exit the loop if no further refinement is needed
+                    }
+                    auditChanges = auditResponse?.suggestion || []
+                    imageUrls = auditResponse?.imageUrls || []
+                    const suggestedForms = (auditChanges || [])
+                        .map(item => {
+                            console.log("audit suggested form change :", item)
+                            return IRSResult.find(data => data.formID === item.name)
+                        })
+                        .filter(Boolean);
+
+                    if (suggestedForms.length > 0) {
+                        availableIRSForms = suggestedForms;
+                    } // else keep the old availableIRSForms
+
+                    console.log("Amendment audit suggests further refinement:", auditResponse, "imageUrls:", imageUrls, "auditChanges:", auditChanges, "currentRecursiveCount:", currentRecursiveCount);
+                    const formFillerAgentRecuris = await formFillerAgentWithRetry({
+                        sessionId,
+                        fileNamespace,
+                        analysisReport,
+                        auditReport,
+                        availableIRSForms,
+                        imageUrls,
+                        auditChanges,
+                        refinementChats
+                    });
+                    formFillerAgent = formFillerAgentRecuris?.preparedDocumentPath;
+                    refinementChats.push(
+                        new SystemMessage(`changed Done : ${JSON.stringify(formFillerAgentRecuris.content)}`)
+                    );
+
+                } catch (error) {
+
+                    console.log("Error in amendment filling cycle:", error);
+
                 }
-
-                imageUrls = auditResponse?.imageUrls || []
-                auditChanges = auditResponse?.suggestion || []
-                formFillerAgent = await formFillerAgentWithRetry({
-                    sessionId,
-                    fileNamespace,
-                    analysisReport,
-                    auditReport,
-                    availableIRSForms,
-                    imageUrls,
-                    auditChanges
-                });
                 currentRecursiveCount++;
 
             }
-            // merge and deliver
 
             console.log("Merging these forms:", mergablePath)
             const amendmentId = uuidv4();
             const mergedPath = `forms/merged/my-tax-retriever-amendment-service-${amendmentId}.pdf`;
-
+            if (mergablePath.length == 0) {
+                throw new Error("No forms available to merge");
+            }
             await mergePDFs(mergablePath, mergedPath);
 
             const upload = await uploadAmendmentDocument(
@@ -474,6 +508,9 @@ Notes
     } catch (error) {
         throw error
     }
+
+    // wait
+    await new Promise((resolve) => setTimeout(resolve, 1000000)); // simulate async work
 }
 
 

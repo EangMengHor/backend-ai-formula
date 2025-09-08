@@ -212,7 +212,7 @@ function parseAmendmentSuggestions(aiResponse) {
     }
 }
 
-export async function amendmentDocAudit({ amendmentFilePaths = [], analysisReport = "", auditReport = "", fileNamespace = "" }) {
+export async function amendmentDocAudit({ amendmentFilePaths = [], analysisReport = "", auditReport = "", fileNamespace = "", refinementChats = [] }) {
     console.log(`🏁 Starting amendment audit for ${amendmentFilePaths.length} files`);
     try {
         // Step 1: Process all amendment files and generate images
@@ -326,6 +326,11 @@ When you finish analyzing the filled amendment forms:
 - **Audit > Suggestion** - Critically audit, don't brainstorm
 
 Tools: You have access to user uploaded files and amendment documents for cross-verification.`),
+            ...(refinementChats && Array.isArray(refinementChats) && refinementChats.length > 0 ? [
+                new SystemMessage(`Chat Memory starts(make sure to analyze this data and keep growing if everything looks good.never stop progressing ahead, never get stuck in same kind of changes that are already suggested previous and changed in images.) > `),
+                ...refinementChats,
+                new SystemMessage(`< Chat Memory ends  `)
+            ] : []),
             new HumanMessage(`make sure that you should just focus on data and fields that ai agent can fill, and dont focus on fields like signature and some data that are personal which maybe not present to ai form filler agent. so dont try to micro manage the data that ai agent cant fill. so focus on the data that ai form filler agent can fill, since the job is to check the placement ,calculation and accurate of data that ai form filler agent can fill`),
             new HumanMessage(`Analysis Report:
 ${analysisReport}
@@ -360,18 +365,15 @@ Remember: Respond in the format [[FormName]:[suggestions]] for each form. If no 
 
         console.log(`🚀 Invoking AI agent with ${message.length} message components...`);
         const response = await agent.invoke({
-            messages: [
-                ...message,
-                new HumanMessage(`we are working on testing the case where we dont have any improvement, so just return "none-xyz" dont call any tool or anything , just return "none-xyz"`)
-            ]
+            messages: message
         });
 
         const aiContent = response?.messages
             .filter(i => i.getType() === "ai")
-            .map(i => i.content)
+            .map(i => i?.content)
             .filter(i => i !== undefined && i !== "")?.[0] || "none";
 
-        console.log(`🧾 AI audit complete - Response length: ${aiContent.length} chars`);
+        console.log(`🧾 AI audit complete - Response : ${aiContent} chars`);
 
         if (aiContent?.toLowerCase()?.includes("none-xyz")) {
             console.log("✅ AI approved all forms - no refinement needed");
@@ -418,7 +420,7 @@ Remember: Respond in the format [[FormName]:[suggestions]] for each form. If no 
         return {
             suggestion: parsedSuggestions,
             imageUrls: allImages.map(i => i.url),
-            isRefinementNeeded: true
+            isRefinementNeeded: parsedSuggestions.length > 0
         };
     } catch (error) {
         console.error("❌ Amendment audit failed:", error);
