@@ -523,7 +523,9 @@ Instructions:
                             } catch (error) {
                                 throw new Error(error.message)
                             }
-                        }
+                        },
+                        10,
+                        20_000
                     )
                     const visualWithRetry = wrapWithRetry(
                         async (props) => {
@@ -557,7 +559,9 @@ Instructions:
                                 console.error(`Error generating visualization for section ${sec.sectionInfo}:`, error);
                                 throw new Error(`Visualization generation failed: ${error.message}`);
                             }
-                        }
+                        },
+                        5,
+                        10000
                     )
                     const tasks = [];
                     if (Array.isArray(sec?.internetSearch) && sec.internetSearch.length > 0) {
@@ -843,7 +847,7 @@ $E = mc^2$ is the mass-energy equivalence formula.  < correct way to use $ as la
                         i have seen constant problem with overflowing content because you are not escaping the special latex character when needed to be shown( ex. % or $) handle the case properly when you want to show those character litrally to document and using this characters for latex. properly handle this.
                         `)
                     ], {
-                        timeout: 120 * 1000 // 2 min timeout
+                        timeout: 120 * 1000, // 2 min timeout
                     });
 
                     logActivity("createDocumentToolCore", `OpenAI response received for section: ${sec.sectionInfo || "not yet"} : ${index}`, { id, response: res.content });
@@ -905,8 +909,8 @@ ${res.content || ""}
                 logActivity("createDocumentToolCore", `Initializing: ${sec.sectionInfo || "not yet"} : ${index}`, { id, section: sec.sectionInfo });
                 const sectionWithRetry = wrapWithRetry(
                     generateSection,
-                    3,
-                    2000
+                    4,
+                    60_000
                 );
                 await sectionWithRetry();
             } catch (error) {

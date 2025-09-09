@@ -36,7 +36,7 @@ export const performSearchWithRetry = wrapWithRetry(async function performSearch
         console.error("Error performing search:", error);
         throw error;
     }
-}, 3, 2000); // 3 retries with 2 second delay
+}, 3, 20_000); // 3 retries with 20 second delay
 
 export default function quickSearchTool(userContextObject) {
     if (userContextObject === undefined || userContextObject === null) {
