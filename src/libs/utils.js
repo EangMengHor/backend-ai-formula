@@ -366,18 +366,22 @@ export function sanitizeMetadata(obj) {
 
 // retry promise 
 
-export function wrapWithRetry(fn, retries = 5, delay = 2000) {
+export function wrapWithRetry(fn, retries = 5, delay = 2000, factor = 4) {
     return async function wrappedFn(...args) {
+        let currentDelay = delay;
+
         for (let attempt = 1; attempt <= retries; attempt++) {
             try {
                 return await fn(...args);
             } catch (err) {
                 if (attempt === retries) throw err;
-                await new Promise(res => setTimeout(res, delay));
+                await new Promise(res => setTimeout(res, currentDelay));
+                currentDelay *= factor; // exponential backoff
             }
         }
     };
 }
+
 
 export function extractWrappedStrings(input) {
     const regex = /<\|([\s\S]*?)\|>/g;
