@@ -451,7 +451,7 @@ Notes
             console.log(`📁 Initial mergable paths (${mergablePath.length}):`, mergablePath);
             console.log(`📋 Starting refinement cycle with ${availableIRSForms.length} available forms`);
 
-            let maxRecursiveLimit = 2; // amount of filling and amendment cycle
+            let maxRecursiveLimit = 5; // amount of filling and amendment cycle
             let currentRecursiveCount = 0;
             let imageUrls = []
             let auditChanges = []
@@ -468,10 +468,10 @@ Notes
                     console.log(refinementChats, "refinementChats so far")
                     console.log("Passing through amendment audit for filled forms", formFillerAgent)
 
-                    // if (!formFillerAgent || !Array.isArray(formFillerAgent) || formFillerAgent.length === 0) {
+                    if (!formFillerAgent || !Array.isArray(formFillerAgent) || formFillerAgent.length === 0) {
                         console.error("❌ No forms to audit - breaking out of loop");
                         break;
-                    // }
+                    }
 
                     const auditResponse = await amendmentDocAuditWithRetry({
                         amendmentFilePaths: formFillerAgent,
