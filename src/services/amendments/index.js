@@ -471,7 +471,7 @@ Notes
                     // if (!formFillerAgent || !Array.isArray(formFillerAgent) || formFillerAgent.length === 0) {
                     console.error("❌ No forms to audit - breaking out of loop");
                     break;
-                    // }
+                    // } 
 
                     const auditResponse = await amendmentDocAuditWithRetry({
                         amendmentFilePaths: formFillerAgent,
