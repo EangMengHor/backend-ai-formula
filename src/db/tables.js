@@ -1,0 +1,63 @@
+// this table is for chats of the user
+export const chatTableName = "n8n_chat_histories";
+export const knowledgenamespaces = "knowledgenamespaces";
+export const SessionKnowledgeGraphTable = "sessionKnowledgeGraph";
+// knowledge base tablex
+export const superiorPersonaTableName = "superior-persona";
+export const personasTableName = "persona";
+export const personalKnowledgeFiles = "personalknowledgefiles";
+// agentic Simualtion
+export const interactionLogs = "interactionLogs";
+
+export const user = "users";
+
+export const chatSession = "chat_sessions";
+
+export const personalProfile = "personalprofile";
+
+export const userSavedWorkflow = "userSavedWorkflow";
+
+export const userExploitationLogs = "userExploitationLogs";
+
+export const automationTable = "automations";
+
+export const automationJobsTable = "automationJobs";
+
+export const sessionKnowledgeGraph = "sessionKnowledgeGraph"
+
+export const uploadedFiles = "uploadedFiles"
+
+export const visualization = "visualization"
+
+
+export const personalKnowledgeCollection = "personalKnowledgeCollection"
+
+export const vectorStoreScraperCitations = "vectorStoreScraperCitations"
+
+export const vectorStoreScraperJob = "vectorStoreScraperJob"
+
+export const urlScraperJob = "scrappedUrlJob"
+export const urlScraperCitations = "scrappedUrls"
+
+export const osint = "osint";
+
+export const osintAPIDump = "osintAPIDump"
+
+export const osintSnovDynamicWorkflowTable = "osintSnovDynamicWorkflow";
+
+export const generatedDocTable = "generatedDoc"
+
+export const bucketImage = "bucketImages"
+
+
+// trigger
+export const triggers = "triggers";
+export const triggerOutput = "triggerOutput";
+export const triggerExecutionLogs = "triggerExecutionLogs";
+export const conditionalTrigger = "conditionalTrigger";
+export const unconditionalTrigger = "unconditionalTrigger";
+
+
+// MTR
+export const autoFormFillerTable = "MTR_autofill_doc_template";
+export const amendments = "MTR_amendments";

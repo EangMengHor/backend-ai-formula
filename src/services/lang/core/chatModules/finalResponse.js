@@ -1,0 +1,570 @@
+import { createReactAgent } from "@langchain/langgraph/prebuilt";
+import { GPT4_1, GROK_3 } from "../../llmModels.js";
+import { grokLLm, openaiLLm } from "../../llms.js";
+import { isVerboseRequest, logger, middleTrim, wrapWithRetry } from "../../../../libs/utils.js";
+import { cotUseFinalAgent, currentDatePrompt, fileDataSystemPrompt, finalReport, knowledgeDataPrefix, personalKnowledgeSystemPrompt, personalProfileSystemPrompt, restrictedAccessOfSystem } from "../../chat/SYSTEM_PROMPT.js";
+import { storeChat } from "../../../../db/services/storeChats.js";
+import { outputGurardrail } from "../../guardrails/outputGuardrail.js";
+import { exploitationLoggingModule } from "../../../exploitationLoggingModule.js";
+import { finalReportGenerationError } from "../../../../content/error.js";
+
+
+
+// Helper to build system prompt messages as an array of system prompt objects
+function buildSystemPromptMessages(ctx) {
+    const {
+        cot,
+        knowledgeData,
+        modeConfig,
+        strSimulationContent,
+        collectionIds,
+        personalKnowledgeData,
+        collectionName,
+        personalProfileData,
+        isFileData,
+        workflowData,
+        cotSearchData,
+        cotVData,
+    } = ctx;
+
+    const messages = [];
+
+    // Current date
+    if (currentDatePrompt) {
+        messages.push({ role: "system", content: currentDatePrompt });
+    }
+
+    // COT Section
+    if (cot && cot.length > 0) {
+        let cotSection = `
+${cotUseFinalAgent} 
+Below are the chain of thoughts : 
+chain of thoughts can ask for clarification by user for some questions so respect that and ask further clerification.
+dont ignore any chain of thought related to that.
+${JSON.stringify(cot)}
+${cotSearchData ? `\n\nHere is the search data from reasoning agent, enriched for user's current query so use that properly: ${cotSearchData}` : ""}
+${cotVData ? `\n\nHere is the vector data from reasoning agent: ${cotVData}` : ""}
+use it as context, there will be some context for you to follow(like 'for last agent' or 'for final agent') so must follow that before answering dont expose this.you have to use this chain of thoughts to structure your response layer by layer. it must be with depth and justify the length of the chain of thoughts that are provided. and this is necessary to keep the answer based on User question but also keep the response depth high when chain of thought effort is high.`;
+        messages.push({ role: "system", content: cotSection });
+    }
+
+    // Knowledge Data Section
+    if (knowledgeData) {
+        messages.push({ role: "system", content: knowledgeDataPrefix + JSON.stringify(knowledgeData) });
+    }
+
+    // Logical Context Section
+    messages.push({
+        role: "system",
+        content: `
+## ⚙️ LOGICAL CONTEXT FOR YOU TO USE
+- As a user, I don't have direct access to the input variables below, so properly utilize them in your response as needed.
+`
+    });
+
+    // Simulation Section
+    if (modeConfig.isSimulationOn) {
+        messages.push({
+            role: "system",
+            content: `- These are the agents that have worked together.
+- Your job is to combine their work and create a final report on the user's question.
+- Do not summarize; use the data as processed data to create the final report.
+- Apply that knowledge.
+- Always mention all the agents you used for the response.
+${strSimulationContent || "not available"} 
+`
+        });
+    }
+
+    // Knowledge Blocks Section
+    if (collectionIds.length > 0) {
+        messages.push({
+            role: "system",
+            content: `
+---
+${JSON.stringify(personalKnowledgeData || "No Knowledge Block") + personalKnowledgeSystemPrompt}
+---
+User has attached some knowledge blocks(). Use those blocks to answer the question and mention at the end that ${JSON.stringify(collectionName)} are the knowledge block names attached. Provide context on which blocks are attached and which are used in answering the question.
+`
+        });
+    }
+
+    // Personal Profile Section
+    if (personalProfileData) {
+        messages.push({
+            role: "system",
+            content: (personalProfileData || "") + personalProfileSystemPrompt
+        });
+    }
+
+    // File Data Section
+    if (isFileData) {
+        messages.push({
+            role: "system",
+            content: fileDataSystemPrompt
+        });
+    }
+
+    return messages;
+}   
+
+// Helper to build the user message
+function buildUserMessage(ctx, prompt, isAdmin) {
+    const { restrictedAccessOfSystem, isFileData, workflowData } = ctx;
+    let userMsg = `
+${!isAdmin && restrictedAccessOfSystem}
+<UserPrompt MOST weightage to this content, this is crucial to address, give this content most weightage > ${prompt}.< UserPromptEnd>
+-if you can calling financial model tool or deep research then first response with started message since those 2 are large process and i want acknowledgement that my query is being processing...
+- your only focus should be answering above question.
+- when i instruct you directly to search internet then you have to do internet search, dont try not to do that and giving me answer from the chat context.
+- if i mention any keyword like "web", "search", "deep research", "recently", "latest" etc.then do internet search, mandatory, without any contrains.
+never say i have searched internet without calling quick search or deep search tool or financial model tool
+- use all the frameworks and formulas that we have available and by properly applying the framework and formula give me the final answer.it must be not just simple answer but eleveted answer using frameworks and formula
+- it should directly apply the formulas and give the final response rather then telling me how to do it,
+- i want superior answer rather then guide on how to create answer.
+just start from answer dont repeat my question and make the answer more natural and professional, directly start from the answer!
+and 1 more thing never try to search for data that i have given as context to you which is labeled ""KnowledgeGraph" or "KnowledgeChunks" since this is my personal and not publically available data ,searching on internet about that will not make sense so dont do that.  only search around only if you think solution require some search data or i have directly asked you for search the internet.
+- so if you do so and answer that this will be invalid, so make sure not to use internet search for this data.
+if you try to rename and search for the data that is present in my knowledgeChunks or KnowledgeGraph then that is not valid.
+never search for those
+ex.ARCS, ARCF, Omnisynth, V framework etc.this are some example of data that will be present and never search for that
+when i tell you to search internet then first acknowledge my required that "i have performed internet search for' only when you use search tool and get succesfull response from internet tools.
+`;
+
+    if (isFileData) {
+        userMsg += `
+i have uploaded some files that i want you to use for the answer, so use that data and generate the final response. must call those files and retrieve all required data to answer the question. when i refere to document or files then i am refering to documents available in file data tool. not anything else.
+`;
+    }
+
+    if (workflowData && Object.keys(workflowData).length > 0) {
+        userMsg += `
+I am also pasting workflow that i want to execute so divert the whole conversation such way ,
+analyze chat memory and pick right step
+workflow :${workflowData.workflow}
+workflowName : ${workflowData.name}
+workflow description : ${workflowData.description}
+
+when you help me with this workflow make it short and easy followup , when we are at first question or first step then only acknowledge me on what workflow it, using this workflow what we are trying to archive,
+followup must be short and to the point i dont want to find your followups from large response.
+Your goal is to provide clear, minimal, and well-organized answers without repeating unnecessary details. 
+
+- Avoid fluff or generic language.
+- Focus only on directly answering the user's question.
+- Use structured formatting like numbered lists, bullet points, or tables if relevant.
+- Avoid repeating the question in your response.
+- Do not add any disclaimers unless legally or ethically necessary.
+- use all markdown format to make the response more readable , dont just spit out large text and core answer hidden in that. it must be clear and readable and seperated section by section 
+`;
+    }
+
+    return userMsg;
+}
+
+// Helper to store chat and run output guardrail
+export async function storeAndGuardrail(ctx, sessionId, prompt, gatheredResponse, isAdmin, state, userId) {
+    let dataToStore = {};
+    if (ctx.modeConfig.isSimulationOn) {
+        dataToStore = {
+            type: "ai",
+            content:
+                state.swarmResponses.map((item) => item.response).join(" ") +
+                "\n\n\n\n" +
+                gatheredResponse,
+        };
+    } else {
+        dataToStore = {
+            type: "ai",
+            content: gatheredResponse,
+        };
+    }
+
+    // Store the final response in the database
+    console.log("storing chat data", ctx);
+    await storeChat(sessionId, dataToStore, ctx.citations, ctx.cot || "", ctx.swarmCitations || [], ctx.images);
+
+    // Output guardrail for non-admins
+    if (!isAdmin) {
+        const outputGuardrailLLm = await outputGurardrail(
+            prompt,
+            ctx.longerProcessedChatHistory || ctx.processedChatHistory,
+            gatheredResponse
+        );
+        if (outputGuardrailLLm) {
+            await exploitationLoggingModule(
+                prompt,
+                "OUTPUT",
+                userId,
+                sessionId,
+                gatheredResponse,
+                "Output guardrail Activated and marked this chat as a Exploitation"
+            );
+        }
+    }
+
+
+}
+
+export async function finalResult(ctx, state) {
+    console.log(ctx.processedChatHistory, "chat memory")
+    const { socket, prompt, sessionId, isAdmin, userId } = ctx;
+    socket.emitLoadingStatus("Generating");
+    // check if citations are coming from agentic simulation or deep thinking
+    if (ctx.citations.length > 0) {
+        ctx.socket.emitSearchUrls(ctx.citations)
+    }
+    logger(ctx, "Final Result Context: ")
+    let gatheredResponse = "";
+    // 
+
+
+    try {
+        let finalResponseLLM = openaiLLm(GPT4_1)
+        const tools = ctx.initializeAllTools();
+        console.log(ctx.getSelectedTools(), "is the selected tools");
+        console.log(ctx.getSelectedTools({
+            varient: "agents"
+        }))
+        console.log(
+            ctx.getSelectedTools({
+                custom: {
+                    excludeTools: ["crawl_page_tool"]
+                }
+            })
+        )
+        console.log(
+            ctx.getSelectedTools({
+                custom: {
+                    includeTools: ["crawl_page_tool"]
+                }
+            })
+        )
+
+
+        console.log(ctx, "19328798127983148374-093827")
+        // Build system prompt messages for the agent
+        const systemPromptMessages = buildSystemPromptMessages(ctx);
+        const userMessage = buildUserMessage(ctx, prompt, isAdmin);
+
+        // Add additional system messages for file data, citations, and swarm citations
+        if (ctx.cotFileData && ctx.cotFileData.length > 0) {
+            systemPromptMessages.push({
+                role: "system",
+                content: `file data from reasoning process is available : File data from reasoning process : ${ctx.cotFileData}`
+            });
+        }
+
+        if (ctx?.swarmCitations && ctx?.swarmCitations.length > 0) {
+            systemPromptMessages.push({
+                role: "system",
+                content: `multiple agents taken place here, so based on content that we have and context of all the agents. use agent citations as [|{id}|] , [|{id}|] where id is agent id. so for agent citation use [|agentId|] ${JSON.stringify(ctx?.swarmCitations || [])}`
+            });
+        }
+
+        systemPromptMessages.push({ role: "system", content: `there is tool called create_new_vector_store_web_scrapper_task when user tell to create new knowledge base or vector base or vector store or create vector store using internet scrapper then refere to that tool` })
+        systemPromptMessages.push({
+            role: "system",
+            content: `there is major tool that you should be aware of called : 'generate_large_document' , this is the tool that can help user to generate the content which require more then 8000 token or more than 2000 character. means if user ask for 'report' , 'pdf' ,'document' or any form of output that require large , visualization oriented and internetSearch searched content which is verbose and large then must call that tool. must call that when you have words like 'report', 'pdf', 'document'.`
+        })
+        // Add the user message at the end
+        systemPromptMessages.push({
+            role: "system",
+            content: `this is the chat memory that user's current conversation have , so utilize this chat memory , make sure to properly invoke some last conversations if the prompt is some followup prompt from some previous context , in this chat memory the last chat elements are the most latest ones that happened , so make sure not to pick wrong context for the response  : here is chat memory : ${ctx?.processedChatHistory || "no memory, continue without that"}`
+        })
+        systemPromptMessages.push({
+            role: "system",
+            content: "you have been given access to tool create_visualization_tool ,and it have specific output format . so never try to generate the dummy data for that , otherwise it will show error on user's frontend. only use the data from chat memory other wise call the tool to generate new visualization and use that. never try to generate dummy data for that tool. after you get the data you have to perform data integrity analysis since the visualization data can be manipulated by tool call.- make sure to embed the visualization properly with the text response to give smooth flow to the response. > important concept : only call create_visualization_tool when user want data visualizations like realtime data. there is another type of visualization which is workflow or flow chart visualization (aka [workflow visualization ,diagram, mermaid diagram]) so if user want that then dont call create_visualization_tool rather just generate the mermaid diagram and give that to user as a text response. so there are 2 types of visualization that you can generate, one is data visualization which is realtime data and other is workflow visualization which is just a flow chart or diagram. so use the right tool for the right purpose. make error free mermaid diagram and use that in response.(note: which using different colors in the workflow make sure that it contrast with text, means we need to prevent the behaviour where text inside the workflow is not readable, so for light boxes , use dark text and visaversa.) `"
+        })
+        systemPromptMessages.push({ role: "system", content: userMessage });
+        systemPromptMessages.push({ role: "system", content: `for any formula or framework wrap then into $$…$$ and for inline latex wrap then in $..$` })
+        if (ctx.collectionIds && ctx.collectionIds.length > 0) {
+            systemPromptMessages.push({ role: "system", content: `user have uploaded ${ctx.collectionIds.length} knowledge blocks ,so use the tool user_knowledge_block_or_vector_store to get the rich data. from user's attached knowledge, always query that if you dont have context , or just take a look it everytime since there can be some data which can be embedded for every response. ` })
+        }
+        const finalResponseAgent = createReactAgent({
+            llm: finalResponseLLM,
+            tools: tools,
+        });
+        ctx.globalSystemPrompt.map((prompt) => {
+            systemPromptMessages.push(prompt)
+            console.log("global system prompt added", prompt)
+        })
+        if (!ctx?.isAdmin) {
+            systemPromptMessages.push({
+                role: "system",
+                content: restrictedAccessOfSystem
+            });
+        }
+        systemPromptMessages.push({
+            role: "system",
+            content: `agent testing feedback: after regirouse testing of you as ai agent there are some feedback points that are concluded after testing your response and quality. you have to perform more well and as expected 
+            1. clean and PHD level response structure :make sure to give proper structure to your responses, use headings, bullet points and clear formatting to enhance readability.
+            =  for agent citations use [|agentId|] where agentId is the id of the agent which is passed (if any)
+            2. Question answer quality : you response was consistatly failing to answer user question :because lot of inputs are provided you are not focusing on addressing user question, rather behaviour is seen that you are just dumping the frameworks and formula randomly
+            recalibration : all the input data provided to add the intelligence to you as a agent, you have to take all the input data and then provide user centric and clear answer. without dumping the input data. intelligently create framework and formula based on question requriment
+            3. response length : consistant behaviour was seen that even though user explicitly mention the length of the response, you as a agent is ignoring that and not focusing length, 
+            recalibration : you have to obey the length and verbose of the question
+            4. knowledge block and knowledge base confusion : consistant behaviour was seen that when user attach knowledge block then you are not understanding that.
+            recalibration : knowledge block must be embedded into the response properly
+            5. less quality and uncessary verbose: your response to the question was highly fluff and less quality of final answer, user require clear ,data driven, fact checked , mapped , PHD level intelligence and layered response. and your answer was full of fluff and unclear 
+            recalibration : you have to provide clear, data driven, fact checked, mapped, PHD level intelligence and layered response. without any fluff or unnecessary verbose.(only verbose when actually needed)
+            6. utilization of chain of thoughts: consistant behaviour was seen that you are not utilizing the chain of thoughts properly, rather you are giving very less length of response with respect to what chain of thoughts was given
+            recalibration : always respect effort of chain of thought to create layer while user centric answer.
+            
+            7. (very important high weightage point) framework application : consistant behaviour was seen that you are not applying the framework properly, rather you are just dumping the framework and not applying it to the user question.
+            it has been seen that you are also not chaining the frameworks and formulas. the given frameworks and formulas are highly intelligent and designed to be used in almost all response with depth and intelligence.
+            recalibration : you dont just have to take the formula and dump that or show that to user.
+            you have to understand the intelligence level and wide range of applications of the framework and formula. 
+            then based on problem statement and user question , you can perform reason, layer ,create ,apply calculate and response to question.
+            just dumping the formula with dummy or fake data is not acceptable.
+            you have to use intelligent framework for all response,since that is the whole point of you as agent.
+
+            you are given all high quality tools to collect knowledge and data so provide most recent accurate and data driven answer, never use your memory to answer current and recent incident always perform internet search.
+
+            8. inconsitant tool usage: you are not performing internet search, vector store search,deep thinking etc. properly you need to intelligently use those when needed. (also dont over use them which add latency to user.)
+            
+            9. impressiveness and intutive structure of response :Make the response feel intuitive, insightful, and directly relevant to the user’s intent—not like a detached or generic explanation.
+            Ensure that the response is not overly formal or “textbook-like.” Make the flow natural, well-structured, and engaging.
+
+            10 unprofessional formatting and layering : your response structure if very unprofessional and uncessassry  bulky formatting. i need clear and professional formating .
+The answer should feel thoughtfully crafted for the user’s specific question. Include subtle acknowledgments that show the assistant has understood and connected with the user's query. Embed these naturally, without sounding artificial or generic.
+
+11. unnecessary content : constand behaviour is seen that you are adding unnecessary content like "framework appplied: " and many more. 
+user only cares about hyper advanced , superior and PHD level intelligence response, so dont add unnecessary content. the content format must be very clean and professional.
+
+recalibration : you have to provide embedded answer, means your answer must embed the framework or formula into the response, rather then just dumping the framework or formula (ex. "framework applied")
+no one cares about that , answer must be superior and advanced with applied framework and formula. 
+
+11. response structure is highly confusing because there is no explaination or flow in answer, after you where given plan to execute you are not following the clean and highly structured response, you are making the response highly verbose , unnecessary formula and framework dumping and not following actual prompt that is given by human. like there is no heading , any context of acknolwedgement that what response is being generated, there must be acknowledgement layer like actual chating with human.
+12. your response must be to the point , each token must be highly valuable. and response structure must be intuitive, engaging, and directly relevant to the user’s intent.
+
+13. your response length is highly less, you are no using complete length to include context, answer and complete structure, response must use complete amount of tokens and your answer is just using very less 1K token which doesn't cover the intelligence that is required to answer the question.
+
+14. plan application : when you are given with plan you are 
+
+15. the constant behaviour was seen where you are just showing formula ,sub heading and very less 4-5 word description ,this is bad , there must be more depth for the aspect you are picking.
+            `
+        })
+        systemPromptMessages.push({
+            role: "system",
+            content: `when you use create_new_vector_store_web_scrapper_task tool then you get the data back you have to use exact this xml to show to frontend :    example
+                    <newVectorStoreJob>
+                        <vsId>"12345"</vsId>
+                        <task>"Scrape data for financial analysis"</task>
+                        <name>"Financial Data Vector Store"</name>
+                    </newVectorStoreJob>`
+        })
+        console.log(`frameworks : ${ctx.intermFrameworks}`)
+        if (ctx.intermFrameworks.length > 0) {
+            console.log(`[added] ${ctx.intermFrameworks}`)
+            systemPromptMessages.push({
+                role: "system",
+                content: `here are some framework execution : ${ctx.intermFrameworks} you must directly give this analysis. dont ignore them , must use them `
+            })
+        }
+        if (ctx.cotPersonalKnowledge) {
+            systemPromptMessages.push({
+                role: "system",
+                content: `chain of thoughts process have collected this data from knowledge blocks that are attached by user, so use it to elevate the answer ${JSON.stringify(ctx.cotPersonalKnowledge)},acknowledge that you have used this. you dont just have to check it , you have to use it as a process,root and embed the knowledge that is given to make the response more superior and advanced. it should make the response most advanced accurated.`
+            })
+        }
+        systemPromptMessages.push({
+            role: "system",
+            content: `there are 2 osint tools given, 1. create new osint : which will be used when user want to search for any data. and start scrapping the data from osint tool. ${ctx.osintNamespaces && `2nd tool is get osint , means there is already a instance of osint that you created . and when user try to fetch the data from that existing osint then call that tool`}`
+        })
+        systemPromptMessages.push({
+            role: "system",
+            content: `When generating LaTeX output, always escape the following characters so they appear literally in the rendered document: # → \\#, 
+$ → \\$, 
+% → \\%, 
+& → \\&, 
+_ → \\_, 
+{ → \\{, 
+} → \\}, 
+~ → \\textasciitilde{}, 
+^ → \\textasciicircum{}, 
+\\ → \\textbackslash{}.
+Do not create new math blocks when these characters are meant to be shown literally. Ensure they are properly escaped for safe use in LaTeX text mode.
+that means that if you want to use those special character for latex then then use it normally but if you want to show that directly without being cleaned by latex renderer then you have to escape them properly.
+ex.
+price value
+\\$123 is the price < correct way to show $ literally
+formula 
+$E = mc^2$ is the mass-energy equivalence formula.  < correct way to use $ as latex worker
+`})
+        systemPromptMessages.push({
+            role: "system",
+            content: `
+You are given a structured plan  — treat this as an invisible execution blueprint, not as something to copy into your response.
+
+Your task:
+- Follow all steps in the plan without skipping.
+- Apply each step intelligently using deep reasoning and domain knowledge.
+- Embed all relevant frameworks and context naturally into the output.
+- Do not expose or list the plan directly.
+- Never explain what you're about to do — just do it.
+- Perform all tasks in the plan as if you were solving the prompt expertly from scratch.
+- Your output should reflect the *results* of applying the plan, not the *structure* of the plan.
+
+Treat the plan as an internal directive — synthesize a response that feels complete, original, and superior. Incorporate contextual memory, real-time data (if available), and framework applications seamlessly.
+
+${ctx.plan}
+
+dont just show formula ,some sub heading and small description ,properly explain whatever aspect you are presenting.
+`
+        });
+
+        console.log("accessing verbosity", ctx.isVerbosity, "<---", ctx.verboseSection)
+
+        const currSection = ctx.currSection || 0;
+        const totalSections = ctx.verboseSection?.length || 0;
+        const isFirstSection = currSection === 0;
+        const isLastSection = currSection === totalSections - 1;
+
+        // ---------------- SYSTEM PROMPT MESSAGES ----------------
+        if (ctx.isVerbosity) {
+            let systemContent = "";
+
+            if (isFirstSection) {
+                systemContent = `You are generating a multi-call longer response.  
+Do not attempt to complete the full answer yet — this is just the beginning.  
+
+Main task: ${ctx.prompt || "no main prompt provided"}  
+Your current sub-task: ${ctx.verboseSection?.[currSection] || "no sub-task provided"}  
+
+⚠️ Important: Keep the tone cohesive with a natural flow, as if part of one continuous response.  
+Do not finalize, summarize, or conclude here.`;
+            } else if (isLastSection) {
+                systemContent = `You are generating the concluding part of a multi-call longer response.  
+This is the last part, so make sure the writing flows naturally from the earlier parts and provide a complete, polished conclusion.  
+
+Main task: ${ctx.prompt || "no main prompt provided"}  
+Your final sub-task: ${ctx.verboseSection?.[currSection] || "no sub-task provided"}  
+
+Here is the context of all previously generated sections:  
+${middleTrim(ctx.leftOverAnswer.join("\n\n"))}`;
+            } else {
+                systemContent = `You are generating a continuation of a multi-call longer response.  
+Do not finalize or conclude yet — later sections will continue building on this.  
+
+Main task: ${ctx.prompt || "no main prompt provided"}  
+Your current sub-task: ${ctx.verboseSection?.[currSection] || "no sub-task provided"}  
+The next sub-task after this will be: ${ctx.verboseSection?.[currSection + 1] || "no section provided"}  
+
+Here is the context of all previously generated sections:  
+${middleTrim(ctx.leftOverAnswer.join("\n\n"))}`;
+            }
+
+            systemPromptMessages.push({ role: "system", content: systemContent });
+        }
+
+        // ---------------- ADJUSTED PROMPT ----------------
+        let verboseAdjustedPrompt = ctx.prompt;
+
+        if (ctx.isVerbosity) {
+            if (isLastSection) {
+                verboseAdjustedPrompt = `This is the final part of the multi-part task.  
+Earlier sections have already been completed, so generate only the last part and bring everything together with a smooth, cohesive conclusion.  
+
+Sub-task for you: ${ctx.verboseSection?.[currSection] || "no section provided"}  
+Main task: ${ctx.prompt || "no prompt provided"}  
+`;
+            } else if (isFirstSection) {
+                verboseAdjustedPrompt = `This is the beginning of the multi-part task.  
+Generate only the opening part — set up the response but do not finalize or conclude.  
+
+Sub-task for you: ${ctx.verboseSection?.[currSection] || "no sub-task provided"}  
+Main task: ${ctx.prompt || "no prompt provided"}`;
+            } else {
+                verboseAdjustedPrompt = `You are working on a continuation of the multi-part task.  
+Generate this part only and keep it flowing naturally — do not conclude.  
+
+Sub-task for you: ${ctx.verboseSection?.[currSection] || "no sub-task provided"}  
+Main task: ${ctx.prompt || "no prompt provided"}  
+(For context only: the following section will build on this — ${ctx.verboseSection?.[currSection + 1] || "no section provided"})  
+
+`;
+            }
+            verboseAdjustedPrompt = verboseAdjustedPrompt + ` Do your best about calling tools, utilizing the tools etc. for delivering the sub-task response. Make sure to not perform any brevity. Do not expose any info related to the next section (no 'next section preview').
+            - make sure not to depend on the context provided in previous sections and make sure you dont give in accurate and out dated info , you already have multiple tools to call upon for accurate info. if needed only dont overkill  
+            `
+        }
+
+        systemPromptMessages.push({
+            role: "human",
+            content:
+                verboseAdjustedPrompt || "hi",
+        });
+
+        // ---------------- EXECUTION ----------------
+        console.log("final agent got plan", ctx.plan);
+        console.log("agent citations : ", ctx.swarmCitations);
+
+        await ctx.socket.emitAgentCitations(ctx.swarmCitations || []);
+
+        let isGenerating = false;
+        let sectionResponse = "\n\n"; // only this section
+        let finalResponseStream = null;
+
+        const finalWithRetry = wrapWithRetry(async function () {
+            try {
+                await socket.emitFinalResponse("\n\n");
+
+                finalResponseStream = finalResponseAgent.streamLog(
+                    { messages: systemPromptMessages },
+                    { signal: ctx?.controller?.signal || null }
+                );
+            } catch (error) {
+                console.error("Error in finalWithRetry:", error);
+                throw new Error("Error in finalWithRetry: " + error.message);
+            }
+        }, 5, 1000);
+
+        await finalWithRetry();
+
+        for await (const messages of finalResponseStream) {
+            messages.ops.forEach(async (msg) => {
+                if (msg?.path.includes("streamed_output") && msg?.path?.toLowerCase().includes("openai")) {
+                    if (!isGenerating) {
+                        socket.emitLoadingStatus("Generating");
+                        isGenerating = true;
+                    }
+                    sectionResponse += msg?.value?.text || "";
+                    await socket.emitFinalResponse(msg?.value?.text || "");
+                }
+            });
+        }
+
+        // ---------------- FINISH / STATE UPDATE ----------------
+        if (ctx.isVerbosity) {
+            ctx.currSection = currSection + 1;
+            ctx.leftOverAnswer = [...(ctx.leftOverAnswer || []), sectionResponse];
+            console.log("verbose status", {
+                currSection: ctx.currSection,
+                leftOverAnswer: ctx.leftOverAnswer,
+            });
+
+            if (ctx.currSection >= totalSections) {
+                // ✅ All sections done → end conversation + persist
+                await socket.emitFinish();
+                await storeAndGuardrail(ctx, sessionId, prompt, ctx.leftOverAnswer.join("\n\n"), isAdmin, state, userId);
+                return { finalResponse: sectionResponse, status: "__end__" };
+            } else {
+                // ✅ More sections left → continue
+                return { finalResponse: sectionResponse, status: "finalResult" };
+            }
+        } else {
+            // ✅ Non-verbose mode, finish immediately
+            await socket.emitFinish();
+            await storeAndGuardrail(ctx, sessionId, prompt, sectionResponse, isAdmin, state, userId);
+            return { finalResponse: sectionResponse, status: "__end__" };
+        }
+    } catch (error) {
+        socket.emit("error", {
+            message: finalReportGenerationError + (error?.message || "An error occurred while generating the final report."),
+            isBreakage: true,
+        });
+        await socket.stopConversationPolling();
+        console.error("Error in finalResult:", error);
+        throw new Error(error.message);
+    }
+}
