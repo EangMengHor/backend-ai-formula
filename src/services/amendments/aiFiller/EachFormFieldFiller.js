@@ -121,4 +121,5 @@ export function copyWithUUID(filePath, sessionId = null) {
         console.error(`   Session: ${sessionId}`);
         throw error;
     }
+
 }
