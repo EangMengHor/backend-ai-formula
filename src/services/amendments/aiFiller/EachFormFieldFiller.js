@@ -79,18 +79,47 @@ export async function fillFormField(pdfPath, formField, value) {
 }
 
 
-export function copyWithUUID(filePath) {
-    // Parse the path
-    const dir = path.dirname(filePath);
-    const ext = path.extname(filePath);
-    const base = path.basename(filePath, ext);
-    // Create new file name with UUID
-    const newFileName = `processing/${base}_${uuidv4()}${ext}`;
-    const newFilePath = path.join(dir, newFileName);
-    
-    console.log(filePath, newFilePath)
-    // Copy the file
-    fs.copyFileSync(filePath, newFilePath);
+export function copyWithUUID(filePath, sessionId = null) {
+    try {
+        // Parse the path
+        const dir = path.dirname(filePath);
+        const ext = path.extname(filePath);
+        const base = path.basename(filePath, ext);
 
-    return newFilePath;
+        // Create session-specific processing directory to prevent concurrent job conflicts
+        const timestamp = Date.now();
+        const sessionPrefix = sessionId ? `${sessionId}_${timestamp}` : `session_${timestamp}`;
+        const processingDir = `processing/${sessionPrefix}`;
+        const newFileName = `${base}_${uuidv4()}${ext}`;
+        const newFilePath = path.join(dir, processingDir, newFileName);
+
+        console.log(`📁 Copying ${filePath} → ${newFilePath}`);
+
+        // Ensure the session-specific processing directory exists
+        const fullProcessingDir = path.join(dir, processingDir);
+        if (!fs.existsSync(fullProcessingDir)) {
+            fs.mkdirSync(fullProcessingDir, { recursive: true });
+        }
+
+        // Verify source file exists before copying
+        if (!fs.existsSync(filePath)) {
+            throw new Error(`Source file does not exist: ${filePath}`);
+        }
+
+        // Copy the file
+        fs.copyFileSync(filePath, newFilePath);
+
+        // Verify the copy was successful
+        if (!fs.existsSync(newFilePath)) {
+            throw new Error(`Failed to create copy at: ${newFilePath}`);
+        }
+
+        return newFilePath;
+    } catch (error) {
+        console.error(`❌ Error in copyWithUUID: ${error.message}`);
+        console.error(`   Source: ${filePath}`);
+        console.error(`   Session: ${sessionId}`);
+        throw error;
+    }
+
 }

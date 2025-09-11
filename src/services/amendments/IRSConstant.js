@@ -2469,5 +2469,6 @@ export const stringifiedIRSResult = IRSResult.map(item => `
 `).join(',\n');
 console.log(IRSResult.map(item=>({
     form:item.formID,
-    data:item.relationship?.title
+    data:item.relationship?.title,
+    path:item.path
 })))
