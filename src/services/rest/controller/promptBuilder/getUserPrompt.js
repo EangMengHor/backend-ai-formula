@@ -13,7 +13,7 @@ export async function getUserPrompt(req, res) {
 
         const prompts = await getUserPromptAPI(userId);
         return res.status(200).json(
-            new apiResponse(200, "Prompts retrieved successfully", prompts)
+            new apiResponse(200, prompts, "Prompts retrieved successfully",)
         );
     } catch (error) {
 
