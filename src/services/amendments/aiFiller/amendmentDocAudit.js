@@ -340,7 +340,8 @@ ${auditReport}
 
 Forms to audit: ${formNames}
 
-Remember: Respond in the format [[FormName]:[suggestions]] for each form. If no improvements needed for a form, then strictly return only "none-xyz" for that form.`),
+Remember: Respond in the format [[FormName]:[suggestions]] for each form. If no improvements needed for a form, then strictly return only "none-xyz" for that form. dont give weak and small changes , never give recompute job ,rather you need to perform it and just tell what to change in which place. `),
+
         ];
 
         // Add all images to the message

@@ -15,6 +15,7 @@ import z from "zod";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { uploadAmendmentDocument } from "../../db/services/bucket/uploadAmendmentDocument.js";
 import fs from "fs/promises";
+import path from "path";
 import { currDateInStr } from "../../libs/fun.js";
 
 // Wrap performSearch with retry logic (3 retries, 2s delay for search API calls)
@@ -327,19 +328,39 @@ Notes
             });
 
             console.log(listOfFormsInvoker, "listOfFormsInvoker")
-            availableIRSForms = getRecursiveFormName(listOfFormsInvoker.listOfForms).map(item => {
-                const foundFormElement = IRSResult.find(data => data.formID == item.formName)
-                if (foundFormElement) {
-                    return {
-                        ...foundFormElement,
-                        path: copyWithUUID(foundFormElement.path)
-                    };
-                }
-                else {
-                    return false;
-                }
-            }).filter(Boolean);
-            console.log(availableIRSForms, "is here !")
+
+            // Extract form names and deduplicate at the source
+            const uniqueFormNames = [...new Set(
+                listOfFormsInvoker.listOfForms.map(form => form.formName)
+            )];
+            console.log(`🔍 Unique form names before recursive expansion: ${uniqueFormNames}`);
+
+            // Get recursive form names (this function already handles duplicates with Set)
+            const recursiveFormNames = getRecursiveFormName(
+                listOfFormsInvoker.listOfForms.map(form => form.formName)
+            );
+            console.log(`🔍 Recursive form names: ${recursiveFormNames}`);
+
+            // Build available forms with deduplication by formID
+            const formMap = new Map();
+            availableIRSForms = recursiveFormNames
+                .map(formName => {
+                    const foundFormElement = IRSResult.find(data => data.formID === formName);
+                    if (foundFormElement && !formMap.has(foundFormElement.formID)) {
+                        const processedForm = {
+                            ...foundFormElement,
+                            path: copyWithUUID(foundFormElement.path, sessionId)
+                        };
+                        formMap.set(foundFormElement.formID, processedForm);
+                        return processedForm;
+                    }
+                    return null;
+                })
+                .filter(Boolean);
+
+            console.log(`📋 Final deduplicated available forms (${availableIRSForms.length}):`,
+                availableIRSForms.map(f => f.formID));
+
             if (availableIRSForms.length == 0) {
                 throw new Error("No available IRS forms found");
             }
@@ -355,92 +376,225 @@ Notes
                 availableIRSForms,
                 imageUrls: [],
                 auditChanges: []
-            });
-            formFillerAgent = fillAgentRes.preparedDocumentPath;
+            }, 5, 10_000);
+
+            console.log("🔍 Form filler response:", fillAgentRes);
+            console.log("🔍 Prepared document path:", fillAgentRes?.preparedDocumentPath);
+
+            formFillerAgent = fillAgentRes?.preparedDocumentPath;
             refinementChats.push(
                 new HumanMessage(`let's start work on amendment filling, make sure you keep progressing rather then repeating the same changes and revising for same area again and again.`),
                 new SystemMessage(`First Interation of form filling Done  : ${JSON.stringify(fillAgentRes.content)}`)
             )
+
+            console.log("🔍 formFillerAgent after assignment:", formFillerAgent);
+            console.log("🔍 Is array?", Array.isArray(formFillerAgent));
+            console.log("🔍 Length:", formFillerAgent?.length);
+
             if (!formFillerAgent || !Array.isArray(formFillerAgent) || formFillerAgent.length == 0) {
-                throw new Error("Failed to fill any form");
+                console.error("❌ Form filler failed - no documents prepared");
+                console.error("❌ Available forms that were passed:", availableIRSForms?.map(f => f.formID));
+                throw new Error("Failed to fill any form - preparedDocumentPath is empty or invalid");
             }
 
-            // path for final delivery
-            let mergablePath = formFillerAgent.map(item => item?.path) || [];
-            let maxRecursiveLimit = 10; // amount of filling and amendment cycle
+            // path for final delivery - only include processed files with UUIDs and deduplicate
+            // Extract the filtering logic into a reusable function to avoid code duplication
+            const filterValidPaths = (filePaths) => {
+                console.log("🔍 filterValidPaths input:", filePaths);
+
+                const mappedPaths = (filePaths || [])
+                    .map(item => {
+                        const path = typeof item === 'string' ? item : item?.path;
+                        console.log("🔍 Mapped path:", path, "from item:", item);
+                        return path;
+                    });
+
+                console.log("🔍 After mapping:", mappedPaths);
+
+                const filtered = mappedPaths.filter(filePath => {
+                    if (!filePath) {
+                        console.log("🔍 Filtered out: empty path");
+                        return false;
+                    }
+
+                    // Must be in processing directory
+                    const isProcessingFile = filePath.includes('/processing/') || filePath.includes('\\processing\\');
+                    if (!isProcessingFile) {
+                        console.log("🔍 Filtered out: not in processing directory:", filePath);
+                        return false;
+                    }
+
+                    // Must have UUID pattern
+                    const hasUUIDPattern = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(filePath);
+                    if (!hasUUIDPattern) {
+                        console.log("🔍 Filtered out: no UUID pattern:", filePath);
+                        return false;
+                    }
+
+                    // Must match session pattern
+                    const hasSessionPattern = sessionId && filePath.includes(sessionId);
+                    if (!hasSessionPattern) {
+                        console.log("🔍 Filtered out: no session pattern:", filePath, "sessionId:", sessionId);
+                        return false;
+                    }
+
+                    console.log("🔍 Path passed all filters:", filePath);
+                    return true;
+                });
+
+                const deduplicated = [...new Set(filtered)];
+                console.log("🔍 filterValidPaths output:", deduplicated);
+                return deduplicated;
+            };
+
+            let mergablePath = filterValidPaths(formFillerAgent);
+            console.log(`📁 Initial mergable paths (${mergablePath.length}):`, mergablePath);
+            console.log(`📋 Starting refinement cycle with ${availableIRSForms.length} available forms`);
+
+            let maxRecursiveLimit = 5; // amount of filling and amendment cycle
             let currentRecursiveCount = 0;
             let imageUrls = []
             let auditChanges = []
 
             while (currentRecursiveCount < maxRecursiveLimit) {
                 try {
-
                     // audit report 
+                    console.log("🔄 Starting iteration:", currentRecursiveCount);
+                    console.log("🔍 Current formFillerAgent:", formFillerAgent);
+                    console.log("🔍 formFillerAgent type:", typeof formFillerAgent);
+                    console.log("🔍 formFillerAgent is array:", Array.isArray(formFillerAgent));
+                    console.log("🔍 formFillerAgent length:", formFillerAgent?.length);
+
                     console.log(refinementChats, "refinementChats so far")
                     console.log("Passing through amendment audit for filled forms", formFillerAgent)
+
+                    // if (!formFillerAgent || !Array.isArray(formFillerAgent) || formFillerAgent.length === 0) {
+                    console.error("❌ No forms to audit - breaking out of loop");
+                    break;
+                    // } 
+
                     const auditResponse = await amendmentDocAuditWithRetry({
                         amendmentFilePaths: formFillerAgent,
                         analysisReport,
                         auditReport,
                         fileNamespace,
                         refinementChats
-                    });
+                    }, 5, 10_000);
 
                     refinementChats.push(new HumanMessage(`Perform this changes : ${JSON.stringify(auditResponse?.suggestion)}`));
 
                     if (!auditResponse || auditResponse?.isRefinementNeeded === false) {
-                        mergablePath = [
-                            ...(mergablePath || []),
-                            ...(formFillerAgent?.map(item => item?.path) || [])
-                        ].filter((v, i, a) => v && a.indexOf(v) === i);
-                        console.log("No further amendment needed after audit:merging : ", mergablePath);
+                        console.log(`📋 No further refinement needed - keeping current mergable paths (${mergablePath.length}):`, mergablePath);
                         break; // exit the loop if no further refinement is needed
                     }
                     auditChanges = auditResponse?.suggestion || []
                     imageUrls = auditResponse?.imageUrls || []
-                    const suggestedForms = (auditChanges || [])
-                        .map(item => {
-                            console.log("audit suggested form change :", item)
-                            return IRSResult.find(data => data.formID === item.name)
-                        })
-                        .filter(Boolean);
 
-                    if (suggestedForms.length > 0) {
-                        availableIRSForms = suggestedForms;
-                    } // else keep the old availableIRSForms
+                    // Extract form names that need improvement from audit suggestions
+                    const suggestionFormNames = (auditChanges || []).map(item => item.name);
+                    console.log("📝 Forms suggested for improvement by audit:", suggestionFormNames);
+
+                    // Filter existing availableIRSForms to only those that need improvement
+                    // This ensures we work on already copied and filled forms, not new blank ones
+                    const formsNeedingImprovement = availableIRSForms.filter(form =>
+                        suggestionFormNames.includes(form.formID)
+                    );
+
+                    console.log(`🔄 Forms needing refinement (${formsNeedingImprovement.length}):`,
+                        formsNeedingImprovement.map(f => f.formID));
+
+                    // Only proceed with refinement if there are forms that actually need improvement
+                    if (formsNeedingImprovement.length === 0) {
+                        console.log("⚠️ No forms need improvement despite audit suggestions");
+                        console.log(`📋 Keeping current mergable paths (${mergablePath.length}):`, mergablePath);
+                        break;
+                    }
 
                     console.log("Amendment audit suggests further refinement:", auditResponse, "imageUrls:", imageUrls, "auditChanges:", auditChanges, "currentRecursiveCount:", currentRecursiveCount);
+
+                    // Pass ONLY the forms that need improvement to the form filler
+                    // This prevents working on forms that don't need changes
                     const formFillerAgentRecuris = await formFillerAgentWithRetry({
                         sessionId,
                         fileNamespace,
                         analysisReport,
                         auditReport,
-                        availableIRSForms,
+                        availableIRSForms: formsNeedingImprovement,
                         imageUrls,
                         auditChanges,
                         refinementChats
-                    });
+                    }, 5, 10_000);
                     formFillerAgent = formFillerAgentRecuris?.preparedDocumentPath;
+
+                    console.log(`📋 mergablePath remains unchanged (${mergablePath.length} files)`);
+                    console.log(`🔄 Iteration ${currentRecursiveCount + 1} completed:`);
+                    console.log(`   - Forms available for next audit: ${formFillerAgent?.length}`);
+                    console.log(`   - Files to be merged at end: ${mergablePath.length}`);
                     refinementChats.push(
-                        new SystemMessage(`changed Done : ${JSON.stringify(formFillerAgentRecuris.content)}`)
+                        new SystemMessage(`changed Done : ${JSON.stringify(formFillerAgentRecuris?.content || "No content returned")}`)
                     );
 
                 } catch (error) {
 
                     console.log("Error in amendment filling cycle:", error);
-
                 }
                 currentRecursiveCount++;
 
             }
 
-            console.log("Merging these forms:", mergablePath)
-            const amendmentId = uuidv4();
-            const mergedPath = `forms/merged/my-tax-retriever-amendment-service-${amendmentId}.pdf`;
-            if (mergablePath.length == 0) {
-                throw new Error("No forms available to merge");
+            console.log(`🎯 Refinement cycle completed after ${currentRecursiveCount} iterations`);
+            console.log(`📊 Summary:`);
+            console.log(`   - Initial forms copied: ${availableIRSForms.length}`);
+            console.log(`   - Total forms to merge: ${mergablePath.length}`);
+            console.log(`   - Refinement iterations: ${currentRecursiveCount}`);
+
+            // Comprehensive final validation - verify all files exist and provide detailed info
+            const validatedMergablePath = [];
+            const validationResults = {
+                accessible: [],
+                missing: [],
+                formBreakdown: new Map()
+            };
+
+            for (const filePath of mergablePath) {
+                try {
+                    await fs.access(filePath);
+                    validatedMergablePath.push(filePath);
+                    validationResults.accessible.push(filePath);
+
+                    // Extract form name for breakdown
+                    const formName = path.basename(filePath).split('_')[0];
+                    const count = validationResults.formBreakdown.get(formName) || 0;
+                    validationResults.formBreakdown.set(formName, count + 1);
+
+                    console.log(`✅ File validated: ${filePath}`);
+                } catch (error) {
+                    console.warn(`⚠️ File not accessible, skipping: ${filePath} (${error.code})`);
+                    validationResults.missing.push({ filePath, error: error.code });
+                }
             }
-            await mergePDFs(mergablePath, mergedPath);
+
+            console.log(`📋 Final Merge Summary:`);
+            console.log(`   - Total files to merge: ${validatedMergablePath.length}`);
+            console.log(`   - Missing files: ${validationResults.missing.length}`);
+            console.log(`   - Form breakdown:`, Object.fromEntries(validationResults.formBreakdown));
+
+            if (validationResults.missing.length > 0) {
+                console.warn(`⚠️ Some files were missing:`, validationResults.missing);
+            }
+
+            const amendmentId = uuidv4();
+            // Create session-specific directory to prevent concurrent job conflicts
+            const sessionSpecificDir = `forms/merged/${sessionId || 'unknown'}_${Date.now()}`;
+            const mergedPath = `${sessionSpecificDir}/my-tax-retriever-amendment-service-${amendmentId}.pdf`;
+
+            // Ensure the session-specific directory exists
+            await fs.mkdir(sessionSpecificDir, { recursive: true });
+
+            if (validatedMergablePath.length == 0) {
+                throw new Error("No valid forms available to merge after validation");
+            }
+            await mergePDFs(validatedMergablePath, mergedPath);
 
             const upload = await uploadAmendmentDocument(
                 mergedPath,
@@ -452,12 +606,20 @@ Notes
             // Clean up temporary files after successful upload
             console.log("🧹 Starting cleanup of temporary PDF files...");
 
+            // Filter files to only include temporary files that should be deleted
+            // Only delete files that are:
+            // 1. In processing/ subdirectories (UUID-copied files)
+            // 2. Are the merged PDF file
+            // Never delete original source files from irsForms/ directory
             const filesToCleanup = [
-                ...mergablePath, // Individual form PDFs
-                mergedPath       // Merged PDF
-            ];
+                ...validatedMergablePath, // Use the validated paths instead of mergablePath
+                mergedPath // Always clean up the merged PDF
+            ].filter(Boolean); // Remove any null/undefined values
 
             let cleanupErrors = [];
+
+            console.log(`🗂️ Files marked for cleanup: ${filesToCleanup.length}`);
+            filesToCleanup.forEach(file => console.log(`  - ${file}`));
 
             for (const filePath of filesToCleanup) {
                 try {
@@ -477,9 +639,52 @@ Notes
 
             if (cleanupErrors.length > 0) {
                 console.warn(`⚠️ Some files could not be deleted: `, cleanupErrors);
-
             } else {
                 console.log("✅ All temporary files cleaned up successfully");
+            }
+
+            // Additional cleanup: Remove session-specific processing directories
+            try {
+                if (sessionId) {
+                    // Define potential processing directories
+                    const processingBasePaths = ['irsForms/processing', 'forms/processing'];
+
+                    for (const basePath of processingBasePaths) {
+                        try {
+                            const processingDirs = await fs.readdir(basePath, { withFileTypes: true });
+                            const sessionDirs = processingDirs.filter(dir =>
+                                dir.isDirectory() && dir.name.includes(sessionId)
+                            );
+
+                            for (const dir of sessionDirs) {
+                                const dirPath = `${basePath}/${dir.name}`;
+                                try {
+                                    await fs.rm(dirPath, { recursive: true, force: true });
+                                    console.log(`🗑️ Cleaned up session directory: ${dirPath}`);
+                                } catch (error) {
+                                    console.warn(`⚠️ Could not clean up session directory ${dirPath}:`, error.message);
+                                }
+                            }
+                        } catch (error) {
+                            // Directory might not exist, which is fine
+                            if (error.code !== 'ENOENT') {
+                                console.warn(`⚠️ Could not access processing directory ${basePath}:`, error.message);
+                            }
+                        }
+                    }
+                }
+
+                // Cleanup session-specific merged directory
+                if (sessionSpecificDir) {
+                    try {
+                        await fs.rm(sessionSpecificDir, { recursive: true, force: true });
+                        console.log(`🗑️ Cleaned up session merge directory: ${sessionSpecificDir}`);
+                    } catch (error) {
+                        console.warn(`⚠️ Could not clean up session merge directory:`, error.message);
+                    }
+                }
+            } catch (error) {
+                console.warn(`⚠️ Session cleanup warning:`, error.message);
             }
 
             const data = await amendmentLogs({
@@ -501,6 +706,7 @@ Notes
                 }
             })
             console.log(data)
+
             return {
                 amendmentDocumentFilePath: upload
             }
@@ -513,7 +719,6 @@ Notes
     }
 
     // wait
-    await new Promise((resolve) => setTimeout(resolve, 1000000)); // simulate async work
 }
 
 

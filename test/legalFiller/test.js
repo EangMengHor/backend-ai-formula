@@ -336,10 +336,91 @@ import { amendmentFillingService } from "../../src/services/amendments/index.js"
                     const uuid = uuidv4()
                     console.log(uuid, "is session Id!")
                     amendmentFillingService({
-                        fileNamespace: "6kpaq2uc3c",
-                        analysisReport: `amendment found of 1200$ , ${JSON.stringify(scenario)}`,
-                        auditReport: JSON.stringify("-continue and select only 1040X and schedule if needed"),
-                        sessionId: uuid
+                        fileNamespace: "642vhch18j",
+                        analysisReport: `Amendment Opportunities Identified
+================================================================
+TAX YEAR 2022 (Form 1040 2022 – file name “Brooks, Tauren - 2023.pdf”)
+----------------------------------------------------------------
+Issue 1 Incorrect filing status & standard deduction  
+• Return shows a $12,950 standard deduction (single/MFS), yet the taxpayer lists one qualifying child (Gasani Hornsby) and therefore appears eligible for Head-of-Household (HOH) status.  
+• HOH standard deduction for 2022 is $19,400 (Rev. Proc. 2021-45, §3.12).  
+• Under-claimed deduction = $6,450, overstating taxable income by the same amount.
+
+Issue 2 Earned Income Credit (EIC) not claimed  
+• Line 27 (EIC) is blank.  
+• With one qualifying child and an AGI of $19,757, taxpayer meets all tests in Pub. 596 (2022).  
+• Approximate 2022 EIC for one child at this AGI ≈ $3,733 (IRS EIC Table, Pub. 596, p. 33).
+
+Issue 3 Child Tax Credit/Additional CTC not claimed  
+• Lines 19 & 28 are blank.  
+• 2022 CTC = $2,000 per qualifying child; up to $1,500 refundable (IRC §24(h); Sch. 8812 Inst.).  
+• Potential refundable Additional CTC ≈ $1,500; non-refundable portion up to $500 (subject to tax liability).
+
+Corrective action (TY 2022)  
+• File Form 1040-X:  
+  – Change filing status to HOH.  
+  – Replace line 12 with $19,400.  
+  – Add Schedule EIC.  
+  – Add Schedule 8812 for CTC/ACTC.  
+  – Attach revised Form 1040 & all schedules, child’s SSN proof, and HOH support documents (Pub. 501 checklist).  
+• Statute: Original return filed 2023; 3-year refund window open until April 15 2026 (IRC §6511).
+
+Estimated impact: Refund increase likely > $6,000 (exact figure depends on withholding and other credits).
+
+----------------------------------------------------------------
+TAX YEAR 2023 (Form 1040 2023 – file name “Brooks, Tauren - 2024.pdf”)
+----------------------------------------------------------------
+Issue 4 Over-stated standard deduction  
+• Return shows $21,900 on line 12.  
+• For 2023 HOH, the correct amount is $20,800 (Rev. Proc. 2022-38, §3.12).  
+• Excess deduction = $1,100, reducing taxable income incorrectly.
+
+Tax effect (approx.)  
+• First-bracket rate 10 % ⇒ minimum additional tax ≈ $110 (could be 12 % if taxable income exceeds 11 ,000, max $132).  
+• Because the taxpayer’s tax before credits was only $1,053, correcting the deduction will increase tax and reduce refund by roughly $110–$132.
+
+Corrective action (TY 2023)  
+• File Form 1040-X to reduce standard deduction to $20,800.  
+• Recompute tax, CTC limitation, and refund; remit any balance due plus interest (IRC §6601).  
+• No change expected to EIC or ACTC amounts because they use AGI, not taxable income.
+
+----------------------------------------------------------------
+TAX YEAR 2024 (Form 1040 2024 – file name “Brooks, Tauren - 2025.pdf”)
+----------------------------------------------------------------
+No amendment opportunity found  
+• HOH standard deduction of $21,900 matches Rev. Proc. 2023-34.  
+• Credits (EIC $2,662; CTC $2,000 split between lines 19 & 28) are within statutory limits for one child and AGI $32,439.  
+• No mathematical or compliance errors detected from the supplied data.
+
+================================================================
+Summary Table
+================================================================
+Year | Amendment Needed | Brief Explanation  
+---- | ---------------- | ------------------  
+2022 | YES | HOH status & $6,450 larger deduction; missed EIC & CTC/ACTC.  
+2023 | YES | Standard deduction overstated by $1,100 (HOH should be $20,800).  
+2024 | NO  | Figures align with IRS 2024 rules; no errors located.
+
+================================================================
+Supporting IRS References
+• Rev. Proc. 2021-45 (2022 standard-deduction amounts).  
+• Rev. Proc. 2022-38 (2023 standard-deduction amounts).  
+• Rev. Proc. 2023-34 (2024 standard-deduction amounts).  
+• IRS Publication 596 (2022) – EIC tables & eligibility tests.  
+• IRS Schedule 8812 Instructions (2022) – Child Tax Credit rules.  
+• IRS Publication 501 (2022 & 2023) – Head-of-Household requirements.  
+
+================================================================
+Next Steps for Taxpayer
+1. Prepare two Forms 1040-X: one for TY 2022 (refund) and one for TY 2023 (repayment).  
+2. Attach revised Form 1040, Schedule EIC, Schedule 8812, and any W-2/1099 copies for each amended year.  
+3. Include documentation proving the child lived with the taxpayer > 6 months (school, medical, or daycare records) to substantiate HOH & EIC.  
+4. Mail each 1040-X in a separate envelope per IRS instructions or e-file if software permits.  
+5. For TY 2023, pay the small balance due promptly to limit interest.  
+
+No other verifiable amendment opportunities were identified in the provided returns after comprehensive review.`,
+                        auditReport: JSON.stringify("believe analysis report. "),
+                        sessionId: "6a611993-db6d-43a9-acb9-bfd5220b8968"
                     })
                 }
                 )

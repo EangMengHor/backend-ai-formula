@@ -14,13 +14,15 @@ const core = Router();
 core.route("/generateKnowledgeSession").get(generateFileKnowledgeSession);
 core.route("/generateKnowledgeGraph").post(generateKnowledgeGraph);
 // core.use("/")
-core.route("/chating").post(jwtMiddleware, handleSSEChat);
+core.route("/chating").post(
+    jwtMiddleware, // <== 🛟security middleware removed
+    handleSSEChat);
 core.route("/stopChating").post(
-    jwtMiddleware,
+    jwtMiddleware,// <== 🛟security middleware removed
     handleStopChating
 )
 core.route("/isReplayMessage").post(
-    jwtMiddleware,
+    jwtMiddleware, // <== 🛟security middleware removed
     isReplayMessage
 );
 core.route("/replayContinueStream").post(

@@ -138,7 +138,6 @@ export function getFormFillerTools({
                 return {
                     res: "error occurred while filling the form, please try again" + error.message
                 }
-
             } finally {
                 console.log("🛑 fillForm tool finished");
 
@@ -563,6 +562,7 @@ Failure to follow these rules will be considered incomplete work.
                             dont provide any updates in response, just keep the boundary of work to tool calling until you are done filling the complete form with last page.
                             no need for partial updates or intermediate summaries. just do the task by calling the tools and at the very end provide a comprehensive summary of the work done
 `),
+                    new SystemMessage(`make sure to fill personal info properly using the given file data.`),
                     new HumanMessage(`never try to fill fake , placeholder value that needed to be filled later, you must fill the form with 100% accuracy. no placeholder is allowed. if you think that ,to fill the field you need external document and context in that case leave the field blank and at the time of final response just mention the field name in the summary that you have left blank because of missing context from user uploaded files. never ever fill fake value or placeholder value`),
                     new HumanMessage(`current date : ${currDateInStr()}`),
                     new HumanMessage(`${summary.length > 0 ? "this is the current progress of documents in this amendment job(just use this as a context) " + summary.join("\n") : "-"}`),
@@ -699,6 +699,7 @@ take the page > check the file as you go > fill it as you go.
             }
         })
         await fs.appendFile("test/amendmentDebug_FAIL.log", (error?.message || "unknown error") + "\n");
+        throw new Error(error?.message || "unknown error");
     }
 }
 
