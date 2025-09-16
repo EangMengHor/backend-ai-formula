@@ -55,6 +55,14 @@ export async function emailOutreachModule({
             temperature: 0.2,
         });
 
+        // Define system prompt for query expansion
+        const systemPrompt = `
+You are a query expansion assistant. Generate different search queries based on user intent.
+Each query should be 2-5 words, related to the original topic.
+Sources can be "web" or "news".
+Format as JSON array of objects with "query" and "source" fields.
+        `;
+
         // Iterative expansion loop
         while (iterationCount < maxIterations) {
             iterationCount++;
