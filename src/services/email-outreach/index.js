@@ -32,7 +32,7 @@ export async function emailOutreachModule({
     let allArticles = [];
     let usedQueries = new Set();
     let iterationCount = 0;
-    const maxIterations = 10; // Prevent infinite loops
+    const maxIterations = 30; // Prevent infinite loops
 
     // Create or update job in database
     let currentJobId = jobId;
