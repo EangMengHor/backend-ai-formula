@@ -94,40 +94,26 @@ Format as JSON array of objects with "query" and "source" fields.
             const remainingNeeded = numberOfArticles - currentDeduplicatedCount;
             const expansionsNeeded = Math.max(1, Math.ceil(remainingNeeded / 100)); // Smaller batches per iteration
 
-            // Reliable expansion generation with retry mechanism
+            // Generate expanded queries with retry and uniqueness enforcement
             let expandedQueries = null;
             let retryCount = 0;
             const maxRetries = 3;
+            const usedQueryList = Array.from(usedQueries).map(q => q.split('-')[0]); // Extract just the query part
 
             while (retryCount < maxRetries && !expandedQueries?.expandedQuery?.length) {
                 try {
-                    let currentLlm = llm;
-                    let currentPrompt = systemPrompt;
-                    let currentMessage = `User's raw query: "${query}" provide ${expansionsNeeded} expansions`;
-
-                    if (retryCount === 1) {
-                        // Retry 1: Simpler prompt
-                        console.log("🔄 Retry 1: Using simpler prompt");
-                        currentPrompt = `
+                    const currentPrompt = `
 You are a query expansion assistant. Generate ${expansionsNeeded} different search queries based on: "${query}"
 Each query should be 2-5 words, related to the original topic.
 Sources can be "web" or "news".
+Avoid these previously used queries: ${usedQueryList.join(', ')}
 Format as JSON array of objects with "query" and "source" fields.
-                        `;
-                        currentMessage = `Generate ${expansionsNeeded} query expansions for: "${query}"`;
-                    } else if (retryCount === 2) {
-                        // Retry 2: Higher temperature and different model
-                        console.log("🔄 Retry 2: Using higher temperature");
-                        currentLlm = new ChatOpenAI({
-                            model: "gpt-4.1-2025-04-14",
-                            apiKey: envVariables.OPENAI_API_KEY,
+                    `;
+                    const currentMessage = `Generate ${expansionsNeeded} unique query expansions for: "${query}". Do not repeat: ${usedQueryList.join(', ')}`;
 
-                        });
-                    }
-
-                    const llmWithExpansionResponse = currentLlm.withStructuredOutput(
+                    const llmWithExpansionResponse = llm.withStructuredOutput(
                         articleFinderExpansionSchema(expansionsNeeded),
-                        { strict: retryCount === 0 } // Relax strict mode on retries
+                        { strict: retryCount === 0 }
                     );
 
                     expandedQueries = await llmWithExpansionResponse.invoke([
@@ -155,7 +141,6 @@ Format as JSON array of objects with "query" and "source" fields.
 
             if (!expandedQueries?.expandedQuery || expandedQueries.expandedQuery.length === 0) {
                 console.log("❌ No expansions found even with fallback, but continuing with existing data");
-                // Don't break, continue with existing data
                 continue;
             }
 
@@ -171,9 +156,9 @@ Format as JSON array of objects with "query" and "source" fields.
 
             if (newQueries.length === 0) {
                 console.log("⚠️ No new unique queries found this iteration, continuing with next iteration");
-                continue; // Continue instead of break
+                continue;
             }
-
+            console.log("📊 New unique queries found this iteration:", JSON.stringify(newQueries));
             console.log(`📊 Processing ${newQueries.length} new queries this iteration`);
 
             // Update job with new expanded queries
