@@ -64,3 +64,8 @@ export const amendments = "MTR_amendments";
 
 // prompt builder
 export const promptBuilderTable = "prompt_builder_output";
+
+// email out reach
+export const emailJobsTable = "email_jobs"
+export const emailArticlesTable = "email_articles"
+export const emailAuthorTable = "email_author_data"
