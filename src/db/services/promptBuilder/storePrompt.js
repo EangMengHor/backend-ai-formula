@@ -4,7 +4,8 @@ import { promptBuilderTable } from "../../tables.js";
 export async function storePrompt({
     prompt,
     jsonData,
-    userId
+    userId,
+    name
 }) {
     try {
 
@@ -18,7 +19,8 @@ export async function storePrompt({
                 {
                     prompt,
                     json: jsonData,
-                    userId: userId
+                    userId: userId,
+                    name: name || null
                 }
             ])
             .select("*")
