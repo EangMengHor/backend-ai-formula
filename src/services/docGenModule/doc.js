@@ -17,37 +17,13 @@ import { updateIndexElement } from "../../db/services/generatedDoc/updateIntexEl
 import { getDbDoc } from "../../db/services/generatedDoc/getDbDoc.js";
 import { generateAllImages } from "../images/docGenImage.js";
 import { z } from "zod";
+import { EventEmitter } from 'events';
 
-// Schema definition
-export const generateDocToolSchema = z.object({
-    pages: z.number().describe(`how much pages user want generated document to be. Important note: 
-
-based on the requirement make sure you provide enough room to ai for the content , that means based on standard format of the document you need to choose the right number for pages and completeGoal.
-for example if you provide less pages for usally longer document then document will be low in quality, same apply for short pages document.
-so rather type to be extra on upper side of pages rather then providing very less number`),
-    completeGoal: z.string().describe(`
-Analyze the entire chat context—including the user's current prompt, previous instructions, and any follow-up messages—to clearly articulate the final end goal of this document or workflow. Your output should:
-
-- Identify the user's core intent for the document, summarizing what they ultimately want to achieve (e.g., type of document, purpose, intended audience).
-- Integrate all relevant user instructions, including edits, additions, or follow-up clarifications, and merge them into a single, unified end goal that reflects the latest requirements.
-- Specify the expected focus, format, and any required standards (such as citation style, academic rigor, legal compliance, business professionalism, etc.) based on the document type and chat context.
-- If the document requires credibility (e.g., academic, research, technical reports), note the need for citations or references. Otherwise, clarify that citations are not needed unless explicitly requested.
-- Ensure the final goal is concise, actionable, and leaves no ambiguity about what should be produced, including any constraints or special requirements the user provided.
-
-This description must always reflect the merged, up-to-date intent of the entire conversation—not just the most recent message. If the chat contains conflicting or unclear requirements, resolve them by prioritizing the latest explicit instruction, but do not lose important previous context.
-
-make sure to include all the visualizations that are needed in the document so next agent can follow that . it is ok if completeGoal field become large string
-`),
-    coverPage: z.object({
-        isCreativeCoverPage: z.boolean().describe(`analyze the user intent and if intent is not formal  or legal document and requirement is for some personal document (like a presentation or templates etc.) or anything else that doesn't have a strict government formal format then return 'true' , this boolean decide if we need creative assets in content and creative visual for cover page, so decide wisely `),
-        title: z.string().describe(`provide clean and short words title for the overall intent(ex. bitcoin 5 year analysis, tsla stock analysis etc.) only if isCreativeCoverPage is true otherwise just put 'not'`),
-        themeColorCode: z.string().describe(`this is the theme color code that you want to use for the cover page and overall document, it should be in hex code format (ex. #FFFFFF for white, #000000 for black etc.) only if isCreativeCoverPage is true otherwise just put 'not'`),
-    })
-});
 
 // Document Generator Class
-export class DocumentGenerator {
+export class DocumentGenerator extends EventEmitter {
     constructor(options = {}) {
+        super(); // ✅ required for EventEmitter
         this.__filename = fileURLToPath(import.meta.url);
         this.__dirname = path.dirname(this.__filename);
         this.projectRoot = path.resolve(this.__dirname, '../../..');
@@ -101,10 +77,11 @@ export class DocumentGenerator {
 `;
     }
 
+
+
     logActivity(func = "", message = "", data = null) {
         console.log(`[${func}] ${message} : ${data ? JSON.stringify(data) : ""}`);
-    }
-
+    }   
     async readFile(fileNameSpace, query = "get all data") {
         // Since we don't have file upload functionality, return empty result
         return {
@@ -140,7 +117,10 @@ export class DocumentGenerator {
             const llmWithStructuredResponse = llm.withStructuredOutput(expandedDocSectionSchema(sectionsToAdd));
             let processedSections = 0;
             let results = [];
+            let retry = 0;
+            let MAX_RETRIES = 3;
             this.logActivity("DocumentGenerator", "Starting section expansion", { sectionsToAdd, existingSections, isLastBatch, intent, remainingSections });
+            this.emit("sectionExpansionStart", { batchSize: sectionsToAdd, existingSections, intent, remainingSections });
 
             while (processedSections < sectionsToAdd) {
                 this.logActivity("DocumentGenerator", `Processing section expansion: ${processedSections}/${sectionsToAdd}`, { existingSections, isLastBatch, intent, remainingSections });
@@ -321,16 +301,26 @@ Very Important message:
 
                 const sections = response?.sections || [];
                 this.logActivity("DocumentGenerator", `Section expansion response received: ${sections.length} sections`, { sections });
+                this.emit("sectionBatchGenerated", { sections, batchIndex: Math.floor(processedSections / sectionsToAdd), batchSize: sectionsToAdd });
                 if (!Array.isArray(sections) || sections.length === 0) {
                     console.warn("[section expansion] No sections returned. Halting.");
                     this.logActivity("DocumentGenerator", "No sections returned from expansion", { response });
+                    this.emit("sectionExpansionError", { error: "No sections returned", attempt: retry, batchIndex: Math.floor(processedSections / sectionsToAdd) });
+                    retry++;
+                    if (retry >= MAX_RETRIES) {
+                        console.error("[section expansion] Max retries reached. Exiting loop.");
+                        break;
+                    }
                 }
+                // reset retry if successful
+                retry = 0;
                 processedSections += sections.length;
                 results.push(...sections);
                 this.logActivity("DocumentGenerator", `Processed sections: ${processedSections}/${sectionsToAdd}`, { results });
                 this.onLoadingStatus?.('info', `Processing section ${existingSections.length + 1}/${remainingSections + existingSections.length + 1}`);
             }
             this.logActivity("DocumentGenerator", `Section expansion completed: ${results.length} sections generated`, { results });
+            this.emit("sectionExpansionComplete", { totalSections: results.length, sections: results });
             return results;
         } catch (error) {
             console.error("Error during section expansion:", error);
@@ -345,7 +335,8 @@ Very Important message:
                 await new Promise(resolve => setTimeout(resolve, 1000 * 30));
             }
             this.logActivity("DocumentGenerator", "Starting document creation process", { id, sections, props });
-            await this.updateStatusWithRetry({
+            this.emit("documentGenerationStart", { id, totalSections: sections.length });
+            this.emit('statusUpdate', {
                 id,
                 isNewStatus: true,
                 status: "Started Generating Document",
@@ -399,9 +390,11 @@ Very Important message:
 
             for (const sec of sections) {
                 await this.generateSection(sec, sections, index, id, results, coverImage, props, cleanUpPaths, fileData);
+                this.emit("documentSectionProgress", { completed: index + 1, total: sections.length, index });
                 index++;
             }
 
+            this.emit("documentAssemblyStart", { id, sectionCount: sections.length });
             const file = await this.finalizePDF(id, results, sections, cleanUpPaths);
             return file;
 
@@ -411,7 +404,7 @@ Very Important message:
                 message: "An error occurred while creating the document",
                 isBreakage: true,
             });
-            await this.updateStatusWithRetry({
+            this.emit('statusUpdate', {
                 id,
                 isNewStatus: true,
                 status: `Document creation failed(last): ${error.message}`,
@@ -424,6 +417,7 @@ Very Important message:
     async generateSection(sec, sections, index, id, results, coverImage, props, cleanUpPaths, fileData) {
         const generateSectionInternal = async () => {
             this.logActivity("DocumentGenerator", `Processing section: ${sec.sectionInfo || "not yet"} : number: ${index}`, { id, section: sec });
+            this.emit("sectionStart", { index, section: sec });
             try {
                 if (this.isFileData || false) {
                     this.logActivity("DocumentGenerator", "Reading file data for section", { id, section: sec.sectionInfo || "not yet" });
@@ -431,10 +425,11 @@ Very Important message:
                     if (fileDataResponse?.uploadedFileContext) {
                         fileData = fileDataResponse.uploadedFileContext;
                         this.logActivity("DocumentGenerator", "File data read successfully", { id, fileData });
+                        this.emit("sectionFileDataLoaded", { index, section: sec, fileData });
                     }
                 }
 
-                await this.updateStatusWithRetry({
+                this.emit('statusUpdate', {
                     id,
                     index: index,
                     isLoading: true,
@@ -468,6 +463,7 @@ Very Important message:
 
                 // Add search tasks
                 if (Array.isArray(sec?.internetSearch) && sec.internetSearch.length > 0) {
+                    this.emit("sectionSearchStart", { index, section: sec, queries: sec.internetSearch });
                     for (const query of sec.internetSearch) {
                         tasks.push(this.performSearch(query, index, id, SearchCitations, searchResults));
                     }
@@ -475,17 +471,19 @@ Very Important message:
 
                 // Add visualization tasks
                 if (sec?.visualization?.numOfVisualization > 0) {
+                    this.emit("sectionVisualStart", { index, section: sec, num: sec.visualization.numOfVisualization });
                     tasks.push(this.generateVisualization(sec, index, id, visualizations, cleanUpPaths));
                 }
 
                 await Promise.allSettled(tasks);
 
                 // Generate content using OpenAI
+                this.emit("sectionContentStart", { index, section: sec });
                 const content = await this.generateContent(sec, results, SearchCitations, searchResults, visualizations, fileData, index, id);
 
                 const finalItem = this.formatFinalContent(content, isFirst, isLast, isFrontCover, isEndCover, isContentCover, coverImage);
 
-                await this.updateStatusWithRetry({
+                this.emit('statusUpdate', {
                     id,
                     index: index,
                     isLoading: false,
@@ -495,6 +493,7 @@ Very Important message:
                 });
 
                 results.push(finalItem || "");
+                this.emit("sectionComplete", { index, section: sec, content: finalItem });
 
             } catch (error) {
                 console.error("Error generating content for section:", sec.sectionInfo, error);
@@ -509,7 +508,8 @@ Very Important message:
         } catch (error) {
             console.error(`Error generating section ${sec.sectionInfo}:`, error);
             this.logActivity("DocumentGenerator", `Error generating section: ${sec.sectionInfo || "not yet"} : ${index}`, { id, error: error.message });
-            await this.updateStatusWithRetry({
+            this.emit("sectionError", { index, section: sec, error });
+            this.emit('statusUpdate', {
                 id,
                 index: index,
                 isLoading: false,
@@ -589,6 +589,9 @@ Instructions:
                         citations: SearchCitations
                     });
 
+                    // Emit search complete event
+                    this.emit("sectionSearchComplete", { index, section: { sectionInfo: query }, results: [content.content], citations: SearchCitations });
+
                     return {
                         type: "search",
                         res: content.content
@@ -612,10 +615,14 @@ Instructions:
                         prompt: `${props?.description}`,
                         numberOfVisualization: props?.numOfVisualization,
                         context: `chat memory : ${this.longerProcessedChatHistory || "no memory"} || file Data : ${this.cotFileData || "no files"}`
+
                     })
 
                     await visualization.init();
                     visualizations.push(visualization.results);
+
+                    // Emit visual complete event
+                    this.emit("sectionVisualComplete", { index, section: sec, visualPaths: visualization.results.map(v => v.path) });
 
                     // Add visualization paths to cleanup
                     if (visualization.results && Array.isArray(visualization.results)) {
@@ -648,7 +655,6 @@ Instructions:
     }
 
     async generateContent(sec, results, SearchCitations, searchResults, visualizations, fileData, index, id) {
-        const isLast = index === results.length; // This might need adjustment based on total sections
 
         const res = await openaiLLm(GPT4_1).invoke([
             new SystemMessage(`You are an intelligent document generator. Your task is to produce LaTeX (.tex) documents that dynamically adapt their style, formatting, and structure according to the user's requirements, document type, and context.
@@ -728,6 +734,7 @@ IMPORTANT:
         });
 
         this.logActivity("DocumentGenerator", `OpenAI response received for section: ${sec.sectionInfo || "not yet"} : ${index}`, { id, response: res.content });
+        this.emit("sectionContentComplete", { index, section: sec, latex: res.content });
         return res.content;
     }
 
@@ -793,8 +800,9 @@ ${content || ""}
         ]);
 
         this.logActivity("DocumentGenerator", `File name generated: ${fileName.content || "not yet"}`, { id, fileName: fileName.content });
+        this.emit("documentFileNameGenerated", { fileName: fileName.content });
 
-        await this.updateStatusWithRetry({
+        this.emit('statusUpdate', {
             id,
             isNewStatus: true,
             status: `${fileName.content || this.prompt.slice(0, 100)} Generated, Compiling PDF`,
@@ -834,6 +842,7 @@ ${content || ""}
 
         try {
             // Add more detailed logging
+            this.emit("pdfCompilationStart", { texFilePath });
             await runPdflatex(texFilePath, this.filesDir); // Use files directory as cwd
             this.logActivity("DocumentGenerator", `PDF compilation started for file: ${fileNameWithNoExtention}.tex`, { id, texFilePath });
         } catch (err) {
@@ -859,16 +868,18 @@ ${content || ""}
 
         if (pdfExists) {
             this.logActivity("DocumentGenerator", `PDF file created successfully: ${pdfFilePath}`, { id, pdfFilePath });
-            const bucketPath = await uploadGenerateDocument(pdfFilePath, `${fileNameWithNoExtention}.pdf`)
+            this.emit("pdfCompilationSuccess", { pdfFilePath });
+            const bucketPath = await this.uploadDocument(pdfFilePath, `${fileNameWithNoExtention}.pdf`)
+            this.emit("documentUploaded", { bucketPath, pdfFilePath, fileName: `${fileNameWithNoExtention}.pdf` });
 
-            await this.updateStatusWithRetry({
+            this.emit('statusUpdate', {
                 id,
                 status: `Generated`,
                 fileBucketPath: bucketPath,
                 isCompleted: true,
             });
 
-            const updatedData = await getDbDoc(id);
+            const updatedData = await this.getDocument(id);
             if (updatedData?.fileBucketPath) {
                 cleanUpPaths.push(pdfFilePath);
                 cleanUpPaths.push(texFilePath);
@@ -877,9 +888,10 @@ ${content || ""}
                 cleanUpPaths.push(path.join(this.filesDir, `${fileNameWithNoExtention}.out`)); // Add toc file path to cleanup
 
                 this.logActivity("DocumentGenerator", "Cleanup paths prepared", { cleanUpPaths });
-                await this.cleanUpGeneratedFiles(cleanUpPaths);
+                this.emit('cleanupFiles', cleanUpPaths);
             }
 
+            this.emit("documentComplete", { id, bucketPath, pdfFilePath, fileName: `${fileNameWithNoExtention}.pdf` });
             return {
                 url: updatedData.fileBucketPath,
             }
@@ -887,7 +899,8 @@ ${content || ""}
         else {
             console.error("❌ PDF file creation failed, no PDF found after Creation.");
             this.logActivity("DocumentGenerator", `PDF file creation failed, no PDF found after Creation`, { id, pdfFilePath });
-            await this.updateStatusWithRetry({
+            this.emit("pdfCompilationError", { error: "PDF file creation failed", pdfFilePath });
+            this.emit('statusUpdate', {
                 id,
                 isError: true,
                 status: `PDF file creation failed, no PDF found after Creation.`,
@@ -932,7 +945,7 @@ ${content || ""}
                 return { error: "No sections generated." };
             }
 
-            const dbEntry = await addToDbDoc(
+            const dbEntry = await this.addToDb(
                 expandedSections.map(sec => ({ content: "", isCompleted: false, isLoading: false, ...(sec || {}) }))
             );
 
@@ -941,9 +954,8 @@ ${content || ""}
             }
 
             // Start document generation (async)
-            const url = await this.generateDocumentCore(dbEntry, expandedSections, { coverPage });
+            const url = this.options?.fireNForget ? await this.generateDocumentCore(dbEntry, expandedSections, params) : this.generateDocumentCore(dbEntry, expandedSections, params);
             console.log(getGeneratedDocumentUrl(url?.url || ""), "is file url");
-
             this.onLoadingStatus?.('info', `Document Planning Done, Generating Document.`);
 
             return {
@@ -964,6 +976,27 @@ ${content || ""}
         }
     }
 }
+
+
+
+// Example usage
+(async () => {
+    const docGen = new DocumentGenerator({
+        prompt: "stock market analysis 2025",
+        fireNForget: false,
+    })
+    const result = await docGen.generate({
+        pages: 1,
+        coverPage: {
+            isCreativeCoverPage: true,
+            title: "stock market analysis 2025",
+            themeColorCode: "blue"
+        },
+        completeGoal: "generate 1 page document on stock market analysis 2025"
+    });
+
+    docGen.on("")
+})();
 
 // (
 //     async function () {

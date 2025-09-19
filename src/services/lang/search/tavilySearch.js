@@ -1,6 +1,8 @@
 import pLimit from "p-limit";
 import { tavily } from "@tavily/core";
+import Bottleneck from "bottleneck";
 import envVariables from "../../../envConfig.js";
+import rateLimit from "../../../services/rateLimit.js";
 
 /**
  * Run Tavily realtime search over multiple queries with optional image randomness.
@@ -23,6 +25,14 @@ export async function realtimeSearchTavily({
 
     const client = tavily({ apiKey: envVariables.TAVILY_API_KEY });
     const limit = pLimit(concurrency);
+
+    // Create rate limiter for Tavily
+    const limiter = new Bottleneck({
+        reservoir: rateLimit.tavily.request,
+        reservoirRefreshAmount: rateLimit.tavily.request,
+        reservoirRefreshInterval: rateLimit.tavily.per,
+        maxConcurrent: concurrency * 2, // Allow some buffer
+    });
 
     // Normalize `query` into an array of strings
     let items = [];
@@ -47,7 +57,7 @@ export async function realtimeSearchTavily({
                 topic: "general"
             };
 
-            const response = await client.search(`${q}`, options);
+            const response = await limiter.schedule(() => client.search(`${q}`, options));
             console.log(`Search completed for query: ${JSON.stringify(response.autoParameters)}`);
             // Return normalized structure for each query
             return {

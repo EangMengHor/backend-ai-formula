@@ -4,7 +4,7 @@ import { anthropicLLm, grokLLm, openaiLLm, perplexityLLm } from "../llms.js";
 import { addToDbDoc } from "../../../db/services/generatedDoc/addToDbDoc.js";
 import { generatedDocumentToolSchemaDefination } from "./toolSchemaDefination.js";
 import { tool } from "@langchain/core/tools";
-import { GPT4_1, GROK_3, GROK_4, sonarPro } from "../llmModels.js";
+import { GPT4_1, GROK_3, sonarPro } from "../llmModels.js";
 import { fileDataVector, knowledge, textAda002 } from "../../../constants.js";
 import { v4 as uuid } from "uuid";
 import { stat, writeFileSync } from "fs";
@@ -14,7 +14,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { runPdflatex } from "../../../../renderPdf.js";
 import fs from 'fs/promises';
-import { formatCitation, robustLatexPreamble, sanitizeGraphics, wrapWithRetry } from "../../../libs/utils.js";
+import { formatCitation, robustLatexPreamble, wrapWithRetry } from "../../../libs/utils.js";
 import { Visualization } from "../visualizations/visualization.js";
 import { currDateInStr } from "../prompts/arx_system_config.js";
 import { uploadGenerateDocument } from "../../../db/services/bucket/uploadGeneratedDocument.js";
@@ -22,6 +22,7 @@ import { updateIndexElement } from "../../../db/services/generatedDoc/updateInte
 import { queryPinecone } from "../../pineconeStore.js";
 import { getDbDoc } from "../../../db/services/generatedDoc/getDbDoc.js";
 import { generateAllImages } from "../../images/docGenImage.js";
+import { DocumentGenerator } from '../../docGenModule/doc.js';
 
 function logActivity(func = "", message = "", data = null) {
     console.log(`[${func}] ${message} : ${data ? JSON.stringify(data) : ""}`);
@@ -39,38 +40,7 @@ const updateStatusWithRetry = wrapWithRetry(
     2,
     1000
 )
-const LATEX_PREAMBLE = `
-\\documentclass{article}
-\\usepackage[margin=0.5cm]{geometry}
-\\usepackage{graphicx}
-\\usepackage{subcaption}
-\\usepackage{wrapfig}
-\\usepackage{ragged2e}
-\\usepackage{hyperref}
-\\usepackage{amsmath, amssymb}
-\\usepackage{tabularray}
-\\usepackage{eso-pic}   % for full-page background images
 
-% --- Safe graphics ---
-\\newcommand{\\safeincludegraphics}[2][]{%
-  \\IfFileExists{#2}{\\includegraphics[#1]{#2}}{}%
-}
-
-% --- Background helpers ---
-\\newcommand{\\SetContentBackground}[1]{%
-  \\AddToShipoutPictureBG{%
-    \\IfFileExists{#1}{\\includegraphics[width=\\paperwidth,height=\\paperheight]{#1}}{}%
-  }%
-}
-\\newcommand{\\ClearBackground}{%
-  \\ClearShipoutPictureBG
-}
-
-\\begin{document}
-\\setlength{\\parskip}{1em}
-\\setlength{\\parindent}{0pt}
-\\justifying
-`;
 
 async function readFile(fileNameSpace, query = "get all data") {
     try {
@@ -128,27 +98,7 @@ ${fileDataMerged}`;
     }
 }
 
-async function cleanUpGeneratedFiles(paths) {
-    console.log(paths, "is the clean up paths.")
-    const deleted = [];
-    const errors = [];
-    for (const filePath of paths) {
-        try {
-            const fullPath = path.resolve(filePath);
-            await fs.unlink(fullPath);
-            deleted.push(filePath);
-        } catch (err) {
-            // Ignore if file doesn't exist
-            if (err.code !== "ENOENT") {
-                errors.push({ file: filePath, error: err });
-            }
-        }
-    }
-    if (errors.length > 0) {
-        console.warn("⚠️ Errors:", errors);
-    }
-    return { deleted, errors };
-}
+
 async function performSectionExpansion(ctx, sectionsToAdd = 5, existingSections = [], isLastBatch = false, indent, remainingSections) {
     try {
         const llm = grokLLm(GROK_3);
@@ -448,6 +398,7 @@ async function createDocumentToolCore({ ctx, props, id, section }) {
                         searchResults: searchResults.length,
                         visualizations: visualizations.length
                     })
+
                     const perplexityWithRetry = wrapWithRetry(
                         async (query) => {
                             try {
@@ -527,6 +478,7 @@ Instructions:
                         10,
                         20_000
                     )
+
                     const visualWithRetry = wrapWithRetry(
                         async (props) => {
                             try {
@@ -563,19 +515,21 @@ Instructions:
                         5,
                         10000
                     )
+
                     const tasks = [];
                     if (Array.isArray(sec?.internetSearch) && sec.internetSearch.length > 0) {
                         for (const query of sec.internetSearch) {
                             tasks.push(perplexityWithRetry(query));
                         }
                     }
-                    // TODO: blocker pass
+
                     if (sec?.visualization?.numOfVisualization > 0) {
                         tasks.push(visualWithRetry({
                             description: sec?.visualization?.description || sec?.sectionInfo || "no description",
                             numOfVisualization: sec?.visualization?.numOfVisualization || 1
                         }));
                     }
+
                     await Promise.allSettled(tasks);
                     logActivity("createDocumentToolCore", `Tasks completed for section: ${sec.sectionInfo || "not yet"} : ${index}`, {});
                     console.log("visualizations are here : ", visualizations)
@@ -1060,56 +1014,86 @@ export default function createDocument(userContextObject) {
     const createDocumentFn = userContextObject.wrapUserContext(
         async function (ctx, props) {
             try {
-                const pages = (props.pages > 50 ? 50 : props.pages) || 5;
-                const intent = props.completeGoal || "";
-                const expandedSections = [];
-                let processed = 0;
-                ctx.socket.emitLoadingStatus(`Starting document with ${props.pages || 5} pages`);
-                logActivity("createDocumentToolCore", `Starting document creation with ${pages} pages`, { props, pages });
-                while (processed < pages) {
-                    const remaining = pages - processed;
-                    const batchSize = Math.min(5, remaining); // Smaller batch size for cohesion
-                    let isLastBatch = remaining <= batchSize; // Initial check
-                    logActivity("createDocumentToolCore", `Processing batch: ${processed + 1}/${pages} with batch size: ${batchSize}`, { intent, remaining, isLastBatch });
-                    const sections = await performSectionExpansion(
-                        ctx,
-                        batchSize,
-                        expandedSections,
-                        isLastBatch,
-                        intent,
-                        remaining
-                    );
-                    logActivity("createDocumentToolCore", `Sections expanded: ${sections.length} in batch`, { intent, batchSize, isLastBatch });
-                    expandedSections.push(...sections);
-                    processed += sections.length;
-                    isLastBatch = processed >= pages || sections.length < batchSize;
-                    if (sections.length === 0) break;
-                }
-                logActivity("createDocumentToolCore", `All sections expanded, total sections: ${expandedSections.length}`, { intent, totalSections: expandedSections.length });
-                if (expandedSections.length === 0) {
-                    return { error: "No sections generated." };
-                }
-                const dbEntry = await addToDbDoc(
-                    expandedSections.map(sec => ({ content: "", isCompleted: false, isLoading: false, ...(sec || {}) }))
-                );
-                if (!dbEntry || typeof dbEntry !== "number") {
-                    return { error: "Failed to store document in DB." };
-                }
-                createDocumentToolCore({
-                    ctx,
-                    props,
-                    id: dbEntry,
-                    section: expandedSections,
-
+                const docGen = new DocumentGenerator({
+                    onStatusUpdate: updateStatusWithRetry,
+                    onLoadingStatus: ctx.socket.emitLoadingStatus.bind(ctx.socket),
+                    onError: (error) => ctx.socket.emit("error", error),
+                    isFileData: ctx.isFileData,
+                    fileDataNamespace: ctx.fileDataNamespace,
+                    longerProcessedChatHistory: ctx.longerProcessedChatHistory,
+                    prompt: ctx.prompt,
+                    cotFileData: ctx.cotFileData,
                 });
-                ctx.socket.emitLoadingStatus(`Document Planning Done, Generating Document.`);
+
+                docGen.on('addToDb', async (sections, callback) => {
+                    const dbEntry = await addToDbDoc(sections.map(sec => ({ content: "", isCompleted: false, isLoading: false, ...(sec || {}) })));
+                    callback(dbEntry);
+                });
+
+                docGen.on('uploadDocument', async ({ filePath, fileName }, callback) => {
+                    const bucketPath = await uploadGenerateDocument(filePath, fileName);
+                    callback(bucketPath);
+                });
+
+                docGen.on('getDocument', async (id, callback) => {
+                    const doc = await getDbDoc(id);
+                    callback(doc);
+                });
+
+                // Handle additional progress and status events
+                docGen.on('sectionExpansionStart', (data) => {
+                    ctx.socket.emitLoadingStatus(`Starting section expansion with ${data.batchSize} sections`);
+                });
+
+                docGen.on('sectionExpansionComplete', (data) => {
+                    ctx.socket.emitLoadingStatus(`Section expansion completed, ${data.totalSections} sections generated`);
+                });
+
+                docGen.on('documentGenerationStart', (data) => {
+                    ctx.socket.emitLoadingStatus(`Starting document generation with ${data.totalSections} sections`);
+                });
+
+                docGen.on('documentSectionProgress', (data) => {
+                    ctx.socket.emitLoadingStatus(`Processing section ${data.completed}/${data.total}`);
+                });
+
+                docGen.on('sectionComplete', (data) => {
+                    logActivity("createDocument", `Section ${data.index} completed`, { section: data.section.sectionInfo });
+                });
+
+                docGen.on('sectionError', (data) => {
+                    logActivity("createDocument", `Section ${data.index} error`, { error: data.error, section: data.section.sectionInfo });
+                });
+
+                docGen.on('sectionSearchStart', (data) => {
+                    logActivity("createDocument", `Starting search for section ${data.index}`, { queries: data.queries });
+                });
+
+                docGen.on('sectionVisualStart', (data) => {
+                    logActivity("createDocument", `Starting visualization generation for section ${data.index}`, { num: data.num });
+                });
+
+                docGen.on('sectionSearchComplete', (data) => {
+                    logActivity("createDocument", `Search completed for section ${data.index}`, { resultsCount: data.results.length });
+                });
+
+                docGen.on('sectionVisualComplete', (data) => {
+                    logActivity("createDocument", `Visualization completed for section ${data.index}`, { visualPaths: data.visualPaths });
+                });
+
+                const result = await docGen.generate(props);
+
+                if (result.error) {
+                    return result;
+                }
+
                 return {
                     instructiontoai: `Output follows exact <genDoc> structure for frontend. if you dont show this presentation in your response then user will not be able to see the document in frontend. so must show that whole exact presentation in your response. do not return tex or latex format otherwise it gives error, dont include any extra information. just below text
                     - no latex or tex format output is needed, just output that is shown below. nothing else. (especially latex and tex , dont include latex and tex format anywhere.)
                     your output must be :
                     <genDoc>
                         <name>{give it a good name based on user's prompt}</name>
-                        <genId>${dbEntry}</genId>
+                        <genId>${result.documentId}</genId>
                         <pages>${props.pages || 5}</pages>
                     </genDoc>
 
