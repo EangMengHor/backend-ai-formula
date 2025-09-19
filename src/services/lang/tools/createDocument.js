@@ -433,8 +433,8 @@ async function createDocumentToolCore({ ctx, props, id, section }) {
                     const isEndCover = isLast && props?.coverPage?.isCreativeCoverPage && coverImage.find(image => image?.type == "back")?.path;
                     const isContentCover = props?.coverPage?.isCreativeCoverPage && coverImage.find(image => image?.type == "content")?.path;
                     // TODO: blocker pass
-                    const isVisual = sec.visualization && sec.visualization.numOfVisualization > 0;
-                    // const isVisual = false
+                    // const isVisual = sec.visualization && sec.visualization.numOfVisualization > 0;
+                    const isVisual = false
                     let searchResults = [];
                     let visualizations = [];
                     let SearchCitations = [];
@@ -570,7 +570,8 @@ Instructions:
                         }
                     }
                     // TODO: blocker pass
-                    if (sec?.visualization?.numOfVisualization > 0) {
+                    // if (sec?.visualization?.numOfVisualization > 0) {
+                    if (false) {
                         tasks.push(visualWithRetry({
                             description: sec?.visualization?.description || sec?.sectionInfo || "no description",
                             numOfVisualization: sec?.visualization?.numOfVisualization || 1
