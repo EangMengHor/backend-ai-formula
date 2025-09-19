@@ -90,18 +90,24 @@ there should not be any more text , then conclution about given inten with any s
                 prompt: frontCoverPrompt,
                 n: 1,
                 size: "1024x1536",
+            }, {
+                timeout: 120 * 1000 // 2 minutes
             }),
             openai.images.generate({
                 model: "gpt-image-1",
                 prompt: contentThemePrompt,
                 n: 1,
                 size: "1024x1536",
+            }, {
+                timeout: 120 * 1000 // 2 minutes
             }),
             openai.images.generate({
                 model: "gpt-image-1",
                 prompt: endCoverPrompt,
                 n: 1,
                 size: "1024x1536",
+            }, {
+                timeout: 120 * 1000 // 2 minutes
             })
         ];
 

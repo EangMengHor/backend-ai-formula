@@ -3,6 +3,7 @@ import { tavily } from "@tavily/core";
 import Bottleneck from "bottleneck";
 import envVariables from "../../../envConfig.js";
 import rateLimit from "../../../services/rateLimit.js";
+const limit = pLimit(5);
 
 /**
  * Run Tavily realtime search over multiple queries with optional image randomness.
@@ -24,7 +25,6 @@ export async function realtimeSearchTavily({
         includeImages === "random" ? Math.random() < 0.5 : Boolean(includeImages);
 
     const client = tavily({ apiKey: envVariables.TAVILY_API_KEY });
-    const limit = pLimit(concurrency);
 
     // Create rate limiter for Tavily
     const limiter = new Bottleneck({

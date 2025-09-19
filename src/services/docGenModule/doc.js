@@ -12,31 +12,29 @@ import fs from 'fs/promises';
 import { formatCitation, getGeneratedDocumentUrl, robustLatexPreamble, sanitizeGraphics, wrapWithRetry } from "../../libs/utils.js";
 import { Visualization } from "../lang/visualizations/visualization.js";
 import { currDateInStr } from "../lang/prompts/arx_system_config.js";
-import { uploadGenerateDocument } from "../../db/services/bucket/uploadGeneratedDocument.js";
-import { updateIndexElement } from "../../db/services/generatedDoc/updateIntexElement.js";
-import { getDbDoc } from "../../db/services/generatedDoc/getDbDoc.js";
 import { generateAllImages } from "../images/docGenImage.js";
 import { z } from "zod";
 import { EventEmitter } from 'events';
-
+import { queryPinecone } from "../pineconeStore.js";
+import { realtimeSearchTavily } from "../lang/search/tavilySearch.js";
+import pLimit from "p-limit";
+import { uploadGenerateDocument } from "../../db/services/bucket/uploadGeneratedDocument.js";
+const VISUALIZATION_GEN_TIMEOUT = 160 * 1000; // 160 seconds timeout for visualization generation
 
 // Document Generator Class
 export class DocumentGenerator extends EventEmitter {
     constructor(options = {}) {
-        super(); // ✅ required for EventEmitter
+        super();
         this.__filename = fileURLToPath(import.meta.url);
         this.__dirname = path.dirname(this.__filename);
         this.projectRoot = path.resolve(this.__dirname, '../../..');
         this.filesDir = path.join(this.projectRoot, 'files');
         this.visualDir = path.join(this.filesDir, "visual");
-        this.updateStatusWithRetry = wrapWithRetry(updateIndexElement, 2, 1000);
 
-        // Optional callbacks for status updates and logging
         this.onStatusUpdate = options.onStatusUpdate || (() => { });
         this.onLoadingStatus = options.onLoadingStatus || (() => { });
         this.onError = options.onError || (() => { });
 
-        // Data fields that would normally come from ctx
         this.isFileData = options.isFileData || false;
         this.fileDataNamespace = options.fileDataNamespace || "";
         this.longerProcessedChatHistory = options.longerProcessedChatHistory || "";
@@ -77,16 +75,64 @@ export class DocumentGenerator extends EventEmitter {
 `;
     }
 
-
-
     logActivity(func = "", message = "", data = null) {
         console.log(`[${func}] ${message} : ${data ? JSON.stringify(data) : ""}`);
-    }   
+    }
+
     async readFile(fileNameSpace, query = "get all data") {
-        // Since we don't have file upload functionality, return empty result
-        return {
-            res: "No file data available in standalone mode.",
-        };
+        try {
+            let pineConeData = [];
+
+            // Attempt to query Pinecone for the file data
+            try {
+                pineConeData = await queryPinecone(
+                    query || "get all ",
+                    200,
+                    {
+                        indexName: fileDataVector,
+                        namespace: fileNameSpace || "",
+                        embeddingModel: textAda002,
+                    }
+                );
+                if (!Array.isArray(pineConeData) || pineConeData.length === 0) {
+                    return {
+                        res: "No data found in the file for the given query. Ignore this tool and move forward with the process.",
+                    };
+                }
+            } catch (error) {
+                console.error("Error fetching data from Pinecone:", error);
+                return {
+                    res: "Error occurred while getting file data. Ignore this and move forward with the process.",
+                };
+            }
+
+            const fileNames = new Set();
+            const fileDataMerged = pineConeData
+                .map((item) => {
+                    const fileName = item?.metadata?.fileName || "";
+                    if (fileName) {
+                        fileNames.add(fileName);
+                        return `<FILECONTENT> File Name: ${fileName} > ${item.pageContent}<FILECONTENT>`;
+                    }
+                    return item.pageContent || "";
+                })
+                .join("<CHUNK>");
+
+            const fileNamesArray = Array.from(fileNames);
+
+            const res = `This is the file that the user has uploaded and this is the data that we have extracted from the file (YOU CAN CALL THIS TOOL AGAIN IF YOU WANT FURTHER DETAILS USING THIS DATA):
+${fileNamesArray.length > 0 ? `File names: ${fileNamesArray.join(", ")}` : ""}
+${fileDataMerged}`;
+
+            return {
+                uploadedFileContext: res,
+            };
+        } catch (error) {
+            console.error("Unexpected error in readFile:", error);
+            return {
+                res: "An unexpected error occurred while processing the file data.",
+            };
+        }
     }
 
     async cleanUpGeneratedFiles(paths) {
@@ -114,7 +160,9 @@ export class DocumentGenerator extends EventEmitter {
     async performSectionExpansion(sectionsToAdd = 5, existingSections = [], isLastBatch = false, intent, remainingSections) {
         try {
             const llm = grokLLm(GROK_3);
-            const llmWithStructuredResponse = llm.withStructuredOutput(expandedDocSectionSchema(sectionsToAdd));
+            const llmWithStructuredResponse = llm.withStructuredOutput(expandedDocSectionSchema(sectionsToAdd), {
+                strict: true
+            });
             let processedSections = 0;
             let results = [];
             let retry = 0;
@@ -277,11 +325,20 @@ Example of Correct Output:
 ||  **Current Date**: ${currDateInStr()}
 
 || **Existing Sections**: 
-${existingSections.length > 0 ? `- ${JSON.stringify(existingSections)}
+${existingSections.length > 0 ? (() => {
+                            const first = existingSections.slice(0, 10);
+                            let tail = [], base = JSON.stringify(first), out = base;
+                            for (let i = existingSections.length - 1; i >= 10; i--) {
+                                const cand = [existingSections[i], ...tail];
+                                const candOut = base + JSON.stringify(cand);
+                                if (candOut.length > 70000) break;
+                                tail = cand; out = candOut;
+                            }
+                            return `- ${out}
 - ✅ Continue from these seamlessly.
 - Avoid repetition or duplication.
--  Ensure logical flow and cohesion with previously generated content.`
-                            : "- None. Begin the document from scratch."}
+- Ensure logical flow and cohesion with previously generated content.`;
+                        })() : "- None. Begin the document from scratch."}
 
 ||  **Remaining Sections to Add**:
 ${remainingSections > 0 ? `- ${remainingSections} remaining.
@@ -321,6 +378,7 @@ Very Important message:
             }
             this.logActivity("DocumentGenerator", `Section expansion completed: ${results.length} sections generated`, { results });
             this.emit("sectionExpansionComplete", { totalSections: results.length, sections: results });
+            this.emit("")
             return results;
         } catch (error) {
             console.error("Error during section expansion:", error);
@@ -330,10 +388,7 @@ Very Important message:
 
     async generateDocumentCore(id, sections, props) {
         try {
-            // wait
-            if (!props?.coverPage?.isCreativeCoverPage) {
-                await new Promise(resolve => setTimeout(resolve, 1000 * 30));
-            }
+
             this.logActivity("DocumentGenerator", "Starting document creation process", { id, sections, props });
             this.emit("documentGenerationStart", { id, totalSections: sections.length });
             this.emit('statusUpdate', {
@@ -345,6 +400,62 @@ Very Important message:
             let results = [];
             let fileData = ""
             let cleanUpPaths = []
+
+            // Parallel processing for visualizations and searches
+            const limit = pLimit(10);
+            let allVisualTasks = [];
+            let allSearchTasks = [];
+            let visualMap = new Map();
+            let searchMap = new Map();
+            let allVisualPaths = [];
+
+            for (let i = 0; i < sections.length; i++) {
+                const sec = sections[i];
+                if (sec.visualization && sec.visualization.numOfVisualization > 0) {
+                    allVisualTasks.push({ index: i, sec });
+                }
+                if (sec.internetSearch && sec.internetSearch.length > 0) {
+                    allSearchTasks.push({ index: i, queries: sec.internetSearch });
+                }
+            }
+
+            // Process visualizations in parallel
+            const visualPromises = allVisualTasks.map(task => limit(async () => {
+                try {
+                    const visualization = new Visualization({
+                        prompt: `${task.sec.visualization.description}`,
+                        numberOfVisualization: task.sec.visualization.numOfVisualization,
+                        context: `chat memory : ${this.longerProcessedChatHistory || "no memory"} || file Data : ${this.cotFileData || "no files"}`
+                    });
+                    await Promise.race([visualization.init(), new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), VISUALIZATION_GEN_TIMEOUT))]);
+                    visualMap.set(task.index, visualization.results);
+                    // Add paths to cleanup
+                    allVisualPaths.push(...visualization.results.map(visual => path.join(this.projectRoot, visual.path)));
+                    this.logActivity("DocumentGenerator", `Visualization generated for section: ${task.sec.sectionInfo || "not yet"} : ${task.index}`, { id, visualization: visualization.results });
+                } catch (error) {
+                    console.error(`Visualization failed for section ${task.index}:`, error);
+                    // Skip, don't set
+                }
+            }));
+
+            await Promise.allSettled(visualPromises);
+
+            // Process searches in parallel
+            const searchPromises = allSearchTasks.map(async task => {
+                try {
+                    const results = await realtimeSearchTavily({ query: task.queries });
+                    searchMap.set(task.index, { answers: results.results.map(r => r.answer), citations: results.citations });
+                    this.logActivity("DocumentGenerator", `Search completed for section: ${task.index}`, { id, results: results.results.length });
+                } catch (error) {
+                    console.error(`Search failed for section ${task.index}:`, error);
+                    // Skip
+                }
+            });
+
+            await Promise.allSettled(searchPromises);
+
+            // Add visual paths to cleanup
+            cleanUpPaths.push(...allVisualPaths);
 
             let allSections = sections.map(sec => sec.sectionInfo || "not yet").slice(0, 10);
             let index = 0;
@@ -389,15 +500,15 @@ Very Important message:
             }
 
             for (const sec of sections) {
-                await this.generateSection(sec, sections, index, id, results, coverImage, props, cleanUpPaths, fileData);
+                await this.generateSection(sec, sections, index, id, results, coverImage, props, cleanUpPaths, fileData, visualMap, searchMap);
                 this.emit("documentSectionProgress", { completed: index + 1, total: sections.length, index });
                 index++;
             }
 
             this.emit("documentAssemblyStart", { id, sectionCount: sections.length });
             const file = await this.finalizePDF(id, results, sections, cleanUpPaths);
-            return file;
-
+            console.log(file, "is the final file");
+            return file?.url;
         } catch (error) {
             console.error("Error in generateDocumentCore:", error);
             this.onError?.({
@@ -414,7 +525,7 @@ Very Important message:
         }
     }
 
-    async generateSection(sec, sections, index, id, results, coverImage, props, cleanUpPaths, fileData) {
+    async generateSection(sec, sections, index, id, results, coverImage, props, cleanUpPaths, fileData, visualMap, searchMap) {
         const generateSectionInternal = async () => {
             this.logActivity("DocumentGenerator", `Processing section: ${sec.sectionInfo || "not yet"} : number: ${index}`, { id, section: sec });
             this.emit("sectionStart", { index, section: sec });
@@ -448,6 +559,16 @@ Very Important message:
                 let visualizations = [];
                 let SearchCitations = [];
 
+                // Lookup pre-computed visualizations and searches
+                if (visualMap.has(index)) {
+                    visualizations = visualMap.get(index);
+                }
+                if (searchMap.has(index)) {
+                    const searchData = searchMap.get(index);
+                    searchResults = searchData.answers;
+                    SearchCitations = searchData.citations;
+                }
+
                 this.logActivity("DocumentGenerator", `Preparing Context : Number : ${index}`, {
                     id,
                     isFirst,
@@ -457,25 +578,7 @@ Very Important message:
                     fileData: fileData || "no file data",
                     searchResults: searchResults.length,
                     visualizations: visualizations.length
-                })
-
-                const tasks = [];
-
-                // Add search tasks
-                if (Array.isArray(sec?.internetSearch) && sec.internetSearch.length > 0) {
-                    this.emit("sectionSearchStart", { index, section: sec, queries: sec.internetSearch });
-                    for (const query of sec.internetSearch) {
-                        tasks.push(this.performSearch(query, index, id, SearchCitations, searchResults));
-                    }
-                }
-
-                // Add visualization tasks
-                if (sec?.visualization?.numOfVisualization > 0) {
-                    this.emit("sectionVisualStart", { index, section: sec, num: sec.visualization.numOfVisualization });
-                    tasks.push(this.generateVisualization(sec, index, id, visualizations, cleanUpPaths));
-                }
-
-                await Promise.allSettled(tasks);
+                });
 
                 // Generate content using OpenAI
                 this.emit("sectionContentStart", { index, section: sec });
@@ -497,7 +600,6 @@ Very Important message:
 
             } catch (error) {
                 console.error("Error generating content for section:", sec.sectionInfo, error);
-                throw new Error(`Content generation failed for section ${sec.sectionInfo}: ${error.message}`);
             }
         };
 
@@ -520,139 +622,9 @@ Very Important message:
         }
     }
 
-    async performSearch(query, index, id, SearchCitations, searchResults) {
-        const perplexityWithRetry = wrapWithRetry(
-            async (query) => {
-                try {
-                    this.logActivity("DocumentGenerator", `Performing internet search for query: ${query} : Index: ${index}`, { id, query });
-                    const content = await perplexityLLm(sonarPro).invoke([
-                        new SystemMessage(`
-You are an elite factual research agent. Your only task is to extract, validate, and structure **deeply accurate, current, and source-verifiable information** in **text and tables only**—no JSON, no code blocks, no generalizations.
 
- DATA ACCURACY RULES:
--  Every numeric/statistical value must be **fact-checked**, include a **timestamp** (e.g., "as of July 2025"), and be backed by a visible **inline citation** using the source's hostname (e.g., [who.int], [statista.com], [nasa.gov]).
-- never deny on giving data , you must provide reliable and most accurate data , never use place holder , or dummy data or assumed data , use most credible apis and sources to get the data. it must be decimal based accurate.
--  Do not use archived, outdated, or cached data. Pull only from **real-time, up-to-date sources**.
 
- SOURCING POLICY:
--  Prefer only official, primary, or institutional sources: government portals, academic journals, corporate filings, market databases, health/science regulators, etc.
--  Avoid all user-generated sites, SEO blogs, opinion content, or mirror domains.
 
- FORMAT & STRUCTURE:
--  Use **well-formatted text and tables** to present content. Apply:
-  - Bullet lists for grouped facts
-  - Markdown-style tables for comparative data
-  - Section headers for clarity (\`##\`, \`###\`, etc.)
--  Every data row or point must carry an **inline source hostname**.
--  No JSON, YAML, code blocks, or numbered references like [1], [2].
-
-PRESENTATION STYLE:
--  No introductions, summaries, or conclusions.
--  Begin instantly with the core data content.
--  Use crisp, analytical tone. Be direct. No filler or vague language.
-
-take your complete time to get the information then generate the data. 
-CURRENT DATE: ${currDateInStr()}
-
-provid complete and in depth research and give me complete citations.
-`),
-                        new HumanMessage(`
-Query: ${query}
-Instructions:
-- Focus only on precise, timestamped facts.
-- Output must use clear text and markdown-style tables only (NO JSON).
-- Cite sources inline using domain names like [ecb.europa.eu] or [cdc.gov].
-- Never include summaries or intros—just the core data blocks.
-`)
-                    ], {
-                        timeout: 60 * 1000 // 60 seconds timeout
-                    });
-
-                    const citationMetadata = content.additional_kwargs.citations || [];
-                    if (
-                        content.additional_kwargs &&
-                        Array.isArray(content.additional_kwargs.citations) &&
-                        content.additional_kwargs.citations.length > 0
-                    ) {
-                        content.additional_kwargs.citations.forEach(citation => {
-                            if (!SearchCitations.includes(citation)) {
-                                SearchCitations.push(citation);
-                            }
-                        });
-                    }
-                    searchResults.push(content.content + citationMetadata.join(' -- ') || "");
-
-                    this.logActivity("DocumentGenerator", `Internet search completed for query: ${query} : Index : ${index}`, {
-                        id,
-                        searchResultsLength: searchResults.length,
-                        content: content.content,
-                        citations: SearchCitations
-                    });
-
-                    // Emit search complete event
-                    this.emit("sectionSearchComplete", { index, section: { sectionInfo: query }, results: [content.content], citations: SearchCitations });
-
-                    return {
-                        type: "search",
-                        res: content.content
-                    };
-                } catch (error) {
-                    throw new Error(error.message)
-                }
-            }
-        );
-
-        return perplexityWithRetry(query);
-    }
-
-    async generateVisualization(sec, index, id, visualizations, cleanUpPaths) {
-        const visualWithRetry = wrapWithRetry(
-            async (props) => {
-                try {
-                    this.logActivity("DocumentGenerator", `Generating visualization for section: ${sec.sectionInfo || "not yet"} : ${index}`, { id, props });
-
-                    const visualization = new Visualization({
-                        prompt: `${props?.description}`,
-                        numberOfVisualization: props?.numOfVisualization,
-                        context: `chat memory : ${this.longerProcessedChatHistory || "no memory"} || file Data : ${this.cotFileData || "no files"}`
-
-                    })
-
-                    await visualization.init();
-                    visualizations.push(visualization.results);
-
-                    // Emit visual complete event
-                    this.emit("sectionVisualComplete", { index, section: sec, visualPaths: visualization.results.map(v => v.path) });
-
-                    // Add visualization paths to cleanup
-                    if (visualization.results && Array.isArray(visualization.results)) {
-                        const visualPaths = visualization.results.map(visual => {
-                            // visual.path already contains the relative path like "visual/visual_xxx.png"
-                            // so we need to join with project root, not visualDir
-                            return path.join(this.projectRoot, visual.path);
-                        });
-                        cleanUpPaths.push(...visualPaths);
-                        this.logActivity("DocumentGenerator", "Added visualization paths to cleanup", { visualPaths });
-                    }
-
-                    this.logActivity("DocumentGenerator", `Visualization generated for section: ${sec.sectionInfo || "not yet"} : ${index}`, { id, visualization: visualization.results });
-
-                    return {
-                        type: "visual",
-                        res: visualization.results.map(visual => visual.path.replaceAll("files/", "") || "")
-                    };
-                } catch (error) {
-                    console.error(`Error generating visualization for section ${sec.sectionInfo}:`, error);
-                    throw new Error(`Visualization generation failed: ${error.message}`);
-                }
-            }
-        );
-
-        return visualWithRetry({
-            description: sec?.visualization?.description || sec?.sectionInfo || "no description",
-            numOfVisualization: sec?.visualization?.numOfVisualization || 1
-        });
-    }
 
     async generateContent(sec, results, SearchCitations, searchResults, visualizations, fileData, index, id) {
 
@@ -869,9 +841,9 @@ ${content || ""}
         if (pdfExists) {
             this.logActivity("DocumentGenerator", `PDF file created successfully: ${pdfFilePath}`, { id, pdfFilePath });
             this.emit("pdfCompilationSuccess", { pdfFilePath });
-            const bucketPath = await this.uploadDocument(pdfFilePath, `${fileNameWithNoExtention}.pdf`)
+            const bucketPath = pdfFilePath;
             this.emit("documentUploaded", { bucketPath, pdfFilePath, fileName: `${fileNameWithNoExtention}.pdf` });
-
+            const docUrl = await uploadGenerateDocument(bucketPath, `${fileNameWithNoExtention}.pdf`);
             this.emit('statusUpdate', {
                 id,
                 status: `Generated`,
@@ -879,21 +851,19 @@ ${content || ""}
                 isCompleted: true,
             });
 
-            const updatedData = await this.getDocument(id);
-            if (updatedData?.fileBucketPath) {
-                cleanUpPaths.push(pdfFilePath);
-                cleanUpPaths.push(texFilePath);
-                cleanUpPaths.push(path.join(this.filesDir, `${fileNameWithNoExtention}.log`)); // Add log file path to cleanup
-                cleanUpPaths.push(path.join(this.filesDir, `${fileNameWithNoExtention}.aux`)); // Add aux file path to cleanup
-                cleanUpPaths.push(path.join(this.filesDir, `${fileNameWithNoExtention}.out`)); // Add toc file path to cleanup
+            // Always cleanup
+            cleanUpPaths.push(pdfFilePath);
+            cleanUpPaths.push(texFilePath);
+            cleanUpPaths.push(path.join(this.filesDir, `${fileNameWithNoExtention}.log`)); // Add log file path to cleanup
+            cleanUpPaths.push(path.join(this.filesDir, `${fileNameWithNoExtention}.aux`)); // Add aux file path to cleanup
+            cleanUpPaths.push(path.join(this.filesDir, `${fileNameWithNoExtention}.out`)); // Add toc file path to cleanup
 
-                this.logActivity("DocumentGenerator", "Cleanup paths prepared", { cleanUpPaths });
-                this.emit('cleanupFiles', cleanUpPaths);
-            }
+            this.logActivity("DocumentGenerator", "Cleanup paths prepared", { cleanUpPaths });
+            this.emit('cleanupFiles', cleanUpPaths);
 
             this.emit("documentComplete", { id, bucketPath, pdfFilePath, fileName: `${fileNameWithNoExtention}.pdf` });
             return {
-                url: updatedData.fileBucketPath,
+                url: docUrl,
             }
         }
         else {
@@ -908,21 +878,29 @@ ${content || ""}
         }
     }
 
-    async generate(params) {
+
+
+    // doc.js
+    async generateSections(params) {
         try {
-            const { pages, completeGoal, coverPage } = params;
+            const { pages, completeGoal } = params;
             const expandedSections = [];
             let processed = 0;
 
-            this.onLoadingStatus?.('info', `Starting document with ${pages} pages`);
-            this.logActivity("DocumentGenerator", `Starting document creation with ${pages} pages`, { params, pages });
+            this.onLoadingStatus?.('info', `Starting section generation with ${pages} pages`);
+            this.logActivity("DocumentGenerator", `Starting section generation`, { params });
 
             while (processed < pages) {
                 const remaining = pages - processed;
-                const batchSize = Math.min(5, remaining); // Smaller batch size for cohesion
-                let isLastBatch = remaining <= batchSize; // Initial check
+                const batchSize = Math.min(5, remaining);
+                this.emit("sectionGenChunkUpdate", { processed, remaining, batchSize, total: pages });
+                let isLastBatch = remaining <= batchSize;
 
-                this.logActivity("DocumentGenerator", `Processing batch: ${processed + 1}/${pages} with batch size: ${batchSize}`, { completeGoal, remaining, isLastBatch });
+                this.logActivity(
+                    "DocumentGenerator",
+                    `Processing batch: ${processed + 1}/${pages} with size ${batchSize}`,
+                    { completeGoal, remaining, isLastBatch }
+                );
 
                 const sections = await this.performSectionExpansion(
                     batchSize,
@@ -932,39 +910,57 @@ ${content || ""}
                     remaining
                 );
 
-                this.logActivity("DocumentGenerator", `Sections expanded: ${sections.length} in batch`, { completeGoal, batchSize, isLastBatch });
+                if (!sections || sections.length === 0) break;
+
                 expandedSections.push(...sections);
                 processed += sections.length;
+
                 isLastBatch = processed >= pages || sections.length < batchSize;
-                if (sections.length === 0) break;
             }
 
-            this.logActivity("DocumentGenerator", `All sections expanded, total sections: ${expandedSections.length}`, { completeGoal, totalSections: expandedSections.length });
+            this.logActivity("DocumentGenerator", `All sections expanded: ${expandedSections.length}`, {
+                completeGoal,
+                totalSections: expandedSections.length
+            });
 
-            if (expandedSections.length === 0) {
+            return expandedSections;
+        } catch (err) {
+            console.error("Error in generateSections:", err);
+            throw err;
+        }
+    }
+
+    // generateDocument.js (or createDocument.js, whichever builds/stores doc)
+    async generate(params) {
+        try {
+            const { pages, coverPage, completeGoal } = params;
+            const dbEntry = uuid();
+
+            // Step 1: Collect all sections
+            const expandedSections = await this.generateSections(params);
+
+            if (!expandedSections || expandedSections.length === 0) {
                 return { error: "No sections generated." };
             }
 
-            const dbEntry = await this.addToDb(
-                expandedSections.map(sec => ({ content: "", isCompleted: false, isLoading: false, ...(sec || {}) }))
-            );
+            // Step 2: Build doc (fireNForget or await)
+            const docPromise = this.generateDocumentCore(dbEntry, expandedSections, params);
+            const url = this.options?.fireNForget ? (docPromise && null) : await docPromise;
 
-            if (!dbEntry || typeof dbEntry !== "number") {
-                return { error: "Failed to store document in DB." };
-            }
+            const fileUrl = getGeneratedDocumentUrl(url?.url || "");
 
-            // Start document generation (async)
-            const url = this.options?.fireNForget ? await this.generateDocumentCore(dbEntry, expandedSections, params) : this.generateDocumentCore(dbEntry, expandedSections, params);
-            console.log(getGeneratedDocumentUrl(url?.url || ""), "is file url");
+            this.emit("file", { url: fileUrl });
             this.onLoadingStatus?.('info', `Document Planning Done, Generating Document.`);
 
             return {
                 success: true,
                 documentId: dbEntry,
-                pages: pages,
+                pages,
                 sections: expandedSections,
-                url: getGeneratedDocumentUrl(url.url),
-                status: "Document generation done !"
+                url: fileUrl,
+                status: this.options?.fireNForget
+                    ? "Document generation started (fire-and-forget)."
+                    : "Document generation complete."
             };
         } catch (error) {
             console.error("Error in DocumentGenerator.generate:", error);
@@ -975,28 +971,8 @@ ${content || ""}
             return { error: "Document creation failed", message: error.message };
         }
     }
+
 }
-
-
-
-// Example usage
-(async () => {
-    const docGen = new DocumentGenerator({
-        prompt: "stock market analysis 2025",
-        fireNForget: false,
-    })
-    const result = await docGen.generate({
-        pages: 1,
-        coverPage: {
-            isCreativeCoverPage: true,
-            title: "stock market analysis 2025",
-            themeColorCode: "blue"
-        },
-        completeGoal: "generate 1 page document on stock market analysis 2025"
-    });
-
-    docGen.on("")
-})();
 
 // (
 //     async function () {
