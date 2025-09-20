@@ -25,4 +25,4 @@ import sendCoreEmail from "../../src/services/emails/sendCoreEmail.js";
         id: 701
     });
     await new Promise(resolve => setTimeout(resolve, 10000000));
-})();
+})

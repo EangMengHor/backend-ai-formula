@@ -4,12 +4,13 @@ import { Visualization } from "../../src/services/lang/visualizations/visualizat
     async function () {
         try {
             const visualization = new Visualization({
-                prompt: `simple bar chart with dummy data `,
+                prompt: `simple bar chart with or oracle stock `,
                 numberOfVisualization: 1,
-                context: ``
+                context: ``,
+                isUploadToStorage: true
             })
             await visualization.init();
-            console.log(visualization.results.map(data => ({ ...data, path: data?.path.replaceAll("files\\", ""), })), "visual")
+            console.log(visualization.results, "visual")
         } catch (error) {
 
         }

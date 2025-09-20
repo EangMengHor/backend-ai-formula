@@ -36,7 +36,7 @@ Create a professional and visually engaging front cover page.
 Negetive prompts:
 - dont make cover page like a kids project , it must be clean and professional 
 - colors and assets must be meaning full and high effort , not like cartoon and dummy shapes
-
+- dont use amature assets and illustartion which makes it look like a flyer , it must be premium and high quality assets and illustration. not just simple bordered cartoons.
 `;
 
         const contentThemePrompt = `
@@ -45,7 +45,11 @@ Design a professional content page background for the topic: "${title}".
 Strict Rules:
 - This image will be used as the repeating background for report content pages.
 - Keep the central ~80% of the page completely empty and plain (for text readability) ,include some very low opacity illustration or colors if fits well
-- Decorative elements must remain only in the outer border area, covering 10% of the edges.
+- Decorative elements must be restricted to the outer border area of the page, occupying only 5–8% from each edge. The central content area (the remaining 92–95% of the page) must remain empty and plain, with the optional use of very light, subtle, and low-opacity illustrations or colors if they complement the design. No harsh or strong colors are allowed. The effect should be delicate, minimal, and non-intrusive, ensuring that decorations are confined to the borders while the main body of the page remains clean and understated at the core or center. 
+- add some very clean and premium texture to the core overlay if possible. it can be low opacity caligraphy or some other texture which makes it more premium and high quality
+- The border decorations should be elegant and thematic, but not overpowering or cluttered,find right balance between too heavy and too light
+- Use design elements that are professional, high-quality, and meaningful, avoiding anything that looks like a flyer or ad.
+- dont make childish or cartoonish borders and designs , it must be professional and clean 
 - Color theme: Incorporate ${theme} as accent color in the decorative elements
 - Do NOT use literal icons, flags, text, numbers, or obvious clipart symbols.
 - Instead, use abstract patterns, gradients, geometric lines, or subtle thematic motifs inspired by "${title}".
@@ -60,10 +64,12 @@ Creative Guidance:
 - Use ${theme} color strategically in the border elements with soft colors in low opacity code wash or background will be white only just use this theme color with some other good colors for some assets
 - try to make the overall image more aligned and meaningful with real world. not too much dummy designs
 negetive prompts:
+- no text or labels or titles, just abstract and thematic design
 - dont use very dark color , high opacity and large assets and illustration which can make the upcoming text unreadable.
 - it must be not too less effort which makes it totally unnoticeable
 - dont make it look like a kids project , it must be clean and professional 
 - colors and assets must be meaning full and high effort , not like cartoon and dummy shapes
+- to overall page , add overlay of the primary color of the theme with 5-10% opacity. so it looks cohesive with the theme, keeping plain white background is also acceptable. but when possible use overlay of the theme color with low opacity to overall image.
 `;
 
         const endCoverPrompt = `
@@ -90,18 +96,24 @@ there should not be any more text , then conclution about given inten with any s
                 prompt: frontCoverPrompt,
                 n: 1,
                 size: "1024x1536",
+            }, {
+                timeout: 120 * 1000 // 2 minutes
             }),
             openai.images.generate({
                 model: "gpt-image-1",
                 prompt: contentThemePrompt,
                 n: 1,
                 size: "1024x1536",
+            }, {
+                timeout: 120 * 1000 // 2 minutes
             }),
             openai.images.generate({
                 model: "gpt-image-1",
                 prompt: endCoverPrompt,
                 n: 1,
                 size: "1024x1536",
+            }, {
+                timeout: 120 * 1000 // 2 minutes
             })
         ];
 

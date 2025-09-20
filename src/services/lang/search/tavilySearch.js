@@ -1,6 +1,15 @@
-import pLimit from "p-limit";
 import { tavily } from "@tavily/core";
+import Bottleneck from "bottleneck";
 import envVariables from "../../../envConfig.js";
+import rateLimit from "../../../services/rateLimit.js";
+
+// 🔒 Global, shared Bottleneck instance for Tavily
+const tavilyLimiter = new Bottleneck({
+    reservoir: rateLimit.tavily.request,            // total requests available
+    reservoirRefreshAmount: rateLimit.tavily.request,
+    reservoirRefreshInterval: rateLimit.tavily.per, // refresh interval
+    maxConcurrent: rateLimit.tavily.concurrency || 100, // default concurrency
+});
 
 /**
  * Run Tavily realtime search over multiple queries with optional image randomness.
@@ -9,33 +18,29 @@ import envVariables from "../../../envConfig.js";
  * @param {string|string[]} [params.query=[]]
  * @param {boolean|"random"} [params.includeImages="random"]   true | false | "random"
  * @param {"general"|"news"|"finance"|"academic"|"code"|"legal"|"health"} [params.topic="general"]
- * @param {number} [params.concurrency=5]                     Max concurrent Tavily calls
  * @returns {Promise<{images: Array, citations: Array, results: Array}>}  Normalized Tavily responses
  */
 export async function realtimeSearchTavily({
     query = [],
     includeImages = "random",
-    concurrency = 5,
+    topic = "general",
 }) {
     // Random toggle for images
     const imagesFlag =
         includeImages === "random" ? Math.random() < 0.5 : Boolean(includeImages);
 
     const client = tavily({ apiKey: envVariables.TAVILY_API_KEY });
-    const limit = pLimit(concurrency);
 
     // Normalize `query` into an array of strings
-    let items = [];
-    if (typeof query === "string") {
-        items = [query];
-    } else if (Array.isArray(query)) {
-        items = query.map((q) =>
-            typeof q === "string" ? q : q.query
-        );
-    }
+    const items = typeof query === "string"
+        ? [query]
+        : Array.isArray(query)
+            ? query.map((q) => (typeof q === "string" ? q : q.query))
+            : [];
 
+    // Build tasks with limiter
     const tasks = items.map((q) =>
-        limit(async () => {
+        tavilyLimiter.schedule(async () => {
             const options = {
                 includeAnswer: "advanced",
                 includeFavicon: true,
@@ -44,49 +49,50 @@ export async function realtimeSearchTavily({
                 autoParameters: true,
                 maxResults: 15,
                 timeRange: "y",
-                topic: "general"
+                topic,
             };
 
-            const response = await client.search(`${q}`, options);
-            console.log(`Search completed for query: ${JSON.stringify(response.autoParameters)}`);
-            // Return normalized structure for each query
+            const response = await client.search(q, options);
+            console.log(`Search completed for query: ${q}`);
+
             return {
                 query: q,
                 answer: response.answer || "No answer available",
-                rawResponse: response // Keep original for debugging if needed
+                rawResponse: response,
             };
         })
     );
 
     const searchResults = await Promise.all(tasks);
 
-    // Collect all images from all search results
+    // Collect all images and citations
     const allImages = [];
     const allCitations = [];
 
     searchResults.forEach((result) => {
         if (result.rawResponse.images) {
-            allImages.push(...result.rawResponse.images.map(img => img.url));
+            allImages.push(...result.rawResponse.images.map((img) => img.url));
         }
         if (result.rawResponse.results) {
-            allCitations.push(...result.rawResponse.results.map(r => ({
-                title: r.title,
-                url: r.url,
-                content: r.content,
-                score: r.score,
-                favicon: r.favicon
-            })));
+            allCitations.push(
+                ...result.rawResponse.results.map((r) => ({
+                    title: r.title,
+                    url: r.url,
+                    content: r.content,
+                    score: r.score,
+                    favicon: r.favicon,
+                }))
+            );
         }
     });
 
-    // Return normalized structure
     return {
         images: allImages,
         citations: allCitations,
-        results: searchResults.map(result => ({
+        results: searchResults.map((result) => ({
             query: result.query,
-            answer: result.answer
-        }))
+            answer: result.answer,
+        })),
     };
 }
 
@@ -94,10 +100,7 @@ export async function realtimeSearchTavily({
 async function testFinanceCrypto() {
     try {
         const results = await realtimeSearchTavily({
-            query: [
-                "bitcoin price",
-                "ethereum price",
-            ],
+            query: ["bitcoin price", "ethereum price"],
             includeImages: "random",
         });
 
@@ -112,4 +115,4 @@ async function testFinanceCrypto() {
     }
 }
 
-// testFinanceCrypto(); // uncomment to run
+// testFinanceCrypto(); // Uncomment to run

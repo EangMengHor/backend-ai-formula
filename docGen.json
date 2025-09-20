@@ -1,0 +1,22 @@
+{
+  "success": true,
+  "documentId": "0aef614b-1e6d-4eed-b615-5c6b84ceb73e",
+  "pages": 1,
+  "sections": [
+    {
+      "sectionInfo": "- section: Stock Market Outlook for 2025: Macro Trends and Sectoral Dynamics\n- instruction: Begin the document by providing a concise yet insightful overview of the global and US stock market landscape as projected for 2025. Integrate macroeconomic factors such as interest rate trends, inflation forecasts, and geopolitical developments that are expected to influence market sentiment. Highlight key sectoral shifts—such as technology, green energy, healthcare, and financials—referencing recent data and consensus analyst forecasts. Discuss anticipated volatility, major drivers of growth or risk (e.g., AI adoption, supply chain resilience, regulatory changes), and how these may impact investor strategies. Ensure the narrative is forward-looking, data-driven, and avoids generic statements; cite specific trends or events where possible. Maintain a professional, analytical tone suitable for an investment audience and structure content in logical, flowing paragraphs. \n- is continuation: false\n- previous summary: N/A\n- next agent note: Do NOT summarize or conclude—leave open for next agent.",
+      "visualization": {
+        "numOfVisualization": 1,
+        "description": "Visualization 1: A multi-line chart projecting sector performance indices (Technology, Green Energy, Healthcare, Financials) from Q1 2024 through Q4 2025, annotated with key macroeconomic and geopolitical events (e.g., interest rate changes, major regulatory announcements, geopolitical tensions). The chart should highlight periods of anticipated volatility and indicate consensus analyst forecast ranges for each sector, enabling readers to visually compare sectoral trajectories and inflection points."
+      },
+      "internetSearch": [
+        "2025 stock market outlook",
+        "2025 sector performance forecasts",
+        "2025 macroeconomic projections",
+        "2025 geopolitical risks stock market"
+      ]
+    }
+  ],
+  "url": "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/generated-document/",
+  "status": "Document generation done !"
+}

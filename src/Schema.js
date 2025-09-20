@@ -551,7 +551,9 @@ export const generateDocToolSchema = z.object({
 
 based on the requirement make sure you provide enough room to ai for the content , that means based on standard format of the document you need to choose the right number for pages and completeGoal.
 for example if you provide less pages for usally longer document then document will be low in quality, same apply for short pages document.
-so rather type to be extra on upper side of pages rather then providing very less number`),
+so rather type to be extra on upper side of pages rather then providing very less number.
+-maximum 200 pages, minimum 2 pages.
+`),
     completeGoal: z.string().describe(`
 Analyze the entire chat context—including the user's current prompt, previous instructions, and any follow-up messages—to clearly articulate the final end goal of this document or workflow. Your output should:
 
@@ -566,10 +568,31 @@ This description must always reflect the merged, up-to-date intent of the entire
 make sure to include all the visualizations that are needed in the document so next agent can follow that . it is ok if completeGoal field become large string
 `),
     coverPage: z.object({
-        isCreativeCoverPage: z.boolean().describe(`analyze the user intent and if intent is not formal  or legal document and requirement is for some personal document (like a presentation or templates etc.) or anything else that doesn't have a strict government formal format then return 'true' , this boolean decide if we need creative assets in content and creative visual for cover page, so decide wisely `),
-        title: z.string().describe(`provide clean and short words title for the overall intent(ex. bitcoin 5 year analysis, tsla stock analysis etc.) only if isCreativeCoverPage is true otherwise just put 'not'`),
-        themeColorCode: z.string().describe(`this is the theme color code that you want to use for the cover page and overall document, it should be in hex code format (ex. #FFFFFF for white, #000000 for black etc.) only if isCreativeCoverPage is true otherwise just put 'not'`),
-    })
+        isCreativeCoverPage: z.boolean().describe(`
+Decide if the document should have a creative, visually designed cover page.  
+
+- Default: **true** (most cases).  
+- Set to **false** only if the intent is for a strictly formal, legal, or government document (e.g., contracts, compliance forms, petitions, tax filings, regulations).  
+- True applies to almost everything else, including: personal documents, customized reports, presentations, templates, analysis documents, informational content, etc.
+`),
+        title: z.string().describe(`
+If isCreativeCoverPage is true → provide a short, clean title matching the overall intent 
+(e.g., "Bitcoin 5 Year Analysis", "Tesla Stock Outlook").  
+If isCreativeCoverPage is false → set to "not".
+`),
+        themeColorCode: z.string().describe(`
+Defines the color theme for the cover page and document.
+
+- If isCreativeCoverPage is **true**, you may specify:
+  • A single hex color (e.g., #FFFFFF).  
+  • Multiple hex colors (e.g., "#1E3A8A and #FFC107").  
+  • Standard color names (e.g., "blue and green").  
+  • Optional style/theme descriptor (e.g., "modern", "gradient", "3D", "pastel").  
+
+- If isCreativeCoverPage is **false**, set this field to "not".
+`)
+    }).describe("Creative cover is the default. Only return false if the document is strictly legal, government, or requires a rigid formal format.")
+
 
     // visualizations:z.ob
 })

@@ -46,7 +46,8 @@ const requiredEnvVariables = [
     "VISUAL_URL",
     "FRONTEND_URL",
     "SUPABASE_GENERATED_DOC_BUCKET",
-    "HUNTER_API_KEY"
+    "HUNTER_API_KEY",
+    "NODE_ENV"
     // "FUTURE_HOUSE_URL"
 ];
 
@@ -138,6 +139,7 @@ const envVariables = {
     FRONTEND_URL: process.env.FRONTEND_URL,
     SUPABASE_GENERATED_DOC_BUCKET: process.env.SUPABASE_GENERATED_DOC_BUCKET,
     HUNTER_API_KEY: process.env.HUNTER_API_KEY,
+    NODE_ENV: process.env.NODE_ENV || "development"
     // FUTURE_HOUSE_URL: process.env.FUTURE_HOUSE_URL
 };
 
