@@ -80,6 +80,7 @@ export default function createDocument(userContextObject) {
                     }
                 });
 
+
                 docGen.on("sectionGenChunkUpdate", async (e) => {
                     ctx.socket.emitLoadingStatus(`Document Sections Brainstorming in progress: ${e.processed}/${e.total} sections completed.`);
                 });
@@ -136,6 +137,8 @@ export default function createDocument(userContextObject) {
                             content: `Error generating section ${e.section.sectionInfo}: ${e.error.message}`,
                             status: `Error generating section ${e.section.sectionInfo}`,
                         });
+
+
                     }
                 });
 
