@@ -2,7 +2,7 @@ import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { expandedDocSectionSchema } from "../../Schema.js";
 import { anthropicLLm, grokLLm, openaiLLm, perplexityLLm } from "../lang/llms.js";
 import { addToDbDoc } from "../../db/services/generatedDoc/addToDbDoc.js";
-import { GPT4_1, GROK_3, GROK_4, sonarPro } from "../lang/llmModels.js";
+import { GPT4_1, GROK_3, GROK_4, GROK_4_fast, sonarPro } from "../lang/llmModels.js";
 import { fileDataVector, knowledge, textAda002 } from "../../constants.js";
 import { v4 as uuid } from "uuid";
 import path from "path";
@@ -40,7 +40,7 @@ export class DocumentGenerator extends EventEmitter {
         this.longerProcessedChatHistory = options.longerProcessedChatHistory || "";
         this.prompt = options.prompt || "";
         this.cotFileData = options.cotFileData || "";
-
+        this.expandedSections = options.expandedSections || [];
         this.LATEX_PREAMBLE = `
 \\documentclass{article}
 \\usepackage[margin=0.5cm]{geometry}
@@ -77,6 +77,15 @@ export class DocumentGenerator extends EventEmitter {
 
     logActivity(func = "", message = "", data = null) {
         console.log(`[${func}] ${message} : ${data ? JSON.stringify(data) : ""}`);
+    }
+
+    controlContext(str, limit) {
+        if (str.length <= limit) return str;
+        const startLen = Math.floor(limit * 0.4);
+        const endLen = Math.floor(limit * 0.6);
+        const start = str.slice(0, startLen);
+        const end = str.slice(-endLen);
+        return start + end;
     }
 
     async readFile(fileNameSpace, query = "get all data") {
@@ -135,31 +144,10 @@ ${fileDataMerged}`;
         }
     }
 
-    async cleanUpGeneratedFiles(paths) {
-        console.log(paths, "is the clean up paths.")
-        const deleted = [];
-        const errors = [];
-        for (const filePath of paths) {
-            try {
-                const fullPath = path.resolve(filePath);
-                await fs.unlink(fullPath);
-                deleted.push(filePath);
-            } catch (err) {
-                // Ignore if file doesn't exist
-                if (err.code !== "ENOENT") {
-                    errors.push({ file: filePath, error: err });
-                }
-            }
-        }
-        if (errors.length > 0) {
-            console.warn("⚠️ Errors:", errors);
-        }
-        return { deleted, errors };
-    }
 
     async performSectionExpansion(sectionsToAdd = 5, existingSections = [], isLastBatch = false, intent, remainingSections) {
         try {
-            const llm = grokLLm(GROK_3);
+            const llm = grokLLm(GROK_4_fast);
             const llmWithStructuredResponse = llm.withStructuredOutput(expandedDocSectionSchema(sectionsToAdd), {
                 strict: true
             });
@@ -326,15 +314,9 @@ Example of Correct Output:
 
 || **Existing Sections**: 
 ${existingSections.length > 0 ? (() => {
-                            const first = existingSections.slice(0, 10);
-                            let tail = [], base = JSON.stringify(first), out = base;
-                            for (let i = existingSections.length - 1; i >= 10; i--) {
-                                const cand = [existingSections[i], ...tail];
-                                const candOut = base + JSON.stringify(cand);
-                                if (candOut.length > 70000) break;
-                                tail = cand; out = candOut;
-                            }
-                            return `- ${out}
+                            const fullStr = JSON.stringify(existingSections);
+                            const trimmed = this.controlContext(fullStr, 70000);
+                            return `- ${trimmed}
 - ✅ Continue from these seamlessly.
 - Avoid repetition or duplication.
 - Ensure logical flow and cohesion with previously generated content.`;
@@ -353,7 +335,7 @@ Very Important message:
 - my requirements includes multiple type of documents and data,so based on your intelligence create most formal and industry grade standard format , it must not be weak and non professional(ex. white papers : dont just list the topics, also include all the sections that are formally required and keep the formallity and industry standard in mind.)
 `}
 `)], {
-                    timeout: 60 * 1000 // 60 seconds timeout
+                    timeout: 160 * 1000, // 160 seconds timeout
                 });
 
                 const sections = response?.sections || [];
@@ -365,20 +347,21 @@ Very Important message:
                     this.emit("sectionExpansionError", { error: "No sections returned", attempt: retry, batchIndex: Math.floor(processedSections / sectionsToAdd) });
                     retry++;
                     if (retry >= MAX_RETRIES) {
-                        console.error("[section expansion] Max retries reached. Exiting loop.");
+                        console.error("[section expansion] Max retries reached. Exiting loop.", retry, MAX_RETRIES);
                         break;
                     }
                 }
+                else {
+                    retry = 0;
+                }
                 // reset retry if successful
-                retry = 0;
                 processedSections += sections.length;
                 results.push(...sections);
                 this.logActivity("DocumentGenerator", `Processed sections: ${processedSections}/${sectionsToAdd}`, { results });
                 this.onLoadingStatus?.('info', `Processing section ${existingSections.length + 1}/${remainingSections + existingSections.length + 1}`);
             }
             this.logActivity("DocumentGenerator", `Section expansion completed: ${results.length} sections generated`, { results });
-            this.emit("sectionExpansionComplete", { totalSections: results.length, sections: results });
-            this.emit("")
+
             return results;
         } catch (error) {
             console.error("Error during section expansion:", error);
@@ -388,7 +371,6 @@ Very Important message:
 
     async generateDocumentCore(id, sections, props) {
         try {
-
             this.logActivity("DocumentGenerator", "Starting document creation process", { id, sections, props });
             this.emit("documentGenerationStart", { id, totalSections: sections.length });
             this.emit('statusUpdate', {
@@ -500,8 +482,9 @@ Very Important message:
             }
 
             for (const sec of sections) {
-                await this.generateSection(sec, sections, index, id, results, coverImage, props, cleanUpPaths, fileData, visualMap, searchMap);
-                this.emit("documentSectionProgress", { completed: index + 1, total: sections.length, index });
+                this.emit("documentSectionProgress", { completed: index, total: sections.length, index, isLoading: true, isCompleted: false, section: sec });
+                const content = await this.generateSection(sec, sections, index, id, results, coverImage, props, cleanUpPaths, fileData, visualMap, searchMap);
+                this.emit("documentSectionProgress", { completed: index, total: sections.length, index, isLoading: false, isCompleted: true, content, section: sec });
                 index++;
             }
 
@@ -582,7 +565,12 @@ Very Important message:
 
                 // Generate content using OpenAI
                 this.emit("sectionContentStart", { index, section: sec });
-                const content = await this.generateContent(sec, results, SearchCitations, searchResults, visualizations, fileData, index, id);
+                const GenContentFn = wrapWithRetry(
+                    async () => await this.generateContent(sec, results, SearchCitations, searchResults, visualizations, fileData, index, id), 3,
+                    2000
+                );
+
+                const content = await GenContentFn();
 
                 const finalItem = this.formatFinalContent(content, isFirst, isLast, isFrontCover, isEndCover, isContentCover, coverImage);
 
@@ -596,8 +584,7 @@ Very Important message:
                 });
 
                 results.push(finalItem || "");
-                this.emit("sectionComplete", { index, section: sec, content: finalItem });
-
+                return finalItem;
             } catch (error) {
                 console.error("Error generating content for section:", sec.sectionInfo, error);
             }
@@ -606,7 +593,9 @@ Very Important message:
         try {
             this.logActivity("DocumentGenerator", `Initializing: ${sec.sectionInfo || "not yet"} : ${index}`, { id, section: sec.sectionInfo });
             const sectionWithRetry = wrapWithRetry(generateSectionInternal, 3, 2000);
-            await sectionWithRetry();
+            const sectionContent = await sectionWithRetry();
+
+            return sectionContent;
         } catch (error) {
             console.error(`Error generating section ${sec.sectionInfo}:`, error);
             this.logActivity("DocumentGenerator", `Error generating section: ${sec.sectionInfo || "not yet"} : ${index}`, { id, error: error.message });
@@ -622,12 +611,11 @@ Very Important message:
         }
     }
 
-
-
-
-
     async generateContent(sec, results, SearchCitations, searchResults, visualizations, fileData, index, id) {
-
+        console.log("search data for this section is ", searchResults);
+        console.log("visualizations for this section is ", visualizations);
+        this.logActivity("DocumentGenerator", `Generating content via OpenAI for section: ${sec.sectionInfo || "not yet"} : ${index}`, { id, searchResults: searchResults.length, visualizations: visualizations.length, fileData: fileData ? "yes" : "no" });
+        // call openai
         const res = await openaiLLm(GPT4_1).invoke([
             new SystemMessage(`You are an intelligent document generator. Your task is to produce LaTeX (.tex) documents that dynamically adapt their style, formatting, and structure according to the user's requirements, document type, and context.
 Carefully analyze the entire chat history, including all user instructions, follow-ups, and any provided document sections.
@@ -646,18 +634,18 @@ Italic in LaTeX
  etc. use all latex formatting.
 `),
             // file data
-            new SystemMessage(`${this.isFileData ? `File data (use only when needed as per intent, otherwise you can also ignore this): ${fileData}` : '-'}`),
+            new SystemMessage(`${this.isFileData ? `File data (use only when needed as per intent, otherwise you can also ignore this): ${this.controlContext(fileData, 100000)}` : '-'}`),
             new SystemMessage(`${(() => {
                 const TOKEN_LIMIT = 700_000;
                 const CHARS_PER_TOKEN = 4;
                 const CHAR_LIMIT = TOKEN_LIMIT * CHARS_PER_TOKEN;
                 const str = JSON.stringify(results) || "not yet";
-                return str.length > CHAR_LIMIT ? str.slice(-CHAR_LIMIT) : str;
+                return this.controlContext(str, CHAR_LIMIT);
             })()} — these are the results that have already been generated; your task is to continue seamlessly from here. 
 Do not include \\end{document}, as it will be added automatically later. Never try to add it yourself.`),
-            new SystemMessage(`${searchResults.length > 0 ? `Here are the researched data results that you may use: ${searchResults.join("\n")}` : "-."}`),
+            new SystemMessage(`${searchResults.length > 0 ? `Here are the researched data results that you may use: ${this.controlContext(searchResults.join("\n"), 50000)}` : "-."}`),
             new SystemMessage(`${visualizations.length > 0 ? `Here are the visualizations that you may use: 
-                ${JSON.stringify(visualizations)} 
+                ${this.controlContext(JSON.stringify(visualizations), 20000)} 
 >> here are the path(dont make up the paths by your own and use this paths only.) : When generating LaTeX with visualizations:
 
 1. Never insert dummy or hallucinated paths.
@@ -700,6 +688,8 @@ IMPORTANT:
                 only use empty and place holder value when user want some format , template ,form etc. but never try to bypass the data driven answer by using placeholder values.
 
                 i have seen constant problem with overflowing content because you are not escaping the special latex character when needed to be shown( ex. % or $) handle the case properly when you want to show those character litrally to document and using this characters for latex. properly handle this.
+
+                dont try to generate duplicated content or repeated content section, use your intelligence to properly structure the next amount of sections that have high quality structure and sections to overall context and intent.
                 `)
         ], {
             timeout: 120 * 1000 // 2 min timeout
@@ -754,6 +744,29 @@ ${content || ""}
         } else {
             return content || "";
         }
+    }
+
+    async cleanUpGeneratedFiles(paths) {
+        const deleted = [];
+        const errors = [];
+
+        for (const filePath of paths) {
+            try {
+                const fullPath = path.resolve(filePath);
+                await fs.unlink(fullPath);
+                deleted.push(filePath);
+            } catch (err) {
+                if (err.code !== 'ENOENT') {
+                    errors.push({ file: filePath, error: err });
+                }
+            }
+        }
+
+        if (errors.length > 0) {
+            console.warn('⚠️ Errors during cleanup:', errors);
+        }
+
+        return { deleted, errors };
     }
 
     async finalizePDF(id, results, sections, cleanUpPaths) {
@@ -840,10 +853,9 @@ ${content || ""}
 
         if (pdfExists) {
             this.logActivity("DocumentGenerator", `PDF file created successfully: ${pdfFilePath}`, { id, pdfFilePath });
-            this.emit("pdfCompilationSuccess", { pdfFilePath });
             const bucketPath = pdfFilePath;
-            this.emit("documentUploaded", { bucketPath, pdfFilePath, fileName: `${fileNameWithNoExtention}.pdf` });
             const docUrl = await uploadGenerateDocument(bucketPath, `${fileNameWithNoExtention}.pdf`);
+            this.emit("documentUploaded", { bucketPath, pdfFilePath, fileName: `${fileNameWithNoExtention}.pdf`, publicUrl: docUrl });
             this.emit('statusUpdate', {
                 id,
                 status: `Generated`,
@@ -860,7 +872,8 @@ ${content || ""}
 
             this.logActivity("DocumentGenerator", "Cleanup paths prepared", { cleanUpPaths });
             this.emit('cleanupFiles', cleanUpPaths);
-
+            const cleanupResult = await this.cleanUpGeneratedFiles(cleanUpPaths);
+            this.logActivity("DocumentGenerator", "Cleanup completed", { cleanupResult });
             this.emit("documentComplete", { id, bucketPath, pdfFilePath, fileName: `${fileNameWithNoExtention}.pdf` });
             return {
                 url: docUrl,
@@ -869,7 +882,7 @@ ${content || ""}
         else {
             console.error("❌ PDF file creation failed, no PDF found after Creation.");
             this.logActivity("DocumentGenerator", `PDF file creation failed, no PDF found after Creation`, { id, pdfFilePath });
-            this.emit("pdfCompilationError", { error: "PDF file creation failed", pdfFilePath });
+            this.emit("error", { error: "PDF file creation failed", pdfFilePath });
             this.emit('statusUpdate', {
                 id,
                 isError: true,
@@ -877,8 +890,6 @@ ${content || ""}
             });
         }
     }
-
-
 
     // doc.js
     async generateSections(params) {
@@ -892,7 +903,7 @@ ${content || ""}
 
             while (processed < pages) {
                 const remaining = pages - processed;
-                const batchSize = Math.min(5, remaining);
+                const batchSize = Math.min(10, remaining);
                 this.emit("sectionGenChunkUpdate", { processed, remaining, batchSize, total: pages });
                 let isLastBatch = remaining <= batchSize;
 
@@ -916,13 +927,17 @@ ${content || ""}
                 processed += sections.length;
 
                 isLastBatch = processed >= pages || sections.length < batchSize;
+                this.logActivity("DocumentGenerator", `Batch processed: ${processed}/${pages}`, { currentBatchSize: sections.length, totalProcessed: processed });
             }
+            this.emit("sectionExpansionComplete", { totalSections: expandedSections.length, sections: expandedSections });
 
             this.logActivity("DocumentGenerator", `All sections expanded: ${expandedSections.length}`, {
                 completeGoal,
                 totalSections: expandedSections.length
             });
 
+            this.expandedSections = expandedSections;
+            console.log("All sections expanded:", expandedSections);
             return expandedSections;
         } catch (err) {
             console.error("Error in generateSections:", err);
@@ -930,24 +945,29 @@ ${content || ""}
         }
     }
 
-    // generateDocument.js (or createDocument.js, whichever builds/stores doc)
     async generate(params) {
         try {
-            const { pages, coverPage, completeGoal } = params;
-            const dbEntry = uuid();
+            const { pages: propPages, dbEntry } = params;
+            const pages = Math.min(Math.max(propPages || 1, 1), 200); // Clamp between 1 and 200
 
             // Step 1: Collect all sections
-            const expandedSections = await this.generateSections(params);
+            if (this.expandedSections && this.expandedSections.length > 0) {
+                console.log("Using pre-expanded sections.");
+            }
+            else {
+                const expandedSections = await this.generateSections(params);
+                this.expandedSections = expandedSections;
+            }
 
-            if (!expandedSections || expandedSections.length === 0) {
+            if (!this.expandedSections || this.expandedSections.length === 0) {
                 return { error: "No sections generated." };
             }
 
             // Step 2: Build doc (fireNForget or await)
-            const docPromise = this.generateDocumentCore(dbEntry, expandedSections, params);
+            const docPromise = this.generateDocumentCore(dbEntry, this.expandedSections, params);
             const url = this.options?.fireNForget ? (docPromise && null) : await docPromise;
 
-            const fileUrl = getGeneratedDocumentUrl(url?.url || "");
+            const fileUrl = getGeneratedDocumentUrl(url || "");
 
             this.emit("file", { url: fileUrl });
             this.onLoadingStatus?.('info', `Document Planning Done, Generating Document.`);
@@ -956,7 +976,7 @@ ${content || ""}
                 success: true,
                 documentId: dbEntry,
                 pages,
-                sections: expandedSections,
+                sections: this.expandedSections,
                 url: fileUrl,
                 status: this.options?.fireNForget
                     ? "Document generation started (fire-and-forget)."
@@ -968,6 +988,7 @@ ${content || ""}
                 message: "Document creation failed",
                 isBreakage: true,
             });
+            this.emit("error", { error: "Document creation failed", message: error.message });
             return { error: "Document creation failed", message: error.message };
         }
     }

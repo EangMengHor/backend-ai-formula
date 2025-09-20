@@ -15,6 +15,7 @@ export const GPT5 = "gpt-5-2025-08-07"
 // anthropic
 export const CLAUDE_sonnat = "claude-3-5-sonnet-20240620";
 export const CLAUDE_3_5_haiku = "claude-3-haiku-20240307";
+export const CLAUDE_3_7_sonnat = "claude-3-7-sonnet-latest"
 export const CLAUDE_4 = "claude-opus-4-20250514"
 // gemini
 export const GEMINI_2_5_Exp = `google/gemini-2.5-pro-exp-03-25:free`;
@@ -24,4 +25,4 @@ export const embeddingAda2 = `text-embedding-ada-002`;
 // grok
 export const GROK_4 = "grok-4-0709";
 export const GROK_3 = "grok-3";
-
+export const GROK_4_fast = "grok-4-fast-non-reasoning"

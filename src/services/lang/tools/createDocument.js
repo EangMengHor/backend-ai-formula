@@ -23,8 +23,16 @@ import { queryPinecone } from "../../pineconeStore.js";
 import { getDbDoc } from "../../../db/services/generatedDoc/getDbDoc.js";
 import { generateAllImages } from "../../images/docGenImage.js";
 import { DocumentGenerator } from "../../docGenModule/doc.js";
-
-
+import { updateDbDoc } from "../../../db/services/generatedDoc/updateDbDoc.js";
+// event to handle
+//  1.sectionGenChunkUpdate  :emit event 
+// 2.sectionExpansionComplete : store in database4
+// 3. 
+const updateStatusWithRetry = wrapWithRetry(
+    updateIndexElement,
+    2,
+    1000
+)
 export default function createDocument(userContextObject) {
     if (!userContextObject) {
         throw new Error("User context object is required.");
@@ -33,6 +41,7 @@ export default function createDocument(userContextObject) {
     const createDocumentFn = userContextObject.wrapUserContext(
         async function (ctx, props) {
             try {
+                console.log(props, " createDocument called with props");
                 const pages = (props.pages > 50 ? 50 : props.pages) || 5;
                 const intent = props.completeGoal || "";
 
@@ -50,9 +59,6 @@ export default function createDocument(userContextObject) {
                     },
                     onLoadingStatus: (type, message) => {
                         ctx.socket.emitLoadingStatus(message);
-                    },
-                    onError: (error) => {
-                        ctx.socket.emit("error", error);
                     }
                 });
 
@@ -63,7 +69,6 @@ export default function createDocument(userContextObject) {
                     throw new Error("Failed to create initial document in DB.");
                 }
                 docGen.dbEntry = initialDbEntry;
-
 
                 docGen.on("statusUpdate", async (e) => {
                     if (docGen.dbEntry) {
@@ -81,29 +86,48 @@ export default function createDocument(userContextObject) {
 
                 docGen.on("documentSectionProgress", async (e) => {
                     if (docGen.dbEntry) {
+                        console.log(e, "Section progress event[completedEvent]", "ID:", docGen.dbEntry, docGen.expandedSections?.indexOf(e.section) ?? (e.index || 0), "<index");
                         await updateStatusWithRetry({
                             id: docGen.dbEntry,
-                            index: e.index,
-                            isLoading: true,
+                            index: docGen.expandedSections?.indexOf(e.section) ?? (e.index || 0),
+                            isLoading: e.isLoading ?? false,
+                            isCompleted: e.isCompleted ?? false,
+                            content: e.content ?? "",
+                            status: e.isCompleted ? `Section ${docGen.expandedSections?.indexOf(e.section) + 1} completed` : e.isLoading ? `Section ${docGen.expandedSections?.indexOf(e.section) + 1} in progress` : `Section ${docGen.expandedSections?.indexOf(e.section) + 1} pending`,
                         });
                     }
                 });
 
-                docGen.on("sectionComplete", async (e) => {
+                // store the sections in datbase
+                docGen.on("sectionExpansionComplete", async (e) => {
                     if (docGen.dbEntry) {
-                        await updateStatusWithRetry({
-                            id: docGen.dbEntry,
-                            index: e.index,
-                            isLoading: false,
-                            isCompleted: true,
-                            content: e.content || "not yet",
-                            status: `${e.index + 1}/${e.total || 1} sections Completed`,
-                        });
+                        console.log(e, "Section expansion complete event", "ID:", docGen.dbEntry);
+                        await updateDbDoc(
+                            docGen.dbEntry,
+                            {
+                                content: e.sections.map(sec => ({ content: "", isCompleted: false, isLoading: false, ...(sec || {}) })),
+                            }
+                        );
                     }
+
                 });
+
+                docGen.on("error", async (e) => {
+                    if (docGen.dbEntry) {
+                        console.log(e, "PDF compilation error event", "ID:", docGen.dbEntry);
+                        await updateDbDoc(
+                            docGen.dbEntry,
+                            {
+                                isError: true,
+                                status: `PDF Compilation Error: ${e?.error ?? e.error?.message}`
+                            }
+                        );
+                    }
+                })
 
                 docGen.on("sectionError", async (e) => {
                     if (docGen.dbEntry) {
+                        console.log(e, "Section error event", "ID:", docGen.dbEntry);
                         await updateStatusWithRetry({
                             id: docGen.dbEntry,
                             index: e.index,
@@ -115,12 +139,13 @@ export default function createDocument(userContextObject) {
                     }
                 });
 
-                docGen.on("documentComplete", async (e) => {
+                docGen.on("documentUploaded", async (e) => {
                     if (docGen.dbEntry) {
+                        console.log(e, "Document complete event", "ID:", docGen.dbEntry, e);
                         await updateStatusWithRetry({
                             id: docGen.dbEntry,
                             status: `Generated`,
-                            fileBucketPath: e.bucketPath,
+                            fileBucketPath: e.publicUrl,
                             isCompleted: true,
                         });
                     }
