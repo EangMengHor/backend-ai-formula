@@ -64,6 +64,7 @@ Creative Guidance:
 - Use ${theme} color strategically in the border elements with soft colors in low opacity code wash or background will be white only just use this theme color with some other good colors for some assets
 - try to make the overall image more aligned and meaningful with real world. not too much dummy designs
 negetive prompts:
+- no text or labels or titles, just abstract and thematic design
 - dont use very dark color , high opacity and large assets and illustration which can make the upcoming text unreadable.
 - it must be not too less effort which makes it totally unnoticeable
 - dont make it look like a kids project , it must be clean and professional 
