@@ -147,7 +147,7 @@ ${fileDataMerged}`;
 
     async performSectionExpansion(sectionsToAdd = 5, existingSections = [], isLastBatch = false, intent, remainingSections) {
         try {
-            const llm = grokLLm(GROK_4_fast);
+            const llm = grokLLm(GROK_3);
             const llmWithStructuredResponse = llm.withStructuredOutput(expandedDocSectionSchema(sectionsToAdd), {
                 strict: true
             });
