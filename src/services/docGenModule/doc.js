@@ -315,7 +315,7 @@ Example of Correct Output:
 || **Existing Sections**: 
 ${existingSections.length > 0 ? (() => {
                             const fullStr = JSON.stringify(existingSections);
-                            const trimmed = this.controlContext(fullStr, 70000);
+                            const trimmed = this.controlContext(fullStr, 700000);
                             return `- ${trimmed}
 - ✅ Continue from these seamlessly.
 - Avoid repetition or duplication.

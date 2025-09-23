@@ -50,7 +50,7 @@ Strict Rules:
 - The border decorations should be elegant and thematic, but not overpowering or cluttered,find right balance between too heavy and too light
 - Use design elements that are professional, high-quality, and meaningful, avoiding anything that looks like a flyer or ad.
 - dont make childish or cartoonish borders and designs , it must be professional and clean 
-- Color theme: Incorporate ${theme} as accent color in the decorative elements
+- Color theme: Incorporate ${theme} as accent color in the decorative elements(make sure to keep the 10% opacity, if colors are too hard and dark then reduce the opacity to 8-10% , and always keep the  design borders light and lowest visible opacity) , but feel free to use complementary colors that harmonize well with it. just use colors with low opacity which makes it more premium and high quality
 - Do NOT use literal icons, flags, text, numbers, or obvious clipart symbols.
 - Instead, use abstract patterns, gradients, geometric lines, or subtle thematic motifs inspired by "${title}".
 - Style must be clean, modern, and minimal — more like a watermark frame or abstract border, not a poster or flyer.
