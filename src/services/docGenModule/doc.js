@@ -717,10 +717,7 @@ ${isFrontCover ? `
 \\restoregeometry
 ` : ""}
 
-% --- Apply content background for all following pages ---
-${isContentCover ? `
-\\SetContentBackground{${coverImage.find(img => img.type === "content")?.path}}
-` : ""}
+
 
 ${content || ""}
 `;
