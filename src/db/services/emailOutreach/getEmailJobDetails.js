@@ -1,7 +1,7 @@
 import { getSupabaseClient } from "../../connectdb.db.js";
 import { emailArticlesTable, emailAuthorTable, emailJobsTable } from "../../tables.js";
 
-export async function getEmailJobDetails(emailJobId) {
+export async function getEmailJobDetails(emailJobId, isReplyFilter = false) {
     try {
 
         const supabaseClient = await getSupabaseClient();
@@ -33,11 +33,28 @@ export async function getEmailJobDetails(emailJobId) {
         const allArticleId = allArticles.map(article => article.id);
         console.log("All article IDs:", allArticleId);
 
-        const { data: authorData, error: authorError } = await supabaseClient
-            .from(emailAuthorTable)
-            .select('*')
-            .in('articleId', allArticleId);
+        let authorData = null;
+        let authorError = null;
+        if (isReplyFilter) {
 
+            const dbData = await supabaseClient
+                .from(emailAuthorTable)
+                .select('*')
+                .in('articleId', allArticleId)
+                .not('replyOutboundIds', 'is', null);
+            authorData = dbData.data;
+            authorError = dbData.error;
+        }
+
+        else {
+            const dbData = await supabaseClient
+                .from(emailAuthorTable)
+                .select('*')
+                .in('articleId', allArticleId);
+
+            authorData = dbData.data;
+            authorError = dbData.error;
+        }
         console.log("Author data fetched:", authorData);
         if (authorError) {
             throw new Error("Fetch failed: " + authorError.message);
