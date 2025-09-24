@@ -32,17 +32,38 @@ export async function getAllReply(req, res) {
 
         console.log("All Job Details fetched", allJobDetails);
         const allReply = allJobDetails.flatMap((job) => {
-            return job.articles.flatMap((article) => {
-                delete article?.contentSnippet
-                return article?.authors?.filter(author => author?.replyOutboundIds)?.map(author => ({
-                    reply: author?.replyContent, email: author?.authorEmail, name: author?.authorName, authorId: author?.id, repliedAt: author?.repliedAt, jobData: job.jobDetails, articleData: (
-                        () => {
-                            delete article?.authors
-                            return article
-                        }
-                    )()
+            const mode = job.jobDetails.mode || 'firecrawl';
+            const isPodcastMode = mode === 'podcast';
+
+            if (isPodcastMode) {
+                // Handle podcast mode - outreach data is directly on podcast records
+                return job.podcasts?.filter(podcast => podcast?.replyOutboundId)?.map(podcast => ({
+                    reply: podcast?.replyContent,
+                    email: podcast?.email,
+                    name: podcast?.publisher,
+                    authorId: podcast?.id,
+                    repliedAt: podcast?.repliedAt,
+                    jobData: job.jobDetails,
+                    articleData: (() => {
+                        // Return podcast data without reply fields for articleData
+                        const { replyOutboundId, replyContent, repliedAt, ...podcastData } = podcast;
+                        return podcastData;
+                    })()
                 })) || []
-            })
+            } else {
+                // Handle firecrawl mode (existing logic)
+                return job.articles.flatMap((article) => {
+                    delete article?.contentSnippet
+                    return article?.authors?.filter(author => author?.replyOutboundIds)?.map(author => ({
+                        reply: author?.replyContent, email: author?.authorEmail, name: author?.authorName, authorId: author?.id, repliedAt: author?.repliedAt, jobData: job.jobDetails, articleData: (
+                            () => {
+                                delete article?.authors
+                                return article
+                            }
+                        )()
+                    })) || []
+                })
+            }
         })
         // structure [{t:timestamptz,replyCount:int}]
         const engagementGraph = Object.values(

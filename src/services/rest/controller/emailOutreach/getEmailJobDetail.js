@@ -17,34 +17,63 @@ export async function getEmailJobDetailsController(req, res) {
             );
         }
 
-        // Compute stats
-        const { jobDetails, articles } = data;
-        const articlesCount = articles.length;
-        const goal = jobDetails.numberOfArticles;
+        // Compute stats based on mode
+        const { jobDetails } = data;
+        const mode = jobDetails.mode || 'firecrawl';
+        const isPodcastMode = mode === 'podcast';
 
-        // Author stats
-        const allAuthors = articles.flatMap(article => article.authors || []);
-        const totalAuthors = allAuthors.length;
-        const uniqueAuthors = new Set(allAuthors.map(a => a.authorEmail || a.authorName)).size;
-        const authorsWithOutreach = allAuthors.filter(a => a.isOutreached).length;
-        const averageAuthorsPerArticle = articlesCount > 0 ? totalAuthors / articlesCount : 0;
+        let itemsCount, goal, allAuthors, totalAuthors, uniqueAuthors, authorsWithOutreach, averageAuthorsPerItem, itemsWithAuthors, itemDates, oldestItem, newestItem;
+
+        if (isPodcastMode) {
+            // Handle podcast mode
+            const { podcasts } = data;
+            itemsCount = podcasts.length;
+            goal = jobDetails.numberOfArticles; // Same goal field for both modes
+
+            // For podcasts, each podcast record has outreach data directly
+            allAuthors = podcasts; // Podcasts are treated as "authors" for stats
+            totalAuthors = allAuthors.length;
+            uniqueAuthors = new Set(allAuthors.map(p => p.email || p.publisher)).size; // Use email or publisher as unique identifier
+            authorsWithOutreach = allAuthors.filter(p => p.isOutreached).length;
+            averageAuthorsPerItem = itemsCount > 0 ? totalAuthors / itemsCount : 0; // Always 1:1 for podcasts
+
+            // For podcasts, all items have outreach data
+            itemsWithAuthors = itemsCount;
+
+            // Date stats from podcast publishDate
+            itemDates = podcasts.map(p => new Date(p.publishDate)).filter(d => !isNaN(d));
+            oldestItem = itemDates.length > 0 ? new Date(Math.min(...itemDates)) : null;
+            newestItem = itemDates.length > 0 ? new Date(Math.max(...itemDates)) : null;
+        } else {
+            // Handle firecrawl mode (existing logic)
+            const { articles } = data;
+            itemsCount = articles.length;
+            goal = jobDetails.numberOfArticles;
+
+            // Author stats
+            allAuthors = articles.flatMap(article => article.authors || []);
+            totalAuthors = allAuthors.length;
+            uniqueAuthors = new Set(allAuthors.map(a => a.authorEmail || a.authorName)).size;
+            authorsWithOutreach = allAuthors.filter(a => a.isOutreached).length;
+            averageAuthorsPerItem = itemsCount > 0 ? totalAuthors / itemsCount : 0;
+
+            // Article stats
+            itemsWithAuthors = articles.filter(a => (a.authors || []).length > 0).length;
+
+            // Date stats
+            itemDates = articles.map(a => new Date(a.articleCreationDate)).filter(d => !isNaN(d));
+            oldestItem = itemDates.length > 0 ? new Date(Math.min(...itemDates)) : null;
+            newestItem = itemDates.length > 0 ? new Date(Math.max(...itemDates)) : null;
+        }
 
         const completionPercentage = (jobDetails.isCompleted || jobDetails.isError) ? 100 :
             (uniqueAuthors >= goal && authorsWithOutreach === uniqueAuthors) ? 100 :
                 (() => {
-                    const phase1Progress = Math.min(33.33, (articlesCount / goal) * 33.33); // Article finding
+                    const phase1Progress = Math.min(33.33, (itemsCount / goal) * 33.33); // Item finding
                     const phase2Progress = uniqueAuthors >= goal ? 33.33 : (uniqueAuthors / goal) * 33.33; // Author enrichment/identification
                     const phase3Progress = uniqueAuthors > 0 ? (authorsWithOutreach / uniqueAuthors) * 33.33 : 0; // Author outreach
                     return Math.min(100, phase1Progress + phase2Progress + phase3Progress);
                 })();
-
-        // Article stats
-        const articlesWithAuthors = articles.filter(a => (a.authors || []).length > 0).length;
-
-        // Date stats
-        const articleDates = articles.map(a => new Date(a.articleCreationDate)).filter(d => !isNaN(d));
-        const oldestArticle = articleDates.length > 0 ? new Date(Math.min(...articleDates)) : null;
-        const newestArticle = articleDates.length > 0 ? new Date(Math.max(...articleDates)) : null;
 
         // Workflow phase
         let workflowPhase = "";
@@ -56,26 +85,26 @@ export async function getEmailJobDetailsController(req, res) {
             workflowPhase = "Sending Outreach . . .";
         } else if (uniqueAuthors >= goal) {
             workflowPhase = "Author Enrichment . . .    ";
-        } else if (articlesCount >= goal) {
-            workflowPhase = "Author Identification . . .";
-        } else if (articlesCount > 0) {
-            workflowPhase = "Article Finding . . .";
+        } else if (itemsCount >= goal) {
+            workflowPhase = isPodcastMode ? "Podcast Identification . . ." : "Author Identification . . .";
+        } else if (itemsCount > 0) {
+            workflowPhase = isPodcastMode ? "Podcast Finding . . ." : "Article Finding . . .";
         } else {
             workflowPhase = "Initializing . . . .";
         }
 
         const stats = {
             completionPercentage: Math.round(completionPercentage * 100) / 100, // Round to 2 decimals
-            totalArticles: articlesCount,
+            totalArticles: itemsCount,
             goalArticles: goal,
             totalAuthors,
             uniqueAuthors,
             authorsWithOutreach,
-            averageAuthorsPerArticle: Math.round(averageAuthorsPerArticle * 100) / 100,
-            articlesWithAuthors,
+            averageAuthorsPerArticle: Math.round(averageAuthorsPerItem * 100) / 100,
+            articlesWithAuthors: itemsWithAuthors,
             workflowPhase,
-            oldestArticle,
-            newestArticle
+            oldestArticle: oldestItem,
+            newestArticle: newestItem
         };
 
         return res.status(200).json(

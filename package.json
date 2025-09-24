@@ -54,6 +54,7 @@
         "p-limit": "^6.2.0",
         "pdf-lib": "^1.17.1",
         "pdfjs-dist": "^3.11.174",
+        "podcast-api": "^2.0.4",
         "socket.io": "^4.8.1",
         "tiktoken": "^1.0.20",
         "tldts": "^7.0.14",

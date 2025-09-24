@@ -17,7 +17,7 @@ import sendCoreEmail from "../../src/services/emails/sendCoreEmail.js";
 
     // console.log(data, "=========================");
     // console.log("\n=== Tests finished ===");
-    const d = await getEmailJobDetails(54);
-    console.log(d, "=========================");
+    const d = await getEmailJobDetails(80);
+    console.log(JSON.stringify(d, null, 2), "=========================");
     await new Promise(resolve => setTimeout(resolve, 10000000));
 })()

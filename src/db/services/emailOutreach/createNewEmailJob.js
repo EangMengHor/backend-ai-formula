@@ -13,7 +13,8 @@ export async function emailJobTable({
     options: {
         isUpdate = false,
         isCreateNew = true
-    } = {}
+    } = {},
+    mode = "firecrawl"
 }) {
     try {
         const supabaseClient = await getSupabaseClient();
@@ -45,7 +46,8 @@ export async function emailJobTable({
                 userId: userId ?? existingData.userId,
                 isCompleted: isCompleted ?? existingData.isCompleted,
                 isError: isError ?? existingData.isError,
-                pitchDeskPrompt: pitchDeskPrompt ?? existingData.pitchDeskPrompt
+                pitchDeskPrompt: pitchDeskPrompt ?? existingData.pitchDeskPrompt,
+                mode: mode ?? existingData.mode
             };
 
             // 3. Perform update
@@ -70,7 +72,8 @@ export async function emailJobTable({
                 userId,
                 isCompleted: isCompleted ?? false,
                 isError: isError ?? false,
-                pitchDeskPrompt: pitchDeskPrompt ?? null
+                pitchDeskPrompt: pitchDeskPrompt ?? null,
+                mode: mode ?? null
             };
 
             const { data: newRecord, error: insertError } = await supabaseClient

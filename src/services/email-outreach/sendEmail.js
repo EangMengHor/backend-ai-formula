@@ -3,9 +3,16 @@ import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { emailContentSchema } from "./schema.js";
 import envVariables from "../../envConfig.js";
 import sendCoreEmail from "../emails/sendCoreEmail.js";
+
+
 const MAX_ARTICLE_CONTENT_LENGTH = 4000; // Adjust based on token limits and other message lengths
+
+
+
 export async function sentEmail({
-    authorId,
+    isPodcast = false,
+    dbId,
+    authorDbId,
     articleContent,
     authorEmail,
     authorName,
@@ -13,7 +20,16 @@ export async function sentEmail({
     senderName = "James Scott"
 }) {
     try {
-
+        console.log("sentEmail called with:", {
+            isPodcast,
+            dbId,
+            authorDbId,
+            articleContent,
+            authorEmail,
+            authorName,
+            pitchDeskPrompt,
+            senderName
+        })
         const llm = new ChatOpenAI({
             model: "gpt-4.1-2025-04-14",
             apiKey: envVariables.OPENAI_API_KEY
@@ -65,7 +81,8 @@ Now generate:
             recipientEmail: authorEmail,
             subject: emailContent.title,
             emailContent: emailContent.pitchDesk,
-            id: authorId
+            id: isPodcast ? dbId : authorDbId,
+            isPodcast: isPodcast
         })
 
         if (!messageId) {
@@ -76,8 +93,6 @@ Now generate:
             messageId: messageId?.messageId,
             articleSummary: emailContent.pitchDesk
         }
-
-
 
     } catch (error) {
         console.error("Error in sentEmail:", error);
