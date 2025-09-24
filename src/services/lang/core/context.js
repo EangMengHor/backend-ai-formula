@@ -271,7 +271,7 @@ export class userContext {
             getUserVectorStore,
             UrlScraperTool,
             financialRealtimedata,
-            crawlWebPage,
+            // crawlWebPage,
             createDocument,
             alphaFoldTool,
 
