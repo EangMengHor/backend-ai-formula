@@ -7,6 +7,12 @@ export async function updateMessageId({
     messageId,
     emailContent
 }) {
+    console.log({
+        articleId,
+        authorId,
+        messageId,
+        emailContent
+    })
     try {
         const supabaseClient = await getSupabaseClient()
         const { data: articleData, error: articleError } = await supabaseClient

@@ -13,11 +13,20 @@ export async function startEmailOutReachModule(req, res) {
             senderName,
             pitchDeskPrompt,
             userId,
+            mode
         } = req.body;
 
         if (!query || !numberOfArticles || !freshness || !senderName || !pitchDeskPrompt || !userId) {
             return res.status(400).json(
                 new apiError(400, "Missing required fields: query, numberOfArticles, freshness, senderName, pitchDeskPrompt, userId")
+            );
+        }
+
+        const validModes = ["firecrawl", "podcast"];
+
+        if (mode && !validModes.includes(mode)) {
+            return res.status(400).json(
+                new apiError(400, `Invalid mode. Supported modes are: ${validModes.join(", ")}`)
             );
         }
 
@@ -28,7 +37,8 @@ export async function startEmailOutReachModule(req, res) {
             numberOfArticles,
             userId,
             pitchDeskPrompt,
-            options: { isCreateNew: true, isUpdate: false }
+            options: { isCreateNew: true, isUpdate: false },
+            mode: mode == "firecrawl" ? "firecrawl" : "podcast"
         });
 
         if (!jobData || !jobData.id) {
@@ -48,7 +58,8 @@ export async function startEmailOutReachModule(req, res) {
             senderName,
             pitchDeskPrompt,
             jobId,
-            userId
+            userId,
+            isPodcastApi: mode === "podcast"
         })
         return res.status(200).json(
             new apiResponse(200, { jobId }, "Email outreach module started",)

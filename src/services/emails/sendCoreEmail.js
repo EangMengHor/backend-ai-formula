@@ -17,7 +17,8 @@ async function sendCoreEmail({
     recipientEmail,
     subject,
     emailContent,
-    id
+    id,
+    isPodcast
 }) {
     try {
         console.log(id, "sendCoreEmail called");
@@ -27,7 +28,8 @@ async function sendCoreEmail({
                 receiverEmail: recipientEmail,
                 title: subject,
                 emailContent,
-                id: id
+                id: id,
+                isPodcast
             })
         );
         console.log("sendCoreEmail response:", message.data);
