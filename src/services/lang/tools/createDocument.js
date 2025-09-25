@@ -161,6 +161,9 @@ export default function createDocument(userContextObject) {
                     pages: pages,
                     coverPage: props.coverPage,
                     completeGoal: intent,
+                    metadata: props?.metadata || {
+                        includeTableOfContent: false
+                    },
                 });
 
                 // Return immediately with the dbEntry
