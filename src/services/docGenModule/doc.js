@@ -1044,3 +1044,21 @@ ${content || ""}
 
 }
 
+(
+    async function () {
+        const doc = new DocumentGenerator()
+        console.log(await doc.generate({
+            pages: 30,
+            coverPage: {
+                isCreativeCoverPage: true,
+                title: "stock market analysis 2025 ",
+                themeColorCode: "gray and red mordern gradient"
+            },
+            metadata: {
+                includeTableOfContent: true
+            },
+            completeGoal: "generate document on stock market analysis 2025",
+        }), "final output !")
+        await new Promise(res => setTimeout(res, 900000));
+    }
+)()
