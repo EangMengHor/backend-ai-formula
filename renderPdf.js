@@ -22,7 +22,7 @@ function spawnWithTimeout(command, args, options) {
 }
 
 
-export async function runPdflatex(texFilePath, cwd, { runs = 2 } = {}) {
+export async function runPdflatex(texFilePath, cwd, { runs = 4 } = {}) {
     const texFileName = path.basename(texFilePath);
     const baseName = texFileName.replace(/\.tex$/, '');
     // Always look for outputs in the same folder as the .tex file
@@ -97,3 +97,5 @@ export async function runPdflatex(texFilePath, cwd, { runs = 2 } = {}) {
         log: outLogPath
     };
 }
+
+

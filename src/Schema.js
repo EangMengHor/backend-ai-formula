@@ -580,6 +580,7 @@ If isCreativeCoverPage is true → provide a short, clean title matching the ove
 (e.g., "Bitcoin 5 Year Analysis", "Tesla Stock Outlook").  
 If isCreativeCoverPage is false → set to "not".
 `),
+
         themeColorCode: z.string().describe(`
 Defines the color theme for the cover page and document.
 
@@ -591,10 +592,10 @@ Defines the color theme for the cover page and document.
 
 - If isCreativeCoverPage is **false**, set this field to "not".
 `)
-    }).describe("Creative cover is the default. Only return false if the document is strictly legal, government, or requires a rigid formal format.")
-
-
-    // visualizations:z.ob
+    }).describe("Creative cover is the default. Only return false if the document is strictly legal, government, or requires a rigid formal format."),
+    metadata: z.object({
+        includeTableOfContent: z.boolean().describe("if user specified to include table of content in begining of document then make it true, if you generally think that table of content is needed for the document then also make it true, otherwise false"),
+    }),
 })
 
 
