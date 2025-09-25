@@ -53,6 +53,7 @@ export default function createDocument(userContextObject) {
                     prompt: ctx.prompt || "",
                     cotFileData: ctx.cotFileData || "",
                     fireNForget: true,
+                    metadata: props?.metadata || {},
                     onStatusUpdate: (status) => {
                         // Handle status updates
                         logActivity("createDocument", "Status update", { status });

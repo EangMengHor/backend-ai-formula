@@ -40,10 +40,12 @@ export class DocumentGenerator extends EventEmitter {
         this.longerProcessedChatHistory = options.longerProcessedChatHistory || "";
         this.prompt = options.prompt || "";
         this.cotFileData = options.cotFileData || "";
+
+
         this.expandedSections = options.expandedSections || [];
         this.LATEX_PREAMBLE = `
 \\documentclass{article}
-\\usepackage[margin=0.5cm]{geometry}
+\\usepackage[a4paper, margin=1in]{geometry}
 \\usepackage{graphicx}
 \\usepackage{subcaption}
 \\usepackage{wrapfig}
@@ -51,14 +53,10 @@ export class DocumentGenerator extends EventEmitter {
 \\usepackage{hyperref}
 \\usepackage{amsmath, amssymb}
 \\usepackage{tabularray}
-\\usepackage{eso-pic}   % for full-page background images
-
-% --- Safe graphics ---
+\\usepackage{eso-pic}  
 \\newcommand{\\safeincludegraphics}[2][]{%
   \\IfFileExists{#2}{\\includegraphics[#1]{#2}}{}%
 }
-
-% --- Background helpers ---
 \\newcommand{\\SetContentBackground}[1]{%
   \\AddToShipoutPictureBG{%
     \\IfFileExists{#1}{\\includegraphics[width=\\paperwidth,height=\\paperheight]{#1}}{}%
@@ -67,6 +65,9 @@ export class DocumentGenerator extends EventEmitter {
 \\newcommand{\\ClearBackground}{%
   \\ClearShipoutPictureBG
 }
+\\setcounter{secnumdepth}{3} 
+\\setcounter{tocdepth}{3}    
+\\renewcommand{\\contentsname}{Table of Contents} 
 
 \\begin{document}
 \\setlength{\\parskip}{1em}
@@ -143,7 +144,6 @@ ${fileDataMerged}`;
             };
         }
     }
-
 
     async performSectionExpansion(sectionsToAdd = 5, existingSections = [], isLastBatch = false, intent, remainingSections) {
         try {
@@ -458,10 +458,6 @@ Very Important message:
                             path: imageResponse?.frontCover || ""
                         },
                         {
-                            type: "content",
-                            path: imageResponse?.contentTheme || ""
-                        },
-                        {
                             type: "back",
                             path: imageResponse?.endCover || ""
                         }
@@ -489,7 +485,9 @@ Very Important message:
             }
 
             this.emit("documentAssemblyStart", { id, sectionCount: sections.length });
-            const file = await this.finalizePDF(id, results, sections, cleanUpPaths);
+            // append table of content if required
+            console.log("table of content ", props, props?.metadata?.includeTableOfContent && props?.coverPage?.title ? this.appendTableOfContent(props?.coverPage?.title, results.join("\n\n")) : results);
+            const file = await this.finalizePDF(id, props?.metadata?.includeTableOfContent && props?.coverPage?.title ? this.appendTableOfContent(props?.coverPage?.title, results.join("\n\n")) : results, sections, cleanUpPaths);
             console.log(file, "is the final file");
             return file?.url;
         } catch (error) {
@@ -535,7 +533,6 @@ Very Important message:
                 // cover
                 const isFrontCover = isFirst && props?.coverPage?.isCreativeCoverPage && coverImage.find(image => image?.type === "front")?.path;
                 const isEndCover = isLast && props?.coverPage?.isCreativeCoverPage && coverImage.find(image => image?.type == "back")?.path;
-                const isContentCover = props?.coverPage?.isCreativeCoverPage && coverImage.find(image => image?.type == "content")?.path;
 
                 const isVisual = sec.visualization && sec.visualization.numOfVisualization > 0;
                 let searchResults = [];
@@ -572,7 +569,7 @@ Very Important message:
 
                 const content = await GenContentFn();
 
-                const finalItem = this.formatFinalContent(content, isFirst, isLast, isFrontCover, isEndCover, isContentCover, coverImage);
+                const finalItem = this.formatFinalContent(content, isFirst, isLast, isFrontCover, isEndCover, coverImage);
 
                 this.emit('statusUpdate', {
                     id,
@@ -700,7 +697,7 @@ IMPORTANT:
         return res.content;
     }
 
-    formatFinalContent(content, isFirst, isLast, isFrontCover, isEndCover, isContentCover, coverImage) {
+    formatFinalContent(content, isFirst, isLast, isFrontCover, isEndCover, coverImage) {
         if (isFirst) {
             return `${this.LATEX_PREAMBLE}
 ${isFrontCover ? `
@@ -743,6 +740,69 @@ ${content || ""}
         }
     }
 
+    // this code add table of content, title page etc. if table of content is required
+    appendTableOfContent(title, texContent) {
+        const today = new Date().toISOString().split("T")[0]; // YYYY-MM-DD
+        texContent = texContent.replace(/\\section\*/g, '\\section');
+        texContent = texContent.replace(/\\subsection\*/g, '\\subsection');
+        texContent = texContent.replace(/\\subsubsection\*/g, '\\subsubsection');
+
+        // --- Regex patterns to detect pieces ---
+        const preambleRegex = /\\documentclass[\s\S]*?\\begin\{document\}/;
+        const coverRegex = /\\newgeometry\{margin=0cm\}[\s\S]*?\\restoregeometry/;
+        const titlePageRegex = /\\begin\{titlepage\}[\s\S]*?\\end\{titlepage\}/;
+
+        // --- Standard TOC block ---
+        const tocBlock = `
+% === Auto Table of Contents ===
+\\clearpage
+\\phantomsection
+\\tableofcontents
+\\clearpage
+% === End TOC ===
+
+% === Reset page numbering so TOC matches ===
+\\setcounter{page}{1}
+`;
+        // --- Extract preamble ---
+        const preambleMatch = texContent.match(preambleRegex);
+        if (!preambleMatch) {
+            throw new Error("Invalid LaTeX: missing \\documentclass or \\begin{document}");
+        }
+
+        const preamble = preambleMatch[0]; // everything up to \begin{document}
+        let body = texContent.replace(preambleRegex, ""); // everything after \begin{document}
+
+        // --- Case 1: Cover page exists ---
+        if (coverRegex.test(body)) {
+            body = body.replace(coverRegex, match => `${match}\n${tocBlock}`);
+            return `${preamble}${body}`;
+        }
+
+        // --- Case 2: Plain title page exists ---
+        if (titlePageRegex.test(body)) {
+            body = body.replace(titlePageRegex, match => `${match}\n${tocBlock}`);
+            return `${preamble}${body}`;
+        }
+
+        // --- Case 3: No title page -> create one ---
+        const titlePage = `
+% === Auto Title Page ===
+\\newgeometry{margin=0cm}
+\\begin{titlepage}
+  \\centering
+  \\vspace*{0.4\\textheight}
+  {\\Huge ${title} \\par}
+  \\vspace{2cm}
+  {\\Large ${today} \\par}
+\\end{titlepage}
+\\restoregeometry
+% === End Title Page ===
+`;
+
+        body = `${titlePage}\n${tocBlock}\n${body}`;
+        return `${preamble}${body}`;
+    }
     async cleanUpGeneratedFiles(paths) {
         const deleted = [];
         const errors = [];
@@ -790,16 +850,8 @@ ${content || ""}
             status: `${fileName.content || this.prompt.slice(0, 100)} Generated, Compiling PDF`,
         });
 
-        this.logActivity("DocumentGenerator", `Preparing LaTeX content for file creation`, { id, contentLength: results.join('\n\n').length });
-        let contentToPaint = results.join('\n\n');
-
-        // --- Inject preamble ---
-        contentToPaint = robustLatexPreamble(contentToPaint, {
-            isFirst: true,
-            documentclass: "article",
-            geometry: "\\usepackage[a4paper,margin=1in,top=0.7in]{geometry}",
-            additionalPackages: []
-        });
+        let contentToPaint = Array.isArray(results) ? results.join('\n\n') : results || "";
+        this.logActivity("DocumentGenerator", `Preparing LaTeX content for file creation`, { id, contentLength: contentToPaint.length });
 
         // --- Ensure only one \end{document} ---   
         if (!/\\end\{document\}/i.test(contentToPaint)) {
@@ -831,7 +883,6 @@ ${content || ""}
             console.error("❌ PDF compilation failed:");
             console.error("Error message:", err.message);
             this.logActivity("DocumentGenerator", `PDF compilation failed for file: ${fileNameWithNoExtention}.tex`, { id, error: err.message });
-            // Try to read the log file for more details
             const logPath = path.join(this.filesDir, `${fileNameWithNoExtention}.log`); // Look for log in files directory
             try {
                 const logContent = await fs.readFile(logPath, 'utf-8');
@@ -865,7 +916,8 @@ ${content || ""}
             cleanUpPaths.push(texFilePath);
             cleanUpPaths.push(path.join(this.filesDir, `${fileNameWithNoExtention}.log`)); // Add log file path to cleanup
             cleanUpPaths.push(path.join(this.filesDir, `${fileNameWithNoExtention}.aux`)); // Add aux file path to cleanup
-            cleanUpPaths.push(path.join(this.filesDir, `${fileNameWithNoExtention}.out`)); // Add toc file path to cleanup
+            cleanUpPaths.push(path.join(this.filesDir, `${fileNameWithNoExtention}.out`)); // Add out file path to cleanup
+            cleanUpPaths.push(path.join(this.filesDir, `${fileNameWithNoExtention}.toc`)); // Table of Contents file
 
             this.logActivity("DocumentGenerator", "Cleanup paths prepared", { cleanUpPaths });
             this.emit('cleanupFiles', cleanUpPaths);
@@ -992,17 +1044,3 @@ ${content || ""}
 
 }
 
-// (
-//     async function () {
-//         const doc = new DocumentGenerator()
-//         console.log(await doc.generate({
-//             pages: 1,
-//             coverPage: {
-//                 isCreativeCoverPage: true,
-//                 title: "stock market analysis 2025",
-//                 themeColorCode: "blue"
-//             },
-//             completeGoal: "generate 1 page document on stock market analysis 2025"
-//         }), "final output !")
-//     }
-// )()
