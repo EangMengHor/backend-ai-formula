@@ -14,80 +14,99 @@ export async function queryPinecone(
     query,
     limit = 20,
     VDBConfig = {
-        indexName: "newvector1", // Default index name
-        namespace: "newlyvv-ai-formula-1", // Default namespace
-        embeddingModel: textLarge3, // Default embedding model
+        indexName: "newvector1",
+        namespace: "newlyvv-ai-formula-2",
+        embeddingModel: textLarge3,
     },
-    metaData = {}
+    metaData = {
+        rerank: false,          // ✅ default disabled
+        rerankThreshold: 70,    // ✅ default threshold %
+    }
 ) {
-    // Initialize Pinecone client
+    if (!VDBConfig) {
+        VDBConfig = {
+            indexName: "newvector1",
+            namespace: "newlyvv-ai-formula-1",
+            embeddingModel: textLarge3,
+        };
+    }
 
     // Access the specified index
     const pineconeIndex = pinecone.Index(VDBConfig.indexName);
 
-    // Create an OpenAIEmbeddings instance
+    // Embeddings
     const embeddings = new OpenAIEmbeddings({
-        model: VDBConfig.embeddingModel, // Updated model
+        model: VDBConfig.embeddingModel,
         openAIApiKey: envVariables.OPENAI_API_KEY,
     });
 
-    // Create a PineconeStore instance
+    // LangChain vector store
     const vectorStore = await PineconeStore.fromExistingIndex(embeddings, {
         pineconeIndex,
-        maxConcurrency: 5, // Optional: controls batch request concurrency
-        namespace: VDBConfig.namespace, // Optional: specify a namespace if needed
+        maxConcurrency: 5,
+        namespace: VDBConfig.namespace,
     });
 
-    // Perform similarity search
-    const results = await vectorStore.similaritySearch(query, limit, metaData);
-    // Return the documents
-    return results;
-}
+    // 1) Get a bigger candidate pool (up to 300 max)
+    const initialResults = await vectorStore.similaritySearch(query, limit);
+    console.log(`Initial similarity search results: ${initialResults.length}`);
 
-
-/**
- * Delete every vector in `namespace` inside `indexName`.
- * If the namespace does not exist, exit without throwing.
- */
-export async function deletePineconeDocument(
-    namespace,
-    indexName = "ai-formula-session-001",
-) {
-    try {
-        // Reads PINECONE_API_KEY and PINECONE_ENVIRONMENT from env vars
-        const pinecone = new Pinecone();
-
-        // Correct call for SDK v2+: lower-case “index”
-        const index = pinecone.index(indexName);
-
-        /*---------- 1. Does the namespace exist? ----------*/
-        const stats = await index.describeIndexStats();          // returns vector-count per namespace :contentReference[oaicite:0]{index=0}
-        const namespaces = Object.keys(stats.namespaces || {});
-        console.log(
-            `Found ${namespaces.length} namespaces in index “${indexName}”: ${namespaces.join(", ")}`,
-        );
-        if (!namespaces.includes(namespace)) {
-            console.log(
-                `Nothing to delete – namespace “${namespace}” not found in index “${indexName}”.`,
-            );
-            return; // silently succeed for empty tests
-        }
-
-        /*---------- 2. Delete the data ----------*/
-        // Option A – keep the empty namespace object but wipe its vectors
-        await index.namespace(namespace).deleteAll();
-
-        // Option B – drop the namespace itself (also vanishes from stats)
-        // await index.deleteNamespace(namespace);              // :contentReference[oaicite:1]{index=1}
-
-        console.log(
-            `✅ Deleted all vectors in namespace “${namespace}” from index “${indexName}”.`,
-        );
-    } catch (err) {
-        // Preserve original message if any
-        throw new Error(err?.message || "Failed to delete Pinecone documents");
+    if (!Array.isArray(initialResults) || initialResults.length === 0) {
+        return [];
     }
+
+    // If rerank disabled → return plain similarity search results
+    if (!metaData.rerank) {
+        return initialResults.slice(0, limit);
+    }
+
+    // 2) Split candidates into chunks of 100 (model limit)
+    const chunkSize = 100;
+    const chunks = [];
+    for (let i = 0; i < initialResults.length; i += chunkSize) {
+        chunks.push(initialResults.slice(i, i + chunkSize));
+    }
+
+    // 3) Rerank each chunk
+    let rerankedAll = [];
+    for (const chunk of chunks) {
+        const docsForRerank = chunk.map((d, idx) => ({
+            id: d.id || `doc-${idx}`,
+            text: d.pageContent,
+        }));
+
+        const rerankRes = await pinecone.inference.rerank(
+            "bge-reranker-v2-m3",
+            query,
+            docsForRerank,
+            { topN: chunk.length }
+        );
+
+        const rerankedChunk = rerankRes.data.map((item) => {
+            const originalDoc = chunk[item.index];
+            const scorePercent = Math.round(item.score * 100);
+
+            originalDoc.metadata = {
+                ...originalDoc.metadata,
+                rerankScore: scorePercent,
+            };
+
+            return { doc: originalDoc, score: scorePercent };
+        });
+
+        rerankedAll.push(...rerankedChunk);
+    }
+
+    // 4) Merge all chunks, sort globally by score
+    rerankedAll.sort((a, b) => b.score - a.score);
+
+    // 5) Apply threshold + limit, unwrap back to LangChain Documents
+    return rerankedAll
+        .filter((entry) => entry.score >= (metaData.rerankThreshold ?? 70))
+        .slice(0, limit)
+        .map((entry) => entry.doc);
 }
+
 
 
 export async function addDocuments({

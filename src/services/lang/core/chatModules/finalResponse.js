@@ -9,7 +9,6 @@ import { exploitationLoggingModule } from "../../../exploitationLoggingModule.js
 import { finalReportGenerationError } from "../../../../content/error.js";
 
 
-
 // Helper to build system prompt messages as an array of system prompt objects
 function buildSystemPromptMessages(ctx) {
     const {
@@ -37,7 +36,7 @@ function buildSystemPromptMessages(ctx) {
     // COT Section
     if (cot && cot.length > 0) {
         let cotSection = `
-${cotUseFinalAgent} 
+${cotUseFinalAgent} <br />
 Below are the chain of thoughts : 
 chain of thoughts can ask for clarification by user for some questions so respect that and ask further clerification.
 dont ignore any chain of thought related to that.
@@ -57,7 +56,7 @@ use it as context, there will be some context for you to follow(like 'for last a
     messages.push({
         role: "system",
         content: `
-## ⚙️ LOGICAL CONTEXT FOR YOU TO USE
+
 - As a user, I don't have direct access to the input variables below, so properly utilize them in your response as needed.
 `
     });
@@ -106,7 +105,7 @@ User has attached some knowledge blocks(). Use those blocks to answer the questi
     }
 
     return messages;
-}   
+}
 
 // Helper to build the user message
 function buildUserMessage(ctx, prompt, isAdmin) {
@@ -215,8 +214,6 @@ export async function finalResult(ctx, state) {
     }
     logger(ctx, "Final Result Context: ")
     let gatheredResponse = "";
-    // 
-
 
     try {
         let finalResponseLLM = openaiLLm(GPT4_1)

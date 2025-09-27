@@ -372,11 +372,9 @@ export class userContext {
                 trimMessages(chatHistory, longMemoryToken),
             ]);
 
-
             function formatChatSections(chatHistory) {
                 const len = chatHistory.length;
                 const splitSize = Math.ceil(len / 3);
-
                 const past = chatHistory.slice(0, splitSize);
                 const middle = chatHistory.slice(splitSize, splitSize * 2);
                 const recent = chatHistory.slice(splitSize * 2);
