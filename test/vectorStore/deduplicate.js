@@ -69,12 +69,10 @@ async function deduplicateIndex() {
 
 (
     async function () {
-        while (true) {
             // await new Promise((resolve) => setTimeout(resolve, 3600 * 1000));
             deduplicateIndex().catch((err) => {
                 console.error("Error during deduplication:", err);
             });
             console.log("Waiting 1 hour before next deduplication run...");
-        }
     }
 )()

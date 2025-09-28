@@ -26,7 +26,7 @@ export async function queryPinecone(
     if (!VDBConfig) {
         VDBConfig = {
             indexName: "newvector1",
-            namespace: "newlyvv-ai-formula-1",
+            namespace: "newlyvv-ai-formula-2",
             embeddingModel: textLarge3,
         };
     }
