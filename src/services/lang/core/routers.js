@@ -7,6 +7,9 @@ export function divertUserIntent(state) {
         if (config.mode == "quick") {
             return "finalResult"
         }
+        else if (config.mode == "helios"){
+            return "helios"
+        }
         else {
             return "cotAgent"
         }

@@ -101,6 +101,11 @@ export async function queryPinecone(
     rerankedAll.sort((a, b) => b.score - a.score);
 
     // 5) Apply threshold + limit, unwrap back to LangChain Documents
+
+    console.log(rerankedAll
+        .filter((entry) => entry.score >= (metaData.rerankThreshold ?? 70))
+        .slice(0, limit)
+        .map((entry) => entry.doc))
     return rerankedAll
         .filter((entry) => entry.score >= (metaData.rerankThreshold ?? 70))
         .slice(0, limit)

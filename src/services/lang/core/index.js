@@ -110,6 +110,7 @@ export async function chatCore(
         const wrappedCotFn = contextObject.wrapUserContext(chainOfThoughts)
         const wrappedFinalFn = contextObject.wrapUserContext(finalResult)
         const wrappedSwarmRunner = contextObject.wrapUserContext(swarmRunner)
+        const wrappedHeliosRunner = contextObject.wrapUserContext(heliosRunner)
         const wrappedFlowVerbosityFn = contextObject.wrapUserContext(divertUserFlowToVerbosity)
         // graph
         const chatWorkflow = new StateGraph(StateAnnotation)
@@ -117,12 +118,14 @@ export async function chatCore(
             .addNode("intentDetector", () => { })
             .addNode("cotAgent", wrappedCotFn)
             .addNode("swarm", wrappedSwarmRunner)
+            .addNode("helios",)
             // .addNode("checkVerbosity", () => { })
             .addEdge("__start__", "intentDetector")
             .addConditionalEdges("intentDetector", divertUserIntent, [
                 "cotAgent",
                 "swarm",
-                "finalResult"
+                "finalResult",
+                "helios"
             ])
             .addEdge("cotAgent", "finalResult")
             .addEdge("swarm", "finalResult")
@@ -144,7 +147,7 @@ export async function chatCore(
             },
             {
                 recursionLimit: 100,
-                
+
             }
         );
     } catch (error) {
