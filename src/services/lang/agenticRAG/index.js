@@ -2,9 +2,10 @@ import Bottleneck from "bottleneck"
 import { queryPinecone } from "../../pineconeStore.js"
 import { frameworkAwareness, knowledge, textLarge3 } from "../../../constants.js"
 import { grokLLm, openaiLLm } from "../llms.js"
-import { GPT4_1, GROK_4_fast } from "../llmModels.js"
+import { GPT4_1, GROK_4_fast, GROK_4_fast_reason } from "../llmModels.js"
 import z from "zod"
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
+import { wrapWithRetry } from "../../../libs/utils.js"
 
 const bottleneck = new Bottleneck({
     minTime: 100 // approximately 10 requests per second
@@ -56,6 +57,9 @@ async function agenticRAG({
             ], {
                 timeout: 180000 // 3 minutes
             })
+            if (!response || !response?.refinedRAGAwareQuery) {
+                throw new Error("Invalid response from LLM for query preprocessing");
+            }
             console.log("list of framework", response.refinedRAGAwareQuery)
 
             if (response.refinedRAGAwareQuery.length > 0) {
@@ -109,18 +113,47 @@ async function agenticRAG({
 
             const decisionSchema = z.object({
                 isRAGDataSatisfied: z.boolean().describe("whether the current RAG data is sufficient to answer the user's query"),
-                newQuery: z.array(z.string()).describe("list of new queries to perform additional RAG lookup if not satisfied")
+                newQuery: z.array(z.string()).describe("list of new queries to perform additional RAG lookup if not satisfied. RAG optimized query. 2-3 words"),
+                reason: z.string().describe("reasoning for the decision")
             })
 
             const llmWithDecision = llm.withStructuredOutput(decisionSchema)
 
             const response = await llmWithDecision.invoke([
-                new SystemMessage("You are an intelligent agent that evaluates if the existing RAG data is sufficient to fully answer the user's query. Consider the existing RAG data, the user's original query, and the RAG awareness context. If the data is not sufficient, generate new queries to gather more relevant information from the knowledge base."),
+                new SystemMessage(`
+You are a highly capable reasoning agent tasked with validating and expanding RAG outputs. 
+Your mission is not just to check sufficiency but to actively interrogate the gaps. your limitation will be defined by user , so always obey that as priority
+
+Rules:  
+
+
+-Chain Querying:  
+ When data is insufficient, generate multiple new targeted queries.  
+ Each new query should:  
+ Go deeper into frameworks, sub-concepts, or formulas that align with the user’s query.  
+ Explore related but not directly stated angles (e.g., synonyms, supporting context).  
+ Use a **progressive chain** approach: first broaden coverage, then narrow into precise parts.  
+- . **Framework Awareness**:  
+ Explicitly prioritize known frameworks (ARCS, ARCF, OmniSynth, V Framework, Helios).  
+ Ensure Helios is always checked for relevance.  
+ Use supporting data to cross-validate matches.  
+-  **Decision Logic**:  
+If sufficient data exists: return a clear statement of sufficiency with reasoning.  
+ If insufficient: return a structured list of new, deeper queries with rationale for each.  
+ Do not stop at shallow matches — keep pushing until the data can plausibly satisfy the query.  
+
+Output must always include:  
+- **Sufficiency Check**: Yes/No + reasoning.  
+- **If No**: A set of at least 3–5 refined chain queries, written to directly probe deeper.  
+
+there is case where you are not always trying to map the 2 entity - 1. user query 2. RAG data , there can be 3rd entity like RAG awareness, which may restrict you to output the query that are out of that boundary, so always use RAG awareness to validate your queries. dont try to just mix the queyr because Vector store reranking algorithm may reject those query.
+`),
+                new SystemMessage(`User's query: ${query}\nExisting RAG data: ${allRag}`),
                 new HumanMessage(RAGAwareness),
-                new HumanMessage(`User's original query: ${query}\nExisting RAG data: ${allRag}`)
             ], {
                 timeout: 180000 // 3 minutes
             })
+
 
             console.log("Decision response:", response)
 
@@ -186,4 +219,6 @@ async function agenticRAG({
 }
 
 
-export default bottleneck.wrap(agenticRAG)
+export const agenticRag = bottleneck.wrap(
+    wrapWithRetry(agenticRAG, 3, 2000)
+) 

@@ -1,10 +1,12 @@
 import { Annotation, StateGraph } from "@langchain/langgraph";
 import { userContext } from "./context.js";
 import { chainOfThoughts } from "./chatModules/ChainOfThoughts.js";
-import { divertUserFlowToVerbosity, divertUserIntent } from "./routers.js";
+import { divertHeliosComplexityFlow, divertUserFlowToVerbosity, divertUserIntent } from "./routers.js";
 import { swarmRunner } from "./chatModules/agenticSimulation.js";
 import { finalResult } from "./chatModules/finalResponse.js";
 import { setRedisData } from "../../../db/redis.js";
+import { heliosContextCreation } from "./chatModules/helios/index.js";
+import { HELIOSShortAnswer } from "./chatModules/helios/HELIOSShortAnswer.js";
 
 export async function chatCore(
     prompt,
@@ -110,25 +112,44 @@ export async function chatCore(
         const wrappedCotFn = contextObject.wrapUserContext(chainOfThoughts)
         const wrappedFinalFn = contextObject.wrapUserContext(finalResult)
         const wrappedSwarmRunner = contextObject.wrapUserContext(swarmRunner)
-        const wrappedHeliosRunner = contextObject.wrapUserContext(heliosRunner)
+        const wrappedHeliosExeRunner = contextObject.wrapUserContext((user) => swarmRunner(user, "helios_exe"))
+        const wrappedHeliosAuditRunner = contextObject.wrapUserContext((user) => swarmRunner(user, "helios_audit"))
+        const wrappedHeliosAuditPlanner = contextObject.wrapUserContext()
+        const wrappedHeliosShortAnswer = contextObject.wrapUserContext(HELIOSShortAnswer)
+        const wrappedHeliosRunner = contextObject.wrapUserContext(heliosContextCreation)
         const wrappedFlowVerbosityFn = contextObject.wrapUserContext(divertUserFlowToVerbosity)
         // graph
         const chatWorkflow = new StateGraph(StateAnnotation)
             .addNode("finalResult", wrappedFinalFn)
             .addNode("intentDetector", () => { })
+            .addNode("heliosComplexityBasedRouter", () => { })
             .addNode("cotAgent", wrappedCotFn)
             .addNode("swarm", wrappedSwarmRunner)
-            .addNode("helios",)
+            .addNode("HELIOS_swarm_exe", wrappedHeliosExeRunner)
+            .addNode("HELIOS_short_exe", wrappedHeliosShortAnswer)
+            .addNode("heliosAuditPlanner", () => { })
+            .addNode("HELIOS_swarm_audit", wrappedSwarmRunner)
+            .addNode("heliosContextBuilder", wrappedHeliosRunner)
             // .addNode("checkVerbosity", () => { })
             .addEdge("__start__", "intentDetector")
             .addConditionalEdges("intentDetector", divertUserIntent, [
                 "cotAgent",
                 "swarm",
                 "finalResult",
-                "helios"
+                "heliosContextBuilder"
             ])
             .addEdge("cotAgent", "finalResult")
             .addEdge("swarm", "finalResult")
+            // helios workflow
+            .addEdge("heliosContextBuilder", "heliosComplexityBasedRouter")
+            .addConditionalEdges("heliosComplexityBasedRouter", divertHeliosComplexityFlow, [
+                "HELIOS_short_exe",
+                "HELIOS_swarm_exe"
+            ])
+            .addEdge("heliosContextBuilder", "HELIOS_swarm_exe")
+            .addEdge("HELIOS_swarm_exe", "heliosAuditPlanner")
+            .addEdge("heliosAuditPlanner", "HELIOS_swarm_audit")
+            .addEdge("HELIOS_swarm_audit", "finalResult")
             .addEdge("finalResult", "__end__")
             // .addEdge("finalResult", "checkVerbosity")
             // .addConditionalEdges("checkVerbosity", wrappedFlowVerbosityFn, [

@@ -7,7 +7,7 @@ export function divertUserIntent(state) {
         if (config.mode == "quick") {
             return "finalResult"
         }
-        else if (config.mode == "helios"){
+        else if (config.mode == "helios") {
             return "helios"
         }
         else {
@@ -27,4 +27,14 @@ export function divertUserFlowToVerbosity(ctx) {
         return "finalResult"; // keep looping
     }
     return "__end__"; // conversation done
+}
+
+export function divertHeliosComplexityFlow(ctx) {
+    const complexity = ctx.HELIOS_Complexity || 0;
+    if (complexity <= 0.5) {
+        return "HELIOS_short"
+    }
+    else {
+        return "HELIOS_swarm_exe"
+    }
 }

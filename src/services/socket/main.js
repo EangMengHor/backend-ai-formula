@@ -269,11 +269,6 @@ class SSEEmitter {
     }
 
 
-    cleanUp() {
-
-
-    }
-
 }
 
 export default async function handleSSEChat(req, res) {
