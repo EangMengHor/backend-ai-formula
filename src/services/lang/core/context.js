@@ -138,6 +138,7 @@ export class userContext {
 
         // helios metadata
         this.HELIOS_Metadata = {};
+        this.HELIOS_selfImproved = "";
         this.HELIOS_Complexity = 0;
         // search data
         this.HELIOS_SearchData = "";

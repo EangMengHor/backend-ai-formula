@@ -1,6 +1,7 @@
 
 export function divertUserIntent(state) {
     const config = state.userChatModeConfig
+    console.log(config)
     if (config && config.isSimulationOn) {
         return "swarm";
     } else if (config && !config?.isSimulationOn) {
@@ -8,7 +9,8 @@ export function divertUserIntent(state) {
             return "finalResult"
         }
         else if (config.mode == "helios") {
-            return "helios"
+            console.log("here")
+            return "heliosContextBuilder"
         }
         else {
             return "cotAgent"
@@ -29,12 +31,24 @@ export function divertUserFlowToVerbosity(ctx) {
     return "__end__"; // conversation done
 }
 
-export function divertHeliosComplexityFlow(ctx) {
-    const complexity = ctx.HELIOS_Complexity || 0;
+export function divertHeliosComplexityFlow(ctx, _) {
+    const complexity = ctx.HELIOS_Metadata?.complexity || 0;
     if (complexity <= 0.5) {
-        return "HELIOS_short"
+        return "HELIOS_short_exe"
     }
     else {
         return "HELIOS_swarm_exe"
     }
+}
+
+export function divertHeliosSelfImprovementFlow(ctx, _) {
+    console.log(ctx, " in self improvement router")
+    const responseQuality = (ctx.HELIOS_Aud_agent_Response.qualityScore) / 100 || 0;
+    const longTermImprovements = ctx.HELIOS_Aud_agent_Response.longTermImprovements || [];
+    // if (responseQuality <= 0.6 && longTermImprovements.length > 0) {
+    return "heliosPerformSelfImprovement"
+    // }
+    // else {
+    // return "finalResult"
+    // }
 }

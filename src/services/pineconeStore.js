@@ -17,10 +17,11 @@ export async function queryPinecone(
         indexName: "newvector1",
         namespace: "newlyvv-ai-formula-2",
         embeddingModel: textLarge3,
+        dimension
     },
     metaData = {
-        rerank: false,          // ✅ default disabled
-        rerankThreshold: 70,    // ✅ default threshold %
+        rerank: false,
+        rerankThreshold: 70,
     }
 ) {
     if (!VDBConfig) {
@@ -35,10 +36,20 @@ export async function queryPinecone(
     const pineconeIndex = pinecone.Index(VDBConfig.indexName);
 
     // Embeddings
-    const embeddings = new OpenAIEmbeddings({
-        model: VDBConfig.embeddingModel,
-        openAIApiKey: envVariables.OPENAI_API_KEY,
-    });
+    let embeddings;
+    if (!VDBConfig.dimension) {
+        embeddings = new OpenAIEmbeddings({
+            model: VDBConfig.embeddingModel,
+            openAIApiKey: envVariables.OPENAI_API_KEY,
+        });
+    }
+    else {
+        embeddings = new OpenAIEmbeddings({
+            model: VDBConfig.embeddingModel,
+            openAIApiKey: envVariables.OPENAI_API_KEY,
+            dimensions: VDBConfig.dimension
+        });
+    }
 
     // LangChain vector store
     const vectorStore = await PineconeStore.fromExistingIndex(embeddings, {
@@ -49,7 +60,7 @@ export async function queryPinecone(
 
     // 1) Get a bigger candidate pool (up to 300 max)
     const initialResults = await vectorStore.similaritySearch(query, limit);
-    console.log(`Initial similarity search results: ${initialResults.length}`);
+    console.log(`Initial similarity search results: ${initialResults.length}`, initialResults);
 
     if (!Array.isArray(initialResults) || initialResults.length === 0) {
         return [];
@@ -79,7 +90,7 @@ export async function queryPinecone(
             "bge-reranker-v2-m3",
             query,
             docsForRerank,
-            { topN: chunk.length }
+            { topN: chunk.length, parameters: {} }
         );
 
         const rerankedChunk = rerankRes.data.map((item) => {
@@ -101,7 +112,6 @@ export async function queryPinecone(
     rerankedAll.sort((a, b) => b.score - a.score);
 
     // 5) Apply threshold + limit, unwrap back to LangChain Documents
-
     console.log(rerankedAll
         .filter((entry) => entry.score >= (metaData.rerankThreshold ?? 70))
         .slice(0, limit)
@@ -152,9 +162,9 @@ export async function addDocuments({
     await Promise.all(
         documents.map((doc, docIndex) =>
             embedLimit(async () => {
-                const chunks = await textSplitter.splitText(doc.value);
+                const chunks = await textSplitter.splitText(doc.value || doc.pageContent);
                 const embeddings = await embedder.embedDocuments(chunks); // typically batched inside
-
+                console.log(`Document ${docIndex} split into ${chunks.length} chunks.`, chunks);
                 for (let i = 0; i < chunks.length; i++) {
                     buffer.push({
                         id: `d${docIndex}_c${i}`,      // shorter, cheaper id
@@ -178,4 +188,47 @@ export async function addDocuments({
     // 2️⃣ Flush whatever is left
     // ────────────────────────────────────────────────────────────────
     await flush();
+}
+/**
+ * Delete every vector in `namespace` inside `indexName`.
+ * If the namespace does not exist, exit without throwing.
+ */
+export async function deletePineconeDocument(
+    namespace,
+    indexName = "ai-formula-session-001",
+) {
+    try {
+        // Reads PINECONE_API_KEY and PINECONE_ENVIRONMENT from env vars
+        const pinecone = new Pinecone();
+
+        // Correct call for SDK v2+: lower-case “index”
+        const index = pinecone.index(indexName);
+
+        /*---------- 1. Does the namespace exist? ----------*/
+        const stats = await index.describeIndexStats();          // returns vector-count per namespace :contentReference[oaicite:0]{index=0}
+        const namespaces = Object.keys(stats.namespaces || {});
+        console.log(
+            `Found ${namespaces.length} namespaces in index “${indexName}”: ${namespaces.join(", ")}`,
+        );
+        if (!namespaces.includes(namespace)) {
+            console.log(
+                `Nothing to delete – namespace “${namespace}” not found in index “${indexName}”.`,
+            );
+            return; // silently succeed for empty tests
+        }
+
+        /*---------- 2. Delete the data ----------*/
+        // Option A – keep the empty namespace object but wipe its vectors
+        await index.namespace(namespace).deleteAll();
+
+        // Option B – drop the namespace itself (also vanishes from stats)
+        // await index.deleteNamespace(namespace);              // :contentReference[oaicite:1]{index=1}
+
+        console.log(
+            `✅ Deleted all vectors in namespace “${namespace}” from index “${indexName}”.`,
+        );
+    } catch (err) {
+        // Preserve original message if any
+        throw new Error(err?.message || "Failed to delete Pinecone documents");
+    }
 }

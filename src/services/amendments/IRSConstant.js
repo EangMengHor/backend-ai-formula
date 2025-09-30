@@ -2467,8 +2467,3 @@ export const stringifiedIRSResult = IRSResult.map(item => `
     Dependencies : ${item.relationship?.dependencies.join(', ')}
     Conflicts With(if any) : ${item.relationship?.conflictsWith.join(', ')}
 `).join(',\n');
-console.log(IRSResult.map(item=>({
-    form:item.formID,
-    data:item.relationship?.title,
-    path:item.path
-})))

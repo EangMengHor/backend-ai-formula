@@ -4,9 +4,11 @@ import { grokLLm, openaiLLm, anthropicLLm } from "../../../llms.js";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { realtimeSearchTavily } from "../../../search/tavilySearch.js";
 import { agenticRag } from "../../../agenticRAG/index.js";
-import { frameworkAwareness } from "../../../../../constants.js";
+import { frameworkAwareness, textLarge3 } from "../../../../../constants.js";
 import { currDateInStr } from "../../../prompts/arx_system_config.js";
 import z from "zod";
+import { queryPinecone } from "../../../../pineconeStore.js";
+import { selfImprovement } from "./selfImprovement/self.js";
 
 async function metadataGeneration(ctx) {
     const llms = [
@@ -39,9 +41,18 @@ async function metadataGeneration(ctx) {
 //     async (input) =>
 // )
 
+
+// context building module
+// 1. metadata generation
+// 2. search (if needed)
+// 3. rag data extraction
+// 4. planning
+// 5. self improvement retrieval
+// 6. append all the data in final context object
+
 export async function heliosContextCreation(ctx, _) {
     try {
-
+        ctx?.socket?.emitLoadingStatus("Helios Framework Started")
         let finalAiMessage = ""
         let searchData = ""
         // metadata generation
@@ -49,8 +60,22 @@ export async function heliosContextCreation(ctx, _) {
         const metadata = await metadataGeneration(ctx);
         ctx.HELIOS_Metadata = metadata;
         console.log("Helios Metadata:", metadata);
+        const metadataXML = `<helios>
+        <metadata>
+<complexity>
+  ${metadata.complexity > 0.66
+                ? "high"
+                : metadata.complexity > 0.33
+                    ? "mid"
+                    : "low"}
+</complexity>
+<ragIntelligence>${metadata.ragIntelligence}</ragIntelligence>
+<domain>${metadata.domain}</domain>
+${metadata.compliance_flags.map(flag => `<complianceFlag>${flag}</complianceFlag>`).join("\n")}
+</metadata>`
+        ctx.HELIOS_finalAnswer += metadataXML
+        ctx?.socket?.emit("HELIOS_Metadata", metadataXML);
 
-        ctx.socket?.emit("helios_metadata", finalAiMessage);
         // search
         if (metadata.internetSearchMetadata.isInternetSearchNeeded) {
             const allSearchQueryPromises = await realtimeSearchTavily({
@@ -62,19 +87,12 @@ export async function heliosContextCreation(ctx, _) {
             ctx.HELIOS_SearchData = searchData
             console.log(searchData);
             // includes both metadata and search data 
-            ctx.HELIOS_finalAnswer += `<helios>
-        <metadata>
-<complexity>${metadata.complexity}</complexity> 
-<ragIntelligence>${metadata.ragIntelligence}</ragIntelligence>
-<domain>${metadata.domain}</domain>
-${metadata.compliance_flags.map(flag => `<complianceFlag>${flag}</complianceFlag>`).join("\n")}
-</metadata>
-
+            ctx.HELIOS_finalAnswer += `
 <internetSearchMetadata>
 <isInternetSearchNeeded>${metadata.internetSearchMetadata.isInternetSearchNeeded}</isInternetSearchNeeded>
 ${allSearchQueryPromises.results.map(result => `<searchQuery>
 <query>${result.query}</query>
-<answer>${result.answer.split(-200)}</answer>
+<answer>${result.answer.slice(-200)}</answer>
 </searchQuery>`).join("\n")}
 </internetSearchMetadata>
         `;
@@ -125,6 +143,7 @@ OUTPUT
         console.log("Helios RAG Results:", ragPromises);
         ctx.HELIOS_RAGData = ragPromises.rag;
 
+        ctx.socket?.emit("HELIOS_RAGData", ragPromises?.queries?.length > 0 ? `Retrieved ${ragPromises.queries?.length} Frameworks` : "Retrieved ARX Framework");
         // planner 
         const llm = grokLLm(GROK_4);
         const plannerWithStrcturedResponse = llm.withStructuredOutput(
@@ -175,10 +194,38 @@ but in plan you are mentioning things like "dont answer the query directly" whic
         console.log("Helios Execution Plan:", planAgent);
         console.log("Helios metadata", metadata)
         ctx.HELIOS_Execution_Plan = planAgent.plan.join(" \n ");
-        ctx.HELIOS_finalAnswer += `<executionPlan>
+        const planXML = `<executionPlan>
 ${planAgent.plan.map(step => `<step>${step}</step>`).join("\n")}
         </executionPlan>`;
+        ctx.HELIOS_finalAnswer += planXML
+        ctx.socket?.emit("HELIOS_Execution_Plan", planXML);
         console.log(ctx, "final context object");
+        // retrieve self improvement data and add to context    
+        const selfImprovementRag = await queryPinecone(
+            metadata.shortenQueryForRag || "RAG Frameworks",
+            20,
+            {
+                indexName: "selfimprove",
+                namespace: "selfImprove",
+                embeddingModel: textLarge3,
+                dimension: 1024
+            },
+            {
+                rerank: true,
+                rerankThreshold: 40
+            }
+        )
+
+        if (selfImprovementRag && selfImprovementRag?.length > 0) {
+            ctx.HELIOS_selfImproved = selfImprovementRag.map(d => d.pageContent).join("\n")
+            ctx.HELIOS_finalAnswer += `<selfImprovementDataRetrieved>
+            Retrieved previous learning about ${metadata.domain} </selfImprovementDataRetrieved>`
+            ctx?.socket?.emit("HELIOS_selfImproved", "Retrieved Previous Learning About " + metadata.domain);
+        }
+
+        return {
+            heliosWorkDone: "Context Building Done !"
+        }
 
     } catch (error) {
         console.error("Error in heliosRunner:", error);
@@ -186,14 +233,14 @@ ${planAgent.plan.map(step => `<step>${step}</step>`).join("\n")}
     }
 }
 
-(
-    async function () {
-        const d = await heliosContextCreation({
-            prompt: "Generate evidence-based, legally compliant expert witness briefs for court proceedings,synthesizing case data, forensic reports, and policy context.",
-            processedChatHistory: "=",
-            isAdmin: true,
-        })
-        console.log(d);
-        await new Promise(res => setTimeout(res, 1000 * 1000)); // wait for 1000 seconds
-    }
-)();
+// (
+//     async function () {
+//         const d = await heliosContextCreation({
+//             prompt: "Generate evidence-based, legally compliant expert witness briefs for court proceedings,synthesizing case data, forensic reports, and policy context.",
+//             processedChatHistory: "=",
+//             isAdmin: true,
+//         })
+//         console.log(d);
+//         await new Promise(res => setTimeout(res, 1000 * 1000)); // wait for 1000 seconds
+//     }
+// )();

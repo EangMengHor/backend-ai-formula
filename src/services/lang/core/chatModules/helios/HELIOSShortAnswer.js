@@ -1,12 +1,12 @@
-import { GPT4_1 } from "../../../llmModels";
-import { openaiLLm } from "../../../llms";
+import { GPT4_1 } from "../../../llmModels.js";
+import { openaiLLm } from "../../../llms.js";
 import { SystemMessage, HumanMessage } from "@langchain/core/messages";
-import { currDateInStr } from "../../../prompts/arx_system_config";
-import { restrictedAccessOfSystem } from "../../../chat/SYSTEM_PROMPT";
+import { currDateInStr } from "../../../prompts/arx_system_config.js";
+import { restrictedAccessOfSystem } from "../../../chat/SYSTEM_PROMPT.js";
 export async function HELIOSShortAnswer(ctx, _) {
     try {
         const llm = openaiLLm(GPT4_1)
-
+        ctx?.socket?.emitLoadingStatus("Executing Helios Plan")
         const response = await llm.stream([
             new SystemMessage(`you are HELIOS AI Model , you will be given intelligence framework, search data , user's query and chat memory, answer the user's question in very clean, professional and concise manner`),
             new SystemMessage(`Date : ${currDateInStr()}`),
@@ -27,12 +27,14 @@ export async function HELIOSShortAnswer(ctx, _) {
         ctx.HELIOS_finalAnswer += `<finalAnswer>
         ${finalAnswer}
         </finalAnswer>`
-
-        return finalAnswer;
+        ctx.HELIOS_Exe_agent_Response = finalAnswer
+        console.log("Final Answer:", finalAnswer);
+        ctx.socket?.emit("helios_short_answer_complete", "complete");
+        return {
+            heliosWorkDone: "Short Answering Done !"
+        }
     } catch (error) {
-
         console.error("Error in HELIOSShortAnswer:", error);
         throw error;
-
     }
 }
