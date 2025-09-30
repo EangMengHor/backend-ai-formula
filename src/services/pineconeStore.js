@@ -14,37 +14,181 @@ export async function queryPinecone(
     query,
     limit = 20,
     VDBConfig = {
-        indexName: "newvector1", // Default index name
-        namespace: "newlyvv-ai-formula-1", // Default namespace
-        embeddingModel: textLarge3, // Default embedding model
+        indexName: "newvector1",
+        namespace: "newlyvv-ai-formula-2",
+        embeddingModel: textLarge3,
+        dimension
     },
-    metaData = {}
+    metaData = {
+        rerank: false,
+        rerankThreshold: 70,
+    }
 ) {
-    // Initialize Pinecone client
+    if (!VDBConfig) {
+        VDBConfig = {
+            indexName: "newvector1",
+            namespace: "newlyvv-ai-formula-2",
+            embeddingModel: textLarge3,
+        };
+    }
 
     // Access the specified index
     const pineconeIndex = pinecone.Index(VDBConfig.indexName);
 
-    // Create an OpenAIEmbeddings instance
-    const embeddings = new OpenAIEmbeddings({
-        model: VDBConfig.embeddingModel, // Updated model
-        openAIApiKey: envVariables.OPENAI_API_KEY,
-    });
+    // Embeddings
+    let embeddings;
+    if (!VDBConfig.dimension) {
+        embeddings = new OpenAIEmbeddings({
+            model: VDBConfig.embeddingModel,
+            openAIApiKey: envVariables.OPENAI_API_KEY,
+        });
+    }
+    else {
+        embeddings = new OpenAIEmbeddings({
+            model: VDBConfig.embeddingModel,
+            openAIApiKey: envVariables.OPENAI_API_KEY,
+            dimensions: VDBConfig.dimension
+        });
+    }
 
-    // Create a PineconeStore instance
+    // LangChain vector store
     const vectorStore = await PineconeStore.fromExistingIndex(embeddings, {
         pineconeIndex,
-        maxConcurrency: 5, // Optional: controls batch request concurrency
-        namespace: VDBConfig.namespace, // Optional: specify a namespace if needed
+        maxConcurrency: 5,
+        namespace: VDBConfig.namespace,
     });
 
-    // Perform similarity search
-    const results = await vectorStore.similaritySearch(query, limit, metaData);
-    // Return the documents
-    return results;
+    // 1) Get a bigger candidate pool (up to 300 max)
+    const initialResults = await vectorStore.similaritySearch(query, limit);
+    console.log(`Initial similarity search results: ${initialResults.length}`, initialResults);
+
+    if (!Array.isArray(initialResults) || initialResults.length === 0) {
+        return [];
+    }
+
+    // If rerank disabled → return plain similarity search results
+    if (!metaData.rerank) {
+        return initialResults.slice(0, limit);
+    }
+
+    // 2) Split candidates into chunks of 100 (model limit)
+    const chunkSize = 100;
+    const chunks = [];
+    for (let i = 0; i < initialResults.length; i += chunkSize) {
+        chunks.push(initialResults.slice(i, i + chunkSize));
+    }
+
+    // 3) Rerank each chunk
+    let rerankedAll = [];
+    for (const chunk of chunks) {
+        const docsForRerank = chunk.map((d, idx) => ({
+            id: d.id || `doc-${idx}`,
+            text: d.pageContent,
+        }));
+
+        const rerankRes = await pinecone.inference.rerank(
+            "bge-reranker-v2-m3",
+            query,
+            docsForRerank,
+            { topN: chunk.length, parameters: {} }
+        );
+
+        const rerankedChunk = rerankRes.data.map((item) => {
+            const originalDoc = chunk[item.index];
+            const scorePercent = Math.round(item.score * 100);
+
+            originalDoc.metadata = {
+                ...originalDoc.metadata,
+                rerankScore: scorePercent,
+            };
+
+            return { doc: originalDoc, score: scorePercent };
+        });
+
+        rerankedAll.push(...rerankedChunk);
+    }
+
+    // 4) Merge all chunks, sort globally by score
+    rerankedAll.sort((a, b) => b.score - a.score);
+
+    // 5) Apply threshold + limit, unwrap back to LangChain Documents
+    console.log(rerankedAll
+        .filter((entry) => entry.score >= (metaData.rerankThreshold ?? 70))
+        .slice(0, limit)
+        .map((entry) => entry.doc))
+    return rerankedAll
+        .filter((entry) => entry.score >= (metaData.rerankThreshold ?? 70))
+        .slice(0, limit)
+        .map((entry) => entry.doc);
 }
 
 
+
+export async function addDocuments({
+    documents,
+    embedder,
+    indexName,
+    chunkSize = 1000,
+    chunkOverlap = 200,
+    namespace = null,
+    batchSize = 200,
+    embedConcurrency = 5,        // tune ↓ to stay within embedding TPM/RPM
+    upsertConcurrency = 3        // tune ↓ to match Pinecone write QPS
+}) {
+    const textSplitter = new RecursiveCharacterTextSplitter({ chunkSize, chunkOverlap });
+    const index = pinecone.Index(indexName);
+    const embedLimit = pLimit(embedConcurrency);
+    const upsertLimit = pLimit(upsertConcurrency);
+
+    let buffer = [];
+
+    const flush = async () => {
+        if (!buffer.length) return;
+        const payload = buffer;
+        buffer = [];
+
+        await upsertLimit(async () => {
+            if (namespace) {
+                await index.namespace(namespace).upsert(payload);
+            } else {
+                await index.upsert(payload);
+            }
+        });
+    };
+
+    // ────────────────────────────────────────────────────────────────
+    // 1️⃣ Embed and stream–upsert in parallel
+    // ────────────────────────────────────────────────────────────────
+    await Promise.all(
+        documents.map((doc, docIndex) =>
+            embedLimit(async () => {
+                const chunks = await textSplitter.splitText(doc.value || doc.pageContent);
+                const embeddings = await embedder.embedDocuments(chunks); // typically batched inside
+                console.log(`Document ${docIndex} split into ${chunks.length} chunks.`, chunks);
+                for (let i = 0; i < chunks.length; i++) {
+                    buffer.push({
+                        id: `d${docIndex}_c${i}`,      // shorter, cheaper id
+                        values: embeddings[i],
+                        metadata: {
+                            ...doc.metadata,
+                            text: chunks[i],
+                            chunkIndex: i,
+                            totalChunks: chunks.length,
+                            docIndex
+                        }
+                    });
+
+                    if (buffer.length >= batchSize) await flush();
+                }
+            })
+        )
+    );
+
+    // ────────────────────────────────────────────────────────────────
+    // 2️⃣ Flush whatever is left
+    // ────────────────────────────────────────────────────────────────
+    await flush();
+}
 /**
  * Delete every vector in `namespace` inside `indexName`.
  * If the namespace does not exist, exit without throwing.
@@ -87,71 +231,4 @@ export async function deletePineconeDocument(
         // Preserve original message if any
         throw new Error(err?.message || "Failed to delete Pinecone documents");
     }
-}
-
-
-export async function addDocuments({
-    documents,
-    embedder,
-    indexName,
-    chunkSize = 1000,
-    chunkOverlap = 200,
-    namespace = null,
-    batchSize = 200,
-    embedConcurrency = 5,        // tune ↓ to stay within embedding TPM/RPM
-    upsertConcurrency = 3        // tune ↓ to match Pinecone write QPS
-}) {
-    const textSplitter = new RecursiveCharacterTextSplitter({ chunkSize, chunkOverlap });
-    const index = pinecone.Index(indexName);
-    const embedLimit = pLimit(embedConcurrency);
-    const upsertLimit = pLimit(upsertConcurrency);
-
-    let buffer = [];
-
-    const flush = async () => {
-        if (!buffer.length) return;
-        const payload = buffer;
-        buffer = [];
-
-        await upsertLimit(async () => {
-            if (namespace) {
-                await index.namespace(namespace).upsert(payload);
-            } else {
-                await index.upsert(payload);
-            }
-        });
-    };
-
-    // ────────────────────────────────────────────────────────────────
-    // 1️⃣ Embed and stream–upsert in parallel
-    // ────────────────────────────────────────────────────────────────
-    await Promise.all(
-        documents.map((doc, docIndex) =>
-            embedLimit(async () => {
-                const chunks = await textSplitter.splitText(doc.value);
-                const embeddings = await embedder.embedDocuments(chunks); // typically batched inside
-
-                for (let i = 0; i < chunks.length; i++) {
-                    buffer.push({
-                        id: `d${docIndex}_c${i}`,      // shorter, cheaper id
-                        values: embeddings[i],
-                        metadata: {
-                            ...doc.metadata,
-                            text: chunks[i],
-                            chunkIndex: i,
-                            totalChunks: chunks.length,
-                            docIndex
-                        }
-                    });
-
-                    if (buffer.length >= batchSize) await flush();
-                }
-            })
-        )
-    );
-
-    // ────────────────────────────────────────────────────────────────
-    // 2️⃣ Flush whatever is left
-    // ────────────────────────────────────────────────────────────────
-    await flush();
 }

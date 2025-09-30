@@ -72,8 +72,7 @@ export class userContext {
         this.isAdmin = isAdmin; // Admin status, default to false if not provided
         this.modeConfig = modeConfig
         this.allTools = []
-        this.intentModel = intentModel; // Optional intent model, default to empty array if not provided
-        // processing states-this states will be filled by wrapped function
+        this.intentModel = intentModel;
         this.citations = [];
         this.gatheredResponse = ""
         this.cot = "";
@@ -132,6 +131,27 @@ export class userContext {
             })
             console.log(`Added intent model prompt for: ${intent}`);
         })
+
+        /*
+            HELIOS Framework State
+        */
+
+        // helios metadata
+        this.HELIOS_Metadata = {};
+        this.HELIOS_selfImproved = "";
+        this.HELIOS_Complexity = 0;
+        // search data
+        this.HELIOS_SearchData = "";
+        // RAG data
+        this.HELIOS_RAGData = "";
+        // execution agent
+        this.HELIOS_Execution_Plan = "";
+        this.HELIOS_Exe_agent_Response = "";
+        // audit agent
+        this.HELIOS_Audit_Plan = "";
+        this.HELIOS_Aud_agent_Response = "";
+        // final answer
+        this.HELIOS_finalAnswer = "";
     }
 
     wrapUserContext(fn) {
@@ -372,11 +392,9 @@ export class userContext {
                 trimMessages(chatHistory, longMemoryToken),
             ]);
 
-
             function formatChatSections(chatHistory) {
                 const len = chatHistory.length;
                 const splitSize = Math.ceil(len / 3);
-
                 const past = chatHistory.slice(0, splitSize);
                 const middle = chatHistory.slice(splitSize, splitSize * 2);
                 const recent = chatHistory.slice(splitSize * 2);

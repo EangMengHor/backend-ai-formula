@@ -11,10 +11,7 @@ import { newVector, textAda002 } from "../../constants.js";
 import axios from "axios";
 import { splitIntoChunks, getEmbeddingsInstance } from "../lang/tools/personalKnowledge/embeddingUtils.js";
 
-/**
- * OSINT (Open Source Intelligence) Core Class
- * Comprehensive intelligence gathering with multiple API sources, Redis caching, vectorization, and query capabilities
- */
+
 export class OSINTCore {
     constructor(config = {}) {
         this.config = {
@@ -1290,7 +1287,7 @@ class DehashedModule {
                     'Content-Type': 'application/json'
                 }
             });
-            
+
             console.log("DeHashed v2 response:", response.data);
             return this.formatDehashedResponse(response.data);
 

@@ -771,3 +771,17 @@ export const verboseSection = z.object({
         z.string().describe(`properly describe the goal of the section. it can be continueing the previous section or starting new section`)
     ).describe("this is the list of verbose sections that you want to generate for the given query, it should be well thoughted and should include all the sections that are required to complete the task and goal of the verbose section. properly ingist the chat memory and user prompt to generate precise and accurate output."),
 })
+
+export const heliosMetadata = z.object({
+    domain: z.string().describe("specify the domain of the user's query something like 'finance' , 'health' , 'bitcoin' etc. provide overall keyword that can define the domain of the user query, must be 1 word, maximum 2 words."),
+    compliance_flags: z.array(z.string().describe("specify the compliance flags that are needed for the user query, it can be something like 'gdpr' , 'hipaa' , 'ccpa' etc. provide overall keyword that can define the compliance flags of the user query")),
+    internetSearchMetadata: z.object({
+        isInternetSearchNeeded: z.boolean().describe("analyze the user query and chat memory and decide if internet search is needed for this query or not, if needed then true else false"),
+        searchQueries: z.array(z.string().describe("if internet search is needed then provide the list of search queries that you want to search on internet to get the most relevant and accurate information for the user query, otherwise empty array []it must cover all the internet related data that are required. Browser optimized and standalone query that can directly be passed to browser search engine. dont couple the query")).describe("this is the list of search queries that you want to perform on internet to get the most relevant and accurate information for the user query"),
+    }),
+    ragIntelligence: z.string().describe("provide query that can be used to extract intelligence framework from vector store, provide complete 5-10 word query. that represent the user's current goal best for knowledge retrieval. it must be stand alone and can be directly passed to vector store for knowledge retrieval. "),
+    shortenQueryForRag: z.string().describe(
+        "Return 1–2 concise, high-quality keywords that best represent the overall query, dont make up the words,because the keywords are going to be used for RAG similarity search. These keywords will be used with RAG to extract the most relevant information from the self-improvement data storage. make sure the keywords are relvent and easy to relate."
+    ),
+    complexity: z.number().describe("this is the non negetive number which shows the complexity of the question it must be floating number ranging from 0 to 1 where closer to 0  means very less complex and straigh forward and closer to 1 means very complex and need in depth analysis and research. analyze the context also. more complexity means system will use more resource and time where less complexity means less resource and quick answer to user.")
+})

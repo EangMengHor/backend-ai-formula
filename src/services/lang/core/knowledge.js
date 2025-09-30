@@ -224,16 +224,19 @@ export class knowledgeAgent {
 
     async getVectorStoreData({ docSize = 30 }) {
         try {
-            const limit = pLimit(20); // Limit to 20 concurrent requests
+            const limit = pLimit(20);
             this.socket.emitLoadingStatus("Gathering Knowledge from ARX");
-            // ✅ Deduplicate framework names globally
+
             const uniqueFrameworks = Array.from(new Set(this.frameworksUsed.filter(Boolean)));
             console.log("Unique frameworks to query:", uniqueFrameworks);
             let vectorResults = await Promise.all(
                 uniqueFrameworks.map((name) =>
                     limit(async () => {
                         try {
-                            const vectorEmbedding = await queryPinecone(name, docSize);
+                            const vectorEmbedding = await queryPinecone(name, docSize, null, {
+                                rerank: true,
+                                rerankThreshold: 80
+                            });
                             console.log(`Results for framework ${name}:`, vectorEmbedding);
                             return vectorEmbedding;
                         } catch (error) {

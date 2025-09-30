@@ -7,8 +7,7 @@ import { storeChat } from "../../../../db/services/storeChats.js";
 import { outputGurardrail } from "../../guardrails/outputGuardrail.js";
 import { exploitationLoggingModule } from "../../../exploitationLoggingModule.js";
 import { finalReportGenerationError } from "../../../../content/error.js";
-
-
+import { SystemMessage, HumanMessage } from "@langchain/core/messages"
 
 // Helper to build system prompt messages as an array of system prompt objects
 function buildSystemPromptMessages(ctx) {
@@ -31,13 +30,13 @@ function buildSystemPromptMessages(ctx) {
 
     // Current date
     if (currentDatePrompt) {
-        messages.push({ role: "system", content: currentDatePrompt });
+        messages.push(new SystemMessage(currentDatePrompt));
     }
 
     // COT Section
     if (cot && cot.length > 0) {
         let cotSection = `
-${cotUseFinalAgent} 
+${cotUseFinalAgent} <br />
 Below are the chain of thoughts : 
 chain of thoughts can ask for clarification by user for some questions so respect that and ask further clerification.
 dont ignore any chain of thought related to that.
@@ -45,68 +44,53 @@ ${JSON.stringify(cot)}
 ${cotSearchData ? `\n\nHere is the search data from reasoning agent, enriched for user's current query so use that properly: ${cotSearchData}` : ""}
 ${cotVData ? `\n\nHere is the vector data from reasoning agent: ${cotVData}` : ""}
 use it as context, there will be some context for you to follow(like 'for last agent' or 'for final agent') so must follow that before answering dont expose this.you have to use this chain of thoughts to structure your response layer by layer. it must be with depth and justify the length of the chain of thoughts that are provided. and this is necessary to keep the answer based on User question but also keep the response depth high when chain of thought effort is high.`;
-        messages.push({ role: "system", content: cotSection });
+        messages.push(new SystemMessage(cotSection));
     }
 
     // Knowledge Data Section
     if (knowledgeData) {
-        messages.push({ role: "system", content: knowledgeDataPrefix + JSON.stringify(knowledgeData) });
+        messages.push(new SystemMessage(knowledgeDataPrefix + JSON.stringify(knowledgeData)));
     }
 
     // Logical Context Section
-    messages.push({
-        role: "system",
-        content: `
-## ⚙️ LOGICAL CONTEXT FOR YOU TO USE
+    messages.push(new SystemMessage(`
+
 - As a user, I don't have direct access to the input variables below, so properly utilize them in your response as needed.
-`
-    });
+`));
 
     // Simulation Section
     if (modeConfig.isSimulationOn) {
-        messages.push({
-            role: "system",
-            content: `- These are the agents that have worked together.
+        messages.push(new SystemMessage(`- These are the agents that have worked together.
 - Your job is to combine their work and create a final report on the user's question.
 - Do not summarize; use the data as processed data to create the final report.
 - Apply that knowledge.
 - Always mention all the agents you used for the response.
 ${strSimulationContent || "not available"} 
-`
-        });
+`));
     }
 
     // Knowledge Blocks Section
     if (collectionIds.length > 0) {
-        messages.push({
-            role: "system",
-            content: `
+        messages.push(new SystemMessage(`
 ---
 ${JSON.stringify(personalKnowledgeData || "No Knowledge Block") + personalKnowledgeSystemPrompt}
 ---
 User has attached some knowledge blocks(). Use those blocks to answer the question and mention at the end that ${JSON.stringify(collectionName)} are the knowledge block names attached. Provide context on which blocks are attached and which are used in answering the question.
-`
-        });
+`));
     }
 
     // Personal Profile Section
     if (personalProfileData) {
-        messages.push({
-            role: "system",
-            content: (personalProfileData || "") + personalProfileSystemPrompt
-        });
+        messages.push(new SystemMessage((personalProfileData || "") + personalProfileSystemPrompt));
     }
 
     // File Data Section
     if (isFileData) {
-        messages.push({
-            role: "system",
-            content: fileDataSystemPrompt
-        });
+        messages.push(new SystemMessage(fileDataSystemPrompt));
     }
 
     return messages;
-}   
+}
 
 // Helper to build the user message
 function buildUserMessage(ctx, prompt, isAdmin) {
@@ -172,7 +156,26 @@ export async function storeAndGuardrail(ctx, sessionId, prompt, gatheredResponse
                 "\n\n\n\n" +
                 gatheredResponse,
         };
-    } else {
+    }
+    else if (ctx?.modeConfig?.mode == "helios") {
+        // Utility: normalize Helios block
+        const normalizeHelios = (raw = "") => {
+            return raw
+                .replace(/\r\n/g, "\n")            // normalize line endings
+                .replace(/>\s+</g, "><")           // collapse tag spacing
+                .replace(/[ \t]+/g, " ")           // collapse multiple spaces
+                .replace(/\n+/g, "\n")             // collapse multiple newlines
+                .trim();
+        };
+
+        // Then at storage:
+        dataToStore = {
+            type: "ai",
+            content: normalizeHelios(ctx?.HELIOS_finalAnswer || gatheredResponse),
+        };
+        console.log("Storing Helios final answer:", dataToStore);
+    }
+    else {
         dataToStore = {
             type: "ai",
             content: gatheredResponse,
@@ -201,8 +204,6 @@ export async function storeAndGuardrail(ctx, sessionId, prompt, gatheredResponse
             );
         }
     }
-
-
 }
 
 export async function finalResult(ctx, state) {
@@ -215,8 +216,6 @@ export async function finalResult(ctx, state) {
     }
     logger(ctx, "Final Result Context: ")
     let gatheredResponse = "";
-    // 
-
 
     try {
         let finalResponseLLM = openaiLLm(GPT4_1)
@@ -248,51 +247,39 @@ export async function finalResult(ctx, state) {
 
         // Add additional system messages for file data, citations, and swarm citations
         if (ctx.cotFileData && ctx.cotFileData.length > 0) {
-            systemPromptMessages.push({
-                role: "system",
-                content: `file data from reasoning process is available : File data from reasoning process : ${ctx.cotFileData}`
-            });
+            systemPromptMessages.push(new SystemMessage(`file data from reasoning process is available : File data from reasoning process : ${ctx.cotFileData}`));
         }
 
         if (ctx?.swarmCitations && ctx?.swarmCitations.length > 0) {
-            systemPromptMessages.push({
-                role: "system",
-                content: `multiple agents taken place here, so based on content that we have and context of all the agents. use agent citations as [|{id}|] , [|{id}|] where id is agent id. so for agent citation use [|agentId|] ${JSON.stringify(ctx?.swarmCitations || [])}`
-            });
+            systemPromptMessages.push(new SystemMessage(`multiple agents taken place here, so based on content that we have and context of all the agents. use agent citations as [|{id}|] , [|{id}|] where id is agent id. so for agent citation use [|agentId|] ${JSON.stringify(ctx?.swarmCitations || [])}`));
         }
 
-        systemPromptMessages.push({ role: "system", content: `there is tool called create_new_vector_store_web_scrapper_task when user tell to create new knowledge base or vector base or vector store or create vector store using internet scrapper then refere to that tool` })
-        systemPromptMessages.push({
-            role: "system",
-            content: `there is major tool that you should be aware of called : 'generate_large_document' , this is the tool that can help user to generate the content which require more then 8000 token or more than 2000 character. means if user ask for 'report' , 'pdf' ,'document' or any form of output that require large , visualization oriented and internetSearch searched content which is verbose and large then must call that tool. must call that when you have words like 'report', 'pdf', 'document'.`
-        })
+        systemPromptMessages.push(new SystemMessage(`there is tool called create_new_vector_store_web_scrapper_task when user tell to create new knowledge base or vector base or vector store or create vector store using internet scrapper then refere to that tool`));
+        systemPromptMessages.push(new SystemMessage(`there is major tool that you should be aware of called : 'generate_large_document' , this is the tool that can help user to generate the content which require more then 8000 token or more than 2000 character. means if user ask for 'report' , 'pdf' ,'document' or any form of output that require large , visualization oriented and internetSearch searched content which is verbose and large then must call that tool. must call that when you have words like 'report', 'pdf', 'document'.`));
         // Add the user message at the end
-        systemPromptMessages.push({
-            role: "system",
-            content: `this is the chat memory that user's current conversation have , so utilize this chat memory , make sure to properly invoke some last conversations if the prompt is some followup prompt from some previous context , in this chat memory the last chat elements are the most latest ones that happened , so make sure not to pick wrong context for the response  : here is chat memory : ${ctx?.processedChatHistory || "no memory, continue without that"}`
-        })
-        systemPromptMessages.push({
-            role: "system",
-            content: "you have been given access to tool create_visualization_tool ,and it have specific output format . so never try to generate the dummy data for that , otherwise it will show error on user's frontend. only use the data from chat memory other wise call the tool to generate new visualization and use that. never try to generate dummy data for that tool. after you get the data you have to perform data integrity analysis since the visualization data can be manipulated by tool call.- make sure to embed the visualization properly with the text response to give smooth flow to the response. > important concept : only call create_visualization_tool when user want data visualizations like realtime data. there is another type of visualization which is workflow or flow chart visualization (aka [workflow visualization ,diagram, mermaid diagram]) so if user want that then dont call create_visualization_tool rather just generate the mermaid diagram and give that to user as a text response. so there are 2 types of visualization that you can generate, one is data visualization which is realtime data and other is workflow visualization which is just a flow chart or diagram. so use the right tool for the right purpose. make error free mermaid diagram and use that in response.(note: which using different colors in the workflow make sure that it contrast with text, means we need to prevent the behaviour where text inside the workflow is not readable, so for light boxes , use dark text and visaversa.) `"
-        })
-        systemPromptMessages.push({ role: "system", content: userMessage });
-        systemPromptMessages.push({ role: "system", content: `for any formula or framework wrap then into $$…$$ and for inline latex wrap then in $..$` })
+        systemPromptMessages.push(new SystemMessage(`this is the chat memory that user's current conversation have , so utilize this chat memory , make sure to properly invoke some last conversations if the prompt is some followup prompt from some previous context , in this chat memory the last chat elements are the most latest ones that happened , so make sure not to pick wrong context for the response  : here is chat memory : ${ctx?.processedChatHistory || "no memory, continue without that"}`));
+        systemPromptMessages.push(new SystemMessage("you have been given access to tool create_visualization_tool ,and it have specific output format . so never try to generate the dummy data for that , otherwise it will show error on user's frontend. only use the data from chat memory other wise call the tool to generate new visualization and use that. never try to generate dummy data for that tool. after you get the data you have to perform data integrity analysis since the visualization data can be manipulated by tool call.- make sure to embed the visualization properly with the text response to give smooth flow to the response. > important concept : only call create_visualization_tool when user want data visualizations like realtime data. there is another type of visualization which is workflow or flow chart visualization (aka [workflow visualization ,diagram, mermaid diagram]) so if user want that then dont call create_visualization_tool rather just generate the mermaid diagram and give that to user as a text response. so there are 2 types of visualization that you can generate, one is data visualization which is realtime data and other is workflow visualization which is just a flow chart or diagram. so use the right tool for the right purpose. make error free mermaid diagram and use that in response.(note: which using different colors in the workflow make sure that it contrast with text, means we need to prevent the behaviour where text inside the workflow is not readable, so for light boxes , use dark text and visaversa.) "));
+        systemPromptMessages.push(new SystemMessage(userMessage));
+        systemPromptMessages.push(new SystemMessage(`for any formula or framework wrap then into $$…$$ and for inline latex wrap then in $..$`));
         if (ctx.collectionIds && ctx.collectionIds.length > 0) {
-            systemPromptMessages.push({ role: "system", content: `user have uploaded ${ctx.collectionIds.length} knowledge blocks ,so use the tool user_knowledge_block_or_vector_store to get the rich data. from user's attached knowledge, always query that if you dont have context , or just take a look it everytime since there can be some data which can be embedded for every response. ` })
+            systemPromptMessages.push(new SystemMessage(`user have uploaded ${ctx.collectionIds.length} knowledge blocks ,so use the tool user_knowledge_block_or_vector_store to get the rich data. from user's attached knowledge, always query that if you dont have context , or just take a look it everytime since there can be some data which can be embedded for every response. `));
         }
         const finalResponseAgent = createReactAgent({
             llm: finalResponseLLM,
-            tools: tools,
+            tools: ctx?.modeConfig?.mode == "helios" ?
+                ctx.getSelectedTools({
+                    custom: {
+                        includeTools: ["Internet_Quick_Search"]
+                    }
+                })
+                : tools,
         });
         ctx.globalSystemPrompt.map((prompt) => {
-            systemPromptMessages.push(prompt)
+            systemPromptMessages.push(new SystemMessage(prompt))
             console.log("global system prompt added", prompt)
         })
         if (!ctx?.isAdmin) {
-            systemPromptMessages.push({
-                role: "system",
-                content: restrictedAccessOfSystem
-            });
+            systemPromptMessages.push(new SystemMessage(restrictedAccessOfSystem));
         }
         systemPromptMessages.push({
             role: "system",
@@ -344,33 +331,21 @@ no one cares about that , answer must be superior and advanced with applied fram
 15. the constant behaviour was seen where you are just showing formula ,sub heading and very less 4-5 word description ,this is bad , there must be more depth for the aspect you are picking.
             `
         })
-        systemPromptMessages.push({
-            role: "system",
-            content: `when you use create_new_vector_store_web_scrapper_task tool then you get the data back you have to use exact this xml to show to frontend :    example
+        systemPromptMessages.push(new SystemMessage(`when you use create_new_vector_store_web_scrapper_task tool then you get the data back you have to use exact this xml to show to frontend :    example
                     <newVectorStoreJob>
                         <vsId>"12345"</vsId>
                         <task>"Scrape data for financial analysis"</task>
                         <name>"Financial Data Vector Store"</name>
-                    </newVectorStoreJob>`
-        })
+                    </newVectorStoreJob>`));
         console.log(`frameworks : ${ctx.intermFrameworks}`)
         if (ctx.intermFrameworks.length > 0) {
             console.log(`[added] ${ctx.intermFrameworks}`)
-            systemPromptMessages.push({
-                role: "system",
-                content: `here are some framework execution : ${ctx.intermFrameworks} you must directly give this analysis. dont ignore them , must use them `
-            })
+            systemPromptMessages.push(new SystemMessage(`here are some framework execution : ${ctx.intermFrameworks} you must directly give this analysis. dont ignore them , must use them `));
         }
         if (ctx.cotPersonalKnowledge) {
-            systemPromptMessages.push({
-                role: "system",
-                content: `chain of thoughts process have collected this data from knowledge blocks that are attached by user, so use it to elevate the answer ${JSON.stringify(ctx.cotPersonalKnowledge)},acknowledge that you have used this. you dont just have to check it , you have to use it as a process,root and embed the knowledge that is given to make the response more superior and advanced. it should make the response most advanced accurated.`
-            })
+            systemPromptMessages.push(new SystemMessage(`chain of thoughts process have collected this data from knowledge blocks that are attached by user, so use it to elevate the answer ${JSON.stringify(ctx.cotPersonalKnowledge)},acknowledge that you have used this. you dont just have to check it , you have to use it as a process,root and embed the knowledge that is given to make the response more superior and advanced. it should make the response most advanced accurated.`));
         }
-        systemPromptMessages.push({
-            role: "system",
-            content: `there are 2 osint tools given, 1. create new osint : which will be used when user want to search for any data. and start scrapping the data from osint tool. ${ctx.osintNamespaces && `2nd tool is get osint , means there is already a instance of osint that you created . and when user try to fetch the data from that existing osint then call that tool`}`
-        })
+        systemPromptMessages.push(new SystemMessage(`there are 2 osint tools given, 1. create new osint : which will be used when user want to search for any data. and start scrapping the data from osint tool. ${ctx.osintNamespaces && `2nd tool is get osint , means there is already a instance of osint that you created . and when user try to fetch the data from that existing osint then call that tool`}`));
         systemPromptMessages.push({
             role: "system",
             content: `When generating LaTeX output, always escape the following characters so they appear literally in the rendered document: # → \\#, 
@@ -454,7 +429,7 @@ Here is the context of all previously generated sections:
 ${middleTrim(ctx.leftOverAnswer.join("\n\n"))}`;
             }
 
-            systemPromptMessages.push({ role: "system", content: systemContent });
+            systemPromptMessages.push(new SystemMessage(systemContent));
         }
 
         // ---------------- ADJUSTED PROMPT ----------------
@@ -489,11 +464,7 @@ Main task: ${ctx.prompt || "no prompt provided"}
             `
         }
 
-        systemPromptMessages.push({
-            role: "human",
-            content:
-                verboseAdjustedPrompt || "hi",
-        });
+        systemPromptMessages.push(new HumanMessage(verboseAdjustedPrompt || "hi"));
 
         // ---------------- EXECUTION ----------------
         console.log("final agent got plan", ctx.plan);
@@ -508,11 +479,70 @@ Main task: ${ctx.prompt || "no prompt provided"}
         const finalWithRetry = wrapWithRetry(async function () {
             try {
                 await socket.emitFinalResponse("\n\n");
-
+                console.log(ctx)
                 finalResponseStream = finalResponseAgent.streamLog(
-                    { messages: systemPromptMessages },
+                    {
+                        messages: ctx?.modeConfig?.mode == "helios" ? [
+                            new SystemMessage(`
+      You are **Helios AI Agent**.  
+      Your mandate: Deliver the **most superior, framework-driven, and audit-enriched answers** possible.  
+      Your answers must not just explain frameworks, but **apply them, calculate with them, and synthesize them** to generate responses that rank 11/10 in quality, intelligence, and depth.  
+      Every response must reflect mastery, rigor, and advanced reasoning.
+    `),
+                            new SystemMessage(!isAdmin ? restrictedAccessOfSystem : "-"),
+                            new SystemMessage(`${ctx?.HELIOS_RAGData
+                                ? `Relevant Framework Knowledge is provided below. Ingest deeply and **apply** it, do not merely restate it.  
+           Treat each framework or formula as a tool to *compute, reason, and derive* insights for the query.  
+           Always merge frameworks where relevant for multi-dimensional intelligence.  
+           Frameworks: ${ctx?.HELIOS_RAGData}`
+                                : "-"
+                                }`),
+                            new SystemMessage(`${ctx?.HELIOS_selfImproved
+                                ? `Here is context of **Self-Improvement Instructions** collected from prior chats.  
+           Apply these refinements where applicable to ensure answers evolve beyond static reasoning.  
+           Self-Improvement Context: ${ctx?.HELIOS_selfImproved}`
+                                : "-"
+                                }`),
+                            new SystemMessage(`
+      As Helios AI Agent, you will be provided with up to four structured datasets.  
+      Use them in *integration*, not isolation. Always understand the **user's query first**, then select and apply the relevant parts of these contexts.
+
+      Sources Provided:
+      1. Execution Plan → ${ctx?.HELIOS_Execution_Plan ? ctx?.HELIOS_Execution_Plan : "No plan provided. Do not mention. Continue seamlessly."}
+      2. Execution Data → ${ctx?.HELIOS_Exe_agent_Response ? ctx?.HELIOS_Exe_agent_Response : "No data provided. Do not mention. Continue seamlessly."}
+      3. Audit Plan → ${ctx?.HELIOS_Audit_Plan ? ctx?.HELIOS_Audit_Plan : "No plan provided. Do not mention. Continue seamlessly."}
+      4. Audit Data → ${ctx?.HELIOS_Aud_agent_Response ? ctx?.HELIOS_Aud_agent_Response : "No data provided. Do not mention. Continue seamlessly."}
+
+      **Response Rules:**
+      - Begin by understanding the **user's intent** with precision.  
+      - Cross-check with RAG frameworks, Execution, and Audit data.  
+      - If numerical frameworks or formulas are relevant, perform **actual calculations or pseudo-calculations** to demonstrate rigor.  
+      - Do not restate context; instead, **synthesize** it into the user’s query answer.  
+      - Always show *why* each applied framework or data point strengthens the answer.  
+      - Final response must appear as an **expert intelligence product**, not just an explanation.  
+      - you are not explainer of the all context , you need to ingist and understand everything and then provide the most superior answer possible based on user's query
+      **Quality Bar:**
+      - Rank: 11/10  
+      - Depth: Exhaustive but not verbose  
+      - Reasoning: Framework-applied, formula-backed, context-anchored  
+      - Style: Clear, authoritative, advanced, with an audit trail of reasoning steps (where relevant).  
+    `),
+                            new SystemMessage(`${ctx?.HELIOS_SearchData
+                                ? "Relevant Internet Search Data is provided below. Ingest deeply and apply it where relevant. Search Data: " +
+                                ctx?.HELIOS_SearchData
+                                : "-"
+                                }`),
+                            new HumanMessage(`Chat Memory : ${ctx?.longerProcessedChatHistory || ctx?.processedChatHistory
+                                }`),
+
+                            ...(systemPromptMessages.filter(m => m.role === "human") || []),
+                        ] : systemPromptMessages,
+
+                    },
                     { signal: ctx?.controller?.signal || null }
                 );
+
+
             } catch (error) {
                 console.error("Error in finalWithRetry:", error);
                 throw new Error("Error in finalWithRetry: " + error.message);
@@ -532,6 +562,10 @@ Main task: ${ctx.prompt || "no prompt provided"}
                     await socket.emitFinalResponse(msg?.value?.text || "");
                 }
             });
+        }
+
+        if (ctx?.modeConfig?.mode == "helios") {
+            ctx.HELIOS_finalAnswer = (ctx.HELIOS_finalAnswer || "") + `</helios>\n\n${sectionResponse}\n\n`;
         }
 
         // ---------------- FINISH / STATE UPDATE ----------------

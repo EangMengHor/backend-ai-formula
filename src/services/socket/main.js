@@ -30,21 +30,33 @@ class SSEEmitter {
 
     async send(event, data) {
         if (this.res.writableEnded) return;
-        const wrappedData = {
-            cid: this.conversationId,
-            ...data,
+
+        let wrappedData;
+        if (typeof data === "string") {
+            wrappedData = {
+                cid: this.conversationId,
+                message: data
+            };
+        } else if (typeof data === "object" && data !== null) {
+            wrappedData = {
+                cid: this.conversationId,
+                ...data
+            };
+        } else {
+            console.error(`Invalid data type for SSE event ${event}:`, typeof data);
+            return; // Skip sending invalid data
         }
+
         const payload = JSON.stringify(wrappedData).replace(/\n/g, "\\n");
         this.res.write(`event: ${event}\ndata: ${payload}\n\n`);
         this.lastEmitTime = Date.now();
 
-        // store in replay
+        // Store in replay
         await this.addToReplyMessage(event, wrappedData);
-        // await this.addToReplyMessage("error", { message, isBreakage: true });
-
     }
     emit(event, data) {
         if (this.res.writableEnded) return;
+        console.log(event + " : " + data)
         this.send(event, data);
     }
     emitContent(content) {
@@ -267,13 +279,8 @@ class SSEEmitter {
         }
 
     }
-
-
-    cleanUp() {
-
-
-    }
-
+    // TODO: implement
+    cleanUp() { }
 }
 
 export default async function handleSSEChat(req, res) {
