@@ -25,6 +25,7 @@ const VISUALIZATION_GEN_TIMEOUT = 160 * 1000; // 160 seconds timeout for visuali
 export class DocumentGenerator extends EventEmitter {
     constructor(options = {}) {
         super();
+        this.options = options;
         this.__filename = fileURLToPath(import.meta.url);
         this.__dirname = path.dirname(this.__filename);
         this.projectRoot = path.resolve(this.__dirname, '../../..');
@@ -43,6 +44,7 @@ export class DocumentGenerator extends EventEmitter {
 
 
         this.expandedSections = options.expandedSections || [];
+        this.disposed = false;
         this.LATEX_PREAMBLE = `
 \\documentclass{article}
 \\usepackage[a4paper, margin=1in]{geometry}
@@ -387,8 +389,8 @@ Very Important message:
             const limit = pLimit(10);
             let allVisualTasks = [];
             let allSearchTasks = [];
-            let visualMap = new Map();
-            let searchMap = new Map();
+            this.visualMap = new Map();
+            this.searchMap = new Map();
             let allVisualPaths = [];
 
             for (let i = 0; i < sections.length; i++) {
@@ -410,7 +412,7 @@ Very Important message:
                         context: `chat memory : ${this.longerProcessedChatHistory || "no memory"} || file Data : ${this.cotFileData || "no files"}`
                     });
                     await Promise.race([visualization.init(), new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), VISUALIZATION_GEN_TIMEOUT))]);
-                    visualMap.set(task.index, visualization.results);
+                    this.visualMap.set(task.index, visualization.results);
                     // Add paths to cleanup
                     allVisualPaths.push(...visualization.results.map(visual => path.join(this.projectRoot, visual.path)));
                     this.logActivity("DocumentGenerator", `Visualization generated for section: ${task.sec.sectionInfo || "not yet"} : ${task.index}`, { id, visualization: visualization.results });
@@ -426,7 +428,7 @@ Very Important message:
             const searchPromises = allSearchTasks.map(async task => {
                 try {
                     const results = await realtimeSearchTavily({ query: task.queries });
-                    searchMap.set(task.index, { answers: results.results.map(r => r.answer), citations: results.citations });
+                    this.searchMap.set(task.index, { answers: results.results.map(r => r.answer), citations: results.citations });
                     this.logActivity("DocumentGenerator", `Search completed for section: ${task.index}`, { id, results: results.results.length });
                 } catch (error) {
                     console.error(`Search failed for section ${task.index}:`, error);
@@ -460,7 +462,11 @@ Very Important message:
                         {
                             type: "back",
                             path: imageResponse?.endCover || ""
-                        }
+                        },
+                        {
+                            type: "front",
+                            path: imageResponse?.contentTheme || ""
+                        },
                     ]
 
                     // Add cover image paths to cleanup
@@ -479,7 +485,7 @@ Very Important message:
 
             for (const sec of sections) {
                 this.emit("documentSectionProgress", { completed: index, total: sections.length, index, isLoading: true, isCompleted: false, section: sec });
-                const content = await this.generateSection(sec, sections, index, id, results, coverImage, props, cleanUpPaths, fileData, visualMap, searchMap);
+                const content = await this.generateSection(sec, sections, index, id, results, coverImage, props, cleanUpPaths, fileData, this.visualMap, this.searchMap);
                 this.emit("documentSectionProgress", { completed: index, total: sections.length, index, isLoading: false, isCompleted: true, content, section: sec });
                 index++;
             }
@@ -489,6 +495,7 @@ Very Important message:
             console.log("table of content ", props, props?.metadata?.includeTableOfContent && props?.coverPage?.title ? this.appendTableOfContent(props?.coverPage?.title, results.join("\n\n")) : results);
             const file = await this.finalizePDF(id, props?.metadata?.includeTableOfContent && props?.coverPage?.title ? this.appendTableOfContent(props?.coverPage?.title, results.join("\n\n")) : results, sections, cleanUpPaths);
             console.log(file, "is the final file");
+            results = null;
             return file?.url;
         } catch (error) {
             console.error("Error in generateDocumentCore:", error);
@@ -503,6 +510,14 @@ Very Important message:
                 isError: true,
             });
             return { error: "Document creation failed", message: error.message };
+        } finally {
+            if (!this.disposed) {
+                try {
+                    this.cleanupMemory();
+                } catch (cleanupErr) {
+                    console.error("[DocumentGenerator] Cleanup failed:", cleanupErr);
+                }
+            }
         }
     }
 
@@ -991,6 +1006,55 @@ ${content || ""}
         } catch (err) {
             console.error("Error in generateSections:", err);
             throw err;
+        }
+    }
+    cleanupMemory() {
+        try {
+            if (this.disposed) return;
+
+            this.logActivity("DocumentGenerator", "Starting cleanup...");
+
+            // Clear arrays and objects
+            this.expandedSections = null;
+            this.prompt = null;
+            this.longerProcessedChatHistory = null;
+            this.cotFileData = null;
+
+            // Clear possible temp data
+            this.onStatusUpdate = null;
+            this.onLoadingStatus = null;
+            this.onError = null;
+
+            // Clear collections if exist
+            if (this.visualMap && typeof this.visualMap.clear === "function") {
+                this.visualMap.clear();
+            }
+            if (this.searchMap && typeof this.searchMap.clear === "function") {
+                this.searchMap.clear();
+            }
+
+            // Remove event listeners to avoid EventEmitter leaks
+            this.removeAllListeners();
+
+            // Drop file/dir references
+            this.__filename = null;
+            this.__dirname = null;
+            this.projectRoot = null;
+            this.filesDir = null;
+            this.visualDir = null;
+
+            // If LATEX_PREAMBLE is huge, drop it too
+            this.LATEX_PREAMBLE = null;
+
+            // Optional: force GC if run with --expose-gc
+            if (global.gc) {
+                global.gc();
+            }
+
+            this.disposed = true;
+            this.logActivity("DocumentGenerator", "Cleanup complete, object ready for GC");
+        } catch (err) {
+            console.error("[DocumentGenerator] Cleanup failed:", err);
         }
     }
 

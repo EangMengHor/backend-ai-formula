@@ -2,7 +2,7 @@ import { Pinecone } from "@pinecone-database/pinecone";
 import { PineconeStore } from "@langchain/pinecone";
 import { OpenAIEmbeddings } from "@langchain/openai";
 import envVariables from "../envConfig.js";
-import { textAda002, textLarge3 } from "../constants.js";
+import { textLarge3 } from "../constants.js";
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
 import pLimit from 'p-limit';
 
@@ -17,7 +17,6 @@ export async function queryPinecone(
         indexName: "newvector1",
         namespace: "newlyvv-ai-formula-2",
         embeddingModel: textLarge3,
-        dimension
     },
     metaData = {
         rerank: false,
@@ -37,7 +36,7 @@ export async function queryPinecone(
 
     // Embeddings
     let embeddings;
-    if (!VDBConfig.dimension) {
+    if (!VDBConfig?.dimension) {
         embeddings = new OpenAIEmbeddings({
             model: VDBConfig.embeddingModel,
             openAIApiKey: envVariables.OPENAI_API_KEY,
