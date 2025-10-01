@@ -137,6 +137,7 @@ Rules:
  Explicitly prioritize known frameworks (ARCS, ARCF, OmniSynth, V Framework, Helios).  
  Ensure Helios is always checked for relevance.  
  Use supporting data to cross-validate matches.  
+ prioritize dont mean you always just keep pushing those, consider as fundamental , you need to also extract other relvent framework. 
 -  **Decision Logic**:  
 If sufficient data exists: return a clear statement of sufficiency with reasoning.  
  If insufficient: return a structured list of new, deeper queries with rationale for each.  
