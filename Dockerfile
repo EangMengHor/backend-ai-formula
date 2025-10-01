@@ -1,5 +1,5 @@
 # Use official slim Node image
-FROM node:20-slim
+FROM node:22-slim
 
 # Install LaTeX (XeLaTeX) and required system packages
 RUN apt-get update && apt-get install -y --no-install-recommends \
