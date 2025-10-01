@@ -1,18 +1,25 @@
-# Use official slim Node image
+# Use modern Node runtime (22 works best for Firecrawl + your deps)
 FROM node:22-slim
 
-# Install LaTeX (XeLaTeX) and required system packages
+# Install XeLaTeX and required system dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
     texlive-xetex \
     texlive-latex-extra \
     texlive-fonts-recommended \
-    texlive-fonts-extra \
     texlive-plain-generic \
-    texlive-science \
-    texlive-pictures \
+    lmodern \
     fontconfig \
+    ghostscript \
+    poppler-utils \
+    imagemagick \
     ca-certificates \
-    && apt-get clean && rm -rf /var/lib/apt/lists/*
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# Optional: only add if you know you need TikZ or PGFPlots
+# RUN apt-get update && apt-get install -y --no-install-recommends \
+#     texlive-pictures \
+#     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Set working directory
 WORKDIR /app
@@ -21,11 +28,11 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm install --omit=dev --prefer-offline
 
-# Copy your application code
+# Copy application code
 COPY . .
 
-# Port expected by DigitalOcean App Platform
+# Expose port for DigitalOcean
 EXPOSE 8080
 
-# Start the application
+# Run app
 CMD ["npm", "run", "start"]
