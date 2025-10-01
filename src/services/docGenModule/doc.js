@@ -462,7 +462,11 @@ Very Important message:
                         {
                             type: "back",
                             path: imageResponse?.endCover || ""
-                        }
+                        },
+                        {
+                            type: "front",
+                            path: imageResponse?.contentTheme || ""
+                        },
                     ]
 
                     // Add cover image paths to cleanup
