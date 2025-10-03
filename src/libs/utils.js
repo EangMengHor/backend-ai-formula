@@ -2,6 +2,43 @@ import path from "path";
 import fs from "fs";
 import envVariables from "../envConfig.js";
 import { PDFDocument, StandardFonts } from "pdf-lib";
+import { encoding_for_model } from "tiktoken";
+
+/**
+ * Count tokens for a given model and text.
+ * Optionally enforce a tokenCap to get endIndex and truncated text.
+ *
+ * @param {string} model - e.g., "gpt-4.1", "gpt-3.5-turbo"
+ * @param {string} text - Input string
+ * @param {number} [tokenCap] - Optional max token limit
+ * @returns {object} { tokenCount, endIndex, safeText }
+ */
+export function countTokens(model, text, tokenCap) {
+    if (!text) {
+        throw new Error("Text input is required");
+    }
+
+    // load encoding for the model
+    const encoding = encoding_for_model(model || "gpt-4.1");
+    const tokens = encoding.encode(text);
+    const tokenCount = tokens.length;
+
+    let endIndex = undefined;
+    let safeText = text;
+
+    if (tokenCap && tokenCount > tokenCap) {
+        // slice tokens to tokenCap
+        const truncatedTokens = tokens.slice(0, tokenCap);
+
+        // decode back to string
+        safeText = encoding.decode(truncatedTokens);
+        endIndex = safeText.length; // char index of truncated string
+    }
+
+    return { tokenCount, endIndex, safeText };
+}
+
+
 export default function groupByExecutionThread(agents) {
     const grouped = {};
 

@@ -17,3 +17,14 @@ export const emailContentSchema = z.object({
     pitchDesk: z.string().describe("a short and personalized pitch desk to author of this article , based on pitch desk prompt user provided, keep the email pitch desk clean and crisp, in markdown"),
     title: z.string().describe("a short and catchy email subject line, max 10 words, based on pitch desk"),
 }).describe("email pitch desk to author of the article, keep it short and personalized")
+
+
+export const filesSchema = z.array(
+    z.object({
+        fileName: z.string().min(1, "fileName cannot be empty"),
+        text: z.string().min(1, "text cannot be empty"),
+        usage: z.string().optional()
+    })
+)
+
+export const formatSchema = z.enum(["normal", "json"])
