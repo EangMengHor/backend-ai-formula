@@ -34,8 +34,8 @@ import realtimeFinanceFeed from "./src/services/rest/routes/realtimeFinanceFeed.
 import triggers from "./src/services/rest/routes/triggers.route.js";
 import { changeAllTriggerStatus } from "./src/db/services/trigger/changeAllTriggerStatus.js";
 import mtrRouter from "./src/services/rest/routes/mtr.route.js";
-import promptBuilderRoute from "./src/services/rest/routes/promptBuilder.js";
 import emailOutreachRouter from "./src/services/rest/routes/emailOutreach.js";
+import { promptBuilderRouter } from "./src/services/rest/routes/promptBuilder.route.js";
 
 // Initialize Express application
 const app = express();
@@ -193,11 +193,12 @@ app.use("/api/triggers", triggers);
 // MTR
 app.use("/api/mtr", mtrRouter);
 
-// prompt builder
-app.use("/api/promptBuilder", promptBuilderRoute)
-
 // email out reach
 app.use("/api/email-outreach", emailOutreachRouter);
+
+
+// prompt builder
+app.use("/api/prompt-builder",promptBuilderRouter)
 
 app.get("/test-cors", (req, res) => {
     res.setHeader("Access-Control-Allow-Origin", req.headers.origin);

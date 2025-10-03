@@ -291,8 +291,8 @@ export default async function handleSSEChat(req, res) {
         Connection: "keep-alive",
     });
     res.flushHeaders();
-    res.socket.setTimeout(0); // Prevent 2 min timeout
     res.write("retry: 5000\n\n"); // Reconnect delay hint for client
+    res.socket.setTimeout(0); // Prevent 2 min timeout
     // abort controller setup
     const body = req.body || {}; // use middleware or parse manually
     await deleteRedisData(setRedisReplyMessageKey(body.sessionId || "defaultSession"));

@@ -14,6 +14,7 @@ export function grokLLm(
         temperature: 0.3, // still deterministic but allows topic growth
         maxRetries: 3,
         model: model,
+        maxTokens: 50000
     })
     return mainModel;
 }
