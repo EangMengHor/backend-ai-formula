@@ -218,7 +218,7 @@ export async function finalResult(ctx, state) {
     let gatheredResponse = "";
 
     try {
-        let finalResponseLLM = grokLLm(GROK_4_fast)
+        let finalResponseLLM = openaiLLm(GPT4_1)
         const tools = ctx.initializeAllTools();
         console.log(ctx.getSelectedTools(), "is the selected tools");
         console.log(ctx.getSelectedTools({
