@@ -1085,7 +1085,7 @@ contradictions.",
 }, 
 "completion": "[COMPLETION: Verified | All compliance, audit, overlays, and bundles 
 enforced]" 
-}`)
+}`),
 
                             new HumanMessage(`My Query for this Context overall context : ${ctx.prompt} `),
                         ] : systemPromptMessages,
