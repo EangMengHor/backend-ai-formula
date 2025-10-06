@@ -1,19 +1,17 @@
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { expandedDocSectionSchema } from "../../Schema.js";
-import { anthropicLLm, grokLLm, openaiLLm, perplexityLLm } from "../lang/llms.js";
-import { addToDbDoc } from "../../db/services/generatedDoc/addToDbDoc.js";
-import { GPT4_1, GROK_3, GROK_4, GROK_4_fast, sonarPro } from "../lang/llmModels.js";
+import { grokLLm, openaiLLm } from "../lang/llms.js";
+import { GPT4_1, GROK_3 } from "../lang/llmModels.js";
 import { fileDataVector, knowledge, textAda002 } from "../../constants.js";
 import { v4 as uuid } from "uuid";
 import path from "path";
 import { fileURLToPath } from "url";
 import { runPdflatex } from "../../../renderPdf.js";
 import fs from 'fs/promises';
-import { formatCitation, getGeneratedDocumentUrl, robustLatexPreamble, sanitizeGraphics, wrapWithRetry } from "../../libs/utils.js";
+import { getGeneratedDocumentUrl, wrapWithRetry } from "../../libs/utils.js";
 import { Visualization } from "../lang/visualizations/visualization.js";
 import { currDateInStr } from "../lang/prompts/arx_system_config.js";
 import { generateAllImages } from "../images/docGenImage.js";
-import { z } from "zod";
 import { EventEmitter } from 'events';
 import { queryPinecone } from "../pineconeStore.js";
 import { realtimeSearchTavily } from "../lang/search/tavilySearch.js";
@@ -217,12 +215,14 @@ Your output must always be an array of blocks in the specified format, ensuring 
 `),
 
                     new SystemMessage(`do not include any instruction for cover page , because cover page is already done ! continue all the instruction after cover page.`),
+                    
                     new SystemMessage(`If the user specifies multiple visualizations (e.g., 2), you MUST produce that exact number. 
 Each visualization must be described separately and distinctly in the description field 
 (e.g., Visualization 1: ..., Visualization 2: ...). 
 Failure to output all requested visualizations is invalid.
 there is no decision opportunity of you as ai to change the number or type of visualizations requested. make sure all aspect from final goal are c  covered.
 `),
+
                     new SystemMessage(`
 You are an elite document workflow orchestrator for a multi-agent AI system. Your output is an **ordered array of instructional blocks**, each block designed to guide an agent in producing a logical, seamless, and context-rich chunk of the final document.
 
