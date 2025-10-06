@@ -28,13 +28,13 @@ export async function deletePrompt(req, res) {
         return res.status(500).json(
             new apiError(500, "Internal Server Error", "Failed to delete the prompt.")
         );
-
+        
     } catch (error) {
 
         console.error("Error in deletePrompt:", error);
 
         return res.status(500).json(
-            new apiError(500, "Internal Server Error", "An error occurred while deleting the prompt.")
+            new apiError(500, "Internal Server Error", "An error occurred while deleting the prompt : " + error?.message)
         );
 
     }

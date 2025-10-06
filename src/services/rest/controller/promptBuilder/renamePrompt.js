@@ -4,7 +4,6 @@ import { apiResponse } from "../../response/apiResponse.response.js";
 
 export async function renamePrompt(req, res) {
     try {
-
         const { userId, promptId, newName } = req.body;
         if (!userId || !promptId || !newName) {
             return res.status(400).json(

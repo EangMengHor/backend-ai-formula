@@ -6,7 +6,6 @@ export async function deletePromptDb({
     promptId
 }) {
     try {
-
         const supabaseClient = await getSupabaseClient();
 
         const { data, error } = await supabaseClient
