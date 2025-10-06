@@ -6,17 +6,18 @@ import { DocumentGenerator } from "../../src/services/docGenModule/doc.js";
 (
     async function () {
         try {
-
+            const go = `give me table with 14 columsna and 10 rows , of all the APT hackers that you know and create complete database`
             const docGen = new DocumentGenerator({
-                prompt: "using the  hacker profile rep[ort template, the list of apts, and all the attached vector stores and attached frameworks and information, write the most superior APT and Hacker Profile  Report ever written. List the top 100 hacker groups, deep analysys on each, use the complete templatre for each hacker group have a copyright page for Institute for Critical Infrastructure Cybersecurity,  make sure the page numbers match. have an intreoduction, then get to the profiles. Apply all frameworks for accuracty, verrification, and truthful content. use APA style citations",
+                prompt: go,
                 fireNForget: false,
+                isDebug: false
             })
             docGen.on("sectionExpansionComplete", (data) => {
                 console.log("Section expansion complete:", data);
             });
             const params = {
                 pages: 2,
-                completeGoal: "using the  hacker profile rep[ort template, the list of apts, and all the attached vector stores and attached frameworks and information, write the most superior APT and Hacker Profile  Report ever written. List the top 100 hacker groups, deep analysys on each, use the complete templatre for each hacker group have a copyright page for Institute for Critical Infrastructure Cybersecurity,  make sure the page numbers match. have an intreoduction, then get to the profiles. Apply all frameworks for accuracty, verrification, and truthful content. use APA style citations",
+                completeGoal: go,
             }
             const date = new Date()
             const document = await docGen.generateSections(params)
