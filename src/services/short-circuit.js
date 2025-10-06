@@ -75,53 +75,40 @@ export const serviceShortCircuit = {
             },
         ],
         "coverImage": {},
-        "dummySection": String.raw`\section{Executive Overview}
-This document provides a deep-dive into the cross-regulatory framework that governs modern AI-driven compliance infrastructures. The following sections explore the integration between ARCS overlays, audit-ledger mechanisms, and data-governance lifecycle simulation.
-
-\subsection{Strategic Context}
-AI-driven compliance orchestration requires maintaining traceability, adaptability, and cryptographic verifiability. Every data flow event, model inference, and redaction process must be mapped to jurisdiction-specific controls.
-
-\subsection{High-Level Architecture}
-ARCF overlays provide the schema-level governance model for enforcement across hybrid systems, while 40Nexus Stack handles escalation protocols. Together, these ensure contradiction-free compliance at scale.
-
-\begin{longtblr}[
-  caption = {Cross-Regulatory Control Matrix: Global Compliance Integration},
-  label = {tbl:crossreg-matrix}
-]{
-  colspec = {|p{2cm}|p{3cm}|p{2.5cm}|p{2.5cm}|p{3cm}|p{2.5cm}|p{2cm}|p{2cm}|p{2cm}|p{2cm}|p{2cm}|p{2cm}|},
-  width = \textwidth,
-  rowhead = 1,
-  hlines, vlines
-}
-\textbf{Regulation} & \textbf{Control Reference} & \textbf{Control Category} & \textbf{Implementation Mechanism} & \textbf{Verification Artifact} & \textbf{Enforcement Layer} & \textbf{Jurisdiction} & \textbf{Data Type} & \textbf{Owner Role} & \textbf{Frequency} & \textbf{Contradiction Policy} & \textbf{Escalation Channel} \\
-
-GDPR & Art. 5(1)(c) & Data Minimization & Automated field-level redaction and consent-bound propagation & Immutable ledger entry (SHA256 hashed) & ARCS Core Overlay & EU & PII, PHI & Data Protection Officer & Realtime & Reject on conflict, log exception & Compliance Board \\
-
-HIPAA & Sec. 164.306 & PHI Security Rule & Access-tokenized encryption routines for health data & AES-256 audit-trail export, timestamped & ARCF Encryption Layer & US & PHI & Compliance Manager & Hourly & Suspend data flow, alert admin & Legal Response Unit \\
-
-ISO 27001 & A.9.1.2 & Access Control & Multi-factor role validation and cryptographic handshake verification & Access-control event logs with user lineage & Access Control Engine & Global & PII, SPI & Security Architect & Daily & Auto-resolve with quorum & Internal SOC Channel \\
-
-CCPA & §1798.100 & Consumer Right & Consent-driven collection boundary with automated preference updates & Consent registry JSON export (versioned) & ARCS Consent Layer & US-CA & Consumer Data & Privacy Specialist & Quarterly & Nullify data and regenerate consent record & State Regulator Gateway \\
-
-NIST CSF 2.0 & PR.AC-1 & Access Management & Continuous validation and privilege minimization via ARCF policy simulation & Privilege change hash event record (ledgered) & Policy Control Module & US & User Identity Data & Cyber Policy Analyst & Monthly & Rollback with audit checkpoint & Chief Information Security \\
-
-PIPL & Art. 29 & Data Localization & Enforcement via location-bound edge storage and replication halt & Localization compliance summary report & Data Residency Layer & CN & PII, Transaction Logs & Regional Compliance Head & Daily & Archive violation logs & Local Authority Exchange \\
-
-FERPA & 34 CFR §99 & Educational Records & Student data segmentation and encrypted record tagging & Access audit CSV with anonymization proof & School Data Access Layer & US-ED & Academic Data & Registrar & Semester & Auto anonymize on request & Department Oversight Team \\
-
-SOX & Sec. 404 & Financial Transparency & Ledger-based transaction trail synchronization & Double-entry hash validation report & Ledger Engine & Global & Financial Records & CFO & Weekly & Trigger re-validation & Board Audit Committee \\
-
-BIPA & 740 ILCS 14 & Biometric Data & Template-based encryption for fingerprints and facial templates & Event log with deletion certificate & Biometric Control Layer & US-IL & Biometric Templates & Privacy Counsel & Realtime & Delete immediately & Legal Escalation Group \\
-
-ISO 13485 & 7.5.9.2 & Device Traceability & Device lifecycle tagging with calibration events ledgered & Device traceability matrix (PDF/JSON) & Device Control Module & EU & Device Metadata & QMS Lead & Monthly & Lock device registry entry & Medical Compliance Division \\
-
-\end{longtblr}
-
-\subsection{Post-Processing and Analysis}
-All evidence generated through this process undergoes secondary verification via ARCF meta-analysis agents. Contradictions detected during reconciliation are escalated to the 40Nexus Stack for real-time arbitration.
-
-\section{Operational Implications}
-Cross-jurisdiction enforcement requires dynamic rule adaptation across local compliance layers. Each regulatory control must remain traceable, auditable, and cryptographically consistent across all system operations.
+        "dummySection": String.raw`\section*{Purpose, Scope, and Value Proposition}
+\textbf{Purpose of the Manual:} This manual serves as the definitive resource for all stakeholders—including executive leaders, technical teams, operations managers, and commercial partners—seeking to understand, generate, and deploy athlete-centric data products at scale. It provides a comprehensive blueprint for leveraging the Helios platform’s advanced frameworks to deliver actionable, audit-ready outputs that directly support business outcomes, athlete performance, and strategic decision-making. By demystifying the end-to-end workflow, the manual empowers both technical and non-technical audiences to operationalize athlete data with unprecedented speed, compliance, and confidence.
+\textbf{Scope of Coverage:} The manual encompasses the full spectrum of major sports domains, including:
+\begin{itemize}
+    \item \textbf{Endurance Sports:} Running, cycling, swimming, triathlon, rowing, and related disciplines.
+    \item \textbf{Team Sports:} Soccer, basketball, American football, baseball, hockey, rugby, and others.
+    \item \textbf{Combat Sports:} Boxing, mixed martial arts, wrestling, judo, taekwondo, and similar fields.
+    \item \textbf{Precision Sports:} Golf, archery, shooting, darts, and sports demanding fine motor skills.
+    \item \textbf{Extreme Sports:} Skateboarding, snowboarding, surfing, BMX, mountain biking, and adventure racing.
+    \item \textbf{Strength Sports:} Weightlifting, powerlifting, CrossFit, strongman, and related competitions.
+\end{itemize}
+Across these domains, the Helios platform delivers over 400 unique, ready-to-operationalize outputs, each tailored for the needs of athletes, teams, sponsors, and vendors. These outputs include performance analytics, health and wellness insights, injury risk assessments, tactical recommendations, compliance documentation, and commercial intelligence—enabling rapid deployment without custom engineering or integration bottlenecks.
+\textbf{Value Proposition: Immediate, Compliant, and Scalable Deployment}
+\begin{itemize}
+    \item \textbf{RAG-Ready Outputs:} All data products are generated via Retrieval-Augmented Generation (RAG) prompts, ensuring that outputs are not only contextually relevant but also immediately deployable in real-world workflows. This eliminates delays associated with traditional development cycles and accelerates time-to-value for all stakeholders.
+    \item \textbf{Compliance by Design:} Every output is engineered to meet the strictest standards of data privacy and security, including full compliance with GDPR, HIPAA, and NIST CSF 2.0. The proprietary \textsuperscript{40}nexus protocol guarantees zero exposure of personally identifiable information (PII), automated redaction, and immutable audit trails for every transaction and report.
+    \item \textbf{Direct Mapping to Commercial and Adoption Pathways:} The Helios platform natively supports B2B (business-to-business), B2C (business-to-consumer), and B2G (business-to-government) deployment models. Each data product is mapped to specific monetization, adoption, and operationalization pathways, enabling seamless integration into commercial offerings, athlete services, team operations, and regulatory submissions.
+    \item \textbf{Audit-Ready, Zero-Hallucination Outputs:} Leveraging the \textsuperscript{40}nexus protocol, all outputs are recursively validated, fact-checked, and provenance-linked. This ensures that every deliverable is not only actionable but also legally and scientifically defensible, with explicit confidence intervals, source attribution, and contradiction resolution.
+    \item \textbf{Strategic Scalability:} The architecture is designed for immediate scaling from pilot projects to global enterprise deployments. Organizations can rapidly expand their data product portfolios, adapt to evolving regulatory landscapes, and unlock new revenue streams across the international sports ecosystem.
+\end{itemize}
+\textbf{Stakeholder-Centric Value Matrix:} The Helios manual details how value is delivered to each stakeholder group:
+\begin{itemize}
+    \item \textbf{Athletes:} Personalized performance optimization, injury prevention, and wellness monitoring.
+    \item \textbf{Teams and Coaches:} Tactical analytics, player development insights, and compliance management.
+    \item \textbf{Sponsors and Vendors:} Audience segmentation, engagement metrics, and ROI tracking.
+    \item \textbf{Regulatory and Medical Stakeholders:} Audit-ready compliance documentation, risk mitigation, and real-world evidence generation.
+\end{itemize}
+\begin{figure}[htbp]
+    \centering
+    \safeincludegraphics[width=0.9\textwidth]{visual/visual_6a3013f0-6d73-40aa-bbf0-67bc36d8c474.png}
+    \caption{Strategic impact and broad applicability of the Value Proposition Matrix for diverse stakeholder groups in endurance and aerobic sports, mapping value propositions to athletes, teams, sponsors, and vendors across B2B, B2C, and B2G pathways.}
+    \label{fig:value-proposition-matrix}
+\end{figure}
+\textbf{Connection to Executive Overview and Strategic Goals:} This manual operationalizes the strategic vision outlined in the executive overview, translating the Helios platform’s architectural strengths into practical, scalable solutions for the global sports data market. By fusing quantum cognitive optimization, recursive validation, and zero-hallucination protocols, Helios empowers organizations to move beyond legacy analytics—delivering measurable value, regulatory confidence, and competitive advantage in every major sport and market segment.
 `
     }
 }
