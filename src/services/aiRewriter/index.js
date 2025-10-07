@@ -1,20 +1,20 @@
-// import { serviceShortCircuit } from "../short-circuit.js"
-// import { chunkLatex } from "./splitContent.js"
+import { GPT4_1 } from "../lang/llmModels";
 
-// (
-//     async function () {
-//         try {
-//             const content = serviceShortCircuit.docGen.dummySection
-//             console.log("before chunking length:", content.length)
-//             const d = chunkLatex(content, {
-//                 targetTokens: 300,           // soft limit
-//                 softOverflowPct: 0.05,        // allow +5%
-//                 softOverflowTokensMin: 50,   // or +50 tokens
-//             });
-//             console.log("after chunking:", d, " total chunks:", d.length)
-//         }
-//         catch (error) {
-//             console.error("❌ Error in parallel image generation:", error);
-//         }
-//     }
-// )()
+export async function aiRewriter({
+    content,
+    contentType = "text",
+    prompts,
+    model = GPT4_1,
+    options = {},
+}) {
+    try {
+
+
+
+    } catch (error) {
+
+        console.error("Error in aiRewriter:", error);
+        throw error;
+
+    }
+}   

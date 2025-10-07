@@ -366,26 +366,7 @@ price value
 formula 
 $E = mc^2$ is the mass-energy equivalence formula.  < correct way to use $ as latex worker
 `})
-        systemPromptMessages.push({
-            role: "system",
-            content: `
-You are given a structured plan  — treat this as an invisible execution blueprint, not as something to copy into your response.
 
-Your task:
-- Follow all steps in the plan without skipping.
-- Apply each step intelligently using deep reasoning and domain knowledge.
-- Embed all relevant frameworks and context naturally into the output.
-- Do not expose or list the plan directly.
-- Never explain what you're about to do — just do it.
-- Perform all tasks in the plan as if you were solving the prompt expertly from scratch.
-
-Treat the plan as an internal directive — synthesize a response that feels complete, original, and superior. Incorporate contextual memory, real-time data (if available), and framework applications seamlessly.
-<plan>
-${ctx.plan}
-<plan>
-dont just show formula ,some sub heading and small description ,properly explain whatever aspect you are presenting.
-`
-        });
 
         console.log("accessing verbosity", ctx.isVerbosity, "<---", ctx.verboseSection)
 
@@ -714,7 +695,6 @@ enforced]"
 }`)
         )
         // ---------------- EXECUTION ----------------
-        console.log("final agent got plan", ctx.plan);
         console.log("agent citations : ", ctx.swarmCitations);
 
         await ctx.socket.emitAgentCitations(ctx.swarmCitations || []);
