@@ -54,18 +54,13 @@ export const vectorDatabaseToolItem = z.object({
     name: z
         .string()
         .describe(
-            "name of the search query, this will be used for similarity search in vector base so provide stand alone term to be searched , it can be formula or framework or it's other details"
+            "provide detail on what problem you want to solve , tool will return the best matching framework with it's details. so try to be hyper specific and clear on what you want to search in vector base"
         ),
     description: z
         .string()
         .describe(
             "description of why we are searching this and what we will do with this and how it will be applied in small words and 2-3 small lines"
-        ),
-    numOfDocument: z
-        .number()
-        .describe(
-            "number of documents to be fetched from vector base(range must be 5-50)"
-        ),
+        )
 });
 
 export const vectorDatabaseToolSchema = z

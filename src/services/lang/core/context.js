@@ -1,5 +1,5 @@
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
-import { trimMessages } from "../../../chatHistoryTokenLimiter.js";
+import countTokens, { trimMessages } from "../../../chatHistoryTokenLimiter.js";
 import { intentDetectionCategory, intentModelToSystemPrompt, longMemoryToken, shortMemoryToken } from "../../../constants.js";
 import { noPersonaInsideSuperiorPersonaError } from "../../../content/error.js";
 import { getRedisData, setRedisData } from "../../../db/redis.js";
@@ -31,9 +31,8 @@ import quickSearchTool from "../tools/quickSearchTool.js";
 import UrlScraperTool from "../tools/UrlScraperTool.js";
 import vectorStoreDataTool from "../tools/vectorStoreDataTool.js";
 import { validatorAgent } from "../validatorAgent.js";
-import { knowledgeAgent } from "./knowledge.js";
-import { openaiLLm } from "../llms.js";
-import { GPT4_1 } from "../llmModels.js";
+import { anthropicLLm, openaiLLm } from "../llms.js";
+import { CLAUDE_4, GPT4_1, GPT4_1_NANO } from "../llmModels.js";
 import { intentDetectionSchema, isVerboseSection, verboseSection } from "../../../Schema.js";
 import { framework } from "./framework.js";
 import { polygonIO } from "../../rest/polygon/api.js";
@@ -87,7 +86,6 @@ export class userContext {
         this.controller = new AbortController();
         this.conversationId = conversationId || this.socket.conversationId; // Use provided conversation ID or socket's conversation ID
         this.globalSystemPrompt = []
-        this.plan = ""
         this.intermFrameworks = ""
         this.images = []
 
@@ -115,7 +113,6 @@ export class userContext {
         this.workflowData = "no workflow data, continue without workflow data";
 
         // knowledge data
-        this.knowledgeData = "no knowledge data, continue without knowledge data";
         //    personal profile
         this.personalProfileData = ""
 
@@ -252,7 +249,6 @@ export class userContext {
                 isFileData: this.isFileData,
                 fileDataNamespace: this.fileDataNamespace,
                 // personalKnowledgeData: this.personalKnowledgeData,
-                knowledgeData: this.knowledgeData,
                 workflowData: this.workflowData,
                 personalProfile: this.personalProfileData
             }, `compileUserContext total ${Date.now() - overallStart} ms`)
@@ -374,72 +370,323 @@ export class userContext {
 
         return result;
     }
-
-    //  get the short and long chat history using sessionId
-    async getUserChatContext() {
+    async summarize({ chats, sessionId, type = 'short' }) {
         try {
-            const data = await getChatData(this.sessionId);
+            this.socket.emitLoadingStatus("Summarizing Conversation");
+            const llm = anthropicLLm(CLAUDE_4);
 
-            // get all the chat history data.
-            const chatHistory = data.map((item) => ({
-                type: item.message.type,
-                message: item.message.content,
-            }));
+            // Get the previous summary for this specific type (short or long)
+            const summaryKey = `chatSummary:${sessionId}:${type}`;
+            const previousSummary = await getRedisData(summaryKey);
+            const chatsToSummarize = JSON.stringify(chats);
 
-            //   const shrinkedChatHistory = await trimMessages(chatHistory, 60000);
-            const [shrinkedChatHistory, longShrinkedChatHistory] = await Promise.all([
-                trimMessages(chatHistory, shortMemoryToken),
-                trimMessages(chatHistory, longMemoryToken),
-            ]);
+            // If we have a previous summary, ask LLM to build upon it
+            const systemPrompt = previousSummary
+                ? `You are a summary agent. You need to capture user preference and user's conversation in concise format. Here is the previous summary: ${previousSummary}. Now add the new conversation details to this summary, creating a cumulative summary.`
+                : `You are a summary agent. You need to capture user preference and user's conversation in concise format.`;
 
-            function formatChatSections(chatHistory) {
-                const len = chatHistory.length;
-                const splitSize = Math.ceil(len / 3);
-                const past = chatHistory.slice(0, splitSize);
-                const middle = chatHistory.slice(splitSize, splitSize * 2);
-                const recent = chatHistory.slice(splitSize * 2);
+            const summary = await llm.invoke([
+                new SystemMessage(systemPrompt),
+                new HumanMessage(`Here are the new chats to summarize: ${chatsToSummarize}`),
+            ], {
+                timeout: 1000 * 120
+            })
 
-                const formatBlock = (block, label, markLast = false) =>
-                    [`<${label}>`]
-                        .concat(
-                            block.map((curr, idx) => {
-                                const isLast = markLast && idx === block.length - 1;
-                                const lastMark = isLast ? " <last and most recent conversation if this includes any follow up question and user is intenting to get that then focus this followup question..>" : "";
-                                return `Role :(${curr?.type || "unknown"}) : ${curr?.message || ""}${lastMark}`;
-                            })
-                        )
-                        .concat([`</${label}>`])
-                        .join("\n");
-
-                const formatted = [
-                    formatBlock(past, "PAST_CONTEXT"),
-                    formatBlock(middle, "MID_CONTEXT"),
-                    formatBlock(recent, "RECENT_CONTEXT", true),
-                ];
-
-                return formatted.join("\n\n");
+            if (!summary || summary?.content === "") {
+                throw new Error("Invalid response from LLM for summarized");
             }
 
-            const shortProcessedChatHistory = formatChatSections(shrinkedChatHistory);
-            const longProcessedChatHistory = formatChatSections(longShrinkedChatHistory);
+            const currentSummary = summary.content;
 
+            // Store the cumulative summary (LLM already merged it with previous context)
+            await setRedisData({
+                key: summaryKey,
+                value: currentSummary,
+                expiryInSeconds: 60 * 60 * 24 * 30
+            }); // 30 days expiry
 
-            console.log("shortProcessedChatHistory", shortProcessedChatHistory);
-            console.log("longProcessedChatHistory", longProcessedChatHistory);
+            console.log(`[${type}] summary generated from ${chats.length} chats`);
+            return `<summary>Summary of ${chats.length} trimmed chats (${type}): ${currentSummary}</summary>`;
+        } catch (error) {
+            console.error(errorMsg + "Can't Access Chat History for summarized: " + error);
+            return "no summary"
+        }
+    }
+
+    async getUserChatContext(sessionId) {
+        async function trimMessages(argsMessage, tokenLimit, lastSummarizedIndex = -1) {
+            const KEEP_FIRST = 10;  // Keep first 10 messages for initial context
+            const KEEP_LAST = 5;    // Keep last 5 messages for recent context (protects last 2-3 conversations)
+            const BUFFER_CONVERSATIONS = 5; // Create buffer space for 5 future conversations
+            const bufferMessages = BUFFER_CONVERSATIONS * 2; // ~10 messages
+
+            const messages = argsMessage.map((i, index) => ({
+                ...i,
+                chatNum: index + 1,
+            }));
+
+            if (messages.length <= 15) return { messages, trimmed: [], needsSummary: false };
+
+            let tokenCounts = messages.map((msg) => countTokens(JSON.stringify(msg)));
+            let totalTokens = tokenCounts.reduce((acc, c) => acc + c, 0);
+            const trimmed = [];
+
+            while (totalTokens > tokenLimit && messages.length > (KEEP_FIRST + KEEP_LAST + 1)) {
+                // Calculate the middle section boundaries
+                const middleStart = KEEP_FIRST;
+                const middleEnd = messages.length - KEEP_LAST;
+
+                let trimIndex = middleStart;
+                let trimmedCount = 0;
+
+                // First pass: trim until we're under limit
+                while (trimIndex < middleEnd && totalTokens > tokenLimit) {
+                    // Skip existing summary messages
+                    if (messages[trimIndex].type === "system" && messages[trimIndex].message.includes("<summary>")) {
+                        trimIndex++;
+                        continue;
+                    }
+
+                    // Only add to trimmed if not already summarized
+                    if (trimIndex > lastSummarizedIndex) {
+                        trimmed.push(messages[trimIndex]);
+                    }
+
+                    totalTokens -= tokenCounts[trimIndex];
+                    messages[trimIndex] = {
+                        type: "system",
+                        message: `chat number {${trimIndex + 1}}`,
+                        chatIndex: `chat index {${trimIndex + 1}}`,
+                    };
+                    trimIndex++;
+                    trimmedCount++;
+                }
+
+                // Second pass: trim ADDITIONAL messages to create buffer space for future chats
+                console.log(`[buffer creation] Trimming ${bufferMessages} additional messages for buffer space`);
+                let bufferTrimCount = 0;
+                while (trimIndex < middleEnd && bufferTrimCount < bufferMessages) {
+                    // Skip existing summary messages
+                    if (messages[trimIndex].type === "system" && messages[trimIndex].message.includes("<summary>")) {
+                        trimIndex++;
+                        continue;
+                    }
+
+                    // Add to trimmed for summarization (even if already under token limit)
+                    if (trimIndex > lastSummarizedIndex) {
+                        trimmed.push(messages[trimIndex]);
+                    }
+
+                    totalTokens -= tokenCounts[trimIndex];
+                    messages[trimIndex] = {
+                        type: "system",
+                        message: `chat number {${trimIndex + 1}}`,
+                        chatIndex: `chat index {${trimIndex + 1}}`,
+                    };
+                    trimIndex++;
+                    bufferTrimCount++;
+                }
+
+                console.log(`[trimming stats] Trimmed for overflow: ${trimmedCount}, Trimmed for buffer: ${bufferTrimCount}, Total trimmed: ${trimmed.length}`);
+
+                // Remove the placeholder messages from the middle section
+                messages.splice(middleStart, trimIndex - middleStart);
+
+                // Recalculate token counts
+                tokenCounts = messages.map((msg) => countTokens(JSON.stringify(msg)));
+                totalTokens = tokenCounts.reduce((acc, c) => acc + c, 0);
+            }
+            console.log({ messages, trimmed, needsSummary: trimmed.length > 0 }, "chat memory summary");
+            return { messages, trimmed, needsSummary: trimmed.length > 0 };
+        }
+
+        function formatChatSections(chatHistory) {
+            const len = chatHistory.length;
+            const splitSize = Math.ceil(len / 3);
+            const past = chatHistory.slice(0, splitSize);
+            const middle = chatHistory.slice(splitSize, splitSize * 2);
+            const recent = chatHistory.slice(splitSize * 2);
+
+            const formatBlock = (block, label, markLast = false) =>
+                [`<${label}>`]
+                    .concat(
+                        block.map((curr, idx) => {
+                            const isLast = markLast && idx === block.length - 1;
+                            const lastMark = isLast
+                                ? " <last and most recent conversation if this includes any follow up question and user is intenting to get that then focus this followup question..>"
+                                : "";
+                            return `Role :(${curr?.type || "unknown"}) : ${curr?.message || ""}${lastMark}`;
+                        })
+                    )
+                    .concat([`</${label}>`])
+                    .join("\n");
+
+            return [
+                formatBlock(past, "PAST_CONTEXT"),
+                formatBlock(middle, "MID_CONTEXT"),
+                formatBlock(recent, "RECENT_CONTEXT", true),
+            ].join("\n\n");
+        }
+
+        function mergeWithSummary(messages, summary) {
+            if (!summary) return messages;
+
+            const len = messages.length;
+            const oneThird = Math.floor(len / 3);
+
+            const head = messages.slice(0, oneThird);
+            const tail = messages.slice(-oneThird);
+            const merged = [
+                ...head,
+                { type: "system", message: summary },
+                ...tail,
+            ];
+            return merged;
+        }
+
+        try {
+            const data = await getChatData(this.sessionId);
+            const chatHistory = data.map((i) => ({
+                type: i.message.type,
+                message: i.message.content,
+            }));
+            console.log("Original chat messages:", chatHistory, data, this.sessionId);
+
+            // Get last summarized indices from Redis
+            const summaryMetadata = await getRedisData(`chatSummaryMetadata:${this.sessionId}`) || {
+                lastSummarizedIndexShort: -1,
+                lastSummarizedIndexLong: -1
+            };
+
+            const [
+                { messages: shortTrimmed, trimmed: shortRemoved },
+                { messages: longTrimmed, trimmed: longRemoved },
+            ] = await Promise.all([
+                trimMessages(chatHistory, shortMemoryToken, summaryMetadata.lastSummarizedIndexShort),
+                trimMessages(chatHistory, longMemoryToken, summaryMetadata.lastSummarizedIndexLong),
+            ]);
+
+            console.log("Short trimmed messages:", shortTrimmed, " with removed:", shortRemoved);
+            console.log("Long trimmed messages:", longTrimmed, " with removed:", longRemoved);
+
+            // Helper function to get additional chats for buffer space (exclude last 2 conversations)
+            const getChatsForSummarization = (allChats, removedChats, lastSummarizedIdx) => {
+                if (removedChats.length === 0) return [];
+
+                // Calculate how many more chats we need to summarize to create buffer
+                // Assume average 2 messages per conversation (user + AI)
+                const BUFFER_CONVERSATIONS = 5; // Buffer for 5 future conversations
+                const PROTECT_LAST_CONVERSATIONS = 2; // Never summarize last 2 conversations
+                const bufferMessages = BUFFER_CONVERSATIONS * 2; // ~10 messages
+                const protectLastMessages = PROTECT_LAST_CONVERSATIONS * 2; // ~4 messages
+
+                // Find the safe boundary (don't touch last N conversations)
+                const safeEndIndex = allChats.length - protectLastMessages;
+
+                // Get additional chats from the middle section, after lastSummarizedIdx
+                const additionalChats = [];
+                for (let i = lastSummarizedIdx + 1; i < safeEndIndex && additionalChats.length < bufferMessages; i++) {
+                    const chat = allChats[i];
+                    // Ensure chat has chatNum property
+                    if (!chat.chatNum) {
+                        chat.chatNum = i + 1; // Add chatNum if missing (1-indexed)
+                    }
+                    // Skip if already in removedChats
+                    if (!removedChats.find(c => c.chatNum === chat.chatNum)) {
+                        additionalChats.push(chat);
+                    }
+                }
+
+                // Combine removed chats + additional buffer chats
+                const allChatsToSummarize = [...removedChats, ...additionalChats];
+                console.log(`[summarization buffer] Removed: ${removedChats.length}, Additional buffer: ${additionalChats.length}, Total to summarize: ${allChatsToSummarize.length}`);
+
+                return allChatsToSummarize;
+            };
+
+            // Get chats to summarize with buffer space (exclude last 2 conversations)
+            const shortChatsToSummarize = getChatsForSummarization(
+                chatHistory,
+                shortRemoved,
+                summaryMetadata.lastSummarizedIndexShort
+            );
+            const longChatsToSummarize = getChatsForSummarization(
+                chatHistory,
+                longRemoved,
+                summaryMetadata.lastSummarizedIndexLong
+            );
+
+            // Only summarize if there are new chats to summarize
+            const [shortSummary, longSummary] = await Promise.all([
+                shortChatsToSummarize.length ? this.summarize({
+                    chats: shortChatsToSummarize,
+                    sessionId: this.sessionId,
+                    type: 'short'
+                }) : "",
+                longChatsToSummarize.length ? this.summarize({
+                    chats: longChatsToSummarize,
+                    sessionId: this.sessionId,
+                    type: 'long'
+                }) : "",
+            ]);
+
+            // Update last summarized indices if we generated new summaries
+            if (shortChatsToSummarize.length > 0 || longChatsToSummarize.length > 0) {
+                // Update to the highest index that was summarized (excluding last 2 conversations)
+                const PROTECT_LAST_CONVERSATIONS = 2;
+                const protectLastMessages = PROTECT_LAST_CONVERSATIONS * 2;
+                const maxSafeIndex = chatHistory.length - protectLastMessages - 1;
+
+                // chatNum is 1-indexed, so we need to subtract 1 to get 0-indexed array position
+                const newLastIndexShort = shortChatsToSummarize.length > 0
+                    ? Math.min(
+                        Math.max(...shortChatsToSummarize.map(c => (c.chatNum || 0) - 1)),
+                        maxSafeIndex
+                    )
+                    : summaryMetadata.lastSummarizedIndexShort;
+
+                const newLastIndexLong = longChatsToSummarize.length > 0
+                    ? Math.min(
+                        Math.max(...longChatsToSummarize.map(c => (c.chatNum || 0) - 1)),
+                        maxSafeIndex
+                    )
+                    : summaryMetadata.lastSummarizedIndexLong;
+
+                console.log(`[metadata update] Short: ${summaryMetadata.lastSummarizedIndexShort} -> ${newLastIndexShort}, Long: ${summaryMetadata.lastSummarizedIndexLong} -> ${newLastIndexLong}`);
+
+                await setRedisData({
+                    key: `chatSummaryMetadata:${this.sessionId}`,
+                    value: {
+                        lastSummarizedIndexShort: newLastIndexShort,
+                        lastSummarizedIndexLong: newLastIndexLong
+                    },
+                    expiryInSeconds: 60 * 60 * 24 * 30 // 30 days
+                });
+            }
+
+            const shortMerged = mergeWithSummary(shortTrimmed, shortSummary);
+            const longMerged = mergeWithSummary(longTrimmed, longSummary);
+
+            const shortProcessedChatHistory = formatChatSections(shortMerged);
+            const longProcessedChatHistory = formatChatSections(longMerged);
+
+            console.log("shortProcessedChatHistory\n", shortProcessedChatHistory);
+            console.log("longProcessedChatHistory\n", longProcessedChatHistory);
             this.processedChatHistory = chatMemoryDataPrefix + shortProcessedChatHistory;
             this.longerProcessedChatHistory = chatMemoryDataPrefix + longProcessedChatHistory;
             return {
                 processedChatHistory: chatMemoryDataPrefix + shortProcessedChatHistory,
-                longerProcessedChatHistory: chatMemoryDataPrefix + longProcessedChatHistory
-            }
+                longerProcessedChatHistory: chatMemoryDataPrefix + longProcessedChatHistory,
+            };
         } catch (error) {
-            this.errorEvent(errorMsg + "Can't Access Chat History : " + error, false);
+            console.error(errorMsg + "Can't Access Chat History : " + error);
             return {
                 processedChatHistory: "no chat memory , continue without chat memory",
                 longerProcessedChatHistory: "no chat memory , continue without chat memory",
             };
         }
     }
+
 
     // get the file data from sessionId
     async getFileData() {
@@ -522,47 +769,6 @@ export class userContext {
             this.errorEvent(errorMsg + "Can't Access Personal Knowledge Data : " + error, false);
             return {
                 personalKnowledgeData: "no personal knowledge data, continue without personal knowledge data",
-            };
-        }
-    }
-
-    // get user knowledge using sessionID 
-    async getKnowledge() {
-        try {
-            this.socket.emitLoadingStatus("Analyzing ARX Knowledge");
-
-            const knlg = new knowledgeAgent({
-                prompt: this.prompt,
-                socket: this.socket,
-                longChatMemory: this.processedChatHistory,
-                sessionId: this.sessionId,
-                isFileData: this.isFileData,
-                fileDataNamespace: this.fileDataNamespace
-            })
-
-            console.log("knowledge agent is initializing", knlg);
-            await knlg.init()
-            console.log("knowledge agent is here", knlg);
-            this.knowledgeData = knlg.getRAGKnowledge()
-            this.plan = knlg.getPlan()
-            console.log("knowledge data", this.knowledgeData);
-
-            // this.knowledgeData = await knowledgeModule  (
-            //     this.sessionId,
-            //     this.prompt,
-            //     this.processedChatHistory,
-            //     this.socket
-            // );
-            // this.knowledgeData = {
-            //     knowledgeGraphStr: "no data",
-            //     vectorData: "no data",
-            // }
-            return knowledgeDataPrefix + JSON.stringify(this.knowledgeData) || "no knowledge data, continue without knowledge data";
-        } catch (error) {
-            console.error(error.message)
-            this.errorEvent(errorMsg + "Can't Access Knowledge Data : " + error, false);
-            return {
-                knowledgeData: "no knowledge data, continue without knowledge data",
             };
         }
     }

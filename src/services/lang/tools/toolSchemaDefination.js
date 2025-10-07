@@ -147,8 +147,10 @@ export const fileDataToolSchemaDefination = {
 
 export const vectorStoreToolSchemaDefination = {
     name: "vector_database_knowledge_base",
-    description:
-        "this is knowledge base containing all the information about high level and supportive frameworks and formulas that is needed to archive the goal. use this if you need more in depth detail about any framework or formula. you can get all the data related to ARCS, ARCF , omnisynth,v framework ,advanced quantitative analysis.you are already provided with large knowledge but if you want more depth and more data then use that with exact framework or formula name. the main goal is to provide highly applied knowledge of all framework and if you think that given knowledge for the framework or formula is not enough then use this tool to get more in depth knowledge about the framework or formula and eventually apply the knowledge then use this tool , give the name of thing you want to search and you get more data related to specific topic.",
+    description: `This vector store contains the complete set of frameworks and quantitative formulas from ARX, ARCF, OmniSynth, and the V-Framework, along with other advanced analytical models. These frameworks represent high-level cognitive, analytical, and decision-making architectures.
+
+Agents are expected to leverage these frameworks intelligently — retrieving and applying relevant data from this store before generating a response. Proper utilization of this knowledge base is critical for maintaining analytical rigor, coherence, and compliance with the ARX-system standards.`,
+    // "this is knowledge base containing all the information about high level and supportive frameworks and formulas that is needed to archive the goal. use this if you need more in depth detail about any framework or formula. you can get all the data related to ARCS, ARCF , omnisynth,v framework ,advanced quantitative analysis.you are already provided with large knowledge but if you want more depth and more data then use that with exact framework or formula name. the main goal is to provide highly applied knowledge of all framework and if you think that given knowledge for the framework or formula is not enough then use this tool to get more in depth knowledge about the framework or formula and eventually apply the knowledge then use this tool , give the name of thing you want to search and you get more data related to specific topic.",
     schema: vectorDatabaseToolItem,
 }
 

@@ -366,26 +366,7 @@ price value
 formula 
 $E = mc^2$ is the mass-energy equivalence formula.  < correct way to use $ as latex worker
 `})
-        systemPromptMessages.push({
-            role: "system",
-            content: `
-You are given a structured plan  — treat this as an invisible execution blueprint, not as something to copy into your response.
 
-Your task:
-- Follow all steps in the plan without skipping.
-- Apply each step intelligently using deep reasoning and domain knowledge.
-- Embed all relevant frameworks and context naturally into the output.
-- Do not expose or list the plan directly.
-- Never explain what you're about to do — just do it.
-- Perform all tasks in the plan as if you were solving the prompt expertly from scratch.
-
-Treat the plan as an internal directive — synthesize a response that feels complete, original, and superior. Incorporate contextual memory, real-time data (if available), and framework applications seamlessly.
-<plan>
-${ctx.plan}
-<plan>
-dont just show formula ,some sub heading and small description ,properly explain whatever aspect you are presenting.
-`
-        });
 
         console.log("accessing verbosity", ctx.isVerbosity, "<---", ctx.verboseSection)
 
@@ -458,12 +439,12 @@ Main task: ${ctx.prompt || "no prompt provided"}
 
 `;
             }
-            verboseAdjustedPrompt = verboseAdjustedPrompt + ` Do your best about calling tools, utilizing the tools etc. for delivering the sub-task response. Make sure to not perform any brevity. Do not expose any info related to the next section (no 'next section preview').
-            - make sure not to depend on the context provided in previous sections and make sure you dont give in accurate and out dated info , you already have multiple tools to call upon for accurate info. if needed only dont overkill  
+            verboseAdjustedPrompt = verboseAdjustedPrompt + `Do your best to utilize all available tools effectively when delivering sub-task responses, ensuring completeness and accuracy without unnecessary brevity. Do not rely on context from previous sections, and avoid producing inaccurate or outdated information — you already have multiple tools to retrieve precise data, so use them intelligently and only as needed without overuse. The primary tool is "vector_database_knowledge_base"; invoking this tool provides high-quality, institution-grade frameworks and formulas. Use it thoughtfully to obtain intelligence data, and generally prefer calling this tool whenever it can enhance the quality of your output. Do not wait for an explicit requirement — leverage it proactively to access the most advanced knowledge available.
+
+            and when prompt and large and complex then guarantee to use "vector_database_knowledge_base" tool to get the best possible answer.
             `
         }
 
-        systemPromptMessages.push(new HumanMessage(verboseAdjustedPrompt || "hi"));
         systemPromptMessages.push(new SystemMessage(`Answer Preference (implicit rules — never mention directly in answers):
 
 1. Clarity & Core Answer
@@ -472,6 +453,7 @@ Main task: ${ctx.prompt || "no prompt provided"}
    - If justification or reasoning must precede, restructure accordingly, but ensure the final answer remains unmistakably clear.
  - for decision related answer (means "yes" or "no" type answer) always give the answer in first 1-2 lines , dont hide it in middle or end of the response.
  - for description decision try to show your decision in first few tokens.
+
 2. Integrity of Intent
    - Fully capture, understand, and preserve the user’s intent in every response.
    - Do not drift, reframe, over-simplify, or dilute the query’s meaning.
@@ -713,9 +695,13 @@ contradictions.",
 enforced]" 
 }`)
         )
+        systemPromptMessages.push(new SystemMessage(`this is the chat memory that user's current conversation have , so utilize this chat memory , make sure to properly invoke some last conversations if the prompt is some followup prompt from some previous context , in this chat memory the last chat elements are the most latest ones that happened , so make sure not to pick wrong context for the response  : here is chat memory : ${ctx?.processedChatHistory || "no memory, continue without that"}`));
+
+        systemPromptMessages.push(new HumanMessage(verboseAdjustedPrompt || "hi"));
         // ---------------- EXECUTION ----------------
-        console.log("final agent got plan", ctx.plan);
         console.log("agent citations : ", ctx.swarmCitations);
+
+
 
         await ctx.socket.emitAgentCitations(ctx.swarmCitations || []);
 
@@ -1087,7 +1073,7 @@ contradictions.",
 enforced]" 
 }`),
 
-                            new HumanMessage(`My Query for this Context overall context : ${ctx.prompt} `),
+                            new HumanMessage(`My Query for this Context overall context : ${ctx.prompt}  | `),
                         ] : systemPromptMessages,
 
                     },

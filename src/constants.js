@@ -17657,7 +17657,7 @@ Description : Utilizes specialized agents (search, planner, executor, audit) wor
 export const intentDetectionCategory = [
     {
         category: "prediction",
-        prompt: `this intent category which checks if user want the predictions as a output. this activates "omni resilience framework" so if user ask directly for this then turn this up. to 0.5 above. only activate this for financial prediction questions like stock, crypto etc.  `
+        prompt: `this intent category which checks if user want the predictions as a output. this activates "omni resilience framework" so if user ask directly for this then turn this up. to 0.5 above. only activate this for financial prediction questions like stock, crypto etc. only pick this up when user have specified exact ticker of stock or crypto name for which user is intenting prediction. for general words related stock and crypto should be ignored and prediction must be picked when exact name is given`
     },
     {
         category: "financials",

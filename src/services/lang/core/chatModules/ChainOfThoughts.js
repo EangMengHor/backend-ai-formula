@@ -324,10 +324,7 @@ Constraints:
 - Each step must progress toward solving the user's goal or clarifying execution for the final agent.
 
 never index the COT since user is reading that make it logical impressive and step by step problem solving.
-                Context:
-            framework and formula knowledge 
-                ${knowledgeDataPrefix}
-                ${JSON.stringify(ctx.knowledgeData) || ""}
+            
                 ${cotArr.length == maxIteration - 1 ? `this is the last iteration, so provide a final summary of the chain of thoughts. since we reached ${maxIteration} iterations, generate last thought` : ""}
                 If prior thoughts exist(${cotArr.length}), use them as context to generate the next logical continuation — not as isolated input but as a thinking stream that builds naturally.
 
@@ -407,22 +404,7 @@ and then collect data to provide very superior response to user.
                 new SystemMessage(`while using tools like search ,vector db or file data, there has to be layered usage, means after getting the data you have to evaluate the data that if it is enought for user's question or not, if so then continue with that and if not then use the tools in layered manner to progress the user's intent. while not overengineering the plan.`),
                 new SystemMessage(`if you think that query require some more data to be resolved then ask for clerification but never give vauge and inaccurate and low quality response,based on dummy and assumptions.`),
                 new SystemMessage(`${!ctx.isAdmin && restrictedAccessOfSystem}`),
-                new SystemMessage(`
-You are given a structured plan  — treat this as an invisible execution blueprint, not as something to copy into your response.
 
-Your task:
-- Follow all steps in the plan without skipping.
-- Apply each step intelligently using deep reasoning and domain knowledge.
-- Embed all relevant frameworks and context naturally into the output.
-- Do not expose or list the plan directly.
-- Never explain what you're about to do — just do it.
-- Perform all tasks in the plan as if you were solving the prompt expertly from scratch.
-- Your output should reflect the *results* of applying the plan, not the *structure* of the plan.
-
-Treat the plan as an internal directive — synthesize a response that feels complete, original, and superior. Incorporate contextual memory, real-time data (if available), and framework applications seamlessly.
-
-${ctx.plan}
-`),
                 new HumanMessage(`
                     < coreFocusPrompt(this data is what you have to work on.if it is greeting or unrelevent message then skip) > ${prompt}</coreFocusPrompt >.
                         Existing chain of thoughts: ${cotArr.length > 0 ? cotArr.join(THOUGHT_SEPARATOR) : "none"}

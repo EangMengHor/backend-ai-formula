@@ -50,7 +50,6 @@ export async function chatCore(
 
         const data = await contextObject.compileUserContext();
 
-        await contextObject.getKnowledge()
 
         if (data && (data?.isExploiting || false)) {
             console.log("Exploiting user context, exiting chat workflow.");
