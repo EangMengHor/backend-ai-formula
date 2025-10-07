@@ -1,8 +1,8 @@
 import Bottleneck from "bottleneck"
 import { queryPinecone } from "../../pineconeStore.js"
 import { frameworkAwareness, knowledge, textLarge3 } from "../../../constants.js"
-import { grokLLm, openaiLLm } from "../llms.js"
-import { GPT4_1, GROK_4_fast, GROK_4_fast_reason } from "../llmModels.js"
+import { anthropicLLm, grokLLm, openaiLLm } from "../llms.js"
+import { CLAUDE_4, GPT4_1, GROK_4_fast, GROK_4_fast_reason } from "../llmModels.js"
 import z from "zod"
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { wrapWithRetry } from "../../../libs/utils.js"
@@ -37,7 +37,7 @@ async function agenticRAG({
     }) {
     try {
 
-        const llm = openaiLLm(GPT4_1)
+        const llm = grokLLm(GROK_4_fast)
 
         if (limit > 200) {
             limit = 200 // Pinecone limit
