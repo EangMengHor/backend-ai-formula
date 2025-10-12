@@ -43,38 +43,38 @@ const PORT = parseInt(process.env.PORT, 10) || 8080;
 
 
 // Dynamic origin checker for jamesscott.tech and localhost
-const allowedOrigin = (origin, callback) => {
-  const allowedPatterns = [
+const allowedPatterns = [
     /^https?:\/\/([a-zA-Z0-9-]+\.)*jamesscott\.tech$/, // any subdomain of jamesscott.tech
     /^https:\/\/tech\.arxsociety\.ai$/,                // additional specific domain
     /^https:\/\/family-office-dashboard-tqzuh\.ondigitalocean\.app$/,
     /^https:\/\/tax-project-react-[a-z0-9]+\.ondigitalocean\.app$/
-  ];
+];
 
-  if (!origin) return callback(null, true); // Allow server-to-server / curl
+const allowedOrigin = (origin, callback) => {
+    if (!origin) return callback(null, true); // Allow server-to-server / curl
 
-  const isAllowed = allowedPatterns.some((pattern) => pattern.test(origin));
-  if (isAllowed) {
-    callback(null, true);
-  } else {
-    callback(new Error("CORS: Origin not allowed"));
-  }
+    const isAllowed = allowedPatterns.some((pattern) => pattern.test(origin));
+    if (isAllowed) {
+        callback(null, true);
+    } else {
+        callback(new Error("CORS: Origin not allowed"));
+    }
 };
 
 // Apply middleware
 app.use(
-  cors({
-    origin: allowedOrigin,
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    credentials: true,
-  })
+    cors({
+        origin: allowedOrigin,
+        methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        credentials: true,
+    })
 );
 
 
 // Explicitly set CORS headers for all routes
 app.use((req, res, next) => {
     const origin = req.headers.origin;
-    if (ALLOWED_ORIGINS.includes(origin)) {
+    if (allowedPatterns.some((pattern) => pattern.test(origin))) {
         res.setHeader("Access-Control-Allow-Origin", origin);
     }
     res.setHeader(
@@ -205,7 +205,7 @@ app.use("/api/email-outreach", emailOutreachRouter);
 
 
 // prompt builder
-app.use("/api/prompt-builder",promptBuilderRouter)
+app.use("/api/prompt-builder", promptBuilderRouter)
 
 app.get("/test-cors", (req, res) => {
     res.setHeader("Access-Control-Allow-Origin", req.headers.origin);
