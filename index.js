@@ -48,26 +48,26 @@ const allowedPatterns = [
     /^https:\/\/tech\.arxsociety\.ai$/,                // additional specific domain
     /^https:\/\/family-office-dashboard-tqzuh\.ondigitalocean\.app$/,
     /^https:\/\/tax-project-react-[a-z0-9]+\.ondigitalocean\.app$/
-  ];
+];
 
 const allowedOrigin = (origin, callback) => {
-  if (!origin) return callback(null, true); // Allow server-to-server / curl
+    if (!origin) return callback(null, true); // Allow server-to-server / curl
 
-  const isAllowed = allowedPatterns.some((pattern) => pattern.test(origin));
-  if (isAllowed) {
-    callback(null, true);
-  } else {
-    callback(new Error("CORS: Origin not allowed"));
-  }
+    const isAllowed = allowedPatterns.some((pattern) => pattern.test(origin));
+    if (isAllowed) {
+        callback(null, true);
+    } else {
+        callback(new Error("CORS: Origin not allowed"));
+    }
 };
 
 // Apply middleware
 app.use(
-  cors({
-    origin: allowedOrigin,
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    credentials: true,
-  })
+    cors({
+        origin: allowedOrigin,
+        methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        credentials: true,
+    })
 );
 
 
@@ -205,7 +205,7 @@ app.use("/api/email-outreach", emailOutreachRouter);
 
 
 // prompt builder
-app.use("/api/prompt-builder",promptBuilderRouter)
+app.use("/api/prompt-builder", promptBuilderRouter)
 
 app.get("/test-cors", (req, res) => {
     res.setHeader("Access-Control-Allow-Origin", req.headers.origin);
