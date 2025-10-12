@@ -41,28 +41,35 @@ import { promptBuilderRouter } from "./src/services/rest/routes/promptBuilder.ro
 const app = express();
 const PORT = parseInt(process.env.PORT, 10) || 8080;
 
-// Define allowed origins in a single variable
-const ALLOWED_ORIGINS = [
-    "http://localhost:5173",
-    "https://ai.jamesscott.tech",
-    "https://tech.arxsociety.ai",
-    "https://backend.jamesscott.tech",
-    "https://family-office-dashboard-tqzuh.ondigitalocean.app",
-    "http://localhost:3000",
-    "https://tax-project-react-8abt4.ondigitalocean.app",
-    "https://tax-project-react-ibsst.ondigitalocean.app",
-    "https://mytaxretriever.jamesscott.tech",
-    "https://mytaxretriever-version-2.jamesscott.tech"
-];
 
-// Middleware: Enable CORS for all origins and HTTP methods
+// Dynamic origin checker for jamesscott.tech and localhost
+const allowedOrigin = (origin, callback) => {
+  const allowedPatterns = [
+    /^https?:\/\/([a-zA-Z0-9-]+\.)*jamesscott\.tech$/, // any subdomain of jamesscott.tech
+    /^https:\/\/tech\.arxsociety\.ai$/,                // additional specific domain
+    /^https:\/\/family-office-dashboard-tqzuh\.ondigitalocean\.app$/,
+    /^https:\/\/tax-project-react-[a-z0-9]+\.ondigitalocean\.app$/
+  ];
+
+  if (!origin) return callback(null, true); // Allow server-to-server / curl
+
+  const isAllowed = allowedPatterns.some((pattern) => pattern.test(origin));
+  if (isAllowed) {
+    callback(null, true);
+  } else {
+    callback(new Error("CORS: Origin not allowed"));
+  }
+};
+
+// Apply middleware
 app.use(
-    cors({
-        origin: ALLOWED_ORIGINS,
-        methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-        credentials: true,
-    })
+  cors({
+    origin: allowedOrigin,
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    credentials: true,
+  })
 );
+
 
 // Explicitly set CORS headers for all routes
 app.use((req, res, next) => {
