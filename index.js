@@ -47,7 +47,8 @@ const allowedPatterns = [
     /^https?:\/\/([a-zA-Z0-9-]+\.)*jamesscott\.tech$/, // any subdomain of jamesscott.tech
     /^https:\/\/tech\.arxsociety\.ai$/,                // additional specific domain
     /^https:\/\/family-office-dashboard-tqzuh\.ondigitalocean\.app$/,
-    /^https:\/\/tax-project-react-[a-z0-9]+\.ondigitalocean\.app$/
+    /^https:\/\/tax-project-react-[a-z0-9]+\.ondigitalocean\.app$/,
+    /^http:\/\/localhost:\d{1,50}$/,                     // localhost with any port
 ];
 
 const allowedOrigin = (origin, callback) => {

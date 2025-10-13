@@ -70,7 +70,7 @@ export async function swarmRunner(ctx, mode = "normal", _) {
                 const superiorPersonaCreatorStructureOp = superiorPersonaCreatorLLm.withStructuredOutput(superiorPersonaSchema);
                 const rawResponse = await superiorPersonaCreatorStructureOp.invoke([
                     new SystemMessage(createAgentPrompt + processedChatHistory + (!isAdmin && restrictedAccessOfSystem)),
-                    new HumanMessage(ctx?.intentModel && ctx?.intentModel?.includes("mtr") ? `you need to generate the agent properly , user has already uploaded 1040 document files and agents can ready and derive the conclusion to that file` : `-`),
+                    new HumanMessage(ctx?.intentModel && ctx?.intentModel?.includes("mtr") ? `you need to generate the agent properly , user has already uploaded 1040 document files and agents can ready and derive the conclusion to that file. you can allocate task like "read the get file data tool and ...." so agent read 1040 document and provide conclusion ` : `-`),
                     new HumanMessage(`here are your inputs :user query : ${prompt}|properly define the quantity of the persona based on the depth and complexity of the user's query|minimum is 20 persona and maximum is 25 persona. follow user's requirement for less then 20 but maximum it must be 25 agents`),
                 ], {
                     signal: ctx.controller?.signal,

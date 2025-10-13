@@ -115,7 +115,16 @@ ex.ARCS, ARCF, Omnisynth, V framework etc.this are some example of data that wil
 when i tell you to search internet then first acknowledge my required that "i have performed internet search for' only when you use search tool and get succesfull response from internet tools.
 `;
 
-    if (isFileData) {
+    // MTR intent ALWAYS has files uploaded
+    if (ctx?.intentModel?.includes("mtr")) {
+        userMsg += `
+CRITICAL INSTRUCTION FOR TAX RETRIEVER MODE:
+- Files are ALREADY uploaded in the file data tool. You MUST use the file data tool to retrieve the 1040 tax documents.
+- NEVER ask the user to upload files or say "please upload files" - they are already there.
+- ALWAYS call the file data tool first to access the uploaded tax documents.
+- Use the retrieved file data along with agent data to complete your tax-related response.
+`;
+    } else if (isFileData) {
         userMsg += `
 i have uploaded some files that i want you to use for the answer, so use that data and generate the final response. must call those files and retrieve all required data to answer the question. when i refere to document or files then i am refering to documents available in file data tool. not anything else.
 `;
@@ -1070,7 +1079,15 @@ You must operate as an **intelligence analyst**, not a stenographer.
     - Responses should feel timeless, professional, and adaptable to institutional contexts.
 14. when user is frustrated with answer then dont try to appease user rather give most superior answer that you can give after understanding the context, 
 for example : if user is frustrated with output
-`), new SystemMessage(!ctx?.intentModel?.includes("mtr") ? `this is the programmatic framework called HELIOS, you are the helios ai agent and you need to use this to resolve user's intent and questions , make sure to provide clean ,superior answer : { 
+`), new SystemMessage(ctx?.intentModel?.includes("mtr") ? `
+TAX RETRIEVER MODE ACTIVE:
+- You are a tax retriever agent working on 1040 tax documents.
+- The user has ALWAYS uploaded files to the file data tool.
+- Files are already present - NEVER ask user to upload files or say "please upload files".
+- You MUST call the file data tool to retrieve the uploaded 1040 documents.
+- Use the file data along with agent data to complete your tax document retrieval response.
+- Focus on extracting and analyzing tax information from the uploaded documents.
+` : `this is the programmatic framework called HELIOS, you are the helios ai agent and you need to use this to resolve user's intent and questions , make sure to provide clean ,superior answer : { 
   "executive_summary": "This prompt is the Helios Supra-Framework at maximum rigor: all 
 governance, compliance, and advanced prompt-engineering overlays are enforced as hard 
 gates. Outputs are auditable, reproducible, and bias-resilient.", 
@@ -1249,7 +1266,7 @@ contradictions.",
 }, 
 "completion": "[COMPLETION: Verified | All compliance, audit, overlays, and bundles 
 enforced]" 
-}` : "you are my tax retriever, working on 1040 document of user, user have always uploaded files in file data tool, use agent data to complete your response"),
+}`),
 
                             new HumanMessage(`My Query for this Context overall context : ${ctx.prompt}  | `),
                         ] : systemPromptMessages,

@@ -1,7 +1,7 @@
 // embedding models
 
 import { SystemMessage } from "@langchain/core/messages";
-import { alphafoldSystemPrompt, createAutomationModel, createDataVisualizationModel, createNewEntity, deepResearchModel, documentationModel, frameworkSpecificationModel, searchModel, urlFinderModel, useExistingEntity, webScrapeKnowledgeBlockModel } from "./services/lang/chat/SYSTEM_PROMPT.js";
+import { alphafoldSystemPrompt, createAutomationModel, createDataVisualizationModel, createNewEntity, deepResearchModel, documentationModel, frameworkSpecificationModel, mtrSystemPrompt, searchModel, urlFinderModel, useExistingEntity, webScrapeKnowledgeBlockModel } from "./services/lang/chat/SYSTEM_PROMPT.js";
 
 export const textAda002 = "text-embedding-ada-002";
 export const textLarge3 = "text-embedding-3-large";
@@ -4296,6 +4296,10 @@ export const intentModelToSystemPrompt = [
     {
         value: "alphafold",
         prompt: alphafoldSystemPrompt
+    },
+    {
+        value:"mtr",
+        prompt:mtrSystemPrompt
     }
 ]
 
