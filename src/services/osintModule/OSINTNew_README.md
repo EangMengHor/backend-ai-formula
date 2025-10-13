@@ -6,14 +6,14 @@ The new OSINT module is a complete rewrite that simplifies the architecture by r
 
 ## Key Differences from Old OSINT.js
 
-| Feature | Old OSINT.js | New OSINTNew.js |
-|---------|--------------|-----------------|
+| Feature          | Old OSINT.js                            | New OSINTNew.js                   |
+| ---------------- | --------------------------------------- | --------------------------------- |
 | **Architecture** | Complex workflow system with DB storage | Simple function calls, no storage |
-| **Vector Store** | Stores all results in Pinecone | Returns raw data, no storage |
-| **Database** | Persists workflows and tasks | No database operations |
-| **Response** | Workflow status and task tracking | Direct JSON results |
-| **Complexity** | ~1300 lines, multiple dependencies | ~600 lines, minimal dependencies |
-| **Use Case** | Long-running background jobs | Immediate API results |
+| **Vector Store** | Stores all results in Pinecone          | Returns raw data, no storage      |
+| **Database**     | Persists workflows and tasks            | No database operations            |
+| **Response**     | Workflow status and task tracking       | Direct JSON results               |
+| **Complexity**   | ~1300 lines, multiple dependencies      | ~600 lines, minimal dependencies  |
+| **Use Case**     | Long-running background jobs            | Immediate API results             |
 
 ## Architecture
 
@@ -22,6 +22,7 @@ Query + Type → Determine APIs → Execute in Parallel → Aggregate Results �
 ```
 
 ### Flow:
+
 1. **Input**: Takes `query` and `type`
 2. **Determine APIs**: Based on type, decides which APIs to call
 3. **Execute**: Calls all APIs in parallel using `Promise.allSettled`
@@ -47,22 +48,16 @@ const results = await osint.search('example.com', 'domain');
 
 1. **email** - Search by email address
    - APIs: Dehashed, Snov (Profile)
-   
 2. **domain** - Search by domain name
    - APIs: Dehashed, Tavily, Snov (Email Count)
-   
 3. **person** - Search by person name
    - APIs: Dehashed
-   
 4. **phone** - Search by phone number
    - APIs: Dehashed
-   
 5. **linkedin** - Search by LinkedIn URL
    - APIs: Snov (Add URL, Get Emails)
-   
 6. **company** - Search by company name
    - APIs: Snov (Company Domain), Tavily
-   
 7. **username** - Search by username
    - APIs: Tavily, Dehashed
 
@@ -120,6 +115,7 @@ const results = await osint.search('example.com', 'domain');
 ## API Methods
 
 ### Dehashed API Methods
+
 - `searchByEmail(email)` - Search by email address
 - `searchByDomain(domain)` - Search by domain
 - `searchByName(name)` - Search by person name
@@ -127,6 +123,7 @@ const results = await osint.search('example.com', 'domain');
 - `searchByUsername(username)` - Search by username
 
 ### Snov.io API Methods
+
 - `getProfileByEmail(email)` - Get profile by email
 - `getDomainEmailsCount(domain)` - Get email count for domain
 - `getCompanyDomain(companyName)` - Get domain for company name
@@ -134,11 +131,13 @@ const results = await osint.search('example.com', 'domain');
 - `getEmailsFromUrl(url)` - Get emails from LinkedIn URL
 
 ### Tavily API Methods
+
 - `webSearch(query)` - Web search with advanced depth
 
 ## Examples
 
 ### Example 1: Email Search
+
 ```javascript
 const results = await osintSearch('john@example.com', 'email');
 
@@ -148,6 +147,7 @@ console.log(results.results.dehashed[0].data.entries);
 ```
 
 ### Example 2: Domain Search
+
 ```javascript
 const results = await osintSearch('example.com', 'domain');
 
@@ -157,6 +157,7 @@ console.log(results.results.tavily[0].data.answer);
 ```
 
 ### Example 3: Company Search
+
 ```javascript
 const results = await osintSearch('Acme Corporation', 'company');
 
@@ -165,11 +166,9 @@ console.log(results.results.snov[0].data);
 ```
 
 ### Example 4: LinkedIn Search
+
 ```javascript
-const results = await osintSearch(
-  'https://linkedin.com/in/johndoe',
-  'linkedin'
-);
+const results = await osintSearch('https://linkedin.com/in/johndoe', 'linkedin');
 
 console.log(results.aggregated.emails);
 console.log(results.results.snov);
@@ -226,12 +225,13 @@ TAVILY_API_KEY=your_tavily_key
 ## Migration from Old OSINT.js
 
 ### Old Way (Workflow-based):
+
 ```javascript
 const osint = new OSINT({
-  sessionId: "session123",
-  prompt: "Search for email",
+  sessionId: 'session123',
+  prompt: 'Search for email',
   socket: socketInstance,
-  osintNamespace: "namespace123"
+  osintNamespace: 'namespace123',
 });
 
 await osint.init();
@@ -242,6 +242,7 @@ const results = await osint.executeWorkflow(workflowId);
 ```
 
 ### New Way (Direct):
+
 ```javascript
 const results = await osintSearch('john@example.com', 'email');
 // Results returned immediately, no storage
@@ -268,12 +269,14 @@ console.log(results);
 ## When to Use
 
 **Use OSINTNew when:**
+
 - You need immediate results
 - You want to process data yourself
 - You don't need historical tracking
 - You want simple, transparent operations
 
 **Use Old OSINT.js when:**
+
 - You need workflow tracking
 - You need vector similarity search
 - You need to store historical data
@@ -299,6 +302,7 @@ console.log(results.summary.totalAPICalls); // 2
 ## Future Enhancements
 
 Potential improvements:
+
 1. Add more API providers (Hunter.io, Clearbit, etc.)
 2. Add rate limiting and retry logic
 3. Add caching layer for repeated queries

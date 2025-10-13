@@ -3,7 +3,9 @@
 ## ✅ What Was Created
 
 ### 1. **OSINTNew.js** (~600 lines)
+
 A completely rewritten OSINT module with:
+
 - ✅ Simple interface: `osintSearch(query, type)`
 - ✅ Parallel API execution
 - ✅ Structured JSON response
@@ -12,7 +14,9 @@ A completely rewritten OSINT module with:
 - ✅ No workflow management
 
 ### 2. **OSINTNew_README.md**
+
 Complete documentation including:
+
 - Overview and architecture
 - Usage examples
 - API methods
@@ -20,13 +24,17 @@ Complete documentation including:
 - Migration guide
 
 ### 3. **OSINTNew.test.js**
+
 Test file with:
+
 - 7 different test scenarios
 - Usage examples
 - Validation tests
 
 ### 4. **COMPARISON.md**
+
 Detailed comparison showing:
+
 - Old vs New architecture
 - Code examples
 - Performance metrics
@@ -34,17 +42,18 @@ Detailed comparison showing:
 
 ## 🎯 Key Differences
 
-| Aspect | Old OSINT.js | New OSINTNew.js |
-|--------|--------------|-----------------|
-| **Complexity** | Complex workflows | Simple function calls |
-| **Speed** | 30-60+ seconds | 2-5 seconds |
-| **Storage** | DB + Pinecone + Redis | None |
-| **Dependencies** | 10+ packages | 2 packages |
-| **Lines** | ~1,300 | ~600 |
+| Aspect           | Old OSINT.js          | New OSINTNew.js       |
+| ---------------- | --------------------- | --------------------- |
+| **Complexity**   | Complex workflows     | Simple function calls |
+| **Speed**        | 30-60+ seconds        | 2-5 seconds           |
+| **Storage**      | DB + Pinecone + Redis | None                  |
+| **Dependencies** | 10+ packages          | 2 packages            |
+| **Lines**        | ~1,300                | ~600                  |
 
 ## 📝 Usage
 
 ### Basic Usage:
+
 ```javascript
 import { osintSearch } from './services/osintModule/OSINTNew.js';
 
@@ -57,6 +66,7 @@ console.log(results.summary.totalRecordsFound);
 ```
 
 ### Supported Types:
+
 1. `email` - Search by email address
 2. `domain` - Search by domain name
 3. `person` - Search by person name
@@ -121,10 +131,12 @@ Return Structured JSON
 ## 🔧 APIs Integrated
 
 ### Dehashed
+
 - Search by email, domain, name, phone, username
 - Returns breach data
 
 ### Snov.io
+
 - Get profile by email
 - Get domain email count
 - Get company domain
@@ -132,6 +144,7 @@ Return Structured JSON
 - Auto-handles OAuth tokens
 
 ### Tavily
+
 - Advanced web search
 - Enhanced for company/username searches
 - Returns structured results + AI answer
@@ -139,6 +152,7 @@ Return Structured JSON
 ## 🎪 Example Use Cases
 
 ### Use Case 1: Email Investigation
+
 ```javascript
 const results = await osintSearch('suspect@example.com', 'email');
 
@@ -153,6 +167,7 @@ console.log(results.aggregated.emails);
 ```
 
 ### Use Case 2: Company Research
+
 ```javascript
 const results = await osintSearch('Acme Corporation', 'company');
 
@@ -167,6 +182,7 @@ console.log(results.aggregated.domains);
 ```
 
 ### Use Case 3: Domain Intelligence
+
 ```javascript
 const results = await osintSearch('example.com', 'domain');
 
@@ -183,6 +199,7 @@ console.log(results.results.tavily[0].data.results);
 ## ⚙️ Configuration
 
 Required environment variables:
+
 ```env
 DEHASHED_API_KEY=your_key
 SNOV_USER_ID=your_id
@@ -215,6 +232,7 @@ src/services/osintModule/
 ## 🔄 Migration from Old OSINT
 
 ### Before (Old):
+
 ```javascript
 const osint = new OSINT({ sessionId, prompt, socket, osintNamespace });
 await osint.init();
@@ -225,6 +243,7 @@ const result = await osint.executeWorkflow(workflowId);
 ```
 
 ### After (New):
+
 ```javascript
 const results = await osintSearch('test@example.com', 'email');
 // Data immediately available in results
@@ -233,6 +252,7 @@ const results = await osintSearch('test@example.com', 'email');
 ## 🎯 When to Use
 
 ### Use OSINTNew when:
+
 - ✅ You need immediate results
 - ✅ You want to process data yourself
 - ✅ You don't need historical tracking
@@ -241,6 +261,7 @@ const results = await osintSearch('test@example.com', 'email');
 - ✅ You need real-time search
 
 ### Use Old OSINT when:
+
 - ✅ You need workflow tracking
 - ✅ You need vector similarity search
 - ✅ You need to store historical data
@@ -257,6 +278,7 @@ const results = await osintSearch('test@example.com', 'email');
 ## 🔮 Future Enhancements
 
 Potential improvements:
+
 - [ ] Add more API providers (Hunter.io, Clearbit)
 - [ ] Add rate limiting
 - [ ] Add caching layer

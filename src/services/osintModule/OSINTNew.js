@@ -26,7 +26,7 @@ export class OSINTNew {
     async search(query, type) {
         try {
             console.log(`[OSINTNew] Starting search for type: ${type}, query: ${query}`);
-            
+
             // Validate input
             if (!query || !type) {
                 throw new Error("Query and type are required");
@@ -34,7 +34,7 @@ export class OSINTNew {
 
             // Determine which APIs to call based on type
             const apisToCall = this.determineAPIs(type);
-            
+
             if (apisToCall.length === 0) {
                 return {
                     success: false,
@@ -45,10 +45,10 @@ export class OSINTNew {
 
             // Execute all API calls in parallel
             const results = await this.executeAPIs(apisToCall, query, type);
-            
+
             // Structure and return results
             return this.structureResults(query, type, results);
-            
+
         } catch (error) {
             console.error(`[OSINTNew] Search failed:`, error.message);
             return {
@@ -111,7 +111,7 @@ export class OSINTNew {
         const promises = apisToCall.map(async (api) => {
             try {
                 console.log(`[OSINTNew] Calling ${api.service}.${api.method} for: ${query}`);
-                
+
                 let result;
                 switch (api.service) {
                     case 'dehashed':
@@ -134,7 +134,7 @@ export class OSINTNew {
                     data: result,
                     timestamp: new Date().toISOString()
                 };
-                
+
             } catch (error) {
                 console.error(`[OSINTNew] ${api.service}.${api.method} failed:`, error.message);
                 return {
@@ -185,10 +185,10 @@ export class OSINTNew {
         results.forEach((result) => {
             if (result.status === 'fulfilled' && result.value) {
                 const apiResult = result.value;
-                
+
                 if (apiResult.success) {
                     structured.summary.successfulCalls++;
-                    
+
                     // Store by service
                     if (!structured.results[apiResult.service]) {
                         structured.results[apiResult.service] = [];
@@ -201,7 +201,7 @@ export class OSINTNew {
 
                     // Aggregate data
                     this.aggregateData(structured.aggregated, apiResult);
-                    
+
                 } else {
                     structured.summary.failedCalls++;
                 }
@@ -211,7 +211,7 @@ export class OSINTNew {
         });
 
         // Calculate total records
-        structured.summary.totalRecordsFound = 
+        structured.summary.totalRecordsFound =
             structured.aggregated.emails.length +
             structured.aggregated.names.length +
             structured.aggregated.phones.length +
@@ -222,7 +222,7 @@ export class OSINTNew {
         structured.aggregated.emails = [...new Set(structured.aggregated.emails)];
         structured.aggregated.phones = [...new Set(structured.aggregated.phones)];
         structured.aggregated.domains = [...new Set(structured.aggregated.domains)];
-        
+
         return structured;
     }
 
@@ -231,7 +231,7 @@ export class OSINTNew {
      */
     aggregateData(aggregated, apiResult) {
         const data = apiResult.data;
-        
+
         // Dehashed data aggregation
         if (apiResult.service === 'dehashed' && data.entries) {
             data.entries.forEach(entry => {
@@ -326,7 +326,7 @@ export class OSINTNew {
             );
 
             const { entries, total } = response.data;
-            
+
             return {
                 entries: entries || [],
                 total: total || 0,
@@ -456,7 +456,7 @@ export class OSINTNew {
             );
 
             const taskHash = response.data?.data?.task_hash || response.data?.meta?.task_hash;
-            
+
             if (!taskHash) {
                 return { error: "No task hash returned" };
             }
@@ -503,14 +503,14 @@ export class OSINTNew {
         try {
             for (let attempt = 1; attempt <= maxAttempts; attempt++) {
                 console.log(`[OSINTNew] Polling Snov task ${taskHash}, attempt ${attempt}/${maxAttempts}`);
-                
+
                 const response = await this.makeAuthenticatedSnovRequest(
                     `https://api.snov.io/v2/${taskType}/results?task_hash=${taskHash}`,
                     'GET'
                 );
 
                 const status = response.data?.data?.status || response.data?.status;
-                
+
                 if (status === 'complete' || status === 'completed') {
                     console.log(`[OSINTNew] Snov task ${taskHash} completed`);
                     return response.data;
@@ -527,7 +527,7 @@ export class OSINTNew {
             }
 
             return { error: `Task polling timed out after ${maxAttempts} attempts` };
-            
+
         } catch (error) {
             console.error("[OSINTNew] Snov task polling failed:", error.message);
             return { error: error.message };
@@ -579,7 +579,7 @@ export class OSINTNew {
                 answer: response.data?.answer || null,
                 count: response.data?.results?.length || 0
             };
-            
+
         } catch (error) {
             console.error("[OSINTNew] Tavily web search failed:", error.response?.data || error.message);
             return {

@@ -282,6 +282,7 @@ Return to Caller (2.7s)
 ## Comparison: Sequential vs Parallel Execution
 
 ### OLD (Sequential):
+
 ```
 Time →
 0s ────────────────────────────────────────────────── 40s
@@ -297,6 +298,7 @@ Total: 30-40 seconds
 ```
 
 ### NEW (Parallel):
+
 ```
 Time →
 0s ─────────── 3s
@@ -330,6 +332,7 @@ API Call
 ---
 
 **Legend:**
+
 - `→` : Data flow
 - `├─` : Branch/Split
 - `└─` : End of branch

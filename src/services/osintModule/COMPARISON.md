@@ -65,13 +65,14 @@ NEW OSINTNew.js (Direct API)
 ### Example 1: Email Search
 
 **OLD OSINT.js:**
+
 ```javascript
 // Step 1: Initialize
 const osint = new OSINT({
-    sessionId: "abc123",
-    prompt: "Search for email",
-    socket: socketInstance,
-    osintNamespace: ""
+  sessionId: 'abc123',
+  prompt: 'Search for email',
+  socket: socketInstance,
+  osintNamespace: '',
 });
 
 // Step 2: Initialize vector store
@@ -92,6 +93,7 @@ const result = await osint.executeWorkflow(workflowId);
 ```
 
 **NEW OSINTNew.js:**
+
 ```javascript
 // One-liner
 const results = await osintSearch('john@example.com', 'email');
@@ -105,12 +107,13 @@ console.log(results.results.dehashed[0].data.entries);
 ### Example 2: Domain Search
 
 **OLD OSINT.js:**
+
 ```javascript
 const osint = new OSINT({
-    sessionId: "abc123",
-    prompt: "Search domain",
-    socket: socketInstance,
-    osintNamespace: "namespace_xyz"
+  sessionId: 'abc123',
+  prompt: 'Search domain',
+  socket: socketInstance,
+  osintNamespace: 'namespace_xyz',
 });
 
 await osint.init();
@@ -122,40 +125,42 @@ const result = await osint.executeWorkflow(workflowId);
 ```
 
 **NEW OSINTNew.js:**
+
 ```javascript
 const results = await osintSearch('example.com', 'domain');
 
 // Immediate access to all data:
-console.log(results.aggregated.emails);  // All emails found
+console.log(results.aggregated.emails); // All emails found
 console.log(results.aggregated.domains); // All domains found
 console.log(results.results.tavily[0].data.answer); // Web search answer
 ```
 
 ## Feature Comparison Table
 
-| Feature | OLD OSINT.js | NEW OSINTNew.js |
-|---------|--------------|-----------------|
-| **Lines of Code** | ~1,300 | ~600 |
-| **Dependencies** | 10+ (DB, Pinecone, Redis, etc.) | 2 (axios, envConfig) |
-| **Execution Time** | 30-60+ seconds | 2-5 seconds |
-| **Execution Mode** | Sequential (one task at a time) | Parallel (all at once) |
-| **Database Operations** | Yes (workflow, tasks, status) | None |
-| **Vector Store** | Yes (Pinecone) | None |
-| **Redis Cache** | Yes | None |
-| **Socket Events** | Yes (status updates) | None |
-| **Session Management** | Required | Not required |
-| **Workflow Tracking** | Yes | No |
-| **Result Format** | Workflow status + DB queries | Direct JSON response |
-| **Data Persistence** | Permanent (DB + Pinecone) | Transient (returned only) |
-| **Retry Logic** | Built-in with backoff | None (fast-fail) |
-| **Polling** | Yes (for async tasks) | Yes (only for Snov) |
-| **Error Handling** | Store errors in DB | Return in response |
-| **Background Jobs** | Supported | Not supported |
-| **Immediate Results** | No | Yes |
+| Feature                 | OLD OSINT.js                    | NEW OSINTNew.js           |
+| ----------------------- | ------------------------------- | ------------------------- |
+| **Lines of Code**       | ~1,300                          | ~600                      |
+| **Dependencies**        | 10+ (DB, Pinecone, Redis, etc.) | 2 (axios, envConfig)      |
+| **Execution Time**      | 30-60+ seconds                  | 2-5 seconds               |
+| **Execution Mode**      | Sequential (one task at a time) | Parallel (all at once)    |
+| **Database Operations** | Yes (workflow, tasks, status)   | None                      |
+| **Vector Store**        | Yes (Pinecone)                  | None                      |
+| **Redis Cache**         | Yes                             | None                      |
+| **Socket Events**       | Yes (status updates)            | None                      |
+| **Session Management**  | Required                        | Not required              |
+| **Workflow Tracking**   | Yes                             | No                        |
+| **Result Format**       | Workflow status + DB queries    | Direct JSON response      |
+| **Data Persistence**    | Permanent (DB + Pinecone)       | Transient (returned only) |
+| **Retry Logic**         | Built-in with backoff           | None (fast-fail)          |
+| **Polling**             | Yes (for async tasks)           | Yes (only for Snov)       |
+| **Error Handling**      | Store errors in DB              | Return in response        |
+| **Background Jobs**     | Supported                       | Not supported             |
+| **Immediate Results**   | No                              | Yes                       |
 
 ## Performance Comparison
 
 ### OLD OSINT.js Timeline:
+
 ```
 0s:    Create workflow in DB
 2s:    Task 1: Start API call
@@ -173,6 +178,7 @@ Total: 40+ seconds
 ```
 
 ### NEW OSINTNew.js Timeline:
+
 ```
 0s:    Determine APIs
 0.1s:  Start all API calls in parallel
@@ -188,6 +194,7 @@ Total: 2-3 seconds
 ## Memory Comparison
 
 ### OLD OSINT.js:
+
 ```
 Memory Usage:
 - Workflow object: ~2KB
@@ -200,6 +207,7 @@ Total: ~70-100MB per operation
 ```
 
 ### NEW OSINTNew.js:
+
 ```
 Memory Usage:
 - Query parameters: ~1KB
@@ -214,6 +222,7 @@ Total: ~5-10MB per operation
 ### When to Use OLD OSINT.js:
 
 ✅ **Good for:**
+
 - Long-running background investigations
 - Need to track investigation history
 - Need vector similarity search
@@ -223,6 +232,7 @@ Total: ~5-10MB per operation
 - Compliance/audit trail required
 
 ❌ **Bad for:**
+
 - Quick lookups
 - Real-time search
 - API-only integrations
@@ -231,6 +241,7 @@ Total: ~5-10MB per operation
 ### When to Use NEW OSINTNew.js:
 
 ✅ **Good for:**
+
 - Real-time search results
 - API integrations
 - Quick lookups
@@ -240,6 +251,7 @@ Total: ~5-10MB per operation
 - Microservices architecture
 
 ❌ **Bad for:**
+
 - Long-running investigations
 - When you need history
 - Vector similarity search
@@ -252,6 +264,7 @@ Total: ~5-10MB per operation
 **Scenario 1: Simple Search**
 
 Before:
+
 ```javascript
 const osint = new OSINT({ sessionId, prompt, socket, osintNamespace });
 await osint.init();
@@ -260,6 +273,7 @@ const result = await osint.executeWorkflow(workflowId);
 ```
 
 After:
+
 ```javascript
 const results = await osintSearch('test@example.com', 'email');
 ```
@@ -267,6 +281,7 @@ const results = await osintSearch('test@example.com', 'email');
 **Scenario 2: Getting Results**
 
 Before:
+
 ```javascript
 // Results are in Pinecone - need to query
 const vectorResults = await queryPinecone(namespace, query);
@@ -275,6 +290,7 @@ const workflowData = await getWorkflowResults(workflowId);
 ```
 
 After:
+
 ```javascript
 // Results are immediately in the response
 const results = await osintSearch(query, type);
@@ -285,20 +301,22 @@ console.log(results.results.dehashed);
 **Scenario 3: Error Handling**
 
 Before:
+
 ```javascript
 const result = await osint.executeWorkflow(workflowId);
 if (result.status === 'error') {
-    // Check database for error details
-    const workflow = await getWorkflow(workflowId);
-    console.log(workflow.errorReason);
+  // Check database for error details
+  const workflow = await getWorkflow(workflowId);
+  console.log(workflow.errorReason);
 }
 ```
 
 After:
+
 ```javascript
 const results = await osintSearch(query, type);
 if (!results.success) {
-    console.log(results.error);
+  console.log(results.error);
 }
 // Individual API failures
 console.log(results.summary.failedCalls);
@@ -306,19 +324,20 @@ console.log(results.summary.failedCalls);
 
 ## API Coverage Comparison
 
-| API Provider | OLD OSINT.js | NEW OSINTNew.js | Notes |
-|--------------|--------------|-----------------|-------|
-| **Dehashed** | ✅ All methods | ✅ All methods | Same coverage |
-| **Snov.io** | ✅ 11 methods | ✅ 5 core methods | Simplified to most useful |
-| **Tavily** | ✅ Web search | ✅ Web search | Same |
-| **PDL** | ✅ Person search | ❌ Removed | Can be added if needed |
-| **Polling** | ✅ Complex | ✅ Simplified | Only for async tasks |
-| **Workflows** | ✅ Full system | ❌ Removed | Not needed |
-| **Vector Store** | ✅ Pinecone | ❌ Removed | Not needed |
+| API Provider     | OLD OSINT.js     | NEW OSINTNew.js   | Notes                     |
+| ---------------- | ---------------- | ----------------- | ------------------------- |
+| **Dehashed**     | ✅ All methods   | ✅ All methods    | Same coverage             |
+| **Snov.io**      | ✅ 11 methods    | ✅ 5 core methods | Simplified to most useful |
+| **Tavily**       | ✅ Web search    | ✅ Web search     | Same                      |
+| **PDL**          | ✅ Person search | ❌ Removed        | Can be added if needed    |
+| **Polling**      | ✅ Complex       | ✅ Simplified     | Only for async tasks      |
+| **Workflows**    | ✅ Full system   | ❌ Removed        | Not needed                |
+| **Vector Store** | ✅ Pinecone      | ❌ Removed        | Not needed                |
 
 ## Response Format Comparison
 
 ### OLD OSINT.js Response:
+
 ```javascript
 {
     status: "completed",
@@ -339,6 +358,7 @@ console.log(results.summary.failedCalls);
 ```
 
 ### NEW OSINTNew.js Response:
+
 ```javascript
 {
     success: true,
@@ -372,17 +392,20 @@ console.log(results.summary.failedCalls);
 ## Conclusion
 
 **OLD OSINT.js** is a comprehensive investigation platform with:
+
 - Full workflow management
 - Data persistence
 - Vector search capabilities
 - Complex but powerful
 
 **NEW OSINTNew.js** is a lightweight API orchestrator with:
+
 - Simple interface
 - Fast execution
 - No dependencies on storage
 - Easy to integrate
 
 Choose based on your needs:
+
 - Need history & workflows? → Use OLD
 - Need fast API results? → Use NEW

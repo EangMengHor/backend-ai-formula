@@ -43,7 +43,7 @@ const testConfig = {
         'hello@canva.com',                // SaaS company
         'data@marriott.com'               // Hotel chain (breach history)
     ],
-    
+
     // Domain Tests - Mix of tech, social, and enterprise domains
     domain: [
         'twitter.com',                    // Social media
@@ -56,7 +56,7 @@ const testConfig = {
         'uber.com',                       // Gig economy
         'canva.com'                       // Design platform
     ],
-    
+
     // Person Tests - Mix of common names, formats, and variations
     person: [
         'Mark Zuckerberg',                // Public figure
@@ -69,7 +69,7 @@ const testConfig = {
         'John Smith',                     // Most common name
         'Sarah Johnson'                   // Common name
     ],
-    
+
     // Phone Tests - Various formats and country codes
     phone: [
         '+1-555-0123',                    // US format with dashes
@@ -79,7 +79,7 @@ const testConfig = {
         '+91 22 1234 5678',               // India format
         '1-800-692-7753'                  // US toll-free (Apple support)
     ],
-    
+
     // LinkedIn Tests - Mix of real profiles and formats
     linkedin: [
         'https://www.linkedin.com/in/satyanadella',        // Microsoft CEO
@@ -89,7 +89,7 @@ const testConfig = {
         'https://www.linkedin.com/in/shreyas-doshi',       // Product leader
         'https://linkedin.com/in/lenny-rachitsky'          // Product advisor
     ],
-    
+
     // Company Tests - Mix of sizes and industries
     company: [
         'Microsoft Corporation',          // Tech giant
@@ -105,7 +105,7 @@ const testConfig = {
         'OpenAI',                         // AI research
         'SpaceX'                          // Aerospace
     ],
-    
+
     // Username Tests - Common patterns and real usernames
     username: [
         'elonmusk',                       // Known Twitter/X handle
@@ -145,7 +145,7 @@ async function runTest(type, query, testIndex) {
     console.log(`${'='.repeat(60)}`);
 
     const startTime = Date.now();
-    
+
     try {
         // Execute search
         const results = await osintSearch(query, type);
@@ -187,7 +187,7 @@ async function runTest(type, query, testIndex) {
         console.log(`   Successful Calls: ${results.summary?.successfulCalls || 0}`);
         console.log(`   Failed Calls: ${results.summary?.failedCalls || 0}`);
         console.log(`   Total Records Found: ${results.summary?.totalRecordsFound || 0}`);
-        
+
         console.log(`\n📦 Aggregated Data:`);
         console.log(`   Emails: ${testResult.aggregatedCounts.emails}`);
         console.log(`   Names: ${testResult.aggregatedCounts.names}`);
@@ -209,7 +209,7 @@ async function runTest(type, query, testIndex) {
 
     } catch (error) {
         const duration = Date.now() - startTime;
-        
+
         console.error(`\n❌ Test Failed:`);
         console.error(`   Error: ${error.message}`);
         console.error(`   Duration: ${formatDuration(duration)}`);
@@ -253,7 +253,7 @@ async function runTestsForType(type) {
     for (let i = 0; i < testConfig[type].length; i++) {
         const query = testConfig[type][i];
         testSummary.totalTests++;
-        
+
         const result = await runTest(type, query, i);
         typeResults.push(result);
 
@@ -428,10 +428,10 @@ function createIndexFile() {
             path: path.join(outputDir, filename),
             size: fs.statSync(path.join(outputDir, filename)).size,
             type: filename.includes('ERROR') ? 'error' :
-                  filename.includes('summary') ? 'summary' :
-                  filename.includes('FINAL') ? 'final-summary' :
-                  filename.includes('validation') ? 'validation' :
-                  filename.includes('invalid') ? 'invalid-test' : 'result'
+                filename.includes('summary') ? 'summary' :
+                    filename.includes('FINAL') ? 'final-summary' :
+                        filename.includes('validation') ? 'validation' :
+                            filename.includes('invalid') ? 'invalid-test' : 'result'
         })),
         filesByType: {
             results: files.filter(f => !f.includes('summary') && !f.includes('ERROR') && !f.includes('validation') && !f.includes('invalid')).length,

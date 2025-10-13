@@ -40,8 +40,8 @@ console.log(`  End Time: ${summary.endTime}`);
 console.log(`  Total Duration: ${summary.totalDurationFormatted}`);
 console.log(`  Average Duration: ${summary.averageDuration}`);
 console.log(`  Total Tests: ${summary.totalTests}`);
-console.log(`  ✅ Passed: ${summary.passedTests} (${((summary.passedTests/summary.totalTests)*100).toFixed(2)}%)`);
-console.log(`  ❌ Failed: ${summary.failedTests} (${((summary.failedTests/summary.totalTests)*100).toFixed(2)}%)`);
+console.log(`  ✅ Passed: ${summary.passedTests} (${((summary.passedTests / summary.totalTests) * 100).toFixed(2)}%)`);
+console.log(`  ❌ Failed: ${summary.failedTests} (${((summary.failedTests / summary.totalTests) * 100).toFixed(2)}%)`);
 
 // 2. Results by Type
 console.log(`\n\n📋 RESULTS BY TYPE`);
@@ -60,7 +60,7 @@ summary.testResults.forEach(test => {
             maxDuration: 0
         };
     }
-    
+
     const stats = typeStats[test.type];
     stats.total++;
     if (test.success) {
@@ -69,7 +69,7 @@ summary.testResults.forEach(test => {
     } else {
         stats.failed++;
     }
-    
+
     stats.totalDuration += test.durationMs || 0;
     stats.minDuration = Math.min(stats.minDuration, test.durationMs || Infinity);
     stats.maxDuration = Math.max(stats.maxDuration, test.durationMs || 0);
@@ -83,10 +83,10 @@ sortedTypes.forEach(type => {
     const successRate = ((stats.passed / stats.total) * 100).toFixed(0);
     const avgDuration = ((stats.totalDuration / stats.total) / 1000).toFixed(2);
     const avgRecords = stats.passed > 0 ? (stats.totalRecords / stats.passed).toFixed(1) : 0;
-    
+
     console.log(`\n  ${type.toUpperCase()}`);
     console.log(`    Tests: ${stats.total} | Passed: ${stats.passed} | Failed: ${stats.failed} | Success: ${successRate}%`);
-    console.log(`    Avg Duration: ${avgDuration}s | Min: ${(stats.minDuration/1000).toFixed(2)}s | Max: ${(stats.maxDuration/1000).toFixed(2)}s`);
+    console.log(`    Avg Duration: ${avgDuration}s | Min: ${(stats.minDuration / 1000).toFixed(2)}s | Max: ${(stats.maxDuration / 1000).toFixed(2)}s`);
     console.log(`    Avg Records Found: ${avgRecords}`);
 });
 
@@ -133,21 +133,21 @@ if (durations.length > 0) {
     const max = durations[durations.length - 1];
     const avg = durations.reduce((a, b) => a + b, 0) / durations.length;
     const median = durations[Math.floor(durations.length / 2)];
-    
-    console.log(`  Min Response Time: ${(min/1000).toFixed(2)}s`);
-    console.log(`  Max Response Time: ${(max/1000).toFixed(2)}s`);
-    console.log(`  Avg Response Time: ${(avg/1000).toFixed(2)}s`);
-    console.log(`  Median Response Time: ${(median/1000).toFixed(2)}s`);
-    
+
+    console.log(`  Min Response Time: ${(min / 1000).toFixed(2)}s`);
+    console.log(`  Max Response Time: ${(max / 1000).toFixed(2)}s`);
+    console.log(`  Avg Response Time: ${(avg / 1000).toFixed(2)}s`);
+    console.log(`  Median Response Time: ${(median / 1000).toFixed(2)}s`);
+
     // Performance categories
     const fast = durations.filter(d => d < 3000).length;
     const normal = durations.filter(d => d >= 3000 && d < 5000).length;
     const slow = durations.filter(d => d >= 5000).length;
-    
+
     console.log(`\n  Performance Distribution:`);
-    console.log(`    Fast (< 3s): ${fast} tests (${((fast/durations.length)*100).toFixed(1)}%)`);
-    console.log(`    Normal (3-5s): ${normal} tests (${((normal/durations.length)*100).toFixed(1)}%)`);
-    console.log(`    Slow (> 5s): ${slow} tests (${((slow/durations.length)*100).toFixed(1)}%)`);
+    console.log(`    Fast (< 3s): ${fast} tests (${((fast / durations.length) * 100).toFixed(1)}%)`);
+    console.log(`    Normal (3-5s): ${normal} tests (${((normal / durations.length) * 100).toFixed(1)}%)`);
+    console.log(`    Slow (> 5s): ${slow} tests (${((slow / durations.length) * 100).toFixed(1)}%)`);
 }
 
 // 5. Data Collection Analysis
@@ -183,12 +183,12 @@ console.log(`  Total Data Points: ${Object.values(totalData).reduce((a, b) => a 
 if (summary.failedTests > 0) {
     console.log(`\n\n❌ FAILED TESTS ANALYSIS`);
     console.log(`${'─'.repeat(70)}`);
-    
+
     const failedTests = summary.testResults.filter(t => !t.success);
-    
+
     console.log(`  Total Failed: ${failedTests.length}`);
     console.log(`\n  Failed Test Details:`);
-    
+
     failedTests.forEach((test, index) => {
         console.log(`\n  ${index + 1}. ${test.testName}`);
         console.log(`     Type: ${test.type} | Query: ${test.query}`);
@@ -237,9 +237,9 @@ if (successRate < 80) {
 // Check response time
 const avgResponseTime = summary.totalDuration / summary.totalTests;
 if (avgResponseTime > 5000) {
-    recommendations.push(`⚠️  Average response time is ${(avgResponseTime/1000).toFixed(2)}s (target: <5s). Consider optimizing API calls.`);
+    recommendations.push(`⚠️  Average response time is ${(avgResponseTime / 1000).toFixed(2)}s (target: <5s). Consider optimizing API calls.`);
 } else {
-    recommendations.push(`✅ Average response time is ${(avgResponseTime/1000).toFixed(2)}s - Good performance!`);
+    recommendations.push(`✅ Average response time is ${(avgResponseTime / 1000).toFixed(2)}s - Good performance!`);
 }
 
 // Check API coverage
@@ -315,10 +315,10 @@ const report = {
     typeStats,
     apiCoverage,
     performance: {
-        min: (durations[0]/1000).toFixed(2) + 's',
-        max: (durations[durations.length - 1]/1000).toFixed(2) + 's',
-        avg: ((durations.reduce((a, b) => a + b, 0) / durations.length)/1000).toFixed(2) + 's',
-        median: ((durations[Math.floor(durations.length / 2)])/1000).toFixed(2) + 's'
+        min: (durations[0] / 1000).toFixed(2) + 's',
+        max: (durations[durations.length - 1] / 1000).toFixed(2) + 's',
+        avg: ((durations.reduce((a, b) => a + b, 0) / durations.length) / 1000).toFixed(2) + 's',
+        median: ((durations[Math.floor(durations.length / 2)]) / 1000).toFixed(2) + 's'
     },
     dataCollection: totalData,
     topPerformers: {
