@@ -4444,6 +4444,9 @@ export const useExistingEntity = `user has selected intent to use existing osint
 
 export const alphafoldSystemPrompt = `user has specifically selected intent to use alphafold so always query tool 'alphafold_tool'  , must 100% call that tool and show the data from that tool`
 
+
+export const mtrSystemPrompt = `user is using my tax retriever module, user has uploaded 1040 document , never try to respond like " please uploaded document" because get file data tool already has uploaded document in vector store.`
+
 export const toolCapability = `
 available capability 
 

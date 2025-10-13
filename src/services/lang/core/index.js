@@ -23,7 +23,7 @@ export async function chatCore(
     isAdmin,
     reqUserId,
     collectionIds,
-    intentModel
+    intentModel,
 ) {
     try {
         // describe user's chat mode preference ("simulation","normal","deep thinking")
@@ -31,7 +31,7 @@ export async function chatCore(
             isSimulationOn: isSim ? isSim : false,
             simulationIds: isSim ? simIds : [],
             isAutoSimulation: isAutoSim && isSim ? isAutoSim : false,
-            mode: (intentModel?.includes("documentation") && mode == "helios" ? "quick" : mode) || "normal", // Default to "normal" if mode is not provided
+            mode: (intentModel?.includes("documentation") && mode == "helios" ? "quick" : mode) || "quick", // Default to "quick" if mode is not provided
         }
         console.log("Mode Config:", modeConfig);
         // create user context object
