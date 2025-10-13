@@ -284,7 +284,6 @@ class SSEEmitter {
 }
 
 export default async function handleSSEChat(req, res) {
-
     res.set({
         "Content-Type": "text/event-stream",
         "Cache-Control": "no-cache, no-transform",
