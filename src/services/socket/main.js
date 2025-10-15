@@ -330,6 +330,7 @@ export default async function handleSSEChat(req, res) {
             res.end();
             return;
         }
+        console.log("💬 New chat request:", body, body.prompt.length);
         let newPrompt = body.prompt;
         if (!req.user.isAdmin) {
             const newEnhancedPrompt = await nonAdminPromptEnhancer(newPrompt, emitter);

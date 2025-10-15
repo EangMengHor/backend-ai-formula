@@ -62,6 +62,7 @@ export const unconditionalTrigger = "unconditionalTrigger";
 export const autoFormFillerTable = "MTR_autofill_doc_template";
 export const amendments = "MTR_amendments";
 export const projectionStateDataTable = "MTR_state_data"
+export const mtrClientRegistration = "MTR_client_register"
 // email out reach
 export const emailJobsTable = "email_jobs"
 export const emailArticlesTable = "email_articles"
@@ -70,3 +71,4 @@ export const emailPodTable = "email_pod"
 
 // prompt builder
 export const promptBuilderTable = "prompt_anvil"
+

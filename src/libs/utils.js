@@ -886,3 +886,42 @@ export function stripAgentBlocks(input) {
     // Regex removes everything from <|agent|> up to <|end|>, including newlines
     return input.replace(/<\|agent\|>[\s\S]*?<\|end\|>/g, "").trim();
 }
+// maskEmailSimple(email, opts)
+// opts = { showDomain: true, localKeepStart: 1, localKeepEnd: 0, domainKeepStart: 0, domainKeepTld: true }
+export function maskEmailSimple(email, opts = {}) {
+    if (!email || typeof email !== 'string') return '';
+    const { showDomain = true, localKeepStart = 1, localKeepEnd = 0, domainKeepStart = 0, domainKeepTld = true } = opts;
+    const parts = email.split('@');
+    if (parts.length !== 2) return email; // invalid format, return as-is
+
+    const local = parts[0];
+    const domain = parts[1];
+
+    // mask local part
+    const start = local.slice(0, localKeepStart);
+    const end = localKeepEnd > 0 ? local.slice(-localKeepEnd) : '';
+    const hiddenLocalLen = Math.max(1, local.length - start.length - end.length);
+    const maskedLocal = start + '*'.repeat(hiddenLocalLen) + end;
+
+    if (!showDomain) {
+        return maskedLocal + '@' + '*****';
+    }
+
+    // domain handling: keep TLD optionally
+    const domainParts = domain.split('.');
+    if (domainParts.length === 1) {
+        const dStart = domain.slice(0, domainKeepStart);
+        const dHidden = '*'.repeat(Math.max(1, domain.length - dStart.length));
+        return `${maskedLocal}@${dStart}${dHidden}`;
+    }
+
+    const tld = domainParts.slice(1).join('.');
+    const host = domainParts[0];
+    const hostStart = host.slice(0, domainKeepStart);
+    const hostHidden = '*'.repeat(Math.max(1, host.length - hostStart.length));
+    const maskedDomain = domainKeepTld ? `${hostStart}${hostHidden}.${tld}` : `${hostStart}${hostHidden}.***`;
+    return `${maskedLocal}@${maskedDomain}`;
+}
+
+// Examples
+// maskEmailSimple('john.doe@gmail.com') => "j*******@gmail.com" (default)
