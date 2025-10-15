@@ -18,7 +18,8 @@ async function sendCoreEmail({
     subject,
     emailContent,
     id,
-    isPodcast
+    isPodcast,
+    isPreprocessing = false
 }) {
     try {
         console.log(id, "sendCoreEmail called");
@@ -29,7 +30,8 @@ async function sendCoreEmail({
                 title: subject,
                 emailContent,
                 id: id,
-                isPodcast
+                isPodcast,
+                isPreprocessing: isPreprocessing
             })
         );
         console.log("sendCoreEmail response:", message.data);
