@@ -112,7 +112,7 @@ export async function summarizeCosts(conversationId) {
         "Intent Detection": { inputTokens: 0, outputTokens: 0, cachedTokens: 0, cost: 0, count: 0 },
         "Agent Roster Creation": { inputTokens: 0, outputTokens: 0, cachedTokens: 0, cost: 0, count: 0 },
         "Interaction Plan Design": { inputTokens: 0, outputTokens: 0, cachedTokens: 0, cost: 0, count: 0 },
-        "Agent Executions": { 
+        "Agent Executions": {
             total: { inputTokens: 0, outputTokens: 0, cachedTokens: 0, cost: 0, count: 0 },
             avg: { inputTokens: 0, outputTokens: 0, cachedTokens: 0, cost: 0 },
             agents: {} // { agentName: { inputTokens, outputTokens, cachedTokens, cost } }
