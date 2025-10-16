@@ -10,6 +10,7 @@ import { HELIOSShortAnswer } from "./chatModules/helios/HELIOSShortAnswer.js";
 import { HELIOSAuditPlanner } from "./chatModules/helios/audit/HELIOSAuditPlanner.js";
 import { selfImprovement } from "./chatModules/helios/selfImprovement/self.js";
 import { HELIOSNormalAudit } from "./chatModules/helios/audit/HELIOSNormalAudit.js";
+import { summarizeCosts } from "./costLogger.js";
 
 export async function chatCore(
     prompt,
@@ -215,7 +216,10 @@ export async function chatCore(
                 sessionId: sessionId || "defaultSession",
             },
             expiryInSeconds: 60 * 60 // 1 hour
-        })
+        });
+        // Summarize and log costs
+        console.log(`Finalizing chatCore for conversationId: ${socket.conversationId}`);
+        await summarizeCosts(socket.conversationId);
     }
 
 }

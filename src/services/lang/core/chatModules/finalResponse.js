@@ -7,7 +7,8 @@ import { storeChat } from "../../../../db/services/storeChats.js";
 import { outputGurardrail } from "../../guardrails/outputGuardrail.js";
 import { exploitationLoggingModule } from "../../../exploitationLoggingModule.js";
 import { finalReportGenerationError } from "../../../../content/error.js";
-import { SystemMessage, HumanMessage } from "@langchain/core/messages"
+import { SystemMessage, HumanMessage } from "@langchain/core/messages";
+import { logCost } from "../costLogger.js";
 
 // Helper to build system prompt messages as an array of system prompt objects
 function buildSystemPromptMessages(ctx) {
@@ -1296,6 +1297,11 @@ enforced]"
                 }
             });
         }
+
+        // Log cost for Step 10 - Final Agent Invoke
+        const inputText = systemPromptMessages.map(msg => msg.content).join('\n') + (verboseAdjustedPrompt || "");
+        const outputText = sectionResponse;
+        await logCost(ctx.conversationId, "Step 10 - Final Agent Invoke", "GPT-4.1", inputText, outputText);
 
         if (ctx?.modeConfig?.mode == "helios") {
             ctx.HELIOS_finalAnswer = (ctx.HELIOS_finalAnswer || "") + `</helios>\n\n${sectionResponse}\n\n`;

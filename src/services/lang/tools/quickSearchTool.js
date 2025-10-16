@@ -7,6 +7,7 @@ import {
     wrapWithRetry,
     createCitationAwarePrompt
 } from "../../../libs/utils.js";
+import { logCost, calculateTavilyCost } from "../core/costLogger.js";
 
 
 // Wrap performSearch with retry logic (3 retries, 2s delay for search API calls)
@@ -69,6 +70,11 @@ export default function quickSearchTool(userContextObject) {
                 ctx.images = searchResult.images;
                 // Images are available in searchResult.images but keeping them untouched as per requirement
             }
+
+            // Log Tavily cost (assuming basic search, 1 credit per query)
+            const credits = 1; // basic search
+            const tavilyCost = calculateTavilyCost(0.008, 'basic', 0, 0); // creditPrice, searchType, successUrls, pages
+            await logCost(ctx.conversationId, "Tavily Search", "Tavily", "", "", 0, { credits, cost: tavilyCost });
 
             // Create aggregated content from search results
             const aggregatedContent = searchResult.results

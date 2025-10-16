@@ -1,0 +1,34 @@
+=== Cost Breakdown for Conversation 47f299e5-a76b-480e-9028-fe990f98203b ===
+GPT-4.1: Input 86322 tokens, Output 12998 tokens, Cached 0 tokens - Cost: $0.276628
+Grok-4-Fast: Input 2616686 tokens, Output 2087 tokens, Cached 0 tokens - Cost: $0.524381
+Tavily: 1 credits - Cost: $0.008000
+Pinecone: 7000 RUs - Cost: $0.112000
+Total Cost: $0.921009
+=====================================
+=== Detailed Module Breakdown ===
+1. Input Guardrail (GPT-4.1): 0 calls, Input 0 tokens, Output 0 tokens, Cached 0 tokens - Cost: $0.000000
+2. Intent Detection (GPT-4.1): 1 calls, Input 3656 tokens, Output 102 tokens, Cached 0 tokens - Cost: $0.008128
+3. Agent Roster Creation (GPT-4.1): 1 calls, Input 3666 tokens, Output 1065 tokens, Cached 0 tokens - Cost: $0.015852
+4. Interaction Plan Design (GPT-4.1): 1 calls, Input 5673 tokens, Output 845 tokens, Cached 0 tokens - Cost: $0.018106
+5. Agent Executions (GPT-4.1):
+   - Total: 12 agents, Input 59106 tokens, Output 9710 tokens, Cached 0 tokens - Cost: $0.195892
+   - Average per Agent: Input 4926 tokens, Output 809 tokens, Cached 0 tokens - Cost: $0.016324
+     - Agent "Income Reconciliation Analyst": Input 3579 tokens, Output 637 tokens, Cached 0 tokens - Cost: $0.012254
+     - Agent "Statutory Compliance Lead": Input 3592 tokens, Output 1080 tokens, Cached 0 tokens - Cost: $0.015824
+     - Agent "Contradiction & Overlap Detector": Input 3549 tokens, Output 640 tokens, Cached 0 tokens - Cost: $0.012218
+     - Agent "Deduction & Credit Validator": Input 3567 tokens, Output 844 tokens, Cached 0 tokens - Cost: $0.013886
+     - Agent "Amendment Window Checker": Input 3557 tokens, Output 337 tokens, Cached 0 tokens - Cost: $0.009810
+     - Agent "Penalty & Abatement Reviewer": Input 3559 tokens, Output 539 tokens, Cached 0 tokens - Cost: $0.011430
+     - Agent "Audit Risk Grader": Input 8422 tokens, Output 1338 tokens, Cached 0 tokens - Cost: $0.027548
+     - Agent "IRS Source Verifier": Input 8449 tokens, Output 1373 tokens, Cached 0 tokens - Cost: $0.027882
+     - Agent "Scenario & Sensitivity Modeler": Input 6321 tokens, Output 880 tokens, Cached 0 tokens - Cost: $0.019682
+     - Agent "Scenario Contradiction Sentinel": Input 5817 tokens, Output 590 tokens, Cached 0 tokens - Cost: $0.016354
+     - Agent "Documentation Timestamp Logger": Input 4286 tokens, Output 717 tokens, Cached 0 tokens - Cost: $0.014308
+     - Agent "Fusion Validator": Input 4408 tokens, Output 735 tokens, Cached 0 tokens - Cost: $0.014696
+6. Final Agent Invoke (GPT-4.1): 1 calls, Input 14221 tokens, Output 1276 tokens, Cached 0 tokens - Cost: $0.038650
+7. Search Tools:
+   - Tavily: 1 calls, 1 credits - Cost: $0.008000
+   - Pinecone: 7 calls, 7000 RUs - Cost: $0.112000
+8. RAG Tools:
+   - Grok (agenticRAG): 22 calls, Input 2616686 tokens, Output 2087 tokens, Cached 0 tokens - Cost: $0.524381
+=====================================
