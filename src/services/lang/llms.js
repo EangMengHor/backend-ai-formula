@@ -8,13 +8,14 @@ import { ChatXAI } from "@langchain/xai";
 
 export function grokLLm(
     model = GROK_4,
+    maxToken = null
 ) {
     const mainModel = new ChatXAI({
         apiKey: envVariables.XAI_API_KEY,
         temperature: 0.3, // still deterministic but allows topic growth
         maxRetries: 3,
         model: model,
-        maxTokens: 50000
+        maxTokens: maxToken ? maxToken : 50000,
     })
     return mainModel;
 }
