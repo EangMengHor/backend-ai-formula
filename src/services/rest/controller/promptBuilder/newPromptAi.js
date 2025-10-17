@@ -284,8 +284,12 @@ enforced]"
             gatheredResponse += chunk?.content
             console.log("Chunk received:", chunk);
             res.write(`data: ${chunk?.content}\n\n`);
+            if (gatheredResponse.length > 40000) {
+                console.log("Reached 40000 characters, stopping further writes to stream.");
+                break;
+            }
         }
-        console.log("Final gathered response:", gatheredResponse, "lenght", gatheredResponse.length);
+        console.log("Final gathered response:", gatheredResponse, "length", gatheredResponse.length);
         res.write("data: [DONE]\n\n");
         res.end();
 
