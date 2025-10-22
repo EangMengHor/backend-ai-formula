@@ -2,8 +2,13 @@ import { Router } from "express";
 import { getAmendmentJob } from "../controller/mtr/getAmendmentJob.js";
 import { activateAmendment } from "../controller/mtr/activateAmendment.js";
 import { getStateProjectionData } from "../controller/mtr/getStateProjectionData.js";
-import { generateRegistrationLink } from "../controller/mtr/generateRegistrationLink.js";
-import { getRegistrationData } from "../controller/mtr/getRegistrationData.js";
+import { createNewAccount } from "../controller/mtr/createNewAccount.js";
+import { verifyOTP } from "../controller/mtr/verifyOTP.js";
+import { createCheckoutSession } from "../controller/mtr/createCheckoutSession.js";
+import { cancelSubscription } from "../controller/mtr/cancelSubscription.js";
+import { mtrLogin } from "../controller/mtr/signIn.js";
+import { getUserCredits } from "../controller/mtr/getUserCredits.js";
+import { jwtMiddleware } from "../../../middleware/jwt.middleware.js";
 
 const mtrRouter = Router()
 
@@ -13,11 +18,28 @@ mtrRouter.route("/activateAmendment").post(activateAmendment)
 // tax projection
 mtrRouter.route("/get-state-projection-data/:state").get(getStateProjectionData)
 
-// registration
+// // registration
 // webhook after payment
-mtrRouter.route("/generate-registration-link").post(generateRegistrationLink)
-// create new account
-mtrRouter.route("/new-mtr-account").post()
-// frontend route that check the validity of the link
-mtrRouter.route("/get-registration-data").post(getRegistrationData)
+// mtrRouter.route("/generate-registration-link").post(generateRegistrationLink)
+// // create new account
+// mtrRouter.route("/new-mtr-account").post()
+// // frontend route that check the validity of the link
+// mtrRouter.route("/get-registration-data").post(getRegistrationData)
+
+mtrRouter.route("/register-new-account").post(createNewAccount)
+
+mtrRouter.route("/verify-otp").post(verifyOTP)
+
+mtrRouter.route("/sign-in").post(mtrLogin)
+
+mtrRouter.route("/mtr-checkout").post(createCheckoutSession)
+
+mtrRouter.route("/mtr-cancel-subscription").post(cancelSubscription)
+
+
+mtrRouter.route("/get-user-credits-lw/:id").get(
+    jwtMiddleware,
+    getUserCredits
+)
+
 export default mtrRouter
