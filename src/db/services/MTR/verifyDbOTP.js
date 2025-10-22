@@ -33,7 +33,7 @@ export async function verifyOtpDB(email, otp) {
         // otp expired
         if (data.OTP_created_at) {
             let otpCreatedTime;
-            
+
             if (typeof data.OTP_created_at === 'number') {
                 otpCreatedTime = data.OTP_created_at;
             } else {
@@ -44,13 +44,13 @@ export async function verifyOtpDB(email, otp) {
                 otpCreatedTime = parsedDate.getTime();
                 console.log("Parsed time in ms:", otpCreatedTime, "Date object:", parsedDate);
             }
-            
+
             const currentTime = new Date().getTime();
             const timeDifference = currentTime - otpCreatedTime;
             const tenMinutesInMs = 10 * 60 * 1000;
-            
+
             console.log("OTP Created (ms):", otpCreatedTime, "Current (ms):", currentTime, "Diff (ms):", timeDifference, "10min (ms):", tenMinutesInMs, "Expired:", timeDifference > tenMinutesInMs);
-            
+
             if (timeDifference > tenMinutesInMs) {
                 throw new Error("OTP has expired. Please request a new one.");
             }
