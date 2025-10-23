@@ -1,8 +1,9 @@
-import Stripe from "stripe";  // ✅ CORRECT: Server-side Stripe
 import envVariables from "../../../../envConfig.js";
 import { apiError } from "../../response/apiError.response.js";
 import { apiResponse } from "../../response/apiResponse.response.js";
-import { createSubscription } from "../../../stripe/createSubscription.js";
+import { getUserPayments } from "../../../../db/services/MTR/getUserPayments.js";
+import { createSubscription } from "../../../stripe/stripe.js";
+import { getUserById } from "../../../../db/services/MTR/getUserById.js";
 
 export async function createCheckoutSession(req, res) {
     try {
@@ -12,13 +13,47 @@ export async function createCheckoutSession(req, res) {
         if (!email || !priceId) {
             return res
                 .status(400)
-                .json(new apiError(400, "Bad Request", "Email and Price ID are required"));
+                .json(new apiError(400, "Email and Price ID are required", "Bad Request",));
         }
 
-        // ✅ CORRECT: Initialize Stripe for SERVER-SIDE
-        const stripe = new Stripe(envVariables.STRIPE_SECRET_KEY, {
-            apiVersion: "2024-06-20", // Use latest API version
-        });
+        const user = await getUserById(userId);
+
+        if (!user) {
+            return res
+                .status(404)
+                .json(new apiError(404, "User not found", "Not Found",));
+        }
+
+        if (user && !user.isOTPVerified) {
+            return res
+                .status(403)
+                .json(new apiError(403, "User email is not verified", "Forbidden"));
+        }
+
+
+        const allUserPayments = await getUserPayments(userId);
+        console.log("allUserPayments:", allUserPayments);
+        if (mode == "payment" && !user.isActiveSubscription) {
+            return res
+                .status(400)
+                .json(new apiError(400, "Please Purchase Monthly Plan To Buy Additional Credits", "Bad Request"));
+        }
+
+        if (allUserPayments && allUserPayments.length > 0) {
+            const monthlyPlan = allUserPayments.find(payment => payment.isAdditionalCredits == false);
+            console.log("monthlyPlan:", monthlyPlan);
+            if (mode == "subscription" && monthlyPlan) {
+                return res
+                    .status(400)
+                    .json(new apiError(400, "User already has an active subscription.", "Bad Request"));
+            }
+
+            if (mode == "payment" && !monthlyPlan) {
+                return res
+                    .status(400)
+                    .json(new apiError(400, "Please Purchase Monthly Plan To Buy Additional Credits", "Bad Request"));
+            }
+        }
 
         // Create Checkout Session for recurring subscription
         const session = await createSubscription({
@@ -57,6 +92,6 @@ export async function createCheckoutSession(req, res) {
         console.error("Error in createCheckoutSession:", error);
         return res
             .status(500)
-            .json(new apiError(500, "Internal Server Error", error.message));
+            .json(new apiError(500, error.message, "Internal Server Error"));
     }
 }

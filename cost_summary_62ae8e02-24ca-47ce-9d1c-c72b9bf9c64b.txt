@@ -1,6 +1,0 @@
-=== Cost Breakdown for Conversation 62ae8e02-24ca-47ce-9d1c-c72b9bf9c64b ===
-GPT-4.1: Input 35342 tokens, Output 9425 tokens, Cached 0 tokens - Cost: $0.146084
-Grok-4-Fast: Input 285 tokens, Output 12 tokens, Cached 0 tokens - Cost: $0.000063
-Tavily: 0 credits - Cost: $0.000000
-Pinecone: 4000 RUs - Cost: $0.064000
-Total Cost: $0.210147

@@ -1,4 +1,5 @@
 import { getRedisData, setRedisData } from "../../../../db/redis.js";
+import { getUserCreditDeduction } from "../../../../db/services/MTR/getUserCreditDeduction.js";
 import { getUserCreditsDb } from "../../../../db/services/MTR/getUserCredits.js";
 import { apiError } from "../../response/apiError.response.js";
 import { apiResponse } from "../../response/apiResponse.response.js";
@@ -13,24 +14,9 @@ export async function getUserCredits(req, res) {
                 new apiError(400, "Bad Request", "User ID is required.")
             );
         }
-
-        // get cache
-        const data = await getRedisData(`mtr:userCredits:${id}`);
-
-        if (data) {
-            return res.status(200).json(
-                new apiResponse(200, data, "User credits fetched successfully from cache.")
-            );
-        }
-
         const dbData = await getUserCreditsDb(id); // Assume this function fetches user credits from DB
-
-        // store cache
-        await setRedisData({
-            key: `mtr:userCredits:${id}`,
-            value: dbData,
-            expiryInSeconds: 7200
-        }); // Cache for 2 hours
+        const creditDeduct = await getUserCreditDeduction(id);
+        dbData.usedCredits = creditDeduct.reduce((acc, curr) => acc + curr.creditsDeducted, 0);
 
         return res.status(200).json(
             new apiResponse(200, dbData, "User credits fetched successfully from database.")

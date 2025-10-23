@@ -9,6 +9,12 @@ import { cancelSubscription } from "../controller/mtr/cancelSubscription.js";
 import { mtrLogin } from "../controller/mtr/signIn.js";
 import { getUserCredits } from "../controller/mtr/getUserCredits.js";
 import { jwtMiddleware } from "../../../middleware/jwt.middleware.js";
+import { getSubscriptionBySessionId } from "../controller/mtr/getSubscriptionBySessionId.js";
+import { getUserSubscriptionData } from "../controller/mtr/getUserSubscriptionData.js";
+import { getSubscriptionById } from "../controller/mtr/getSubscriptionById.js";
+import { refreshMtrAccessToken } from "../controller/mtr/refreshMtrAccessToken.js";
+import { supportTicket } from "../controller/mtr/support.js";
+import { chatbot } from "../controller/mtr/chatbot.js";
 
 const mtrRouter = Router()
 
@@ -26,20 +32,40 @@ mtrRouter.route("/get-state-projection-data/:state").get(getStateProjectionData)
 // // frontend route that check the validity of the link
 // mtrRouter.route("/get-registration-data").post(getRegistrationData)
 
+// auth
 mtrRouter.route("/register-new-account").post(createNewAccount)
-
 mtrRouter.route("/verify-otp").post(verifyOTP)
-
 mtrRouter.route("/sign-in").post(mtrLogin)
-
+mtrRouter.route("/refresh-access-token").post(refreshMtrAccessToken)
+// subscription
 mtrRouter.route("/mtr-checkout").post(createCheckoutSession)
-
-mtrRouter.route("/mtr-cancel-subscription").post(cancelSubscription)
-
-
+mtrRouter.route("/mtr-cancel-subscription").post(
+    jwtMiddleware,
+    cancelSubscription
+)
 mtrRouter.route("/get-user-credits-lw/:id").get(
     jwtMiddleware,
     getUserCredits
 )
+mtrRouter.route("/get-user-subscription-data").get(
+    jwtMiddleware,
+    getUserSubscriptionData
+)
+mtrRouter.route("/get-subscription-by-session-id/:sessionId").get(getSubscriptionBySessionId)
+mtrRouter.route("/get-subscription-by-id/:subscriptionId").get(
+    jwtMiddleware,
+    getSubscriptionById
+)
 
+// chatbot
+mtrRouter.route("/mtr-chatbot").post(
+    jwtMiddleware,
+    chatbot 
+)
+
+// support
+mtrRouter.route("/mtr-support-ticket").post(
+    jwtMiddleware,
+    supportTicket
+)
 export default mtrRouter

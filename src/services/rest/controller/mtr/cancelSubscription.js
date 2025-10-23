@@ -1,6 +1,7 @@
+import { toggleActiveSubscription } from "../../../../db/services/MTR/toggleActiveSubscription.js";
+import { cancelSubscriptionService } from "../../../stripe/stripe.js";
 import { apiError } from "../../response/apiError.response.js";
 import { apiResponse } from "../../response/apiResponse.response.js";
-import { cancelSubscription as cancelSubscriptionStripe } from "../../../stripe/createSubscription.js";
 export async function cancelSubscription(req, res) {
     try {
 
@@ -14,7 +15,11 @@ export async function cancelSubscription(req, res) {
                 );
         }
 
-        const cancel = await cancelSubscriptionStripe(subscriptionId);
+        const cancel = await cancelSubscriptionService(subscriptionId);
+
+        if (req.user.id) {
+            await toggleActiveSubscription(req.user.id);
+        }
 
         return res.status(200).json(
             new apiResponse(200, {

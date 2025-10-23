@@ -9,6 +9,7 @@ import { chatCore } from "../lang/core/index.js";
 import { nonAdminPromptEnhancer } from "../lang/nonAdminPromptEnhancer.js";
 import { v4 as uuidv4 } from "uuid"; // Importing uuid for unique ID generation
 import envVariables from "../../envConfig.js";
+import { deductCredit } from "../mtr/deductCredit.js";
 // reply message redis key
 
 const setRedisReplyMessageKey = (sessionId) => `replyMessage:${sessionId}`;
@@ -311,7 +312,6 @@ export default async function handleSSEChat(req, res) {
     })
 
     // heart beat setup
-
     const heartbeatInterval = setInterval(() => {
         emitter.send("ping", { ts: Date.now() });
     }, 15000); // 15s heartbeat
@@ -339,6 +339,14 @@ export default async function handleSSEChat(req, res) {
             }
         }
 
+        // update credits
+        const isMTRUser = req.user?.type === "mtrUser";
+        const userId = req.user.id;
+        const serviceId = req.serviceId;
+        const deduct = req.deductCredit;
+        if (isMTRUser) {
+            const ddct = await deductCredit(userId, serviceId, deduct);
+        }
         await chatCore(
             body.prompt,
             body.sessionId,

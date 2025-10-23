@@ -27,6 +27,13 @@ export async function chatCore(
     intentModel,
 ) {
     try {
+
+        // update credit module
+        
+
+
+
+
         // describe user's chat mode preference ("simulation","normal","deep thinking")
         const modeConfig = {
             isSimulationOn: isSim ? isSim : false,
