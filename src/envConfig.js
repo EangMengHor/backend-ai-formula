@@ -49,7 +49,8 @@ const requiredEnvVariables = [
     "HUNTER_API_KEY",
     "NODE_ENV",
     "LISTEN_NOTE_API",
-    "STRIPE_SECRET_KEY"
+    "STRIPE_SECRET_KEY",
+    "MTR_FRONTEND_URL"
     // "FUTURE_HOUSE_URL"
 ];
 
@@ -144,7 +145,8 @@ const envVariables = {
     NODE_ENV: process.env.NODE_ENV || "development",
     LISTEN_NOTE_API: process.env.LISTEN_NOTE_API,
     // FUTURE_HOUSE_URL: process.env.FUTURE_HOUSE_URL
-    STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY
+    STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
+    MTR_FRONTEND_URL: process.env.MTR_FRONTEND_URL
 };
 
 export default envVariables;
