@@ -15,6 +15,7 @@ export async function getUserByEmail(email) {
             console.error("Supabase select error in getUserByEmail:", error);
             return true;
         }
+        
         if (!data || data.length === 0) {
             return false;
         }

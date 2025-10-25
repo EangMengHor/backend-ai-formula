@@ -15,6 +15,10 @@ import { getSubscriptionById } from "../controller/mtr/getSubscriptionById.js";
 import { refreshMtrAccessToken } from "../controller/mtr/refreshMtrAccessToken.js";
 import { supportTicket } from "../controller/mtr/support.js";
 import { chatbot } from "../controller/mtr/chatbot.js";
+import { storeProjectionData } from "../controller/mtr/storeProjectionData.js";
+import { getProjectionById } from "../controller/mtr/getProjectionById.js";
+import { mtrMiddleware } from "../../../middleware/mtrMiddleware.js";
+import { getUserHistory } from "../controller/mtr/getUserHistory.js";
 
 const mtrRouter = Router()
 
@@ -22,7 +26,11 @@ mtrRouter.route("/getAmendmentJob").post(getAmendmentJob)
 mtrRouter.route("/activateAmendment").post(activateAmendment)
 
 // tax projection
-mtrRouter.route("/get-state-projection-data/:state").get(getStateProjectionData)
+mtrRouter.route("/get-state-projection-data/:state").get(
+    jwtMiddleware,
+    (req, res, next) => mtrMiddleware(2, req, res, next),
+    getStateProjectionData
+)
 
 // // registration
 // webhook after payment
@@ -60,7 +68,7 @@ mtrRouter.route("/get-subscription-by-id/:subscriptionId").get(
 // chatbot
 mtrRouter.route("/mtr-chatbot").post(
     jwtMiddleware,
-    chatbot 
+    chatbot
 )
 
 // support
@@ -68,4 +76,21 @@ mtrRouter.route("/mtr-support-ticket").post(
     jwtMiddleware,
     supportTicket
 )
+
+// projection 
+mtrRouter.route("/mtr-store-projection").post(
+    jwtMiddleware,
+    storeProjectionData
+)
+
+mtrRouter.route("/mtr-get-projection-by-id/:projectionId").get(
+    jwtMiddleware,
+    getProjectionById
+)
+
+mtrRouter.route("/get-user-history").get(
+    jwtMiddleware,
+    getUserHistory
+)
+
 export default mtrRouter

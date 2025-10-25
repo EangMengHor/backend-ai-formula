@@ -12,9 +12,9 @@ export async function mtrMiddleware(serviceId, req, res, next) {
         else {
             console.log("MTR user detected, proceeding with credit check...", serviceId);
             const services = await getServices();
-            console.log("Available MTR services:", services);
-
-            const isCreditsAvailable = await checkUserCredits(req.user.id, services[serviceId].creditDeduction);
+            const service = services.find(s => s.id === serviceId);
+            console.log("Available MTR services:", services, service);
+            const isCreditsAvailable = await checkUserCredits(req.user.id, service.creditDeduction);
 
             console.log("Credit check result:", isCreditsAvailable);
 
@@ -25,7 +25,7 @@ export async function mtrMiddleware(serviceId, req, res, next) {
             }
             req.availableCredits = isCreditsAvailable.totalCredits;
             req.serviceId = serviceId;
-            req.deductCredit = services[serviceId].creditDeduction;
+            req.deductCredit = service.creditDeduction;
             next();
         }
     } catch (error) {

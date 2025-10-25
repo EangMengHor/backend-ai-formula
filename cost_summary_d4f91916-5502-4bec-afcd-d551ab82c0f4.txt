@@ -1,0 +1,40 @@
+=== Cost Breakdown for Conversation d4f91916-5502-4bec-afcd-d551ab82c0f4 ===
+GPT-4.1: Input 624250 tokens, Output 19545 tokens, Cached 0 tokens - Cost: $1.404860
+Grok-4-Fast: Input 0 tokens, Output 0 tokens, Cached 0 tokens - Cost: $0.000000
+Tavily: 0 credits - Cost: $0.000000
+Pinecone: 1000 RUs - Cost: $0.016000
+Total Cost: $1.420860
+=====================================
+=== Detailed Module Breakdown ===
+1. Input Guardrail (GPT-4.1): 1 calls, Input 9098 tokens, Output 10 tokens, Cached 0 tokens - Cost: $0.018276
+2. Intent Detection (GPT-4.1): 1 calls, Input 24024 tokens, Output 86 tokens, Cached 0 tokens - Cost: $0.048736
+3. Agent Roster Creation (GPT-4.1): 1 calls, Input 26500 tokens, Output 1069 tokens, Cached 0 tokens - Cost: $0.061552
+4. Interaction Plan Design (GPT-4.1): 1 calls, Input 28510 tokens, Output 1202 tokens, Cached 0 tokens - Cost: $0.066636
+5. Agent Executions (GPT-4.1):
+   - Total: 18 agents, Input 476107 tokens, Output 16883 tokens, Cached 0 tokens - Cost: $1.087278
+   - Average per Agent: Input 26450 tokens, Output 938 tokens, Cached 0 tokens - Cost: $0.060404
+     - Agent "Crypto & Digital Asset Agent": Input 24713 tokens, Output 660 tokens, Cached 0 tokens - Cost: $0.054706
+     - Agent "Wages & Salary Optimization Agent": Input 24723 tokens, Output 761 tokens, Cached 0 tokens - Cost: $0.055534
+     - Agent "Self-Employment & QBI Agent": Input 24712 tokens, Output 1092 tokens, Cached 0 tokens - Cost: $0.058160
+     - Agent "Income Verification Agent": Input 24709 tokens, Output 1156 tokens, Cached 0 tokens - Cost: $0.058666
+     - Agent "State & Local Tax (SALT Agent)": Input 24721 tokens, Output 575 tokens, Cached 0 tokens - Cost: $0.054042
+     - Agent "Education Credits & Deductions Agent": Input 24694 tokens, Output 636 tokens, Cached 0 tokens - Cost: $0.054476
+     - Agent "Medical & Miscellaneous Deductions Agent": Input 24694 tokens, Output 678 tokens, Cached 0 tokens - Cost: $0.054812
+     - Agent "Charitable Contributions Agent": Input 24699 tokens, Output 931 tokens, Cached 0 tokens - Cost: $0.056846
+     - Agent "Senior & Special Deduction Agent": Input 24708 tokens, Output 341 tokens, Cached 0 tokens - Cost: $0.052144
+     - Agent "Child & Dependent Credits Agent": Input 24709 tokens, Output 717 tokens, Cached 0 tokens - Cost: $0.055154
+     - Agent "Business Expenses & Depreciation Agent": Input 24704 tokens, Output 790 tokens, Cached 0 tokens - Cost: $0.055728
+     - Agent "Retirement Contributions & Distributions Agent": Input 24696 tokens, Output 940 tokens, Cached 0 tokens - Cost: $0.056912
+     - Agent "Car Loan & Mileage Deduction Agent": Input 24718 tokens, Output 536 tokens, Cached 0 tokens - Cost: $0.053724
+     - Agent "Overlap & Double-Claim Detection Agent": Input 37097 tokens, Output 862 tokens, Cached 0 tokens - Cost: $0.081090
+     - Agent "Scenario & Sensitivity Analysis Agent": Input 37098 tokens, Output 1317 tokens, Cached 0 tokens - Cost: $0.084732
+     - Agent "Amendment Opportunity Agent": Input 27677 tokens, Output 1578 tokens, Cached 0 tokens - Cost: $0.067978
+     - Agent "Fusion Consensus Agent": Input 26502 tokens, Output 1655 tokens, Cached 0 tokens - Cost: $0.066244
+     - Agent "Fusion Verification Agent": Input 26533 tokens, Output 1658 tokens, Cached 0 tokens - Cost: $0.066330
+6. Final Agent Invoke (GPT-4.1): 1 calls, Input 60011 tokens, Output 295 tokens, Cached 0 tokens - Cost: $0.122382
+7. Search Tools:
+   - Tavily: 0 calls, 0 credits - Cost: $0.000000
+   - Pinecone: 1 calls, 1000 RUs - Cost: $0.016000
+8. RAG Tools:
+   - Grok (agenticRAG): 0 calls, Input 0 tokens, Output 0 tokens, Cached 0 tokens - Cost: $0.000000
+=====================================

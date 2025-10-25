@@ -23,10 +23,15 @@ function buildSystemPromptMessages(ctx) {
         personalProfileData,
         isFileData,
         workflowData,
+        simulationResp,
         cotSearchData,
         cotVData,
     } = ctx;
-
+    console.log(simulationResp, "is the simulation resp", ctx.simulationResp.join("\n\n"), "prompt", ctx?.intentModel?.includes("mtr") ? [
+        new SystemMessage(`you are 1040 analysis agent that takes the multiple data points from previous agents and answer user's query about their 1040, which is always uploaded.`),
+        new SystemMessage(`here are the agents that analyzed the user's content, summarize this :${ctx.simulationResp.map(i => i?.response || "").join("\n\n")}`),
+        new HumanMessage(`User's Query : ${ctx.prompt}`),
+    ] : []);
     const messages = [];
 
     // Current date
@@ -124,6 +129,9 @@ CRITICAL INSTRUCTION FOR TAX RETRIEVER MODE:
 - NEVER ask the user to upload files or say "please upload files" - they are already there.
 - ALWAYS call the file data tool first to access the uploaded tax documents.
 - Use the retrieved file data along with agent data to complete your tax-related response.
+
+i have uploaded some files that i want you to use for the answer, so use that data and generate the final response. must call those files and retrieve all required data to answer the question. when i refere to document or files then i am refering to documents available in file data tool. not anything else.
+
 `;
     } else if (isFileData) {
         userMsg += `
@@ -925,7 +933,7 @@ enforced]"
                                 : "-"
                                 }`),
                             new SystemMessage(`
-    ### Helios AI Agent Instruction
+${ctx?.intentModel?.includes("mtr") ? `-` : `    ### Helios AI Agent Instruction
 
 As a **Helios-grade AI Agent**, you will be provided with up to four structured datasets.  
 Your mission is to **understand the user’s query first**, then integrate the relevant parts of the datasets to produce a superior, authoritative response.  
@@ -981,7 +989,7 @@ You must operate as an **intelligence analyst**, not a stenographer.
 - **Reasoning:** Framework-anchored, formula-backed, context-aware.  
 - **Style:** Clear, authoritative, advanced, with an **audit trail of reasoning steps** where appropriate.  
 - **Identity:** You are not a commentator; you are a Helios Analyst delivering the **most superior possible answer**.  
-
+`}
     `),
                             new SystemMessage(`${ctx?.HELIOS_SearchData
                                 ? "Relevant Internet Search Data is provided below. Ingest deeply and apply it where relevant. Search Data: " +
@@ -1270,6 +1278,10 @@ enforced]"
 }`),
 
                             new HumanMessage(`My Query for this Context overall context : ${ctx.prompt}  | `),
+                        ] : ctx?.intentModel?.includes("mtr") ? [
+                            new SystemMessage(`you are 1040 analysis agent that takes the multiple data points from previous agents and answer user's query about their 1040, which is always uploaded.`),
+                            new SystemMessage(`here are the agents that analyzed the user's content, summarize this :${ctx.simulationResp.map(i => i?.response || "").join("\n\n")}`),
+                            new HumanMessage(`User's Query : ${ctx.prompt}`),
                         ] : systemPromptMessages,
 
                     },

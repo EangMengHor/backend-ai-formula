@@ -340,13 +340,7 @@ export default async function handleSSEChat(req, res) {
         }
 
         // update credits
-        const isMTRUser = req.user?.type === "mtrUser";
-        const userId = req.user.id;
-        const serviceId = req.serviceId;
-        const deduct = req.deductCredit;
-        if (isMTRUser) {
-            const ddct = await deductCredit(userId, serviceId, deduct);
-        }
+
         await chatCore(
             body.prompt,
             body.sessionId,
@@ -359,7 +353,8 @@ export default async function handleSSEChat(req, res) {
             req.user.isAdmin || false, // Pass admin status
             req.user.id,
             body.collectionIds || [],
-            body.intentModel || []
+            body.intentModel || [],
+            req
         );
     } catch (error) {
         console.error("💥 Chat error:", error);

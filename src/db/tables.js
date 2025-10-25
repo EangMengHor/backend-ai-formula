@@ -71,6 +71,7 @@ export const mtrUserCreditDeduction = "MTR_user_credit_deduction_logs"
 export const mtrServices = "MTR_service"
 export const mtrCreditDeductionLogs = "MTR_user_credit_deduction_logs"
 export const supportTicketTable = "MTR_support_ticket"
+export const mtrProjectionHistory = "MTR_projection_history"
 // email out reach
 export const emailJobsTable = "email_jobs"
 export const emailArticlesTable = "email_articles"
