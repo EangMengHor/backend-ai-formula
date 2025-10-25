@@ -6,6 +6,7 @@ import { jwtMiddleware } from "../../../middleware/jwt.middleware.js";
 import { handleStopChating } from "../controller/core/handleStopChating.js";
 import { isReplayMessage } from "../controller/core/isReplayMessage.js";
 import { replayContinueStream } from "../controller/core/replayContinueStream.js";
+import { mtrMiddleware } from "../../../middleware/mtrMiddleware.js";
 // landing Route :
 
 const core = Router();
@@ -15,8 +16,10 @@ core.route("/generateKnowledgeSession").get(generateFileKnowledgeSession);
 core.route("/generateKnowledgeGraph").post(generateKnowledgeGraph);
 // core.use("/")
 core.route("/chating").post(
-    jwtMiddleware, // <== 🛟security middleware removed
-    handleSSEChat);
+    jwtMiddleware,
+    (req, res, next) => mtrMiddleware(1, req, res, next),
+    handleSSEChat
+);
 core.route("/stopChating").post(
     jwtMiddleware,// <== 🛟security middleware removed
     handleStopChating

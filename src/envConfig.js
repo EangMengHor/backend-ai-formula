@@ -48,7 +48,8 @@ const requiredEnvVariables = [
     "SUPABASE_GENERATED_DOC_BUCKET",
     "HUNTER_API_KEY",
     "NODE_ENV",
-    "LISTEN_NOTE_API"
+    "LISTEN_NOTE_API",
+    "STRIPE_SECRET_KEY"
     // "FUTURE_HOUSE_URL"
 ];
 
@@ -143,6 +144,7 @@ const envVariables = {
     NODE_ENV: process.env.NODE_ENV || "development",
     LISTEN_NOTE_API: process.env.LISTEN_NOTE_API,
     // FUTURE_HOUSE_URL: process.env.FUTURE_HOUSE_URL
+    STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY
 };
 
 export default envVariables;

@@ -152,13 +152,13 @@ export async function generateRegistrationLink(req, res) {
 
         const emailContent = emailTemplate(dbEntry.id);
 
-        const emailSend = await sendCoreEmail({
-            senderName: "My Tax Retriever Onboarding",
-            recipientEmail: email,
-            subject: "Register And Access Your My Tax Retriever Account",
-            emailContent,
-            isPreprocessing: true
-        })
+            const emailSend = await sendCoreEmail({
+                senderName: "My Tax Retriever Onboarding",
+                recipientEmail: email,
+                subject: "Register And Access Your My Tax Retriever Account",
+                emailContent,
+                isPreprocessing: true
+            })
 
         if (!emailSend) {
             return res.status(500).json(

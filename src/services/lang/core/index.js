@@ -10,6 +10,8 @@ import { HELIOSShortAnswer } from "./chatModules/helios/HELIOSShortAnswer.js";
 import { HELIOSAuditPlanner } from "./chatModules/helios/audit/HELIOSAuditPlanner.js";
 import { selfImprovement } from "./chatModules/helios/selfImprovement/self.js";
 import { HELIOSNormalAudit } from "./chatModules/helios/audit/HELIOSNormalAudit.js";
+import { summarizeCosts } from "./costLogger.js";
+import { deductCredit } from "../../mtr/deductCredit.js";
 
 export async function chatCore(
     prompt,
@@ -24,8 +26,16 @@ export async function chatCore(
     reqUserId,
     collectionIds,
     intentModel,
+    request
 ) {
     try {
+
+        // update credit module
+
+
+
+
+
         // describe user's chat mode preference ("simulation","normal","deep thinking")
         const modeConfig = {
             isSimulationOn: isSim ? isSim : false,
@@ -201,6 +211,16 @@ export async function chatCore(
 
             }
         );
+
+        // deduct credits for MTR users 
+        const isMTRUser = request.user?.type === "mtrUser";
+        const userId = request.user.id;
+        const serviceId = request.serviceId;
+        const deduct = request.deductCredit;
+        console.log("Deducting credits for MTR user:", userId, serviceId, deduct, isMTRUser);
+        if (isMTRUser) {
+            const ddct = await deductCredit(userId, serviceId, deduct);
+        }
     } catch (error) {
         console.error("Error in chatWorkflow:", error);
         socket.emit("error", {
@@ -215,7 +235,9 @@ export async function chatCore(
                 sessionId: sessionId || "defaultSession",
             },
             expiryInSeconds: 60 * 60 // 1 hour
-        })
+        });
+        // Summarize and log costs
+        console.log(`Finalizing chatCore for conversationId: ${socket.conversationId}`);
+        await summarizeCosts(socket.conversationId);
     }
-
 }

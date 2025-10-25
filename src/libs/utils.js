@@ -925,3 +925,11 @@ export function maskEmailSimple(email, opts = {}) {
 
 // Examples
 // maskEmailSimple('john.doe@gmail.com') => "j*******@gmail.com" (default)
+export function generateOTP() {
+    // Combine multiple Math.random() calls for better randomness
+    const seed = Math.random() * Date.now();
+    const otp = Math.floor(100000 + (seed % 900000));
+
+    // Ensure 6-digit string output with leading zeros
+    return otp.toString().padStart(6, '0');
+}

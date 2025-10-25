@@ -64,7 +64,7 @@ export async function newPrompt(req, res) {
         console.log("old prompt", oldPrompt, "length", oldPrompt.length)
         console.log("new prompt", input, "length", input.length)
         console.log(input, "input")
-        const llm = grokLLm(GROK_4_fast, 9000)
+        const llm = grokLLm(GROK_4_fast)
 
         const llmResponse = await llm.stream([
             new SystemMessage(
@@ -270,9 +270,9 @@ enforced]"
                 )
             ),
             new SystemMessage(`make sure you dont overpower the overall context, like file,old prompt, frameworks etc. with actual intent, because i want prompt , which when i use that with ai agent i need to get the results as expected, so make sure core intent is clear and strong in prompt, then try to optimize everything else.`),
-            new SystemMessage(`make sure to use absolutely everything that is necessary, and try to use the file data that was given to you as much as possible, because that is the key context i want you to use to build the prompt.`),
+            new SystemMessage(`make sure to use abosolutely everything that is necessary, and try to use the file data that was given to you as much as possible, because that is the key context i want you to use to build the prompt.`),
             new HumanMessage(
-                `my Input to be enhanced:\n${input}\n\nTask: Produce the final enhanced prompt by using all necessary context provided. and make sure to keep the prompt within 30,000 characters.`
+                `my Input to be enhanced:\n${input}\n\nTask: Produce the final enhanced prompt by using all necessary context provided.`
             )
         ], {
             timeout: 5 * 60 * 1000, // 5 minutes
@@ -284,12 +284,8 @@ enforced]"
             gatheredResponse += chunk?.content
             console.log("Chunk received:", chunk);
             res.write(`data: ${chunk?.content}\n\n`);
-            if (gatheredResponse.length > 40000) {
-                console.log("Reached 40000 characters, stopping further writes to stream.");
-                break;
-            }
         }
-        console.log("Final gathered response:", gatheredResponse, "length", gatheredResponse.length);
+        console.log("Final gathered response:", gatheredResponse, "lenght", gatheredResponse.length);
         res.write("data: [DONE]\n\n");
         res.end();
 

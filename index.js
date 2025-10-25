@@ -146,7 +146,7 @@ app.use(async (req, res, next) => {
     } else {
         req.isAdminRoute = false; // attach to request object
     }
-
+    console.log(req.isAdminRoute, " Admin route access attempt to:", req.path);
     next();
 });
 

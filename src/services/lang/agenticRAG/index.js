@@ -6,6 +6,7 @@ import { CLAUDE_4, GPT4_1, GROK_4_fast, GROK_4_fast_reason } from "../llmModels.
 import z from "zod"
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { wrapWithRetry } from "../../../libs/utils.js"
+import { logCost } from "../core/costLogger.js"
 
 const bottleneck = new Bottleneck({
     minTime: 100 // approximately 10 requests per second
@@ -15,6 +16,7 @@ async function agenticRAG({
     query,
     limit,
     maxRecuriveDepth = 5,
+    conversationId,
     RAG = {
         namespace: "newlyvv-ai-formula-2",
         indexName: "newvector1",
@@ -57,6 +59,12 @@ async function agenticRAG({
             ], {
                 timeout: 180000 // 3 minutes
             })
+            // Log cost for Grok-4-Fast
+            if (conversationId) {
+                const inputText = "you are RAG query processing agent that provide most relevent intelligence framework for the user's input. must return RAG optimized query. which can directly be used to search vector store. 2-3 words " + RAGAwareness + `user's input: ${initialQuery}`;
+                const outputText = JSON.stringify(response);
+                await logCost(conversationId, "Agentic RAG - Query Preprocessing", "Grok-4-Fast", inputText, outputText);
+            }
             if (!response || !response?.refinedRAGAwareQuery) {
                 throw new Error("Invalid response from LLM for query preprocessing");
             }
@@ -157,6 +165,41 @@ there is case where you are not always trying to map the 2 entity - 1. user quer
 
 
             console.log("Decision response:", response)
+
+            // Log cost for Grok-4-Fast
+            if (conversationId) {
+                const decisionInputText = `
+You are a highly capable reasoning agent tasked with validating and expanding RAG outputs. 
+Your mission is not just to check sufficiency but to actively interrogate the gaps. your limitation will be defined by user , so always obey that as priority
+
+Rules:  
+
+
+-Chain Querying:  
+ When data is insufficient, generate multiple new targeted queries.  
+ Each new query should:  
+ Go deeper into frameworks, sub-concepts, or formulas that align with the user’s query.  
+ Explore related but not directly stated angles (e.g., synonyms, supporting context).  
+ Use a **progressive chain** approach: first broaden coverage, then narrow into precise parts.  
+- . **Framework Awareness**:  
+ Explicitly prioritize known frameworks (ARCS, ARCF, OmniSynth, V Framework, Helios).  
+ Ensure Helios is always checked for relevance.  
+ Use supporting data to cross-validate matches.  
+ prioritize dont mean you always just keep pushing those, consider as fundamental , you need to also extract other relvent framework. 
+-  **Decision Logic**:  
+If sufficient data exists: return a clear statement of sufficiency with reasoning.  
+ If insufficient: return a structured list of new, deeper queries with rationale for each.  
+ Do not stop at shallow matches — keep pushing until the data can plausibly satisfy the query.  
+
+Output must always include:  
+- **Sufficiency Check**: Yes/No + reasoning.  
+- **If No**: A set of at least 3–5 refined chain queries, written to directly probe deeper.  
+
+there is case where you are not always trying to map the 2 entity - 1. user query 2. RAG data , there can be 3rd entity like RAG awareness, which may restrict you to output the query that are out of that boundary, so always use RAG awareness to validate your queries. dont try to just mix the queyr because Vector store reranking algorithm may reject those query.
+` + `User's query: ${query}\nExisting RAG data: ${allRag}` + RAGAwareness;
+                const decisionOutputText = JSON.stringify(response);
+                await logCost(conversationId, `Agentic RAG - Decision Iteration ${iteration}`, "Grok-4-Fast", decisionInputText, decisionOutputText);
+            }
 
             if (response.isRAGDataSatisfied) {
                 stopReason = "RAG data satisfied"

@@ -1,0 +1,97 @@
+import envVariables from "../../../../envConfig.js";
+import { apiError } from "../../response/apiError.response.js";
+import { apiResponse } from "../../response/apiResponse.response.js";
+import { getUserPayments } from "../../../../db/services/MTR/getUserPayments.js";
+import { createSubscription } from "../../../stripe/stripe.js";
+import { getUserById } from "../../../../db/services/MTR/getUserById.js";
+
+export async function createCheckoutSession(req, res) {
+    try {
+        const { email, priceId, userId, mode } = req.body;
+
+        // Validate request
+        if (!email || !priceId) {
+            return res
+                .status(400)
+                .json(new apiError(400, "Email and Price ID are required", "Bad Request",));
+        }
+
+        const user = await getUserById(userId);
+
+        if (!user) {
+            return res
+                .status(404)
+                .json(new apiError(404, "User not found", "Not Found",));
+        }
+
+        if (user && !user.isOTPVerified) {
+            return res
+                .status(403)
+                .json(new apiError(403, "User email is not verified", "Forbidden"));
+        }
+
+
+        const allUserPayments = await getUserPayments(userId);
+        console.log("allUserPayments:", allUserPayments);
+        if (mode == "payment" && !user.isActiveSubscription) {
+            return res
+                .status(400)
+                .json(new apiError(400, "Please Purchase Monthly Plan To Buy Additional Credits", "Bad Request"));
+        }
+
+        if (allUserPayments && allUserPayments.length > 0) {
+            const monthlyPlan = allUserPayments.find(payment => payment.isAdditionalCredits == false);
+            console.log("monthlyPlan:", monthlyPlan);
+            if (mode == "subscription" && monthlyPlan) {
+                return res
+                    .status(400)
+                    .json(new apiError(400, "User already has an active subscription.", "Bad Request"));
+            }
+
+            if (mode == "payment" && !monthlyPlan) {
+                return res
+                    .status(400)
+                    .json(new apiError(400, "Please Purchase Monthly Plan To Buy Additional Credits", "Bad Request"));
+            }
+        }
+
+        // Create Checkout Session for recurring subscription
+        const session = await createSubscription({
+            mode: mode || "subscription",
+            payment_method_types: ["card"],
+            line_items: [
+                {
+                    price: priceId,
+                    quantity: 1,
+                },
+            ],
+            customer_email: email,
+            allow_promotion_codes: true,
+            billing_address_collection: "auto",
+            phone_number_collection: { enabled: true },
+            success_url: `${envVariables.FRONTEND_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
+            cancel_url: `${envVariables.FRONTEND_URL}/cancel`,
+            metadata: {
+                env: envVariables.NODE_ENV || "production",
+                userId: userId || "unknown",
+                plan: priceId,
+                mode: mode || "subscription"
+            },
+            automatic_tax: { enabled: true },
+        })
+        // Respond with session URL for frontend redirect
+        return res.status(200).json(
+            new apiResponse(200, {
+                success: true,
+                message: "Checkout session created successfully",
+                sessionId: session.id,
+                url: session.url,
+            }, "Create Checkout Session")
+        );
+    } catch (error) {
+        console.error("Error in createCheckoutSession:", error);
+        return res
+            .status(500)
+            .json(new apiError(500, error.message, "Internal Server Error"));
+    }
+}
