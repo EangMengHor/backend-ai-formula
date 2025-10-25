@@ -266,32 +266,34 @@ export async function summarizeCosts(conversationId) {
     console.log(`   - Grok (agenticRAG): ${modules["RAG Tools"].Grok.count} calls, Input ${modules["RAG Tools"].Grok.inputTokens} tokens, Output ${modules["RAG Tools"].Grok.outputTokens} tokens, Cached ${modules["RAG Tools"].Grok.cachedTokens} tokens - Cost: $${modules["RAG Tools"].Grok.cost.toFixed(6)}`);
     console.log(`=====================================`);
 
-    // Write to file
-    await fs.writeFile(`cost_summary_${conversationId}.txt`,
-        `=== Cost Breakdown for Conversation ${conversationId} ===\n` +
-        `GPT-4.1: Input ${totals["GPT-4.1"].inputTokens} tokens, Output ${totals["GPT-4.1"].outputTokens} tokens, Cached ${totals["GPT-4.1"].cachedTokens} tokens - Cost: $${totals["GPT-4.1"].cost.toFixed(6)}\n` +
-        `Grok-4-Fast: Input ${totals["Grok-4-Fast"].inputTokens} tokens, Output ${totals["Grok-4-Fast"].outputTokens} tokens, Cached ${totals["Grok-4-Fast"].cachedTokens} tokens - Cost: $${totals["Grok-4-Fast"].cost.toFixed(6)}\n` +
-        `Tavily: ${totals["Tavily"].credits} credits - Cost: $${totals["Tavily"].cost.toFixed(6)}\n` +
-        `Pinecone: ${totals["Pinecone"].readUnits} RUs - Cost: $${totals["Pinecone"].cost.toFixed(6)}\n` +
-        `Total Cost: $${totals.totalCost.toFixed(6)}\n` +
-        `=====================================\n` +
-        `=== Detailed Module Breakdown ===\n` +
-        `1. Input Guardrail (GPT-4.1): ${modules["Input Guardrail"].count} calls, Input ${modules["Input Guardrail"].inputTokens} tokens, Output ${modules["Input Guardrail"].outputTokens} tokens, Cached ${modules["Input Guardrail"].cachedTokens} tokens - Cost: $${modules["Input Guardrail"].cost.toFixed(6)}\n` +
-        `2. Intent Detection (GPT-4.1): ${modules["Intent Detection"].count} calls, Input ${modules["Intent Detection"].inputTokens} tokens, Output ${modules["Intent Detection"].outputTokens} tokens, Cached ${modules["Intent Detection"].cachedTokens} tokens - Cost: $${modules["Intent Detection"].cost.toFixed(6)}\n` +
-        `3. Agent Roster Creation (GPT-4.1): ${modules["Agent Roster Creation"].count} calls, Input ${modules["Agent Roster Creation"].inputTokens} tokens, Output ${modules["Agent Roster Creation"].outputTokens} tokens, Cached ${modules["Agent Roster Creation"].cachedTokens} tokens - Cost: $${modules["Agent Roster Creation"].cost.toFixed(6)}\n` +
-        `4. Interaction Plan Design (GPT-4.1): ${modules["Interaction Plan Design"].count} calls, Input ${modules["Interaction Plan Design"].inputTokens} tokens, Output ${modules["Interaction Plan Design"].outputTokens} tokens, Cached ${modules["Interaction Plan Design"].cachedTokens} tokens - Cost: $${modules["Interaction Plan Design"].cost.toFixed(6)}\n` +
-        `5. Agent Executions (GPT-4.1):\n` +
-        `   - Total: ${modules["Agent Executions"].total.count} agents, Input ${modules["Agent Executions"].total.inputTokens} tokens, Output ${modules["Agent Executions"].total.outputTokens} tokens, Cached ${modules["Agent Executions"].total.cachedTokens} tokens - Cost: $${modules["Agent Executions"].total.cost.toFixed(6)}\n` +
-        `   - Average per Agent: Input ${modules["Agent Executions"].avg.inputTokens.toFixed(0)} tokens, Output ${modules["Agent Executions"].avg.outputTokens.toFixed(0)} tokens, Cached ${modules["Agent Executions"].avg.cachedTokens.toFixed(0)} tokens - Cost: $${modules["Agent Executions"].avg.cost.toFixed(6)}\n` +
-        Object.entries(modules["Agent Executions"].agents).map(([agentName, data]) => `     - Agent "${agentName}": Input ${data.inputTokens} tokens, Output ${data.outputTokens} tokens, Cached ${data.cachedTokens} tokens - Cost: $${data.cost.toFixed(6)}\n`).join('') +
-        `6. Final Agent Invoke (GPT-4.1): ${modules["Final Agent Invoke"].count} calls, Input ${modules["Final Agent Invoke"].inputTokens} tokens, Output ${modules["Final Agent Invoke"].outputTokens} tokens, Cached ${modules["Final Agent Invoke"].cachedTokens} tokens - Cost: $${modules["Final Agent Invoke"].cost.toFixed(6)}\n` +
-        `7. Search Tools:\n` +
-        `   - Tavily: ${modules["Search Tools"].Tavily.count} calls, ${modules["Search Tools"].Tavily.credits} credits - Cost: $${modules["Search Tools"].Tavily.cost.toFixed(6)}\n` +
-        `   - Pinecone: ${modules["Search Tools"].Pinecone.count} calls, ${modules["Search Tools"].Pinecone.readUnits} RUs - Cost: $${modules["Search Tools"].Pinecone.cost.toFixed(6)}\n` +
-        `8. RAG Tools:\n` +
-        `   - Grok (agenticRAG): ${modules["RAG Tools"].Grok.count} calls, Input ${modules["RAG Tools"].Grok.inputTokens} tokens, Output ${modules["RAG Tools"].Grok.outputTokens} tokens, Cached ${modules["RAG Tools"].Grok.cachedTokens} tokens - Cost: $${modules["RAG Tools"].Grok.cost.toFixed(6)}\n` +
-        `=====================================\n`
-    );
+
+
+    // // Write to file
+    // await fs.writeFile(`cost_summary_${conversationId}.txt`,
+    //     `=== Cost Breakdown for Conversation ${conversationId} ===\n` +
+    //     `GPT-4.1: Input ${totals["GPT-4.1"].inputTokens} tokens, Output ${totals["GPT-4.1"].outputTokens} tokens, Cached ${totals["GPT-4.1"].cachedTokens} tokens - Cost: $${totals["GPT-4.1"].cost.toFixed(6)}\n` +
+    //     `Grok-4-Fast: Input ${totals["Grok-4-Fast"].inputTokens} tokens, Output ${totals["Grok-4-Fast"].outputTokens} tokens, Cached ${totals["Grok-4-Fast"].cachedTokens} tokens - Cost: $${totals["Grok-4-Fast"].cost.toFixed(6)}\n` +
+    //     `Tavily: ${totals["Tavily"].credits} credits - Cost: $${totals["Tavily"].cost.toFixed(6)}\n` +
+    //     `Pinecone: ${totals["Pinecone"].readUnits} RUs - Cost: $${totals["Pinecone"].cost.toFixed(6)}\n` +
+    //     `Total Cost: $${totals.totalCost.toFixed(6)}\n` +
+    //     `=====================================\n` +
+    //     `=== Detailed Module Breakdown ===\n` +
+    //     `1. Input Guardrail (GPT-4.1): ${modules["Input Guardrail"].count} calls, Input ${modules["Input Guardrail"].inputTokens} tokens, Output ${modules["Input Guardrail"].outputTokens} tokens, Cached ${modules["Input Guardrail"].cachedTokens} tokens - Cost: $${modules["Input Guardrail"].cost.toFixed(6)}\n` +
+    //     `2. Intent Detection (GPT-4.1): ${modules["Intent Detection"].count} calls, Input ${modules["Intent Detection"].inputTokens} tokens, Output ${modules["Intent Detection"].outputTokens} tokens, Cached ${modules["Intent Detection"].cachedTokens} tokens - Cost: $${modules["Intent Detection"].cost.toFixed(6)}\n` +
+    //     `3. Agent Roster Creation (GPT-4.1): ${modules["Agent Roster Creation"].count} calls, Input ${modules["Agent Roster Creation"].inputTokens} tokens, Output ${modules["Agent Roster Creation"].outputTokens} tokens, Cached ${modules["Agent Roster Creation"].cachedTokens} tokens - Cost: $${modules["Agent Roster Creation"].cost.toFixed(6)}\n` +
+    //     `4. Interaction Plan Design (GPT-4.1): ${modules["Interaction Plan Design"].count} calls, Input ${modules["Interaction Plan Design"].inputTokens} tokens, Output ${modules["Interaction Plan Design"].outputTokens} tokens, Cached ${modules["Interaction Plan Design"].cachedTokens} tokens - Cost: $${modules["Interaction Plan Design"].cost.toFixed(6)}\n` +
+    //     `5. Agent Executions (GPT-4.1):\n` +
+    //     `   - Total: ${modules["Agent Executions"].total.count} agents, Input ${modules["Agent Executions"].total.inputTokens} tokens, Output ${modules["Agent Executions"].total.outputTokens} tokens, Cached ${modules["Agent Executions"].total.cachedTokens} tokens - Cost: $${modules["Agent Executions"].total.cost.toFixed(6)}\n` +
+    //     `   - Average per Agent: Input ${modules["Agent Executions"].avg.inputTokens.toFixed(0)} tokens, Output ${modules["Agent Executions"].avg.outputTokens.toFixed(0)} tokens, Cached ${modules["Agent Executions"].avg.cachedTokens.toFixed(0)} tokens - Cost: $${modules["Agent Executions"].avg.cost.toFixed(6)}\n` +
+    //     Object.entries(modules["Agent Executions"].agents).map(([agentName, data]) => `     - Agent "${agentName}": Input ${data.inputTokens} tokens, Output ${data.outputTokens} tokens, Cached ${data.cachedTokens} tokens - Cost: $${data.cost.toFixed(6)}\n`).join('') +
+    //     `6. Final Agent Invoke (GPT-4.1): ${modules["Final Agent Invoke"].count} calls, Input ${modules["Final Agent Invoke"].inputTokens} tokens, Output ${modules["Final Agent Invoke"].outputTokens} tokens, Cached ${modules["Final Agent Invoke"].cachedTokens} tokens - Cost: $${modules["Final Agent Invoke"].cost.toFixed(6)}\n` +
+    //     `7. Search Tools:\n` +
+    //     `   - Tavily: ${modules["Search Tools"].Tavily.count} calls, ${modules["Search Tools"].Tavily.credits} credits - Cost: $${modules["Search Tools"].Tavily.cost.toFixed(6)}\n` +
+    //     `   - Pinecone: ${modules["Search Tools"].Pinecone.count} calls, ${modules["Search Tools"].Pinecone.readUnits} RUs - Cost: $${modules["Search Tools"].Pinecone.cost.toFixed(6)}\n` +
+    //     `8. RAG Tools:\n` +
+    //     `   - Grok (agenticRAG): ${modules["RAG Tools"].Grok.count} calls, Input ${modules["RAG Tools"].Grok.inputTokens} tokens, Output ${modules["RAG Tools"].Grok.outputTokens} tokens, Cached ${modules["RAG Tools"].Grok.cachedTokens} tokens - Cost: $${modules["RAG Tools"].Grok.cost.toFixed(6)}\n` +
+    //     `=====================================\n`
+    // );
 
     return modules;
 }
