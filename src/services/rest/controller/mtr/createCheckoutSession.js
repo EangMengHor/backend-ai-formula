@@ -69,8 +69,8 @@ export async function createCheckoutSession(req, res) {
             allow_promotion_codes: true,
             billing_address_collection: "auto",
             phone_number_collection: { enabled: true },
-            success_url: `${envVariables.FRONTEND_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
-            cancel_url: `${envVariables.FRONTEND_URL}/cancel`,
+            success_url: `${envVariables.MTR_FRONTEND_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
+            cancel_url: `${envVariables.MTR_FRONTEND_URL}/cancel`,
             metadata: {
                 env: envVariables.NODE_ENV || "production",
                 userId: userId || "unknown",
