@@ -48,8 +48,9 @@ const allowedPatterns = [
     /^https:\/\/tech\.arxsociety\.ai$/,                // additional specific domain
     /^https:\/\/family-office-dashboard-tqzuh\.ondigitalocean\.app$/,
     /^https:\/\/tax-project-react-[a-z0-9]+\.ondigitalocean\.app$/,
-    /^http:\/\/localhost:\d{1,50}$/,                     // localhost with any port
+    /^https?:\/\/([a-zA-Z0-9-]+\.)*taxlens\.ai$/,      // any subdomain of taxlens.ai
 ];
+
 
 const allowedOrigin = (origin, callback) => {
     if (!origin) return callback(null, true); // Allow server-to-server / curl
