@@ -49,6 +49,8 @@ const allowedPatterns = [
     /^https:\/\/family-office-dashboard-tqzuh\.ondigitalocean\.app$/,
     /^https:\/\/tax-project-react-[a-z0-9]+\.ondigitalocean\.app$/,
     /^https?:\/\/([a-zA-Z0-9-]+\.)*taxlens\.ai$/,      // any subdomain of taxlens.ai
+    /^http:\/\/localhost(:\d{1,5})?$/,
+    // localhost
 ];
 
 
@@ -240,28 +242,3 @@ server.headersTimeout = 66000; // 66 seconds
 server.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
 });
-
-// ==============================
-// Global process-level handlers
-// ==============================
-
-// Catch unhandled promise rejections
-// process.on("unhandledRejection", (reason, promise) => {
-//     console.error("Unhandled Rejection:", reason);
-// });
-
-// // Catch uncaught exceptions
-// process.on("uncaughtException", (err) => {
-//     console.error("Uncaught Exception:", err);
-// });
-
-// // ✅ Graceful shutdown on SIGTERM/SIGINT (e.g. Docker/K8s stop)
-// process.on("SIGTERM", () => {
-//     console.log("SIGTERM received. Shutting down gracefully...");
-//     server.close(() => process.exit(0));
-// });
-
-// process.on("SIGINT", () => {
-//     console.log("SIGINT received. Shutting down gracefully...");
-//     server.close(() => process.exit(0));
-// });

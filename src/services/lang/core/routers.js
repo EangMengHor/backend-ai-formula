@@ -4,13 +4,17 @@ export function divertUserIntent(state) {
     console.log(config)
     if (config && config.isSimulationOn) {
         return "swarm";
-    } else if (config && !config?.isSimulationOn) {
+    }
+    else if (config && !config?.isSimulationOn) {
         if (config.mode == "quick") {
             return "finalResult"
         }
         else if (config.mode == "helios") {
-            console.log("here")
             return "heliosContextBuilder"
+        }
+        else if (config.mode == "abliterated") {
+            console.log("abliterated mode selected");
+            return "finalResult"
         }
         else {
             return "cotAgent"
