@@ -29,19 +29,12 @@ export async function chatCore(
     request
 ) {
     try {
-
-        // update credit module
-
-
-
-
-
         // describe user's chat mode preference ("simulation","normal","deep thinking")
         const modeConfig = {
             isSimulationOn: isSim ? isSim : false,
             simulationIds: isSim ? simIds : [],
             isAutoSimulation: isAutoSim && isSim ? isAutoSim : false,
-            mode: (intentModel?.includes("documentation") && mode == "helios" ? "quick" : mode) || "quick", // Default to "quick" if mode is not provided
+            mode: (intentModel?.includes("documentation") && mode == "helios" ? "quick" : mode) || "quick",
         }
         console.log("Mode Config:", modeConfig);
         // create user context object
@@ -124,7 +117,6 @@ export async function chatCore(
         // wrapped function with user context
         const wrappedCotFn = contextObject.wrapUserContext(chainOfThoughts)
         const wrappedFinalFn = contextObject.wrapUserContext(finalResult)
-
         // helios nodes       
         const wrappedHeliosRunner = contextObject.wrapUserContext(heliosContextCreation)
         const wrappedHeliosShortAnswer = contextObject.wrapUserContext(HELIOSShortAnswer)
@@ -171,7 +163,7 @@ export async function chatCore(
                 "cotAgent",
                 "swarm",
                 "finalResult",
-                "heliosContextBuilder"
+                "heliosContextBuilder",
             ])
             .addEdge("cotAgent", "finalResult")
             .addEdge("swarm", "finalResult")

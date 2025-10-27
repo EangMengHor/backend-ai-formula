@@ -89,7 +89,7 @@ export class userContext {
         this.globalSystemPrompt = []
         this.intermFrameworks = ""
         this.images = []
-
+        this.chatHistory = []
         // verbosity
         this.verboseSection = [] // list of sections for verbose
         this.isVerbosity = false
@@ -552,7 +552,7 @@ export class userContext {
                 message: i.message.content,
             }));
             console.log("Original chat messages:", chatHistory, data, this.sessionId);
-
+            this.chatHistory = chatHistory;
             // Get last summarized indices from Redis
             const summaryMetadata = await getRedisData(`chatSummaryMetadata:${this.sessionId}`) || {
                 lastSummarizedIndexShort: -1,

@@ -146,7 +146,8 @@ const envVariables = {
     LISTEN_NOTE_API: process.env.LISTEN_NOTE_API,
     // FUTURE_HOUSE_URL: process.env.FUTURE_HOUSE_URL
     STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
-    MTR_FRONTEND_URL: process.env.MTR_FRONTEND_URL
+    MTR_FRONTEND_URL: process.env.MTR_FRONTEND_URL,
+    UNCENSORED_MODEL: process.env.UNCENSORED_MODEL
 };
 
 export default envVariables;
