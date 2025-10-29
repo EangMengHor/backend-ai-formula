@@ -100,6 +100,11 @@ export class DocumentGenerator extends EventEmitter {
         return start + end;
     }
 
+    estimateTokens(text) {
+        // Rough estimation: 1 token ≈ 4 characters for English text
+        return Math.ceil(text.length / 4);
+    }
+
     async readFile(fileNameSpace, query = "get all data") {
         try {
             let pineConeData = [];
@@ -176,12 +181,12 @@ ${fileDataMerged}`;
                     this.logActivity("DocumentGenerator", "Reading file data for section expansion");
                     const fileDataResponse = await this.readFile(this.fileDataNamespace);
                     if (fileDataResponse?.uploadedFileContext) {
-                        fileData = fileDataResponse.uploadedFileContext;
+                        fileData = this.controlContext(fileDataResponse.uploadedFileContext, 30000); // Limit file data
                         this.logActivity("DocumentGenerator", "File data read successfully for section expansion", { fileData });
                     }
                 }
 
-                const response = await llmWithStructuredResponse.invoke([
+                const messages = [
                     new SystemMessage(`You are an elite document workflow orchestrator for a multi-agent AI system. Your role is to dynamically generate an ordered array of instructional blocks that guide agents in producing a cohesive, context-rich document. Each block provides clear, actionable instructions for generating a logical chunk of the document, ensuring seamless flow and adaptability to any document type or changing requirements.
 Output Format for Each Block
 
@@ -277,12 +282,12 @@ You are an elite document workflow orchestrator for a multi-agent AI system. You
       `),
                     new SystemMessage(`${this.isFileData ? `File data (use only when needed as per intent, otherwise you can also ignore this): ${fileData}` : '-'}`),
                     new SystemMessage(
-                        `Chat context: ${this.longerProcessedChatHistory.slice(-30000) || "not yet available."} 
+                        `Chat context: ${this.controlContext(this.longerProcessedChatHistory || "", 25000)} 
        Use full context and adapt to the user's evolving needs.`
                     ),
                     new SystemMessage(`
 In-house frameworks and formulas (use judiciously):
-${knowledge}
+${this.controlContext(knowledge, 15000)}
 Apply only where relevant—do not overuse or force them. Use them for calculation, structuring, or deeper analysis if the prompt/task fits. Otherwise, skip.
 `),
                     new SystemMessage(
@@ -328,7 +333,8 @@ Example of Correct Output:
 || **Existing Sections**: 
 ${existingSections.length > 0 ? (() => {
                             const fullStr = JSON.stringify(existingSections);
-                            const trimmed = this.controlContext(fullStr, 700000);
+                            // Limit to 50000 chars instead of 700000 to prevent token overflow
+                            const trimmed = this.controlContext(fullStr, 50000);
                             return `- ${trimmed}
 - ✅ Continue from these seamlessly.
 - Avoid repetition or duplication.
@@ -347,7 +353,24 @@ ${remainingSections > 0 ? `- ${remainingSections} remaining.
 Very Important message: 
 - my requirements includes multiple type of documents and data,so based on your intelligence create most formal and industry grade standard format , it must not be weak and non professional(ex. white papers : dont just list the topics, also include all the sections that are formally required and keep the formallity and industry standard in mind.)
 `}
-`)], {
+`)];
+
+                // Estimate total tokens before making the call
+                const totalPromptText = messages.map(m => m.content || "").join("\n");
+                const estimatedTokens = this.estimateTokens(totalPromptText);
+                const MAX_TOKENS = 131072; // Grok-3 limit
+
+                this.logActivity("DocumentGenerator", `Estimated tokens for section expansion: ${estimatedTokens}/${MAX_TOKENS}`, {
+                    estimatedTokens,
+                    maxTokens: MAX_TOKENS,
+                    usage: `${((estimatedTokens / MAX_TOKENS) * 100).toFixed(2)}%`
+                });
+
+                if (estimatedTokens > MAX_TOKENS * 0.95) {
+                    console.warn(`⚠️ Warning: Approaching token limit! Estimated: ${estimatedTokens}, Max: ${MAX_TOKENS}`);
+                }
+
+                const response = await llmWithStructuredResponse.invoke(messages, {
                     timeout: 160 * 1000, // 160 seconds timeout
                 });
 
