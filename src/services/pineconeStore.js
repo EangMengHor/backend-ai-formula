@@ -203,8 +203,6 @@ export async function deletePineconeDocument(
     indexName = "ai-formula-session-001",
 ) {
     try {
-        // Reads PINECONE_API_KEY and PINECONE_ENVIRONMENT from env vars
-        const pinecone = new Pinecone();
 
         // Correct call for SDK v2+: lower-case “index”
         const index = pinecone.index(indexName);
