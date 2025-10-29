@@ -10,6 +10,8 @@ import { HELIOSShortAnswer } from "./chatModules/helios/HELIOSShortAnswer.js";
 import { HELIOSAuditPlanner } from "./chatModules/helios/audit/HELIOSAuditPlanner.js";
 import { selfImprovement } from "./chatModules/helios/selfImprovement/self.js";
 import { HELIOSNormalAudit } from "./chatModules/helios/audit/HELIOSNormalAudit.js";
+import { summarizeCosts } from "./costLogger.js";
+import { deductCredit } from "../../mtr/deductCredit.js";
 
 export async function chatCore(
     prompt,
@@ -24,6 +26,7 @@ export async function chatCore(
     reqUserId,
     collectionIds,
     intentModel,
+    request
 ) {
     try {
         // describe user's chat mode preference ("simulation","normal","deep thinking")
@@ -31,7 +34,7 @@ export async function chatCore(
             isSimulationOn: isSim ? isSim : false,
             simulationIds: isSim ? simIds : [],
             isAutoSimulation: isAutoSim && isSim ? isAutoSim : false,
-            mode: (intentModel?.includes("documentation") && mode == "helios" ? "quick" : mode) || "quick", // Default to "quick" if mode is not provided
+            mode: (intentModel?.includes("documentation") && mode == "helios" ? "quick" : mode) || "quick",
         }
         console.log("Mode Config:", modeConfig);
         // create user context object
@@ -114,7 +117,6 @@ export async function chatCore(
         // wrapped function with user context
         const wrappedCotFn = contextObject.wrapUserContext(chainOfThoughts)
         const wrappedFinalFn = contextObject.wrapUserContext(finalResult)
-
         // helios nodes       
         const wrappedHeliosRunner = contextObject.wrapUserContext(heliosContextCreation)
         const wrappedHeliosShortAnswer = contextObject.wrapUserContext(HELIOSShortAnswer)
@@ -161,7 +163,7 @@ export async function chatCore(
                 "cotAgent",
                 "swarm",
                 "finalResult",
-                "heliosContextBuilder"
+                "heliosContextBuilder",
             ])
             .addEdge("cotAgent", "finalResult")
             .addEdge("swarm", "finalResult")
@@ -201,6 +203,16 @@ export async function chatCore(
 
             }
         );
+
+        // deduct credits for MTR users 
+        const isMTRUser = request.user?.type === "mtrUser";
+        const userId = request.user.id;
+        const serviceId = request.serviceId;
+        const deduct = request.deductCredit;
+        console.log("Deducting credits for MTR user:", userId, serviceId, deduct, isMTRUser);
+        if (isMTRUser) {
+            const ddct = await deductCredit(userId, serviceId, deduct);
+        }
     } catch (error) {
         console.error("Error in chatWorkflow:", error);
         socket.emit("error", {
@@ -215,7 +227,9 @@ export async function chatCore(
                 sessionId: sessionId || "defaultSession",
             },
             expiryInSeconds: 60 * 60 // 1 hour
-        })
+        });
+        // Summarize and log costs
+        console.log(`Finalizing chatCore for conversationId: ${socket.conversationId}`);
+        await summarizeCosts(socket.conversationId);
     }
-
 }

@@ -5,10 +5,16 @@ import envVariables from "../envConfig.js";
 import { textLarge3 } from "../constants.js";
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
 import pLimit from 'p-limit';
+import Bottleneck from "bottleneck";
 
 const pinecone = new Pinecone({
     apiKey: envVariables.PINECONE_API_KEY
 });
+
+const rerankNeck = new Bottleneck({
+    minTime: 1100, // at most 1 request per second
+    maxConcurrent: 1
+})
 
 export async function queryPinecone(
     query,
@@ -85,12 +91,12 @@ export async function queryPinecone(
             text: d.pageContent,
         }));
 
-        const rerankRes = await pinecone.inference.rerank(
+        const rerankRes = await rerankNeck.schedule(() => pinecone.inference.rerank(
             "bge-reranker-v2-m3",
             query,
             docsForRerank,
             { topN: chunk.length, parameters: {} }
-        );
+        ));
 
         const rerankedChunk = rerankRes.data.map((item) => {
             const originalDoc = chunk[item.index];

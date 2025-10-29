@@ -48,8 +48,11 @@ const allowedPatterns = [
     /^https:\/\/tech\.arxsociety\.ai$/,                // additional specific domain
     /^https:\/\/family-office-dashboard-tqzuh\.ondigitalocean\.app$/,
     /^https:\/\/tax-project-react-[a-z0-9]+\.ondigitalocean\.app$/,
-    /^http:\/\/localhost:\d{1,50}$/,                     // localhost with any port
+    /^https?:\/\/([a-zA-Z0-9-]+\.)*taxlens\.ai$/,      // any subdomain of taxlens.ai
+    /^http:\/\/localhost(:\d{1,5})?$/,
+    // localhost
 ];
+
 
 const allowedOrigin = (origin, callback) => {
     if (!origin) return callback(null, true); // Allow server-to-server / curl
@@ -146,7 +149,7 @@ app.use(async (req, res, next) => {
     } else {
         req.isAdminRoute = false; // attach to request object
     }
-
+    console.log(req.isAdminRoute, " Admin route access attempt to:", req.path);
     next();
 });
 
@@ -239,28 +242,3 @@ server.headersTimeout = 66000; // 66 seconds
 server.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
 });
-
-// ==============================
-// Global process-level handlers
-// ==============================
-
-// Catch unhandled promise rejections
-// process.on("unhandledRejection", (reason, promise) => {
-//     console.error("Unhandled Rejection:", reason);
-// });
-
-// // Catch uncaught exceptions
-// process.on("uncaughtException", (err) => {
-//     console.error("Uncaught Exception:", err);
-// });
-
-// // ✅ Graceful shutdown on SIGTERM/SIGINT (e.g. Docker/K8s stop)
-// process.on("SIGTERM", () => {
-//     console.log("SIGTERM received. Shutting down gracefully...");
-//     server.close(() => process.exit(0));
-// });
-
-// process.on("SIGINT", () => {
-//     console.log("SIGINT received. Shutting down gracefully...");
-//     server.close(() => process.exit(0));
-// });

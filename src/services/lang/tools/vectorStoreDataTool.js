@@ -2,8 +2,8 @@ import { tool } from "@langchain/core/tools";
 import { queryPinecone } from "../../pineconeStore.js";
 import { vectorStoreToolSchemaDefination } from "./toolSchemaDefination.js";
 import { agenticRag } from "../agenticRAG/index.js";
-import { optional } from "zod";
 import { frameworkAwareness } from "../../../constants.js";
+import { logCost, calculatePineconeCost } from "../core/costLogger.js";
 
 export default function vectorStoreDataTool(userContextObject) {
     if (!userContextObject || !userContextObject.wrapUserContext) {
@@ -21,14 +21,32 @@ export default function vectorStoreDataTool(userContextObject) {
                 socket.emitKnowledge();
                 socket.emitLoadingStatus(`Gathering More ARX Knowledge ${argsData?.name}`);
 
-                const vectorData = await agenticRag({
-                    query: argsData?.name + argsData?.description ? ` ${argsData?.name} : ${argsData?.description}` : ` ${argsData?.name}`,
-                    limit: 50,
-                    maxRecuriveDepth: 3,
-                    options: {
-                        queryPreprocessing: true
-                    },
-                    RAGAwareness: `You are an Intelligent Mapping Agent.
+                let vectorData = ""
+                if (ctx?.intentModel?.includes("mtr")) {
+                    console.log("activating MTR vector store search");
+                    const result = await queryPinecone(
+                        argsData?.name,
+                        50,
+                        null,
+                        {
+                            rerank: true,
+                            rerankThreshold: 75
+                        }
+                    );
+                    console.log("Vector Store Data Tool - Pinecone result:", result);
+                    vectorData = result.map(r => r.pageContent).join("  <CHUNK>  ")
+
+                }
+                else {
+                    vectorData = await agenticRag({
+                        query: argsData?.name + (argsData?.description ? ` : ${argsData?.description}` : ''),
+                        limit: 10,
+                        maxRecuriveDepth: 3,
+                        conversationId: ctx.conversationId,
+                        options: {
+                            queryPreprocessing: true
+                        },
+                        RAGAwareness: `You are an Intelligent Mapping Agent.
 
 ROLE
 - Map a user’s query to the most relevant frameworks/formulas from the RAG Awareness Context. 
@@ -62,9 +80,14 @@ OUTPUT
 - If nothing matches, return: NONE
 
 `
-                })
+                    })
+                }
 
                 console.log("Vector Store Data Tool - Retrieved vector data:", vectorData);
+                // Log approximate costs for Pinecone
+                const pineconeCost = calculatePineconeCost(1000); // approximate RUs
+                await logCost(ctx.conversationId, "Vector Store Search - Pinecone", "Pinecone", "", "", 0, { readUnits: 1000, cost: pineconeCost });
+
                 return {
                     vectorResults: vectorData,
                 };

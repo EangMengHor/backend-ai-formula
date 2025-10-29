@@ -1,4 +1,5 @@
 import { getStateDataFromDb } from "../../../../db/services/MTR/getStateDataFromDb.js";
+import { deductCredit } from "../../../mtr/deductCredit.js";
 import { apiResponse } from "../../response/apiResponse.response.js";
 
 export async function getStateProjectionData(req, res) {
@@ -19,6 +20,7 @@ export async function getStateProjectionData(req, res) {
             )
         }
 
+        const deduct = await deductCredit(req.user.id, req.serviceId, req.deductCredit);
         res.status(200).json(
             new apiResponse(200, data.json, "State projection data retrieved successfully")
         );

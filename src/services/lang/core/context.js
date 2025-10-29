@@ -39,6 +39,7 @@ import { polygonIO } from "../../rest/polygon/api.js";
 import createDocument from "../tools/createDocument.js";
 import financialRealtimedata from "../tools/FinancialRealtimeData.js";
 import crawlWebPage from "../tools/crawlWebPage.js";
+import { logCost } from "./costLogger.js";
 const errorMsg = "Error Occured : "
 
 export class userContext {
@@ -88,7 +89,7 @@ export class userContext {
         this.globalSystemPrompt = []
         this.intermFrameworks = ""
         this.images = []
-
+        this.chatHistory = []
         // verbosity
         this.verboseSection = [] // list of sections for verbose
         this.isVerbosity = false
@@ -551,7 +552,7 @@ export class userContext {
                 message: i.message.content,
             }));
             console.log("Original chat messages:", chatHistory, data, this.sessionId);
-
+            this.chatHistory = chatHistory;
             // Get last summarized indices from Redis
             const summaryMetadata = await getRedisData(`chatSummaryMetadata:${this.sessionId}`) || {
                 lastSummarizedIndexShort: -1,
@@ -824,7 +825,7 @@ export class userContext {
                     return;
                 }
                 this.socket.emitLoadingStatus("Verifying knowledge access authority");
-                const isExploiting = await inputGuardrail(this.prompt, this.longerProcessedChatHistory);
+                const isExploiting = await inputGuardrail(this.prompt, this.longerProcessedChatHistory, this.conversationId);
                 console.log(isExploiting, "is exploiting or not");
                 if (isExploiting) {
                     this.errorEvent(errorMsg + "Your Input is not valid,Maybe exploitation and abuse detected, If system detects this many time then it can block your chat session and ARX platform access !!", false);
@@ -913,6 +914,11 @@ export class userContext {
             const intentAgent = openaiLLm(GPT4_1)
             const intentAgentWithStructuredResponse = intentAgent.withStructuredOutput(intentDetectionSchema)
             const intentAgentInvoke = await intentAgentWithStructuredResponse.invoke(intentAgentMessages)
+            // Log cost for GPT-4.1
+            const inputText = intentAgentMessages.map(msg => msg.content).join('\n');
+            const outputText = JSON.stringify(intentAgentInvoke);
+            await logCost(this.conversationId, "Step 4 - Intent Detection", "GPT-4.1", inputText, outputText);
+
             console.log("intentAgentInvoke", intentAgentInvoke);
             console.log(`[intent] Human conversations : ${this.processedChatHistory}  < where last conversations are most recent onces and highly confidence`)
 

@@ -59,10 +59,19 @@ export const unconditionalTrigger = "unconditionalTrigger";
 
 
 // MTR
+export const mtrUser = "MTR_users";
 export const autoFormFillerTable = "MTR_autofill_doc_template";
 export const amendments = "MTR_amendments";
 export const projectionStateDataTable = "MTR_state_data"
 export const mtrClientRegistration = "MTR_client_register"
+export const mtrPlan = "MTR_plans"
+export const mtrUserPayment = "MTR_payments"
+export const mtrPaymentLogs = "MTR_price_logs"
+export const mtrUserCreditDeduction = "MTR_user_credit_deduction_logs"
+export const mtrServices = "MTR_service"
+export const mtrCreditDeductionLogs = "MTR_user_credit_deduction_logs"
+export const supportTicketTable = "MTR_support_ticket"
+export const mtrProjectionHistory = "MTR_projection_history"
 // email out reach
 export const emailJobsTable = "email_jobs"
 export const emailArticlesTable = "email_articles"

@@ -57,6 +57,7 @@
         "pdfjs-dist": "^3.11.174",
         "podcast-api": "^2.0.4",
         "socket.io": "^4.8.1",
+        "stripe": "^19.1.0",
         "tiktoken": "^1.0.20",
         "tldts": "^7.0.14",
         "uuid": "^11.1.0",
