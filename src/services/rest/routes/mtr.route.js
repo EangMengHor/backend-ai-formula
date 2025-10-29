@@ -19,6 +19,7 @@ import { storeProjectionData } from "../controller/mtr/storeProjectionData.js";
 import { getProjectionById } from "../controller/mtr/getProjectionById.js";
 import { mtrMiddleware } from "../../../middleware/mtrMiddleware.js";
 import { getUserHistory } from "../controller/mtr/getUserHistory.js";
+import { deleteLegalFileController } from "../controller/mtr/deleteLegalFileController.js";
 
 const mtrRouter = Router()
 
@@ -71,6 +72,10 @@ mtrRouter.route("/mtr-chatbot").post(
     chatbot
 )
 
+mtrRouter.route("/mtr-delete-legal-file").post(
+    jwtMiddleware,
+    deleteLegalFileController
+)
 // support
 mtrRouter.route("/mtr-support-ticket").post(
     jwtMiddleware,

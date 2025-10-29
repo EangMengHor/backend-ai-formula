@@ -17,9 +17,6 @@ export async function deleteChatThreadFileNamespace(sessionId) {
             throw new Error(error.message || "Failed to update chat thread name");
         }
         return data;
-
-
-
     } catch (error) {
 
         console.error("Error renaming chat thread:", error);
