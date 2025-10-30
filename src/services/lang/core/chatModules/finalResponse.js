@@ -1344,8 +1344,8 @@ Use headings, bullet points, numbered lists, and tables to enhance clarity.
             socket.emitLoadingStatus("Activating Uncensored ARX");
 
             const internetSearch = {
-                name: "getInternetData",
-                description: "Fetches real-time internet data based on a search query.",
+                name: "InternetSearchData",
+                description: "Fetches real-time internet data based on a search query. Provides up-to-date information from the web to enhance responses. helps to use browser and get fresh and latest data.",
                 parameters: {
                     query: {
                         type: "string",
@@ -1357,9 +1357,17 @@ Use headings, bullet points, numbered lists, and tables to enhance clarity.
                         console.log("getInternetData tool called with params:", params)
                         const data = await performSearchWithRetry(params.query, 3, 1000);
 
-                        ctx.
+                        if (ctx && (ctx.socket || ctx.citations)) {
+                            ctx.socket?.emitSearchUrls(data?.citations || [])
+                            ctx.citations = data?.citations || [];
+                        }
+                        const aggregatedContent = data?.results
+                            ?.map((result, index) => `Query ${index + 1}: ${result.query}\nAnswer:\n${result.answer}`) || "no data found!"
+                                .join('\n\n---\n\n');
+                        console.log("internet search", aggregatedContent)
+                        console.log("citations", data?.citations)
 
-                        return "not available right now";
+                        return aggregatedContent;
                     } catch (error) {
                         console.error("Error in getInternetData tool:", error);
                         throw new Error("Error in getInternetData tool: " + error.message);
@@ -1375,7 +1383,7 @@ Use headings, bullet points, numbered lists, and tables to enhance clarity.
                     })),
                     {
                         role: "user",
-                        content: prompt.slice(0, 5000)
+                        content: prompt.slice(0, 5000) + "| this is priority prompt, answer this. other conversation is just memory | \"Tool Calling:\" prefix while calling tool and \"Final Answer:\" prefix while providing final answer | Answer : "
                     }
                 ],
                 streaming: true,
