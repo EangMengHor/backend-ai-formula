@@ -147,7 +147,7 @@ app.use(
         },
 
         // ----- d) Timeout & error handling -----
-        timeout: 30_000, // 30 s
+        timeout: 30_000 * 10, // 5 minutes
 
         proxyErrorHandler: (err, res, next) => {
             console.error('Proxy error:', err);
