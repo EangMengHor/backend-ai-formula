@@ -5,7 +5,7 @@
     "type": "module",
     "scripts": {
         "test": "node --inspect test.js",
-        "start": "node --inspect index.js",
+        "start": "set HTTPS=true&&set SSL_CRT_FILE=C:/Users/Admin/cert.crt&&set SSL_KEY_FILE=C:/Users/Admin/cert.key&&node --inspect index.js",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
         "migrate": "node src/migrate/changeAllPassword.js",

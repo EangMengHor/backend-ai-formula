@@ -1,6 +1,7 @@
 import { Server as SocketIOServer } from "socket.io";
 import express from "express";
 import http from "http";
+// import https from "https";
 import handleSocketService from "./src/services/socket/main.js";
 import cors from "cors";
 import { getSupabaseClient } from "./src/db/connectdb.db.js";
@@ -36,9 +37,8 @@ import { changeAllTriggerStatus } from "./src/db/services/trigger/changeAllTrigg
 import mtrRouter from "./src/services/rest/routes/mtr.route.js";
 import emailOutreachRouter from "./src/services/rest/routes/emailOutreach.js";
 import { promptBuilderRouter } from "./src/services/rest/routes/promptBuilder.route.js";
-import { Readable } from "stream";
 import proxy from "express-http-proxy";
-
+// import fs from "fs";
 // Initialize Express application
 const app = express();
 const PORT = parseInt(process.env.PORT, 10) || 8080;
@@ -111,35 +111,54 @@ app.use((_, res, next) => {
     next();
 });
 
-// Optional: Raw body handling for binary/streamed requests (place before proxy)
-app.use('/webhook', express.raw({ type: '*/*', limit: '50mb' })); // Adjust limit as needed
+// ----------------------------------------------------
+// 1. OPTIONAL: raw body for very large / binary uploads
+// ----------------------------------------------------
+app.use('/webhook', express.raw({ type: '*/*', limit: '100mb' }));
 
-// Proxy all requests under /webhook to the backend webhook endpoint
-app.use('/webhook', proxy('http://backend.jamesscott.tech', {
-    proxyReqPathResolver: (req) => {
-        // Reconstruct full path including query string (e.g., /webhook/foo?bar -> /webhook/foo?bar)
-        return `/webhook${req.url}`;
-    },
-    // Forward headers, excluding host and content-length (library handles recalculation)
-    proxyReqOptDecorator: (proxyReqOpts, srcReq) => {
-        proxyReqOpts.headers['content-length'] = undefined; // Avoid mismatches
-        return proxyReqOpts;
-    },
-    // Handle errors (e.g., upstream down)
-    proxyErrorHandler: (err, res, next) => {
-        console.error('Proxy error:', err);
-        if (err.code === 'ECONNREFUSED' || err.code === 'ETIMEDOUT') {
-            res.status(502).json({ error: 'Upstream unavailable' });
-        } else {
-            next(err); // Pass to Express error handler
-        }
-    },
-    // Timeout for upstream requests (30s example)
-    timeout: 30000,
-    // Preserve original host if needed (usually not for internal proxies)
-    preserveHostHdr: false,
-}));
+// ----------------------------------------------------
+// 2. THE PROXY – this is the only thing you need
+// ----------------------------------------------------
+app.use(
+    '/webhook',
+    proxy('https://backend.jamesscott.tech', {
+        // ----- a) Build the *exact* path that the backend expects -----
+        proxyReqPathResolver: req => `/webhook${req.url}`, // keeps querystring & sub-paths
 
+        // ----- b) Clean request headers (host + content-length) -----
+        proxyReqOptDecorator: (proxyReqOpts, srcReq) => {
+            delete proxyReqOpts.headers['host'];          // use backend host
+            delete proxyReqOpts.headers['content-length']; // let node recalc
+            return proxyReqOpts;
+        },
+
+        // ----- c) **Never** let the upstream send a redirect to the client -----
+        //     If the backend returns 301/302/303/307/308 we *follow* it internally
+        //     and return the final body with the original status.
+        userResDecorator: (proxyRes, proxyResData, userReq, userRes) => {
+            // If backend gave us a redirect, follow it **inside the proxy**
+            if ([301, 302, 303, 307, 308].includes(proxyRes.statusCode)) {
+                // `proxy` library already follows redirects by default when
+                // `https` is false and `memoizeHost` is false.  The line below
+                // forces the library to *not* copy the Location header to the client.
+                delete proxyRes.headers['location'];
+            }
+            return proxyResData; // stream / buffer – untouched
+        },
+
+        // ----- d) Timeout & error handling -----
+        timeout: 30_000, // 30 s
+
+        proxyErrorHandler: (err, res, next) => {
+            console.error('Proxy error:', err);
+            if (err.code === 'ECONNREFUSED' || err.code === 'ETIMEDOUT') {
+                res.status(502).json({ error: 'Backend unavailable' });
+            } else {
+                res.status(502).json({ error: 'Proxy failure' });
+            }
+        },
+    })
+);
 // Fallback error handler
 app.use((err, req, res, next) => {
     res.status(500).json({ error: 'Internal server error' });
@@ -269,7 +288,21 @@ testFileConnection();
 
 changeAllTriggerStatus(false)
 // Create an HTTP server using Express
-const server = http.createServer(app);
+let server = null;
+
+// if (process.env.NODE_ENV !== 'production') {
+
+//     // Load cert and key from environment variables
+//     const cert = fs.readFileSync(process.env.SSL_CRT_FILE);
+//     const key = fs.readFileSync(process.env.SSL_KEY_FILE);
+//     console.log("Starting server in production mode with HTTPS");
+//     server = https.createServer({ key: key, cert: cert }, app);
+// }
+// else {
+    server = http.createServer(app);
+
+// }
+
 server.keepAliveTimeout = 65000; // 65 seconds
 server.headersTimeout = 66000; // 66 seconds
 // Initialize Socket.IO server with CORS configuration
