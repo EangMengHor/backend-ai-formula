@@ -7,13 +7,12 @@ import { getUserById } from "../../../../db/services/MTR/getUserById.js";
 
 export async function createCheckoutSession(req, res) {
     try {
-        const { email, priceId, userId, mode } = req.body;
-
-        // Validate request
+        const { email, priceId, userId, mode, tapTrackingId } = req.body; // <-- added tapTrackingId
+        console.log("Request Body:", req.body);
         if (!email || !priceId) {
             return res
                 .status(400)
-                .json(new apiError(400, "Email and Price ID are required", "Bad Request",));
+                .json(new apiError(400, "Email and Price ID are required", "Bad Request"));
         }
 
         const user = await getUserById(userId);
@@ -21,7 +20,7 @@ export async function createCheckoutSession(req, res) {
         if (!user) {
             return res
                 .status(404)
-                .json(new apiError(404, "User not found", "Not Found",));
+                .json(new apiError(404, "User not found", "Not Found"));
         }
 
         if (user && !user.isOTPVerified) {
@@ -29,7 +28,6 @@ export async function createCheckoutSession(req, res) {
                 .status(403)
                 .json(new apiError(403, "User email is not verified", "Forbidden"));
         }
-
 
         const allUserPayments = await getUserPayments(userId);
         console.log("allUserPayments:", allUserPayments);
@@ -55,7 +53,6 @@ export async function createCheckoutSession(req, res) {
             }
         }
 
-        // Create Checkout Session for recurring subscription
         const session = await createSubscription({
             mode: mode || "subscription",
             payment_method_types: ["card"],
@@ -75,11 +72,12 @@ export async function createCheckoutSession(req, res) {
                 env: envVariables.NODE_ENV || "production",
                 userId: userId || "unknown",
                 plan: priceId,
-                mode: mode || "subscription"
+                mode: mode || "subscription",
+                tap_tracking_id: tapTrackingId || "" // <-- added here
             },
             automatic_tax: { enabled: true },
-        })
-        // Respond with session URL for frontend redirect
+        });
+
         return res.status(200).json(
             new apiResponse(200, {
                 success: true,
