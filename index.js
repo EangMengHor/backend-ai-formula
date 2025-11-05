@@ -36,6 +36,8 @@ import { changeAllTriggerStatus } from "./src/db/services/trigger/changeAllTrigg
 import mtrRouter from "./src/services/rest/routes/mtr.route.js";
 import emailOutreachRouter from "./src/services/rest/routes/emailOutreach.js";
 import { promptBuilderRouter } from "./src/services/rest/routes/promptBuilder.route.js";
+import { Readable } from "stream";
+import proxy from "express-http-proxy";
 
 // Initialize Express application
 const app = express();
@@ -108,6 +110,41 @@ app.use((_, res, next) => {
     res.setHeader("ngrok-skip-browser-warning", "true");
     next();
 });
+
+// Optional: Raw body handling for binary/streamed requests (place before proxy)
+app.use('/webhook', express.raw({ type: '*/*', limit: '50mb' })); // Adjust limit as needed
+
+// Proxy all requests under /webhook to the backend webhook endpoint
+app.use('/webhook', proxy('http://backend.jamesscott.tech', {
+    proxyReqPathResolver: (req) => {
+        // Reconstruct full path including query string (e.g., /webhook/foo?bar -> /webhook/foo?bar)
+        return `/webhook${req.url}`;
+    },
+    // Forward headers, excluding host and content-length (library handles recalculation)
+    proxyReqOptDecorator: (proxyReqOpts, srcReq) => {
+        proxyReqOpts.headers['content-length'] = undefined; // Avoid mismatches
+        return proxyReqOpts;
+    },
+    // Handle errors (e.g., upstream down)
+    proxyErrorHandler: (err, res, next) => {
+        console.error('Proxy error:', err);
+        if (err.code === 'ECONNREFUSED' || err.code === 'ETIMEDOUT') {
+            res.status(502).json({ error: 'Upstream unavailable' });
+        } else {
+            next(err); // Pass to Express error handler
+        }
+    },
+    // Timeout for upstream requests (30s example)
+    timeout: 30000,
+    // Preserve original host if needed (usually not for internal proxies)
+    preserveHostHdr: false,
+}));
+
+// Fallback error handler
+app.use((err, req, res, next) => {
+    res.status(500).json({ error: 'Internal server error' });
+});
+
 app.options("/socket.io/*", (req, res) => {
     res.setHeader("Access-Control-Allow-Origin", req.headers.origin);
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
