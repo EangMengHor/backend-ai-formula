@@ -92,16 +92,38 @@ export async function getSubscriptionByIdService(id) {
 
 export async function getSubscriptionBySessionIdService(sessionId) {
     try {
-        // Step 1: Retrieve session with EXPANDED data (1 API call)
         const session = await stripe.checkout.sessions.retrieve(sessionId, {
-            expand: ['subscription', 'payment_intent', 'line_items']
+            expand: [
+                'subscription',
+                'subscription.latest_invoice',
+                'subscription.latest_invoice.payment_intent',
+                'subscription.latest_invoice.payment_intent.charges',
+                'line_items'
+            ]
         });
+
 
         if (!session) {
             throw new Error("Session not found");
         }
 
-        // CASE 1: SUBSCRIPTION SESSION
+        const customerId = session.customer;
+
+        let chargeId = null;
+
+        // Subscription case → charge lives on the invoice itself
+        if (session.subscription?.latest_invoice?.charge) {
+            chargeId = session.subscription.latest_invoice.charge;
+        }
+
+        // One-time checkout fallback → charge is on payment_intent
+        if (!chargeId && session.payment_intent?.charges?.data?.[0]?.id) {
+            chargeId = session.payment_intent.charges.data[0].id;
+        }
+
+        const amount = session.amount_total / 100; // convert from cents to dollars
+
+        // CASE 1: Subscription flow
         if (session.subscription) {
             const subscription = session.subscription;
             const price = subscription.items?.data[0]?.price;
@@ -111,31 +133,33 @@ export async function getSubscriptionBySessionIdService(sessionId) {
                 type: 'subscription',
                 subscription,
                 price,
-                planId,  // ← EXTRACTED!
-                customer: subscription.customer,
+                planId,
+                customer: customerId,
+                chargeId,          // <-- Needed for Tapfiliate
+                amount,            // <-- Needed for Tapfiliate
                 nextBilling: new Date(subscription.current_period_end * 1000),
                 status: subscription.status
             };
         }
 
-        // CASE 2: PURE ONE-TIME PAYMENT (NO SUBSCRIPTION)
+        // CASE 2: One-time payment
         if (session.payment_intent && !session.subscription) {
             const lineItem = session.line_items?.data[0];
-            const planId = lineItem?.price?.id;  // ← EXTRACTED FROM LINE ITEMS!
+            const planId = lineItem?.price?.id;
 
             return {
                 type: 'one_time_payment',
                 subscription: null,
                 price: lineItem?.price,
-                planId,  // ← EXTRACTED!
-                paymentIntent: session.payment_intent,
-                amount: session.amount_total,
+                planId,
+                customer: customerId,
+                chargeId,          // <-- Needed for Tapfiliate
+                amount,            // <-- Needed for Tapfiliate
                 currency: session.currency,
                 lineItem
             };
         }
 
-        // CASE 3: INVALID SESSION
         throw new Error("No subscription or payment found in session");
 
     } catch (error) {
