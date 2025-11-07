@@ -114,8 +114,8 @@ export class OSINTEasy {
             console.log('   → Calling Dehashed API...');
             const dehashedQuery = this.buildDehashedQuery(input, type);
             console.log(`   → Query: ${dehashedQuery}`);
-            
-            results.dehashed = await this.limiter.schedule(() => 
+
+            results.dehashed = await this.limiter.schedule(() =>
                 this.osintAPI.dehashedSearch(dehashedQuery)
             );
             this.stats.apiCalls++;
@@ -294,7 +294,7 @@ export class OSINTEasy {
             discovered_phones: allData.discovered?.phones?.length || 0,
             discovered_names: allData.discovered?.names?.length || 0
         });
-        
+
         const prompt = `You are an OSINT intelligence analyst. Organize the following data into a clean, nested JSON structure.
 
 REQUIREMENTS:
@@ -362,9 +362,9 @@ Return ONLY valid JSON in this exact structure:
             console.log('      → Sending to AI...');
             const response = await this.llm.invoke(prompt);
             const content = response.content;
-            
+
             console.log('      → AI response received (first 500 chars):', content.substring(0, 500));
-            
+
             // Extract JSON from response (might be wrapped in code blocks)
             const jsonMatch = content.match(/\{[\s\S]*\}/);
             if (jsonMatch) {
@@ -373,7 +373,7 @@ Return ONLY valid JSON in this exact structure:
                 console.log('      → Parsed structure keys:', Object.keys(parsed));
                 return parsed;
             }
-            
+
             console.log('      ✓ Parsing raw AI response as JSON');
             return JSON.parse(content);
         } catch (error) {
@@ -388,7 +388,7 @@ Return ONLY valid JSON in this exact structure:
      */
     async organizeWithRAG(allData) {
         console.log('   → Vectorizing data into Pinecone...');
-        
+
         const namespace = `osint-${Date.now()}`;
         const indexName = 'newvector1';
 
@@ -459,18 +459,18 @@ Return ONLY valid JSON in this exact structure:
      */
     organizeAllData(allData) {
         console.log('      → Organizing all data into clean structure');
-        
+
         const breaches = allData.breaches || [];
         const webResults = allData.webIntelligence || [];
         const profiles = allData.profiles || [];
         const companies = allData.companies || [];
-        
+
         // Organize breach data by what was exposed
         const breachData = {
             summary: `Found ${breaches.length} breach records from ${new Set(breaches.map(b => b.database_name)).size} databases`,
             total_records: breaches.length,
             databases: [...new Set(breaches.map(b => b.database_name))],
-            
+
             // All breach entries with clean structure
             all_entries: breaches.map(entry => ({
                 breach_id: entry.id,
@@ -493,7 +493,7 @@ Return ONLY valid JSON in this exact structure:
         const identityData = {
             summary: `Found ${allData.discovered?.names?.length || 0} unique names across all sources`,
             total_unique_names: allData.discovered?.names?.length || 0,
-            
+
             // All names found with their sources
             names: (allData.discovered?.names || []).map(name => {
                 // Find which breaches contained this name
@@ -503,7 +503,7 @@ Return ONLY valid JSON in this exact structure:
                         database: b.database_name,
                         breach_id: b.id
                     }));
-                
+
                 return {
                     name: name,
                     found_in_breaches: sources.length,
@@ -515,12 +515,12 @@ Return ONLY valid JSON in this exact structure:
         // Organize contact information
         const contactData = {
             summary: `Found ${allData.discovered?.emails?.length || 0} unique emails and ${allData.discovered?.phones?.length || 0} unique phones`,
-            
+
             emails: {
                 total_unique: allData.discovered?.emails?.length || 0,
                 all_emails: (allData.discovered?.emails || []).map(email => {
                     const emailType = this.isBusinessEmail(email) ? 'business' : 'personal';
-                    
+
                     // Find all breaches containing this email
                     const breachSources = breaches
                         .filter(b => b.email && b.email.includes(email))
@@ -529,7 +529,7 @@ Return ONLY valid JSON in this exact structure:
                             breach_id: b.id,
                             has_password: (b.password && b.password.length > 0) || (b.hashed_password && b.hashed_password.length > 0)
                         }));
-                    
+
                     return {
                         email: email,
                         type: emailType,
@@ -538,7 +538,7 @@ Return ONLY valid JSON in this exact structure:
                     };
                 })
             },
-            
+
             phones: {
                 total_unique: allData.discovered?.phones?.length || 0,
                 all_phones: (allData.discovered?.phones || []).map(phone => {
@@ -549,7 +549,7 @@ Return ONLY valid JSON in this exact structure:
                             database: b.database_name,
                             breach_id: b.id
                         }));
-                    
+
                     return {
                         phone: phone,
                         found_in_breaches: breachSources.length,
@@ -562,7 +562,7 @@ Return ONLY valid JSON in this exact structure:
         // Organize professional information
         const professionalData = {
             summary: `Found ${profiles.length} professional profiles and ${companies.length} company records`,
-            
+
             profiles: {
                 total: profiles.length,
                 all_profiles: profiles.map(p => ({
@@ -577,7 +577,7 @@ Return ONLY valid JSON in this exact structure:
                     social_links: p.socialLinks || []
                 }))
             },
-            
+
             companies: {
                 total: companies.length,
                 all_companies: companies.map(c => ({
@@ -592,7 +592,7 @@ Return ONLY valid JSON in this exact structure:
         // Organize digital footprint
         const digitalFootprint = {
             summary: `Found ${allData.discovered?.usernames?.length || 0} usernames and ${allData.discovered?.urls?.length || 0} URLs`,
-            
+
             usernames: {
                 total_unique: allData.discovered?.usernames?.length || 0,
                 all_usernames: (allData.discovered?.usernames || []).map(username => {
@@ -603,7 +603,7 @@ Return ONLY valid JSON in this exact structure:
                             database: b.database_name,
                             breach_id: b.id
                         }));
-                    
+
                     return {
                         username: username,
                         found_in_breaches: breachSources.length,
@@ -611,7 +611,7 @@ Return ONLY valid JSON in this exact structure:
                     };
                 })
             },
-            
+
             urls: {
                 total_unique: allData.discovered?.urls?.length || 0,
                 all_urls: (allData.discovered?.urls || []).map(url => ({
@@ -619,7 +619,7 @@ Return ONLY valid JSON in this exact structure:
                     source: breaches.some(b => b.url && b.url.includes(url)) ? 'breach_database' : 'web_search'
                 }))
             },
-            
+
             domains: {
                 total_unique: allData.discovered?.domains?.length || 0,
                 all_domains: Array.from(allData.discovered?.domains || [])
@@ -630,7 +630,7 @@ Return ONLY valid JSON in this exact structure:
         const locationData = {
             summary: `Found ${allData.discovered?.addresses?.length || 0} unique addresses`,
             total_unique: allData.discovered?.addresses?.length || 0,
-            
+
             addresses: (allData.discovered?.addresses || []).map(address => {
                 // Find breaches with this address
                 const breachSources = breaches
@@ -639,7 +639,7 @@ Return ONLY valid JSON in this exact structure:
                         database: b.database_name,
                         breach_id: b.id
                     }));
-                
+
                 return {
                     address: address,
                     found_in_breaches: breachSources.length,
@@ -652,7 +652,7 @@ Return ONLY valid JSON in this exact structure:
         const webIntelligence = {
             summary: `Found ${webResults.length} web search results with contextual information`,
             total_results: webResults.length,
-            
+
             all_results: webResults.map(result => ({
                 url: result.url,
                 title: result.title,
@@ -665,7 +665,7 @@ Return ONLY valid JSON in this exact structure:
         // Final organized structure
         return {
             summary: `Found ${breaches.length} breach records across ${allData.discovered?.emails?.length || 0} emails, ${allData.discovered?.phones?.length || 0} phones, ${allData.discovered?.names?.length || 0} names, ${allData.discovered?.usernames?.length || 0} usernames from ${new Set(breaches.map(b => b.database_name)).size} databases`,
-            
+
             investigation_overview: {
                 total_breach_records: breaches.length,
                 total_databases: new Set(breaches.map(b => b.database_name)).size,
@@ -682,7 +682,7 @@ Return ONLY valid JSON in this exact structure:
                     domains: allData.discovered?.domains?.length || 0
                 }
             },
-            
+
             // Organized by topic - ALL data included
             identity: identityData,
             contacts: contactData,
@@ -704,10 +704,10 @@ Return ONLY valid JSON in this exact structure:
             success: true,
             investigation_time_ms: duration,
             api_calls_made: this.stats.apiCalls,
-            
+
             // Clean, organized intelligence data
             data: organizedData,
-            
+
             // Metadata
             metadata: {
                 phase_timings: this.stats.timings,
@@ -754,7 +754,7 @@ Return ONLY valid JSON in this exact structure:
 
     extractDiscoveries(entries) {
         console.log(`      → Extracting from ${entries.length} entries...`);
-        
+
         for (const entry of entries) {
             // All Dehashed fields are arrays!
             if (entry.email && Array.isArray(entry.email)) {
@@ -763,52 +763,52 @@ Return ONLY valid JSON in this exact structure:
                     if (e) this.stats.discovered.emails.add(e);
                 });
             }
-            
+
             if (entry.phone && Array.isArray(entry.phone)) {
                 console.log(`      → Found ${entry.phone.length} phones in entry:`, entry.phone);
                 entry.phone.forEach(p => {
                     if (p) this.stats.discovered.phones.add(p);
                 });
             }
-            
+
             if (entry.name && Array.isArray(entry.name)) {
                 console.log(`      → Found ${entry.name.length} names in entry:`, entry.name);
                 entry.name.forEach(n => {
                     if (n) this.stats.discovered.names.add(n);
                 });
             }
-            
+
             if (entry.username && Array.isArray(entry.username)) {
                 entry.username.forEach(u => {
                     if (u) this.stats.discovered.usernames.add(u);
                 });
             }
-            
+
             if (entry.address && Array.isArray(entry.address)) {
                 entry.address.forEach(a => {
                     if (a) this.stats.discovered.addresses.add(a);
                 });
             }
-            
+
             if (entry.url && Array.isArray(entry.url)) {
                 entry.url.forEach(u => {
                     if (u) this.stats.discovered.urls.add(u);
                 });
             }
         }
-        
+
         console.log(`      → Extraction complete. Sets now contain: emails=${this.stats.discovered.emails.size}, phones=${this.stats.discovered.phones.size}, names=${this.stats.discovered.names.size}`);
     }
 
     extractFromTavilyContent(results) {
         console.log(`      → Extracting from ${results.length} Tavily results...`);
-        
+
         const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
         const phoneRegex = /(\+\d{1,3}[-.]?)?\(?\d{3}\)?[-.]?\d{3}[-.]?\d{4}/g;
 
         for (const result of results) {
             const content = result.content || '';
-            
+
             // Extract emails
             const emails = content.match(emailRegex) || [];
             if (emails.length > 0) {
@@ -834,7 +834,7 @@ Return ONLY valid JSON in this exact structure:
                 }
             }
         }
-        
+
         console.log(`      → Tavily extraction complete.`);
     }
 
@@ -886,11 +886,11 @@ Return ONLY valid JSON in this exact structure:
             allData.webIntelligence.forEach((result, idx) => {
                 documents.push({
                     pageContent: result.content,
-                    metadata: { 
+                    metadata: {
                         type: 'web_intelligence',
                         url: result.url,
                         title: result.title,
-                        index: idx 
+                        index: idx
                     }
                 });
             });
@@ -901,9 +901,9 @@ Return ONLY valid JSON in this exact structure:
 
     async summarizeWithAI(results) {
         if (!results.length) return 'No data found';
-        
+
         const prompt = `Summarize these findings in 1-2 sentences:\n${results.map(r => r.pageContent).join('\n')}`;
-        
+
         try {
             const response = await this.llm.invoke(prompt);
             return response.content;

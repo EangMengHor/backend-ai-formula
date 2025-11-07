@@ -36,20 +36,20 @@ console.log('='.repeat(80));
 async function testDehashedEmail() {
     console.log('\n1️⃣ Dehashed - Email Search');
     console.log('-'.repeat(80));
-    
+
     const result = await osint.dehashedSearch(`email:${TEST_DATA.email}`);
-    
+
     console.log('Raw Result Structure:');
     console.log(JSON.stringify(result, null, 2));
-    
+
     if (result.entries && result.entries.length > 0) {
         console.log('\n📋 Sample Entry (first result):');
         console.log(JSON.stringify(result.entries[0], null, 2));
-        
+
         console.log('\n🔑 Available Fields in Entry:');
         console.log(Object.keys(result.entries[0]).join(', '));
     }
-    
+
     outputStructures.dehashed_email = {
         topLevel: Object.keys(result),
         sampleEntry: result.entries?.[0] || {},
@@ -61,12 +61,12 @@ async function testDehashedEmail() {
 async function testDehashedDomain() {
     console.log('\n\n2️⃣ Dehashed - Domain Search');
     console.log('-'.repeat(80));
-    
+
     const result = await osint.dehashedSearch(`email:@${TEST_DATA.domain}`);
-    
+
     console.log('Total Results:', result.count);
     console.log('Top-level keys:', Object.keys(result).join(', '));
-    
+
     if (result.entries && result.entries.length > 0) {
         console.log('\n📋 First Entry Fields:');
         const entry = result.entries[0];
@@ -74,7 +74,7 @@ async function testDehashedDomain() {
             console.log(`  - ${key}: ${typeof entry[key]} = ${entry[key] ? 'HAS_VALUE' : 'null'}`);
         });
     }
-    
+
     outputStructures.dehashed_domain = {
         topLevel: Object.keys(result),
         entryStructure: result.entries?.[0] ? Object.keys(result.entries[0]) : [],
@@ -85,11 +85,11 @@ async function testDehashedDomain() {
 async function testDehashedName() {
     console.log('\n\n3️⃣ Dehashed - Name Search');
     console.log('-'.repeat(80));
-    
+
     const result = await osint.dehashedSearch(`name:${TEST_DATA.name}`);
-    
+
     console.log('Total Results:', result.count);
-    
+
     if (result.entries && result.entries.length > 0) {
         console.log('\n🎯 What we can extract from name search:');
         const entry = result.entries[0];
@@ -98,7 +98,7 @@ async function testDehashedName() {
         console.log(`  Username: ${entry.username || 'N/A'}`);
         console.log(`  Address: ${entry.address || 'N/A'}`);
     }
-    
+
     outputStructures.dehashed_name = {
         canExtract: ['email', 'phone', 'username', 'address', 'database_name'],
         description: 'Returns person records that can lead to emails, phones, usernames'
@@ -108,11 +108,11 @@ async function testDehashedName() {
 async function testDehashedPhone() {
     console.log('\n\n4️⃣ Dehashed - Phone Search');
     console.log('-'.repeat(80));
-    
+
     const result = await osint.dehashedSearch(`phone:${TEST_DATA.phone}`);
-    
+
     console.log('Total Results:', result.count);
-    
+
     if (result.entries && result.entries.length > 0) {
         console.log('\n🎯 What we can extract from phone search:');
         const entry = result.entries[0];
@@ -121,7 +121,7 @@ async function testDehashedPhone() {
         console.log(`  Username: ${entry.username || 'N/A'}`);
         console.log(`  Address: ${entry.address || 'N/A'}`);
     }
-    
+
     outputStructures.dehashed_phone = {
         canExtract: ['email', 'name', 'username', 'address'],
         description: 'Returns records associated with a phone number'
@@ -131,11 +131,11 @@ async function testDehashedPhone() {
 async function testDehashedUsername() {
     console.log('\n\n5️⃣ Dehashed - Username Search');
     console.log('-'.repeat(80));
-    
+
     const result = await osint.dehashedSearch(`username:${TEST_DATA.username}`);
-    
+
     console.log('Total Results:', result.count);
-    
+
     if (result.entries && result.entries.length > 0) {
         console.log('\n🎯 What we can extract from username search:');
         const entry = result.entries[0];
@@ -144,7 +144,7 @@ async function testDehashedUsername() {
         console.log(`  Phone: ${entry.phone || 'N/A'}`);
         console.log(`  Password: ${entry.password ? 'YES' : 'NO'}`);
     }
-    
+
     outputStructures.dehashed_username = {
         canExtract: ['email', 'name', 'phone', 'password'],
         description: 'Returns accounts associated with a username'
@@ -161,18 +161,18 @@ console.log('='.repeat(80));
 async function testSnovProfileByEmail() {
     console.log('\n6️⃣ Snov - Get Profile by Email');
     console.log('-'.repeat(80));
-    
+
     const result = await osint.snovGetProfileByEmail(TEST_DATA.email);
-    
+
     if (result.error) {
         console.log('Error:', result.error);
         outputStructures.snov_profile = { error: result.error };
         return;
     }
-    
+
     console.log('Raw Result:');
     console.log(JSON.stringify(result, null, 2));
-    
+
     console.log('\n🎯 What we can extract:');
     console.log(`  Name: ${result.name || result.firstName + ' ' + result.lastName || 'N/A'}`);
     console.log(`  Company: ${result.company || 'N/A'}`);
@@ -180,7 +180,7 @@ async function testSnovProfileByEmail() {
     console.log(`  LinkedIn: ${result.linkedinUrl || 'N/A'}`);
     console.log(`  Emails: ${result.emails ? result.emails.length : 0}`);
     console.log(`  Social Links: ${result.socialLinks ? Object.keys(result.socialLinks).length : 0}`);
-    
+
     outputStructures.snov_profile = {
         topLevelKeys: Object.keys(result),
         canExtract: ['name', 'firstName', 'lastName', 'company', 'position', 'linkedinUrl', 'emails', 'socialLinks', 'locality', 'country'],
@@ -191,16 +191,16 @@ async function testSnovProfileByEmail() {
 async function testSnovDomainCount() {
     console.log('\n\n7️⃣ Snov - Get Domain Emails Count');
     console.log('-'.repeat(80));
-    
+
     const result = await osint.snovGetDomainEmailsCount(TEST_DATA.domain);
-    
+
     console.log('Raw Result:');
     console.log(JSON.stringify(result, null, 2));
-    
+
     console.log('\n🎯 What we can extract:');
     console.log(`  Email Count: ${result.result || 'N/A'}`);
     console.log(`  Company Name: ${result.companyName || 'N/A'}`);
-    
+
     outputStructures.snov_domain_count = {
         topLevelKeys: Object.keys(result),
         canExtract: ['result (count)', 'companyName'],
@@ -211,15 +211,15 @@ async function testSnovDomainCount() {
 async function testSnovAddUrl() {
     console.log('\n\n8️⃣ Snov - Add URL for Search');
     console.log('-'.repeat(80));
-    
+
     const result = await osint.snovAddUrlForSearch(TEST_DATA.linkedin);
-    
+
     console.log('Raw Result:');
     console.log(JSON.stringify(result, null, 2));
-    
+
     console.log('\n🎯 What we can extract:');
     console.log('  Top-level keys:', Object.keys(result).join(', '));
-    
+
     outputStructures.snov_add_url = {
         topLevelKeys: Object.keys(result),
         description: 'Adds LinkedIn URL to scraping queue'
@@ -229,12 +229,12 @@ async function testSnovAddUrl() {
 async function testSnovGetEmailsFromUrl() {
     console.log('\n\n9️⃣ Snov - Get Emails from URL');
     console.log('-'.repeat(80));
-    
+
     const result = await osint.snovGetEmailsFromUrl(TEST_DATA.linkedin);
-    
+
     console.log('Raw Result:');
     console.log(JSON.stringify(result, null, 2));
-    
+
     console.log('\n🎯 What we can extract:');
     if (result.emails) {
         console.log(`  Emails: ${result.emails.length}`);
@@ -244,7 +244,7 @@ async function testSnovGetEmailsFromUrl() {
     }
     console.log(`  Company: ${result.companyName || 'N/A'}`);
     console.log(`  Name: ${result.firstName} ${result.lastName}`);
-    
+
     outputStructures.snov_get_emails = {
         topLevelKeys: Object.keys(result),
         canExtract: ['emails', 'phones', 'firstName', 'lastName', 'companyName', 'position'],
@@ -262,23 +262,23 @@ console.log('='.repeat(80));
 async function testTavilyWebSearch() {
     console.log('\n🔟 Tavily - Web Search');
     console.log('-'.repeat(80));
-    
+
     const result = await osint.tavilyWebSearch(`${TEST_DATA.name} email contact`);
-    
+
     console.log('Raw Result Structure:');
     console.log('Top-level keys:', Object.keys(result).join(', '));
     console.log('Results count:', result.results?.length || 0);
-    
+
     if (result.results && result.results.length > 0) {
         console.log('\n📋 Sample Result Entry:');
         console.log(JSON.stringify(result.results[0], null, 2));
-        
+
         console.log('\n🎯 What we can extract:');
         console.log(`  AI Answer: ${result.answer ? 'YES' : 'NO'}`);
         console.log(`  URLs: ${result.results.length}`);
         console.log(`  Content: ${result.results[0].content ? 'YES' : 'NO'}`);
     }
-    
+
     outputStructures.tavily_search = {
         topLevelKeys: Object.keys(result),
         resultStructure: result.results?.[0] ? Object.keys(result.results[0]) : [],
@@ -299,21 +299,21 @@ async function testTavilyWebSearch() {
         await testDehashedName();
         await testDehashedPhone();
         await testDehashedUsername();
-        
+
         // Test Snov.io APIs
         await testSnovProfileByEmail();
         await testSnovDomainCount();
         await testSnovAddUrl();
         await testSnovGetEmailsFromUrl();
-        
+
         // Test Tavily API
         await testTavilyWebSearch();
-        
+
         // Save structured output to file
         console.log('\n\n' + '='.repeat(80));
         console.log('💾 SAVING OUTPUT STRUCTURE DOCUMENTATION');
         console.log('='.repeat(80));
-        
+
         const documentation = {
             generated: new Date().toISOString(),
             testData: TEST_DATA,
@@ -325,17 +325,17 @@ async function testTavilyWebSearch() {
                 tavilyAPIs: 1
             }
         };
-        
+
         fs.writeFileSync(
             './test/osintTest/api_output_structures.json',
             JSON.stringify(documentation, null, 2)
         );
-        
+
         console.log('\n✅ Documentation saved to: api_output_structures.json');
-        
+
         // Generate workflow suggestions
         generateWorkflowSuggestions();
-        
+
     } catch (error) {
         console.error('\n❌ Error:', error.message);
         console.error(error.stack);
@@ -350,7 +350,7 @@ function generateWorkflowSuggestions() {
     console.log('\n\n' + '🎯'.repeat(40));
     console.log('WORKFLOW SUGGESTIONS BASED ON API OUTPUTS');
     console.log('🎯'.repeat(40));
-    
+
     console.log('\n📧 EMAIL INPUT WORKFLOW:');
     console.log('-'.repeat(80));
     console.log('Phase 1:');
@@ -363,7 +363,7 @@ function generateWorkflowSuggestions() {
     console.log('  - For each name found → Dehashed name search');
     console.log('  - For domain → Snov domain count + Tavily search');
     console.log('  - For LinkedIn URL → Snov add URL + get emails from URL');
-    
+
     console.log('\n\n📱 PHONE INPUT WORKFLOW:');
     console.log('-'.repeat(80));
     console.log('Phase 1:');
@@ -372,7 +372,7 @@ function generateWorkflowSuggestions() {
     console.log('  - For each email found → Dehashed email + Snov profile');
     console.log('  - For each username found → Dehashed username + Tavily');
     console.log('  - For each name found → Dehashed name search');
-    
+
     console.log('\n\n👤 NAME INPUT WORKFLOW:');
     console.log('-'.repeat(80));
     console.log('Phase 1:');
@@ -382,7 +382,7 @@ function generateWorkflowSuggestions() {
     console.log('  - For each email found → Dehashed email + Snov profile');
     console.log('  - For each phone found → Dehashed phone search');
     console.log('  - For each username found → Dehashed username + Tavily');
-    
+
     console.log('\n\n🔑 USERNAME INPUT WORKFLOW:');
     console.log('-'.repeat(80));
     console.log('Phase 1:');
@@ -392,7 +392,7 @@ function generateWorkflowSuggestions() {
     console.log('  - For each email found → Dehashed email + Snov profile');
     console.log('  - For each phone found → Dehashed phone search');
     console.log('  - For each name found → Dehashed name search');
-    
+
     console.log('\n\n🔑 KEY INSIGHTS:');
     console.log('='.repeat(80));
     console.log('✅ Dehashed is the PRIMARY data source - returns the most extractable data');

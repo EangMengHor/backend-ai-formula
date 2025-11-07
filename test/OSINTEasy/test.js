@@ -56,7 +56,7 @@ class OSINTEasyTester {
     constructor() {
         this.results = [];
         this.outputDir = path.join(process.cwd(), 'test', 'OSINTEasy', 'test_results');
-        
+
         // Create output directory
         if (!fs.existsSync(this.outputDir)) {
             fs.mkdirSync(this.outputDir, { recursive: true });
@@ -179,11 +179,11 @@ class OSINTEasyTester {
 
         // Check each topic
         const topics = ['identity', 'contacts', 'professional', 'digital_footprint', 'breaches', 'locations', 'relationships'];
-        
+
         for (const topic of topics) {
             if (output.intelligence[topic]) {
                 validation.topics_present.push(topic);
-                
+
                 // Check if topic has actual data (not just empty arrays)
                 const topicData = output.intelligence[topic];
                 const hasData = Object.keys(topicData).some(key => {
@@ -225,7 +225,7 @@ class OSINTEasyTester {
             console.log(`   ⏱️  Duration: ${result.duration_ms}ms`);
             console.log(`   📊 Data Quality: ${result.validation.data_quality}`);
             console.log(`   📁 Topics Found: ${result.validation.topics_present.length}/${7}`);
-            
+
             if (result.output?.data_counts) {
                 const counts = result.output.data_counts;
                 console.log(`   📈 Data Points: ${Object.values(counts).reduce((a, b) => a + b, 0)}`);
@@ -342,25 +342,25 @@ class OSINTEasyTester {
 
 | Input Type | Total | Passed | Failed | Avg Duration |
 |------------|-------|--------|--------|--------------|
-${Object.entries(summary.results_by_input_type).map(([type, stats]) => 
-    `| ${type} | ${stats.total} | ${stats.successful} | ${stats.failed} | ${stats.avg_duration_ms}ms |`
-).join('\n')}
+${Object.entries(summary.results_by_input_type).map(([type, stats]) =>
+            `| ${type} | ${stats.total} | ${stats.successful} | ${stats.failed} | ${stats.avg_duration_ms}ms |`
+        ).join('\n')}
 
 ## Results by AI Configuration
 
 | Configuration | Total | Passed | Failed | Avg Duration |
 |---------------|-------|--------|--------|--------------|
-${Object.entries(summary.results_by_ai_config).map(([config, stats]) => 
-    `| ${config} | ${stats.total} | ${stats.successful} | ${stats.failed} | ${stats.avg_duration_ms}ms |`
-).join('\n')}
+${Object.entries(summary.results_by_ai_config).map(([config, stats]) =>
+            `| ${config} | ${stats.total} | ${stats.successful} | ${stats.failed} | ${stats.avg_duration_ms}ms |`
+        ).join('\n')}
 
 ## Data Quality Distribution
 
 | Quality Level | Count |
 |--------------|-------|
-${Object.entries(summary.data_quality_distribution).map(([quality, count]) => 
-    `| ${quality} | ${count} |`
-).join('\n')}
+${Object.entries(summary.data_quality_distribution).map(([quality, count]) =>
+            `| ${quality} | ${count} |`
+        ).join('\n')}
 
 ## Detailed Results
 

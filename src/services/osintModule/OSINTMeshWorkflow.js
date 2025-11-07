@@ -30,7 +30,7 @@ export class OSINTMeshWorkflow {
      */
     async search(input, inputType) {
         const startTime = Date.now();
-        
+
         console.log(`\n🔍 Starting OSINT Mesh Workflow`);
         console.log(`   Input: ${input}`);
         console.log(`   Type: ${inputType}`);
@@ -39,18 +39,18 @@ export class OSINTMeshWorkflow {
         try {
             // Phase 1: Direct search on input
             await this.executePhase1(input, inputType);
-            
+
             // Phase 2: Enrichment based on Phase 1 discoveries
             await this.executePhase2();
-            
+
             // Phase 3: Deep dive based on Phase 2 discoveries
             await this.executePhase3();
-            
+
             // Generate knowledge cards
             const knowledgeCards = this.generateKnowledgeCards();
-            
+
             const duration = ((Date.now() - startTime) / 1000).toFixed(2);
-            
+
             return {
                 success: true,
                 input,
@@ -61,7 +61,7 @@ export class OSINTMeshWorkflow {
                 rawData: this.allData,
                 summary: this.generateSummary()
             };
-            
+
         } catch (error) {
             console.error('❌ Workflow failed:', error.message);
             return {
@@ -76,11 +76,11 @@ export class OSINTMeshWorkflow {
     // ============================================================================
     // PHASE 1: Direct Search
     // ============================================================================
-    
+
     async executePhase1(input, inputType) {
         console.log('📍 PHASE 1: Direct Search');
         console.log('-'.repeat(80));
-        
+
         switch (inputType) {
             case 'phone':
                 await this.phase1Phone(input);
@@ -97,7 +97,7 @@ export class OSINTMeshWorkflow {
             default:
                 throw new Error(`Unknown input type: ${inputType}`);
         }
-        
+
         console.log(`\n✅ Phase 1 complete. Found:`);
         console.log(`   Emails: ${this.allData.emails.size}`);
         console.log(`   Phones: ${this.allData.phones.size}`);
@@ -123,7 +123,7 @@ export class OSINTMeshWorkflow {
             this.markSearched('dehashed-name', name);
             this.processDehashedResults(result, 'phase1-name');
         }
-        
+
         // Tavily web search
         if (this.canMakeAPICall() && !this.hasSearched('tavily', name)) {
             console.log('  🌐 Tavily: Web search for name...');
@@ -141,7 +141,7 @@ export class OSINTMeshWorkflow {
             this.markSearched('dehashed-email', email);
             this.processDehashedResults(result, 'phase1-email');
         }
-        
+
         // Snov get profile by email
         if (this.canMakeAPICall() && !this.hasSearched('snov-profile', email)) {
             console.log('  📧 Snov: Getting profile...');
@@ -149,7 +149,7 @@ export class OSINTMeshWorkflow {
             this.markSearched('snov-profile', email);
             this.processSnovProfileResults(result, 'phase1-email');
         }
-        
+
         // Extract and search domain
         const domain = this.extractDomain(email);
         if (domain && this.canMakeAPICall()) {
@@ -167,7 +167,7 @@ export class OSINTMeshWorkflow {
             this.markSearched('dehashed-username', username);
             this.processDehashedResults(result, 'phase1-username');
         }
-        
+
         // Tavily web search
         if (this.canMakeAPICall() && !this.hasSearched('tavily', username)) {
             console.log('  🌐 Tavily: Web search for username...');
@@ -180,40 +180,40 @@ export class OSINTMeshWorkflow {
     // ============================================================================
     // PHASE 2: Enrichment
     // ============================================================================
-    
+
     async executePhase2() {
         console.log('\n📍 PHASE 2: Enrichment');
         console.log('-'.repeat(80));
-        
+
         const phase2Emails = Array.from(this.allData.emails.keys()).slice(0, 5); // Limit to 5 emails
         const phase2Phones = Array.from(this.allData.phones.keys()).slice(0, 3); // Limit to 3 phones
         const phase2Usernames = Array.from(this.allData.usernames.keys()).slice(0, 3);
         const phase2Names = Array.from(this.allData.names.keys()).slice(0, 3);
-        
+
         // Search found emails
         for (const email of phase2Emails) {
             if (!this.canMakeAPICall()) break;
             await this.phase2Email(email);
         }
-        
+
         // Search found phones
         for (const phone of phase2Phones) {
             if (!this.canMakeAPICall()) break;
             await this.phase2Phone(phone);
         }
-        
+
         // Search found usernames
         for (const username of phase2Usernames) {
             if (!this.canMakeAPICall()) break;
             await this.phase2Username(username);
         }
-        
+
         // Search found names
         for (const name of phase2Names) {
             if (!this.canMakeAPICall()) break;
             await this.phase2Name(name);
         }
-        
+
         console.log(`\n✅ Phase 2 complete. Total data:`);
         console.log(`   Emails: ${this.allData.emails.size}`);
         console.log(`   Phones: ${this.allData.phones.size}`);
@@ -223,16 +223,16 @@ export class OSINTMeshWorkflow {
 
     async phase2Email(email) {
         if (this.hasSearched('dehashed-email', email)) return;
-        
+
         console.log(`  📧 Enriching email: ${email}`);
-        
+
         // Dehashed search
         if (this.canMakeAPICall()) {
             const result = await this.osint.dehashedSearch(`email:${email}`);
             this.markSearched('dehashed-email', email);
             this.processDehashedResults(result, 'phase2-email');
         }
-        
+
         // Snov profile (if not already searched)
         if (this.canMakeAPICall() && !this.hasSearched('snov-profile', email)) {
             const result = await this.osint.snovGetProfileByEmail(email);
@@ -243,9 +243,9 @@ export class OSINTMeshWorkflow {
 
     async phase2Phone(phone) {
         if (this.hasSearched('dehashed-phone', phone)) return;
-        
+
         console.log(`  📱 Enriching phone: ${phone}`);
-        
+
         if (this.canMakeAPICall()) {
             const result = await this.osint.dehashedSearch(`phone:${phone}`);
             this.markSearched('dehashed-phone', phone);
@@ -255,16 +255,16 @@ export class OSINTMeshWorkflow {
 
     async phase2Username(username) {
         if (this.hasSearched('dehashed-username', username)) return;
-        
+
         console.log(`  👤 Enriching username: ${username}`);
-        
+
         // Dehashed search
         if (this.canMakeAPICall()) {
             const result = await this.osint.dehashedSearch(`username:${username}`);
             this.markSearched('dehashed-username', username);
             this.processDehashedResults(result, 'phase2-username');
         }
-        
+
         // Tavily search (if not already searched)
         if (this.canMakeAPICall() && !this.hasSearched('tavily', username)) {
             const result = await this.osint.tavilyWebSearch(username);
@@ -275,9 +275,9 @@ export class OSINTMeshWorkflow {
 
     async phase2Name(name) {
         if (this.hasSearched('dehashed-name', name)) return;
-        
+
         console.log(`  👥 Enriching name: ${name}`);
-        
+
         if (this.canMakeAPICall()) {
             const result = await this.osint.dehashedSearch(`name:${name}`);
             this.markSearched('dehashed-name', name);
@@ -288,26 +288,26 @@ export class OSINTMeshWorkflow {
     // ============================================================================
     // PHASE 3: Deep Dive
     // ============================================================================
-    
+
     async executePhase3() {
         console.log('\n📍 PHASE 3: Deep Dive');
         console.log('-'.repeat(80));
-        
+
         const phase3Domains = Array.from(this.allData.domains.keys()).slice(0, 3);
         const phase3LinkedIn = Array.from(this.allData.linkedinUrls).slice(0, 2);
-        
+
         // Search found domains
         for (const domain of phase3Domains) {
             if (!this.canMakeAPICall()) break;
             await this.phase3Domain(domain);
         }
-        
+
         // Search LinkedIn profiles
         for (const linkedinUrl of phase3LinkedIn) {
             if (!this.canMakeAPICall()) break;
             await this.phase3LinkedIn(linkedinUrl);
         }
-        
+
         console.log(`\n✅ Phase 3 complete. Final totals:`);
         console.log(`   Total API Calls: ${this.apiCallCount}`);
         console.log(`   Emails: ${this.allData.emails.size}`);
@@ -317,14 +317,14 @@ export class OSINTMeshWorkflow {
 
     async phase3Domain(domain) {
         console.log(`  🌐 Deep dive on domain: ${domain}`);
-        
+
         // Tavily search
         if (this.canMakeAPICall() && !this.hasSearched('tavily', domain)) {
             const result = await this.osint.tavilyWebSearch(`${domain} company information`);
             this.markSearched('tavily', domain);
             this.processTavilyResults(result, 'phase3-domain');
         }
-        
+
         // Snov domain count
         if (this.canMakeAPICall()) {
             const result = await this.osint.snovGetDomainEmailsCount(domain);
@@ -334,13 +334,13 @@ export class OSINTMeshWorkflow {
 
     async phase3LinkedIn(linkedinUrl) {
         console.log(`  💼 Deep dive on LinkedIn: ${linkedinUrl}`);
-        
+
         // Add URL for search
         if (this.canMakeAPICall()) {
             const result = await this.osint.snovAddUrlForSearch(linkedinUrl);
             this.processSnovLinkedInResults(result, 'phase3-linkedin-add');
         }
-        
+
         // Get emails from URL
         if (this.canMakeAPICall()) {
             const result = await this.osint.snovGetEmailsFromUrl(linkedinUrl);
@@ -351,17 +351,17 @@ export class OSINTMeshWorkflow {
     // ============================================================================
     // RESULT PROCESSORS
     // ============================================================================
-    
+
     processDehashedResults(result, source) {
         if (!result || !result.entries) return;
-        
+
         result.entries.forEach(entry => {
             if (entry.email) this.addEmail(entry.email, source);
             if (entry.phone) this.addPhone(entry.phone, source);
             if (entry.name) this.addName(entry.name, source);
             if (entry.username) this.addUsername(entry.username, source);
             if (entry.address) this.allData.addresses.add(entry.address);
-            
+
             // Track data breach
             if (entry.database_name) {
                 this.allData.dataBreaches.push({
@@ -376,20 +376,20 @@ export class OSINTMeshWorkflow {
 
     processSnovProfileResults(result, source) {
         if (!result || result.error) return;
-        
+
         if (result.name) this.addName(result.name, source);
         if (result.firstName && result.lastName) {
             this.addName(`${result.firstName} ${result.lastName}`, source);
         }
-        
+
         if (result.emails && Array.isArray(result.emails)) {
             result.emails.forEach(email => this.addEmail(email, source));
         }
-        
+
         if (result.company) {
             const domain = this.extractDomainFromCompany(result.company);
             if (domain) this.addDomain(domain, source);
-            
+
             this.allData.companies.set(result.company, {
                 name: result.company,
                 position: result.position,
@@ -397,11 +397,11 @@ export class OSINTMeshWorkflow {
                 source
             });
         }
-        
+
         if (result.linkedinUrl) {
             this.allData.linkedinUrls.add(result.linkedinUrl);
         }
-        
+
         if (result.socialLinks) {
             // Store social links
         }
@@ -409,13 +409,13 @@ export class OSINTMeshWorkflow {
 
     processTavilyResults(result, source) {
         if (!result || !result.results) return;
-        
+
         result.results.forEach(item => {
             if (item.url) {
                 const domain = this.extractDomainFromUrl(item.url);
                 if (domain) this.addDomain(domain, source);
             }
-            
+
             // Parse content for emails and phones (basic regex)
             if (item.content) {
                 this.extractContactsFromText(item.content, source);
@@ -425,7 +425,7 @@ export class OSINTMeshWorkflow {
 
     processSnovDomainCountResults(result, domain) {
         if (!result || result.error) return;
-        
+
         if (result.companyName) {
             this.allData.companies.set(result.companyName, {
                 name: result.companyName,
@@ -438,19 +438,19 @@ export class OSINTMeshWorkflow {
 
     processSnovLinkedInResults(result, source) {
         if (!result || result.error) return;
-        
+
         if (result.emails && Array.isArray(result.emails)) {
             result.emails.forEach(email => this.addEmail(email, source));
         }
-        
+
         if (result.phones && Array.isArray(result.phones)) {
             result.phones.forEach(phone => this.addPhone(phone, source));
         }
-        
+
         if (result.firstName && result.lastName) {
             this.addName(`${result.firstName} ${result.lastName}`, source);
         }
-        
+
         if (result.companyName) {
             this.allData.companies.set(result.companyName, {
                 name: result.companyName,
@@ -463,11 +463,11 @@ export class OSINTMeshWorkflow {
     // ============================================================================
     // HELPER FUNCTIONS
     // ============================================================================
-    
+
     addEmail(email, source) {
         if (!email || !this.isValidEmail(email)) return;
         email = email.toLowerCase().trim();
-        
+
         if (!this.allData.emails.has(email)) {
             this.allData.emails.set(email, []);
         }
@@ -477,7 +477,7 @@ export class OSINTMeshWorkflow {
     addPhone(phone, source) {
         if (!phone) return;
         phone = this.normalizePhone(phone);
-        
+
         if (!this.allData.phones.has(phone)) {
             this.allData.phones.set(phone, []);
         }
@@ -487,7 +487,7 @@ export class OSINTMeshWorkflow {
     addName(name, source) {
         if (!name || name.length < 3) return;
         name = name.trim();
-        
+
         if (!this.allData.names.has(name)) {
             this.allData.names.set(name, []);
         }
@@ -497,7 +497,7 @@ export class OSINTMeshWorkflow {
     addUsername(username, source) {
         if (!username || username.length < 3) return;
         username = username.toLowerCase().trim();
-        
+
         if (!this.allData.usernames.has(username)) {
             this.allData.usernames.set(username, []);
         }
@@ -507,7 +507,7 @@ export class OSINTMeshWorkflow {
     addDomain(domain, source) {
         if (!domain) return;
         domain = domain.toLowerCase().trim();
-        
+
         if (!this.allData.domains.has(domain)) {
             this.allData.domains.set(domain, []);
         }
@@ -539,7 +539,7 @@ export class OSINTMeshWorkflow {
         const emailRegex = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/g;
         const emails = text.match(emailRegex) || [];
         emails.forEach(email => this.addEmail(email, source));
-        
+
         // Basic phone regex (US format)
         const phoneRegex = /\b\d{3}[-.]?\d{3}[-.]?\d{4}\b/g;
         const phones = text.match(phoneRegex) || [];
@@ -583,36 +583,36 @@ export class OSINTMeshWorkflow {
     // ============================================================================
     // KNOWLEDGE CARD GENERATION
     // ============================================================================
-    
+
     generateKnowledgeCards() {
         const cards = [];
-        
+
         // Person Card
         const personCard = this.generatePersonCard();
         if (personCard) cards.push(personCard);
-        
+
         // Contact Info Card
         const contactCard = this.generateContactCard();
         if (contactCard) cards.push(contactCard);
-        
+
         // Digital Footprint Card
         const footprintCard = this.generateFootprintCard();
         if (footprintCard) cards.push(footprintCard);
-        
+
         // Company Cards
         const companyCards = this.generateCompanyCards();
         cards.push(...companyCards);
-        
+
         return cards;
     }
 
     generatePersonCard() {
         if (this.allData.names.size === 0) return null;
-        
+
         const names = Array.from(this.allData.names.entries())
             .map(([name, sources]) => ({ name, sources: sources.length }))
             .sort((a, b) => b.sources - a.sources);
-        
+
         return {
             type: 'person',
             confidence: this.calculateConfidence(this.allData.names),
@@ -685,7 +685,7 @@ export class OSINTMeshWorkflow {
     calculateConfidence(dataMap) {
         const avgSources = Array.from(dataMap.values())
             .reduce((sum, sources) => sum + sources.length, 0) / dataMap.size;
-        
+
         if (avgSources >= 3) return 'high';
         if (avgSources >= 2) return 'medium';
         return 'low';

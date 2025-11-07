@@ -13,6 +13,7 @@ Create a "mesh" workflow that takes ONE input (phone/name/email/username) and in
 ## 📊 API Output Understanding
 
 ### Dehashed API Structure
+
 ```javascript
 {
   entries: [  // Array of breach records
@@ -38,6 +39,7 @@ Create a "mesh" workflow that takes ONE input (phone/name/email/username) and in
 **Key Insight**: All fields are ARRAYS (even single values)! Must handle with `field[0]` or iterate.
 
 ### Snov.io Profile Structure
+
 ```javascript
 {
   success: true/false,
@@ -60,6 +62,7 @@ Create a "mesh" workflow that takes ONE input (phone/name/email/username) and in
 **Key Insight**: Returns professional info. Good for LinkedIn/company context.
 
 ### Snov.io Domain Count Structure
+
 ```javascript
 {
   success: true,
@@ -72,6 +75,7 @@ Create a "mesh" workflow that takes ONE input (phone/name/email/username) and in
 **Key Insight**: Only gives count, not actual emails. Webmail domains return 0.
 
 ### Tavily Search Structure
+
 ```javascript
 {
   results: [
@@ -228,25 +232,27 @@ johndoe123
 ## 💾 Data Extraction Functions
 
 ### From Dehashed Entry
+
 ```javascript
 function extractFromDehashedEntry(entry) {
   return {
-    emails: entry.email || [],          // Already array
-    phones: entry.phone || [],          // Already array
-    names: entry.name || [],            // Already array
-    usernames: entry.username || [],    // Already array
-    addresses: entry.address || [],     // Already array
-    passwords: entry.password || [],    // Already array
-    breach: entry.database_name || ''   // String
+    emails: entry.email || [], // Already array
+    phones: entry.phone || [], // Already array
+    names: entry.name || [], // Already array
+    usernames: entry.username || [], // Already array
+    addresses: entry.address || [], // Already array
+    passwords: entry.password || [], // Already array
+    breach: entry.database_name || '', // String
   };
 }
 ```
 
 ### From Snov Profile
+
 ```javascript
 function extractFromSnovProfile(profile) {
   if (!profile.success) return null;
-  
+
   return {
     name: profile.name || `${profile.firstName} ${profile.lastName}`,
     emails: profile.emails || [],
@@ -254,37 +260,38 @@ function extractFromSnovProfile(profile) {
     position: profile.position || null,
     linkedin: profile.linkedinUrl || null,
     location: profile.locality ? `${profile.locality}, ${profile.country}` : null,
-    socialLinks: profile.socialLinks || {}
+    socialLinks: profile.socialLinks || {},
   };
 }
 ```
 
 ### From Tavily Results
+
 ```javascript
 function extractFromTavily(results) {
   const extracted = {
     aiSummary: results.answer,
     domains: [],
     parsedEmails: [],
-    parsedPhones: []
+    parsedPhones: [],
   };
-  
-  results.results.forEach(result => {
+
+  results.results.forEach((result) => {
     // Extract domain from URL
     const domain = new URL(result.url).hostname;
     extracted.domains.push(domain);
-    
+
     // Parse content for emails
     const emailRegex = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/g;
     const emails = result.content?.match(emailRegex) || [];
     extracted.parsedEmails.push(...emails);
-    
+
     // Parse content for phones (US format)
     const phoneRegex = /\b\d{3}[-.]?\d{3}[-.]?\d{4}\b/g;
     const phones = result.content?.match(phoneRegex) || [];
     extracted.parsedPhones.push(...phones);
   });
-  
+
   return extracted;
 }
 ```
@@ -294,6 +301,7 @@ function extractFromTavily(results) {
 ## 🎴 Knowledge Card Structure
 
 ### Card 1: Person Profile
+
 ```javascript
 {
   type: "person_profile",
@@ -305,6 +313,7 @@ function extractFromTavily(results) {
 ```
 
 ### Card 2: Contact Information
+
 ```javascript
 {
   type: "contact_info",
@@ -328,6 +337,7 @@ function extractFromTavily(results) {
 ```
 
 ### Card 3: Professional Profile
+
 ```javascript
 {
   type: "professional",
@@ -340,6 +350,7 @@ function extractFromTavily(results) {
 ```
 
 ### Card 4: Digital Footprint
+
 ```javascript
 {
   type: "digital_footprint",
@@ -354,6 +365,7 @@ function extractFromTavily(results) {
 ```
 
 ### Card 5: Security/Breaches
+
 ```javascript
 {
   type: "data_breaches",
@@ -374,6 +386,7 @@ function extractFromTavily(results) {
 ## ⚙️ Implementation Guidelines
 
 ### 1. Deduplication Strategy
+
 ```javascript
 // Use Sets for automatic deduplication
 const allEmails = new Set();
@@ -391,29 +404,32 @@ function hasSearched(type, value) {
 ```
 
 ### 2. Rate Limiting
+
 ```javascript
 // Add delay between API calls
 async function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 // Between different API calls
-await sleep(500);  // 500ms delay
+await sleep(500); // 500ms delay
 ```
 
 ### 3. Error Handling
+
 ```javascript
 async function safeAPICall(apiFunction, ...args) {
   try {
     return await apiFunction(...args);
   } catch (error) {
     console.error(`API call failed: ${error.message}`);
-    return null;  // Continue workflow even if one API fails
+    return null; // Continue workflow even if one API fails
   }
 }
 ```
 
 ### 4. Limits
+
 ```javascript
 const LIMITS = {
   MAX_API_CALLS: 50,
@@ -421,7 +437,7 @@ const LIMITS = {
   MAX_PHASE_2_PHONES: 3,
   MAX_PHASE_2_NAMES: 3,
   MAX_PHASE_2_USERNAMES: 3,
-  MAX_DURATION_MS: 120000  // 2 minutes
+  MAX_DURATION_MS: 120000, // 2 minutes
 };
 ```
 
@@ -445,7 +461,7 @@ const LIMITS = {
 ✅ **Snov works best for professional info** - LinkedIn, company data  
 ✅ **Tavily provides context** - AI summaries + parseable content  
 ✅ **Webmail domains return 0 from Snov** - example.com, gmail.com, etc.  
-✅ **LinkedIn scraping works** - But requires two-step process (add URL → get emails)  
+✅ **LinkedIn scraping works** - But requires two-step process (add URL → get emails)
 
 ---
 

@@ -25,9 +25,9 @@ async function testEmailMesh() {
     console.log('\n' + '='.repeat(80));
     console.log('TEST 1: Email-based Mesh Workflow');
     console.log('='.repeat(80));
-    
+
     const result = await osintMeshSearch(TEST_INPUTS.email, 'email');
-    
+
     displayResults(result);
 }
 
@@ -39,9 +39,9 @@ async function testPhoneMesh() {
     console.log('\n' + '='.repeat(80));
     console.log('TEST 2: Phone-based Mesh Workflow');
     console.log('='.repeat(80));
-    
+
     const result = await osintMeshSearch(TEST_INPUTS.phone, 'phone');
-    
+
     displayResults(result);
 }
 
@@ -53,9 +53,9 @@ async function testNameMesh() {
     console.log('\n' + '='.repeat(80));
     console.log('TEST 3: Name-based Mesh Workflow');
     console.log('='.repeat(80));
-    
+
     const result = await osintMeshSearch(TEST_INPUTS.name, 'name');
-    
+
     displayResults(result);
 }
 
@@ -67,9 +67,9 @@ async function testUsernameMesh() {
     console.log('\n' + '='.repeat(80));
     console.log('TEST 4: Username-based Mesh Workflow');
     console.log('='.repeat(80));
-    
+
     const result = await osintMeshSearch(TEST_INPUTS.username, 'username');
-    
+
     displayResults(result);
 }
 
@@ -82,10 +82,10 @@ function displayResults(result) {
         console.log('\n❌ Search Failed:', result.error);
         return;
     }
-    
+
     console.log('\n' + '✅ SEARCH COMPLETED SUCCESSFULLY'.repeat(1));
     console.log('='.repeat(80));
-    
+
     // Summary
     console.log('\n📊 SUMMARY');
     console.log('-'.repeat(80));
@@ -99,15 +99,15 @@ function displayResults(result) {
     console.log(`  🌐 Domains: ${result.summary.totalDomains}`);
     console.log(`  🏢 Companies: ${result.summary.totalCompanies}`);
     console.log(`  ⚠️  Data Breaches: ${result.summary.totalDataBreaches}`);
-    
+
     // Knowledge Cards
     console.log('\n\n🎴 KNOWLEDGE CARDS');
     console.log('='.repeat(80));
-    
+
     result.knowledgeCards.forEach((card, index) => {
         displayKnowledgeCard(card, index + 1);
     });
-    
+
     console.log('\n' + '='.repeat(80));
     console.log('✨ Test Complete\n');
 }
@@ -116,7 +116,7 @@ function displayKnowledgeCard(card, index) {
     console.log(`\n📋 Card ${index}: ${card.type.toUpperCase()}`);
     console.log(`   Confidence: ${card.confidence}`);
     console.log('-'.repeat(80));
-    
+
     switch (card.type) {
         case 'person':
             displayPersonCard(card.data);
@@ -137,14 +137,14 @@ function displayPersonCard(data) {
     console.log(`\n👤 PRIMARY IDENTITY`);
     console.log(`   Name: ${data.primaryName}`);
     console.log(`   Verified by ${data.totalSources} source(s)`);
-    
+
     if (data.alternateNames && data.alternateNames.length > 0) {
         console.log(`\n   Alternate Names:`);
         data.alternateNames.slice(0, 3).forEach(name => {
             console.log(`     - ${name}`);
         });
     }
-    
+
     if (data.employment && data.employment.length > 0) {
         console.log(`\n💼 EMPLOYMENT`);
         data.employment.slice(0, 3).forEach(job => {
@@ -152,7 +152,7 @@ function displayPersonCard(data) {
             if (job.domain) console.log(`   Domain: ${job.domain}`);
         });
     }
-    
+
     if (data.dataBreaches && data.dataBreaches.length > 0) {
         console.log(`\n⚠️  DATA BREACHES (${data.dataBreaches.length} found)`);
         data.dataBreaches.slice(0, 3).forEach(breach => {
@@ -177,7 +177,7 @@ function displayContactCard(data) {
             console.log(`   ... and ${data.emails.length - 5} more emails`);
         }
     }
-    
+
     if (data.phones && data.phones.length > 0) {
         console.log(`\n📱 PHONE NUMBERS (${data.phones.length} found)`);
         data.phones.slice(0, 5).forEach((item, idx) => {
@@ -189,7 +189,7 @@ function displayContactCard(data) {
             console.log(`   ... and ${data.phones.length - 5} more phones`);
         }
     }
-    
+
     if (data.addresses && data.addresses.length > 0) {
         console.log(`\n🏠 ADDRESSES (${data.addresses.length} found)`);
         data.addresses.slice(0, 3).forEach((address, idx) => {
@@ -205,14 +205,14 @@ function displayFootprintCard(data) {
             console.log(`   ${idx + 1}. ${username}`);
         });
     }
-    
+
     if (data.linkedinProfiles && data.linkedinProfiles.length > 0) {
         console.log(`\n💼 LINKEDIN PROFILES`);
         data.linkedinProfiles.forEach((url, idx) => {
             console.log(`   ${idx + 1}. ${url}`);
         });
     }
-    
+
     if (data.domains && data.domains.length > 0) {
         console.log(`\n🌐 ASSOCIATED DOMAINS (${data.domains.length} found)`);
         data.domains.slice(0, 10).forEach((domain, idx) => {
@@ -251,10 +251,10 @@ function displayMenu() {
 (async function main() {
     // Change this to test different inputs
     const TEST_TO_RUN = 1; // 1=Email, 2=Phone, 3=Name, 4=Username, 5=All
-    
+
     displayMenu();
     console.log(`\n▶️  Running Test ${TEST_TO_RUN}...\n`);
-    
+
     try {
         switch (TEST_TO_RUN) {
             case 1:

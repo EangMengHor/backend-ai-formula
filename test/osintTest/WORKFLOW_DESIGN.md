@@ -3,6 +3,7 @@
 ## 🎯 Concept: Single Input → Knowledge Graph
 
 User provides **ONE** of these inputs:
+
 1. Phone Number
 2. Name (Person)
 3. Email
@@ -33,6 +34,7 @@ KNOWLEDGE CARDS: Organized, deduplicated results
 ### 1️⃣ PHONE NUMBER Input
 
 #### Phase 1: Direct Search
+
 ```
 APIs to call:
 - ✅ Dehashed (phone search)
@@ -40,6 +42,7 @@ APIs to call:
 ```
 
 #### Phase 2: Enrichment
+
 ```
 For each EMAIL found in Phase 1:
 - ✅ Dehashed (email search)
@@ -53,6 +56,7 @@ For each USERNAME found in Phase 1:
 ```
 
 #### Phase 3: Deep Dive
+
 ```
 For each DOMAIN found in Phase 2:
 - ✅ Tavily (web search for domain)
@@ -69,6 +73,7 @@ For each NAME found (if full name):
 ### 2️⃣ NAME Input (Person)
 
 #### Phase 1: Direct Search
+
 ```
 APIs to call:
 - ✅ Dehashed (name search)
@@ -78,6 +83,7 @@ APIs to call:
 ```
 
 #### Phase 2: Enrichment
+
 ```
 For each EMAIL found in Phase 1:
 - ✅ Snov (get profile by email)
@@ -94,6 +100,7 @@ For each USERNAME found in Phase 1:
 ```
 
 #### Phase 3: Deep Dive
+
 ```
 For each DOMAIN found in Phase 2:
 - ✅ Tavily (web search)
@@ -111,6 +118,7 @@ For each LINKEDIN URL found:
 ### 3️⃣ EMAIL Input
 
 #### Phase 1: Direct Search
+
 ```
 APIs to call:
 - ✅ Dehashed (email search)
@@ -122,6 +130,7 @@ APIs to call:
 ```
 
 #### Phase 2: Enrichment
+
 ```
 Extract DOMAIN from email:
 - ✅ Tavily (web search for domain)
@@ -143,6 +152,7 @@ For NAME found in Phase 1:
 ```
 
 #### Phase 3: Deep Dive
+
 ```
 For each LINKEDIN URL found:
 - ✅ Snov (add url for search)
@@ -159,6 +169,7 @@ For other EMAILS found (colleagues):
 ### 4️⃣ USERNAME Input
 
 #### Phase 1: Direct Search
+
 ```
 APIs to call:
 - ✅ Dehashed (username search)
@@ -168,6 +179,7 @@ APIs to call:
 ```
 
 #### Phase 2: Enrichment
+
 ```
 For each EMAIL found in Phase 1:
 - ✅ Dehashed (email search)
@@ -184,6 +196,7 @@ For each NAME found in Phase 1:
 ```
 
 #### Phase 3: Deep Dive
+
 ```
 For each DOMAIN found in Phase 2:
 - ✅ Tavily (web search)
@@ -201,6 +214,7 @@ For each LINKEDIN URL found:
 ## 📋 API Output Formats (for Phase Processing)
 
 ### Dehashed Output Structure
+
 ```javascript
 {
   entries: [
@@ -227,6 +241,7 @@ EXTRACT FOR NEXT PHASE:
 ```
 
 ### Snov Get Profile Output
+
 ```javascript
 {
   id: "string",
@@ -253,6 +268,7 @@ EXTRACT FOR NEXT PHASE:
 ```
 
 ### Snov Domain Emails Count Output
+
 ```javascript
 {
   success: true,
@@ -265,6 +281,7 @@ EXTRACT FOR NEXT PHASE:
 ```
 
 ### Snov Add URL / Get Emails from URL Output
+
 ```javascript
 {
   success: true,
@@ -284,6 +301,7 @@ EXTRACT FOR NEXT PHASE:
 ```
 
 ### Tavily Web Search Output
+
 ```javascript
 {
   results: [
@@ -311,6 +329,7 @@ EXTRACT FOR NEXT PHASE:
 ### Card Types:
 
 #### 1. Person Card
+
 ```javascript
 {
   type: "person",
@@ -347,6 +366,7 @@ EXTRACT FOR NEXT PHASE:
 ```
 
 #### 2. Company Card
+
 ```javascript
 {
   type: "company",
@@ -374,6 +394,7 @@ EXTRACT FOR NEXT PHASE:
 ```
 
 #### 3. Digital Footprint Card
+
 ```javascript
 {
   type: "digital_footprint",
@@ -401,6 +422,7 @@ EXTRACT FOR NEXT PHASE:
 ```
 
 #### 4. Contact Information Card
+
 ```javascript
 {
   type: "contact_info",
@@ -445,11 +467,7 @@ EXTRACT FOR NEXT PHASE:
 ### Data Quality Scoring:
 
 ```javascript
-confidence_score = (
-  (number_of_sources * 0.4) +
-  (data_freshness * 0.3) +
-  (data_consistency * 0.3)
-)
+confidence_score = number_of_sources * 0.4 + data_freshness * 0.3 + data_consistency * 0.3;
 ```
 
 ### Stop Conditions:
@@ -464,10 +482,12 @@ confidence_score = (
 ## 🛡️ APIs to AVOID (Based on Test Results)
 
 ❌ **DO NOT USE:**
+
 - Snov Company Domain by Name (404 errors during polling)
 - Any Snov endpoint requiring task polling (unreliable)
 
 ✅ **SAFE TO USE:**
+
 - Dehashed (all endpoints)
 - Snov (direct endpoints: get profile, domain count, url search)
 - Tavily (all endpoints)
@@ -477,27 +497,31 @@ confidence_score = (
 ## 💡 Smart Extraction Logic
 
 ### Email Extraction from Domain:
+
 ```javascript
-domain = email.split('@')[1]
+domain = email.split('@')[1];
 ```
 
 ### Name Parsing:
+
 ```javascript
 // "John Doe" → firstName: "John", lastName: "Doe"
-[firstName, ...rest] = name.split(' ')
-lastName = rest.join(' ')
+[firstName, ...rest] = name.split(' ');
+lastName = rest.join(' ');
 ```
 
 ### Phone Normalization:
+
 ```javascript
 // +1-234-567-8900 → +12345678900
-phone = phone.replace(/[^0-9+]/g, '')
+phone = phone.replace(/[^0-9+]/g, '');
 ```
 
 ### Username from Email:
+
 ```javascript
 // john.doe@example.com → johndoe
-username = email.split('@')[0].replace(/[^a-z0-9]/gi, '')
+username = email.split('@')[0].replace(/[^a-z0-9]/gi, '');
 ```
 
 ---
@@ -505,18 +529,21 @@ username = email.split('@')[0].replace(/[^a-z0-9]/gi, '')
 ## 📊 Output Priority for Knowledge Cards
 
 **Priority 1 (Always show):**
+
 - Primary emails
 - Primary phones
 - Full names
 - LinkedIn profiles
 
 **Priority 2 (Show if available):**
+
 - Company/employment info
 - Additional emails
 - Usernames
 - Addresses
 
 **Priority 3 (Supplementary):**
+
 - Data breaches
 - Web mentions
 - Social profiles
@@ -525,6 +552,7 @@ username = email.split('@')[0].replace(/[^a-z0-9]/gi, '')
 ---
 
 This design ensures:
+
 1. ✅ No polling APIs (all direct response)
 2. ✅ Progressive data enrichment
 3. ✅ Organized knowledge cards

@@ -16,11 +16,11 @@ console.log('Note: Using publicly available professional information\n');
 const REAL_TEST_DATA = {
     // Example: Tech company domain
     domain: 'google.com',  // Large company with many employees
-    
+
     // Example: Professional email pattern (won't work with fake data)
     // You could test with your own work email if you want
     email: 'elon@tesla.com',  // Public figure
-    
+
     // Example: Public LinkedIn profile
     // Note: This would need to be a real, public profile
     linkedin: 'https://www.linkedin.com/in/williamhgates/'  // Bill Gates
@@ -32,7 +32,7 @@ async function testRealData() {
     try {
         const result = await osint.snovGetDomainEmailsCount(REAL_TEST_DATA.domain);
         console.log(JSON.stringify(result, null, 2));
-        
+
         if (result.result > 0) {
             console.log(`\n✅ SUCCESS! Found ${result.result} emails in this domain`);
         } else if (result.webmail) {
@@ -41,14 +41,14 @@ async function testRealData() {
     } catch (error) {
         console.error('Error:', error.message);
     }
-    
+
     console.log('\n\n📧 Test 2: Professional Email');
     console.log('-'.repeat(80));
     console.log('Note: This likely won\'t return data unless it\'s in Snov\'s database');
     try {
         const result = await osint.snovGetProfileByEmail(REAL_TEST_DATA.email);
         console.log(JSON.stringify(result, null, 2));
-        
+
         if (result.success) {
             console.log('\n✅ SUCCESS! Found profile');
         } else {
@@ -57,14 +57,14 @@ async function testRealData() {
     } catch (error) {
         console.error('Error:', error.message);
     }
-    
+
     console.log('\n\n💼 Test 3: LinkedIn Profile');
     console.log('-'.repeat(80));
     console.log('Note: Requires public profile with current employment');
     try {
         const result = await osint.snovAddUrlForSearch(REAL_TEST_DATA.linkedin);
         console.log(JSON.stringify(result, null, 2));
-        
+
         if (result.success) {
             console.log('\n✅ SUCCESS! Profile added');
         } else {
