@@ -20,9 +20,9 @@ export async function getSubscriptionBySessionId(req, res) {
         // Extract cleaned + tapfiliate-ready data
         const cleanData = extractCleanData(fullData);
 
-        // const planData = await getPlanByPriceId(cleanData.planId);
+        const planData = await getPlanByPriceId(cleanData.planId);
         // TODO: undo this line if not needed
-        const planData = await getPlanByPriceId("price_1SOKTlPeVNL4ADvcVDSOLB0D"); // TEMP HARDCODED PRICE ID
+        // const planData = await getPlanByPriceId("price_1SOKTlPeVNL4ADvcVDSOLB0D"); // TEMP HARDCODED PRICE ID
 
         // return combined clean data + plan info
         return res.status(200).json(

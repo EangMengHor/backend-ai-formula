@@ -81,3 +81,5 @@ export const emailPodTable = "email_pod"
 // prompt builder
 export const promptBuilderTable = "prompt_anvil"
 
+// api
+export const MTR_api_key = "MTR_api_key"

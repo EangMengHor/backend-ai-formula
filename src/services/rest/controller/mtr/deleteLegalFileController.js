@@ -25,7 +25,7 @@ export async function deleteLegalFileController(req, res) {
         })
         if (docs?.length === 0) {
             return res.status(200).json(
-                new apiResponse(200, null, "Legal file already deleted from Ssystem.")
+                new apiResponse(200, null, "Legal file already deleted from system.")
             );
         }
 

@@ -20,8 +20,22 @@ import { getProjectionById } from "../controller/mtr/getProjectionById.js";
 import { mtrMiddleware } from "../../../middleware/mtrMiddleware.js";
 import { getUserHistory } from "../controller/mtr/getUserHistory.js";
 import { deleteLegalFileController } from "../controller/mtr/deleteLegalFileController.js";
+import { mtrApiKeyMiddleware } from "../../../middleware/mtrApiKey.js";
 
 const mtrRouter = Router()
+
+// api key generate
+// mtrRouter.route("/generate-api-key").post()
+
+mtrRouter.route("/test").post(
+    mtrApiKeyMiddleware,
+    (req, res) => {
+        res.status(200).json({
+            success: true,
+            message: "API Key is valid and middleware passed."
+        });
+    }
+)
 
 mtrRouter.route("/getAmendmentJob").post(getAmendmentJob)
 mtrRouter.route("/activateAmendment").post(activateAmendment)
@@ -97,5 +111,7 @@ mtrRouter.route("/get-user-history").get(
     jwtMiddleware,
     getUserHistory
 )
+
+
 
 export default mtrRouter
