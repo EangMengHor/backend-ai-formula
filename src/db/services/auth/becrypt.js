@@ -13,8 +13,6 @@ function hashPassword(password) {
 }
 
 function comparePassword(password, hash) {
-
-
   return new Promise((resolve, reject) => {
     bcrypt.compare(password + process.env.PEPPER, hash, (err, isMatch) => {
       if (err) {

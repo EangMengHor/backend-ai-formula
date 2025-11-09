@@ -20,7 +20,7 @@ export async function getStateProjectionData(req, res) {
             )
         }
 
-        const deduct = await deductCredit(req.user.id, req.serviceId, req.deductCredit);
+        await deductCredit(req.user.id, req.serviceId, req.deductCredit);
         res.status(200).json(
             new apiResponse(200, data.json, "State projection data retrieved successfully")
         );

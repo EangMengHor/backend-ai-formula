@@ -7,14 +7,14 @@ import { getUserById } from "../../../../db/services/MTR/getUserById.js";
 
 export async function createCheckoutSession(req, res) {
     try {
-        const { email, priceId, userId, mode, tapTrackingId } = req.body; // <-- added tapTrackingId
+        const { email, priceId, mode, tapTrackingId } = req.body; // <-- added tapTrackingId
         console.log("Request Body:", req.body);
         if (!email || !priceId) {
             return res
                 .status(400)
                 .json(new apiError(400, "Email and Price ID are required", "Bad Request"));
         }
-
+        const userId = req.user?.id;
         const user = await getUserById(userId);
 
         if (!user) {

@@ -9,17 +9,16 @@ import { chatCore } from "../lang/core/index.js";
 import { nonAdminPromptEnhancer } from "../lang/nonAdminPromptEnhancer.js";
 import { v4 as uuidv4 } from "uuid"; // Importing uuid for unique ID generation
 import envVariables from "../../envConfig.js";
-import { deductCredit } from "../mtr/deductCredit.js";
-// reply message redis key
 
 const setRedisReplyMessageKey = (sessionId) => `replyMessage:${sessionId}`;
 class SSEEmitter {
-    constructor(res, sessionId) {
+    constructor(res, sessionId, isMtr) {
         this.res = res;
         this.queue = [];
         this.interval = null;
         this.isGenerating = false;
         this.fallbackInterval = null;
+        this.isMtr = isMtr;
         this.lastEmitTime = Date.now();
         this.lastRealStatus = null;
         this.startEmitter();
@@ -31,7 +30,16 @@ class SSEEmitter {
 
     async send(event, data) {
         if (this.res.writableEnded) return;
-
+        const mtrAllowedEvents = [
+            "finalResponse",
+            "finish",
+            "error",
+            "ping",
+        ]
+        if (this.isMtr && !mtrAllowedEvents.includes(event)) {
+            console.log(`Skipping event ${event} for MTR session`);
+            return; // Skip non-allowed events for MTR sessions
+        }
         let wrappedData;
         if (typeof data === "string") {
             wrappedData = {
@@ -95,18 +103,14 @@ class SSEEmitter {
         this.send("fileData", {});
     }
     async emitFinalResponse(content) {
-
         if (this.isGenerating) {
             this.emitLoadingStatus("Generating");
             this.isGenerating = true
         }
         this.send("finalResponse", { content });
-
-
     }
 
     async addToReplyMessage(event, obj) {
-
         await appendRedisData({
             key: setRedisReplyMessageKey(this.sessionId),
             value: {
@@ -297,7 +301,7 @@ export default async function handleSSEChat(req, res) {
     const body = req.body || {}; // use middleware or parse manually
     await deleteRedisData(setRedisReplyMessageKey(body.sessionId || "defaultSession"));
     await deleteRedisData(`replayExpire:${body.sessionId || "defaultSession"}`);
-    const emitter = new SSEEmitter(res, body.sessionId || null);
+    const emitter = new SSEEmitter(res, body.sessionId || null, body.intentModel && body.intentModel.includes("mtr"));
 
     emitter.conversationId = uuidv4()
     await emitter.emitConversationId(emitter.conversationId);
@@ -360,7 +364,5 @@ export default async function handleSSEChat(req, res) {
         console.error("💥 Chat error:", error);
         emitter.send("error", { message: error.message, isBreakage: true });
         res.end();
-    } finally {
-
     }
 }

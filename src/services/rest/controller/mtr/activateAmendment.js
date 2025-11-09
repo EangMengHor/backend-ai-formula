@@ -7,7 +7,6 @@ import { apiResponse } from "../../response/apiResponse.response.js";
 
 export async function activateAmendment(req, res) {
     try {
-
         const { sessionId } = await req.body;
 
         if (!sessionId) {
