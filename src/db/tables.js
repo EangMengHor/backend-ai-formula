@@ -83,3 +83,4 @@ export const promptBuilderTable = "prompt_anvil"
 
 // api
 export const MTR_api_key = "MTR_api_key"
+export const MTR_develop_api_logs = "MTR_developer_api_logs"
