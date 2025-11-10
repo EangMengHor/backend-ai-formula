@@ -1,0 +1,493 @@
+{
+  "success": true,
+  "investigation_time_ms": 1433,
+  "api_calls_made": 2,
+  "data": {
+    "summary": "Found 6 breach records across 2 emails, 15 phones, 1 names, 1 usernames from 3 databases",
+    "investigation_overview": {
+      "total_breach_records": 6,
+      "total_databases": 3,
+      "total_web_results": 5,
+      "total_professional_profiles": 0,
+      "total_companies": 0,
+      "unique_data_points": {
+        "emails": 2,
+        "phones": 15,
+        "names": 1,
+        "usernames": 1,
+        "addresses": 1,
+        "urls": 5,
+        "domains": 5
+      }
+    },
+    "identity": {
+      "summary": "Found 1 unique names across all sources",
+      "total_unique_names": 1,
+      "names": [
+        {
+          "name": "Parshv Sheth",
+          "found_in_breaches": 6,
+          "breach_sources": [
+            {
+              "database": "Truecaller India",
+              "breach_id": "2itwb01yo1va3l6feehdwdojtqv"
+            },
+            {
+              "database": "Truecaller India",
+              "breach_id": "2itneyx2d3dwafgvra9esljrl6s"
+            },
+            {
+              "database": "MindJolt",
+              "breach_id": "2j93uwoywabis2p278vcjfgpdq1"
+            },
+            {
+              "database": "Twitter.com",
+              "breach_id": "2gitqi0enh6jk4egbyuaftqxors"
+            },
+            {
+              "database": "Truecaller India",
+              "breach_id": "2itxso7ec8sn7733fbcrjqzxlcr"
+            },
+            {
+              "database": "Twitter.com",
+              "breach_id": "2gilshd6zvo0nksugmbym5s1mxm"
+            }
+          ]
+        }
+      ]
+    },
+    "contacts": {
+      "summary": "Found 2 unique emails and 15 unique phones",
+      "emails": {
+        "total_unique": 2,
+        "all_emails": [
+          {
+            "email": "parshv1@yahoo.com",
+            "type": "personal",
+            "found_in_breaches": 3,
+            "breach_sources": [
+              {
+                "database": "Truecaller India",
+                "breach_id": "2itwb01yo1va3l6feehdwdojtqv"
+              },
+              {
+                "database": "Twitter.com",
+                "breach_id": "2gitqi0enh6jk4egbyuaftqxors"
+              },
+              {
+                "database": "Twitter.com",
+                "breach_id": "2gilshd6zvo0nksugmbym5s1mxm"
+              }
+            ]
+          },
+          {
+            "email": "fdgfqhj@gmail.com",
+            "type": "personal",
+            "found_in_breaches": 1,
+            "breach_sources": [
+              {
+                "database": "Truecaller India",
+                "breach_id": "2itneyx2d3dwafgvra9esljrl6s"
+              }
+            ]
+          }
+        ]
+      },
+      "phones": {
+        "total_unique": 15,
+        "all_phones": [
+          {
+            "phone": "9978603031",
+            "found_in_breaches": 1,
+            "breach_sources": [
+              {
+                "database": "Truecaller India",
+                "breach_id": "2itwb01yo1va3l6feehdwdojtqv"
+              }
+            ]
+          },
+          {
+            "phone": "7600739954",
+            "found_in_breaches": 1,
+            "breach_sources": [
+              {
+                "database": "Truecaller India",
+                "breach_id": "2itneyx2d3dwafgvra9esljrl6s"
+              }
+            ]
+          },
+          {
+            "phone": "7698647877",
+            "found_in_breaches": 1,
+            "breach_sources": [
+              {
+                "database": "Truecaller India",
+                "breach_id": "2itxso7ec8sn7733fbcrjqzxlcr"
+              }
+            ]
+          },
+          {
+            "phone": "5180002994",
+            "found_in_breaches": 0,
+            "breach_sources": []
+          },
+          {
+            "phone": "5180002987",
+            "found_in_breaches": 0,
+            "breach_sources": []
+          },
+          {
+            "phone": "5180002810",
+            "found_in_breaches": 0,
+            "breach_sources": []
+          },
+          {
+            "phone": "5180002853",
+            "found_in_breaches": 0,
+            "breach_sources": []
+          },
+          {
+            "phone": "5160002796",
+            "found_in_breaches": 0,
+            "breach_sources": []
+          },
+          {
+            "phone": "5160003225",
+            "found_in_breaches": 0,
+            "breach_sources": []
+          },
+          {
+            "phone": "5160002976",
+            "found_in_breaches": 0,
+            "breach_sources": []
+          },
+          {
+            "phone": "5160003096",
+            "found_in_breaches": 0,
+            "breach_sources": []
+          },
+          {
+            "phone": "5180005543",
+            "found_in_breaches": 0,
+            "breach_sources": []
+          },
+          {
+            "phone": "5180005579",
+            "found_in_breaches": 0,
+            "breach_sources": []
+          },
+          {
+            "phone": "5050005562",
+            "found_in_breaches": 0,
+            "breach_sources": []
+          },
+          {
+            "phone": "5050005575",
+            "found_in_breaches": 0,
+            "breach_sources": []
+          }
+        ]
+      }
+    },
+    "professional": {
+      "summary": "Found 0 professional profiles and 0 company records",
+      "profiles": {
+        "total": 0,
+        "all_profiles": []
+      },
+      "companies": {
+        "total": 0,
+        "all_companies": []
+      }
+    },
+    "digital_footprint": {
+      "summary": "Found 1 usernames and 5 URLs",
+      "usernames": {
+        "total_unique": 1,
+        "all_usernames": [
+          {
+            "username": "Parshv7",
+            "found_in_breaches": 2,
+            "breach_sources": [
+              {
+                "database": "Twitter.com",
+                "breach_id": "2gitqi0enh6jk4egbyuaftqxors"
+              },
+              {
+                "database": "Twitter.com",
+                "breach_id": "2gilshd6zvo0nksugmbym5s1mxm"
+              }
+            ]
+          }
+        ]
+      },
+      "urls": {
+        "total_unique": 5,
+        "all_urls": [
+          {
+            "url": "https://in.linkedin.com/in/parshv-sheth-afl",
+            "source": "web_search"
+          },
+          {
+            "url": "https://arhumfinancial.com/home",
+            "source": "web_search"
+          },
+          {
+            "url": "https://www.jaina.org/page/Execcommittee",
+            "source": "web_search"
+          },
+          {
+            "url": "https://maharera.maharashtra.gov.in/due-non-compliance-qpr",
+            "source": "web_search"
+          },
+          {
+            "url": "https://www.linkedin.com/posts/parshv-sheth-afl_renewableenergy-india-sustainability-activity-7370835218955472896-7vKI",
+            "source": "web_search"
+          }
+        ]
+      },
+      "domains": {
+        "total_unique": 5,
+        "all_domains": [
+          "in.linkedin.com",
+          "arhumfinancial.com",
+          "www.jaina.org",
+          "maharera.maharashtra.gov.in",
+          "www.linkedin.com"
+        ]
+      }
+    },
+    "locations": {
+      "summary": "Found 1 unique addresses",
+      "total_unique": 1,
+      "addresses": [
+        {
+          "address": "Gujarat in",
+          "found_in_breaches": 3,
+          "breach_sources": [
+            {
+              "database": "Truecaller India",
+              "breach_id": "2itwb01yo1va3l6feehdwdojtqv"
+            },
+            {
+              "database": "Truecaller India",
+              "breach_id": "2itneyx2d3dwafgvra9esljrl6s"
+            },
+            {
+              "database": "Truecaller India",
+              "breach_id": "2itxso7ec8sn7733fbcrjqzxlcr"
+            }
+          ]
+        }
+      ]
+    },
+    "web_intelligence": {
+      "summary": "Found 5 web search results with contextual information",
+      "total_results": 5,
+      "all_results": [
+        {
+          "url": "https://in.linkedin.com/in/parshv-sheth-afl",
+          "title": "Parshv Sheth - Founder of Arhum Financial - LinkedIn",
+          "content_preview": "I am a seasoned financial advisor with 10+ years of experience helping clients build secure, high-performing investment portfolios. I specialize in long-term",
+          "full_content": "I am a seasoned financial advisor with 10+ years of experience helping clients build secure, high-performing investment portfolios. I specialize in long-term",
+          "relevance_score": 0.657561
+        },
+        {
+          "url": "https://arhumfinancial.com/home",
+          "title": "Arhum Financial",
+          "content_preview": "Parshv Sheth began his finance career in January 2011 after founding Arhum Financial. He is a Certified Financial Planner CFP. having an experience of more than 13 years in the financial industry. He has also done a Post Graduate Diploma in Financial Markets & Insurance.\n\n#### Stock-Broker\n\n#### Certified Financial Planner\n\n#### Certified Financial Planner [...] Start investing in equity & mutual funds now,click here to open an E-wealth account.\n\nwE ARE REDESIGNING OUR WEBSITE STAY TUNED .....- ",
+          "full_content": "Parshv Sheth began his finance career in January 2011 after founding Arhum Financial. He is a Certified Financial Planner CFP. having an experience of more than 13 years in the financial industry. He has also done a Post Graduate Diploma in Financial Markets & Insurance.\n\n#### Stock-Broker\n\n#### Certified Financial Planner\n\n#### Certified Financial Planner [...] Start investing in equity & mutual funds now,click here to open an E-wealth account.\n\nwE ARE REDESIGNING OUR WEBSITE STAY TUNED .....- PARSHV SHETH\nwE ARE REDESIGNING OUR WEBSITE STAY TUNED .....- PARSHV SHETH\n\n# Creating Wealth, Insuring Lives...\n\n## ACHIEVEMENTS\n\nCFP CERTIFICATE\n\n  2018-19 NATIONAL AWARDS CEREMONY \n\n 2017-18 AWARDS CEREMONY \n\n 2017-18 MOTOR INSURANCE CHAMPION\n\n 2019-20 VIRTUAL AWARDS NATIONAL\n\n## aBOUT US [...] Prachi Sheth began her finance career in 2017. She is a MBA in finance and is having 5 years of finance experience. She takes care of the finance & administrative activities at Arhum Financial. Having a rich experience of finance industry she is huge asset of the company.\n\n## follow us on\n\n## Contact Us\n\n#### Get Started Today\n\nReach out with any questions or to set up a meeting to discover the best path to your financial freedom! \n\n#### Office no B-135 & 136 kamdhenu complex",
+          "relevance_score": 0.60610276
+        },
+        {
+          "url": "https://www.jaina.org/page/Execcommittee",
+          "title": "JAINA Executive Committee - JAINA-JainLink",
+          "content_preview": "Paurav Vora Mid East - Regional VP (States: DC,DE,MD,NJ,PA,VA,WV)  Bindesh Shah South East - Regional VP (States: AL,AR,FL,GA,KY,LA,MS,NC,SC,TN)  Rahul Dedhia Mid West - Regional VP (States: ND,SD,NE,MN,LA,MO,WI,IL,KS,MI, IN,OH,CO)  Ketan Sheth South West - Regional VP (States: AZ, CO, NM, OK, TX, UT)  Dr. Jasvant Modi West - Regional VP (States: AK,CA,HI,ID,MT,NV,OR,WA,WY)  Dr Mahendra Jain Canada - Regional VP  Gunvant Shah Past President  Gunvant Shah President  Mahesh Wadher First Vice [...]",
+          "full_content": "Paurav Vora Mid East - Regional VP (States: DC,DE,MD,NJ,PA,VA,WV)  Bindesh Shah South East - Regional VP (States: AL,AR,FL,GA,KY,LA,MS,NC,SC,TN)  Rahul Dedhia Mid West - Regional VP (States: ND,SD,NE,MN,LA,MO,WI,IL,KS,MI, IN,OH,CO)  Ketan Sheth South West - Regional VP (States: AZ, CO, NM, OK, TX, UT)  Dr. Jasvant Modi West - Regional VP (States: AK,CA,HI,ID,MT,NV,OR,WA,WY)  Dr Mahendra Jain Canada - Regional VP  Gunvant Shah Past President  Gunvant Shah President  Mahesh Wadher First Vice [...] (2012-2015)   + Member, JAINA Awards Committee (2014-2015)   + Vice-President, JSMC (2010-11), Membership Secretary, JSMC (2008-09)   + Speaker (2013), Moderator (2013, 2011, 2003): JAINA Convention   + Past National President, Secretary, Director: OASIS -Employee organization, AT&T   + Past Trustee, President, Secretary: Jain Visa Oshwal Group of North America   + Past District Special Representative, Nadiad Rotaract International  Dr. Pradeep Shah South West - Regional VP (States: [...] Promoting Jain Values to Jains and Non-Jains, Government representatives and other faiths  Recipient of JAINA Adult Award, 2017   Accomplishments at Jain Society, Chicago (JSMC)    Leading major initiatives: Food Court, Medical Clinic, Capital Projects, and Finance  Board-of-Trustees (2020-2023)  Vice-Chairman (2020)  Steering Committee Lead, 25th Anniversary 10-days Mahotsav (2018)  President (2016-2019)  Secretary (2012-2015)  Membership Secretary (2010-2011)  Ketu Sheth Treasurer  Education",
+          "relevance_score": 0.14498241
+        },
+        {
+          "url": "https://maharera.maharashtra.gov.in/due-non-compliance-qpr",
+          "title": "Due to Non Compliance of QPR | Maharashtra Real Estate ...",
+          "content_preview": "| 1144 | Avant Heritage III Realty LLP | AVANT HERITAGE - III | P51800029940 | Mumbai Suburban | July | 2021 |\n| 1145 | AISHWARYA CONSTRUCTION & DEVELOPERS | JAI AKASHDEEP CHSL | P51800029878 | Mumbai Suburban | July | 2021 |\n| 1146 | KOSMOS DEVELOPER | ROYAL EKSAR | P51800028105 | Mumbai Suburban | January | 2021 |\n| 1147 | TRANSCON-SHETH CREATORS PRIVATE LIMITED | AURIS ILARIA TOWER A | P51800028533 | Mumbai Suburban | March | 2021 | [...] | 1261 | NASHIK HOUSING AND AREA DEVELOPMENT BOARD | C",
+          "full_content": "| 1144 | Avant Heritage III Realty LLP | AVANT HERITAGE - III | P51800029940 | Mumbai Suburban | July | 2021 |\n| 1145 | AISHWARYA CONSTRUCTION & DEVELOPERS | JAI AKASHDEEP CHSL | P51800029878 | Mumbai Suburban | July | 2021 |\n| 1146 | KOSMOS DEVELOPER | ROYAL EKSAR | P51800028105 | Mumbai Suburban | January | 2021 |\n| 1147 | TRANSCON-SHETH CREATORS PRIVATE LIMITED | AURIS ILARIA TOWER A | P51800028533 | Mumbai Suburban | March | 2021 | [...] | 1261 | NASHIK HOUSING AND AREA DEVELOPMENT BOARD | Construction of 57LIG 17Shops 10 Offices at S No 517 520 521 523 Plot No P1 at Satpur Nashik | P51600027964 | Nashik | January | 2021 |\n| 1262 | Chandresh Ramnath Pal | Krushna Aaradhya | P51600032254 | Nashik | December | 2021 |\n| 1263 | SUVARNA BUILDON | SAMARTH ROW BUNGLOW | P51600029765 | Nashik | June | 2021 |\n| 1264 | PARSHVA BUILDCON | ICHHAMANI RESEIDENCY | P51600030960 | Nashik | September | 2021 | [...] | 337 | Mulund Krishna Niwas CHSL | MALHAR KRISHNA | P51800055431 | Mumbai Suburban | March | 2024 |\n| 338 | TRANSCON-SHETH CREATORS PRIVATE LIMITED | AURIS SERENITY TOWER 4 RESIDENTIAL | P51800055792 | Mumbai Suburban | April | 2024 |\n| 339 | SHREENIWAS HOMEMAKERS | SAUHARD | P50500055620 | Nagpur | April | 2024 |\n| 340 | GOLECHHA HOUSING & INFRASTRUCTURE PRIVATE LIMITED | WHC ONE BY MANGALAM JAGANNATH | P50500055754 | Nagpur | April | 2024 |",
+          "relevance_score": 0.052235804
+        },
+        {
+          "url": "https://www.linkedin.com/posts/parshv-sheth-afl_renewableenergy-india-sustainability-activity-7370835218955472896-7vKI",
+          "title": "India's Renewable Energy Growth: A Global Leader in the Making",
+          "content_preview": "India: On Track to Become the Renewable Energy Capital of the World India is rapidly transforming its energy landscape — from fossil fuel",
+          "full_content": "India: On Track to Become the Renewable Energy Capital of the World India is rapidly transforming its energy landscape — from fossil fuel",
+          "relevance_score": 0.017864192
+        }
+      ]
+    },
+    "breach_data": {
+      "summary": "Found 6 breach records from 3 databases",
+      "total_records": 6,
+      "databases": [
+        "Truecaller India",
+        "MindJolt",
+        "Twitter.com"
+      ],
+      "all_entries": [
+        {
+          "breach_id": "2itwb01yo1va3l6feehdwdojtqv",
+          "database": "Truecaller India",
+          "exposed_data": {
+            "emails": [
+              "parshv1@yahoo.com"
+            ],
+            "usernames": [],
+            "passwords_plain": [],
+            "passwords_hashed": [],
+            "names": [
+              "Parshv Sheth"
+            ],
+            "phones": [
+              "9978603031"
+            ],
+            "addresses": [
+              "Gujarat in"
+            ],
+            "urls": []
+          },
+          "fields_exposed": [
+            "email",
+            "name",
+            "phone",
+            "address"
+          ]
+        },
+        {
+          "breach_id": "2itneyx2d3dwafgvra9esljrl6s",
+          "database": "Truecaller India",
+          "exposed_data": {
+            "emails": [
+              "fdgfqhj@gmail.com"
+            ],
+            "usernames": [],
+            "passwords_plain": [],
+            "passwords_hashed": [],
+            "names": [
+              "Parshv Sheth"
+            ],
+            "phones": [
+              "7600739954"
+            ],
+            "addresses": [
+              "Gujarat in"
+            ],
+            "urls": []
+          },
+          "fields_exposed": [
+            "email",
+            "name",
+            "phone",
+            "address"
+          ]
+        },
+        {
+          "breach_id": "2j93uwoywabis2p278vcjfgpdq1",
+          "database": "MindJolt",
+          "exposed_data": {
+            "emails": [],
+            "usernames": [],
+            "passwords_plain": [],
+            "passwords_hashed": [],
+            "names": [
+              "Parshv Sheth"
+            ],
+            "phones": [],
+            "addresses": [],
+            "urls": []
+          },
+          "fields_exposed": [
+            "name"
+          ]
+        },
+        {
+          "breach_id": "2gitqi0enh6jk4egbyuaftqxors",
+          "database": "Twitter.com",
+          "exposed_data": {
+            "emails": [
+              "parshv1@yahoo.com"
+            ],
+            "usernames": [
+              "Parshv7"
+            ],
+            "passwords_plain": [],
+            "passwords_hashed": [],
+            "names": [
+              "Parshv Sheth"
+            ],
+            "phones": [],
+            "addresses": [],
+            "urls": []
+          },
+          "fields_exposed": [
+            "email",
+            "name"
+          ]
+        },
+        {
+          "breach_id": "2itxso7ec8sn7733fbcrjqzxlcr",
+          "database": "Truecaller India",
+          "exposed_data": {
+            "emails": [],
+            "usernames": [],
+            "passwords_plain": [],
+            "passwords_hashed": [],
+            "names": [
+              "Parshv Sheth"
+            ],
+            "phones": [
+              "7698647877"
+            ],
+            "addresses": [
+              "Gujarat in"
+            ],
+            "urls": []
+          },
+          "fields_exposed": [
+            "name",
+            "phone",
+            "address"
+          ]
+        },
+        {
+          "breach_id": "2gilshd6zvo0nksugmbym5s1mxm",
+          "database": "Twitter.com",
+          "exposed_data": {
+            "emails": [
+              "parshv1@yahoo.com"
+            ],
+            "usernames": [
+              "Parshv7"
+            ],
+            "passwords_plain": [],
+            "passwords_hashed": [],
+            "names": [
+              "Parshv Sheth"
+            ],
+            "phones": [],
+            "addresses": [],
+            "urls": []
+          },
+          "fields_exposed": [
+            "email",
+            "name"
+          ]
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "phase_timings": {
+      "phase1": 1429,
+      "phase2": 0,
+      "phase3": 2
+    },
+    "timestamp": "2025-11-06T19:05:31.090Z"
+  }
+}
