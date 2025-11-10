@@ -13,12 +13,12 @@
  */
 
 import Bottleneck from 'bottleneck';
-import { OSINTNew } from '../../src/services/osintModule/OSINTNew.js';
-import { openaiLLm } from '../../src/services/lang/llms.js';
-import { queryPinecone, addDocuments } from '../../src/services/pineconeStore.js';
+import { OSINTNew } from '../../../osintModule/OSINTNew.js';
+import { openaiLLm } from '../../../lang/llms.js';
+import { queryPinecone, addDocuments } from '../../../pineconeStore.js';
 import { OpenAIEmbeddings } from '@langchain/openai';
-import envVariables from '../../src/envConfig.js';
-import { textLarge3 } from '../../src/constants.js';
+import envVariables from '../../../../envConfig.js';
+import { textLarge3 } from '../../../../constants.js';
 
 export class OSINTEasy {
     constructor(config = {}) {

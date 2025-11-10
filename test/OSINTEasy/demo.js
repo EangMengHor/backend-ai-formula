@@ -4,7 +4,7 @@
  * Run a single investigation to see OSINTEasy in action
  */
 
-import { OSINTEasy } from './OSINTEasy.js';
+import { OSINTEasy } from '../../src/services/rest/controller/osint/OSINTEasy.js';
 
 async function demo() {
     console.log('\n' + '='.repeat(80));
