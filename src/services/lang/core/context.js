@@ -286,7 +286,7 @@ export class userContext {
             // createFinancialModelTool,
             createVisualizationTool,
             getUserVectorStore,
-            UrlScraperTool,
+            // UrlScraperTool,
             financialRealtimedata,
             // crawlWebPage,
             createDocument,
