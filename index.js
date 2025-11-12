@@ -38,6 +38,7 @@ import emailOutreachRouter from "./src/services/rest/routes/emailOutreach.js";
 import { promptBuilderRouter } from "./src/services/rest/routes/promptBuilder.route.js";
 import proxy from "express-http-proxy";
 import axios from "axios";
+import mtrDevDashboard from "./src/services/rest/routes/mtrDevDashboard.route.js";
 // import fs from "fs";
 // Initialize Express application
 const app = express();
@@ -51,6 +52,7 @@ const allowedPatterns = [
     /^https:\/\/family-office-dashboard-tqzuh\.ondigitalocean\.app$/,
     /^https:\/\/tax-project-react-[a-z0-9]+\.ondigitalocean\.app$/,
     /^https?:\/\/([a-zA-Z0-9-]+\.)*taxlens\.ai$/,
+    /^http?:\/\/localhost(:\d{1,5})?$/,
 ];
 
 // core logic
@@ -262,6 +264,8 @@ app.use("/finance", realtimeFinanceFeed);
 app.use("/api/triggers", triggers);
 // MTR
 app.use("/api/mtr", mtrRouter);
+// MTR dashboard
+app.use("/api/mtr/developer", mtrDevDashboard);
 
 // email out reach
 app.use("/api/email-outreach", emailOutreachRouter);
