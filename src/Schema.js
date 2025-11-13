@@ -547,7 +547,7 @@ export const generateDocToolSchema = z.object({
 based on the requirement make sure you provide enough room to ai for the content , that means based on standard format of the document you need to choose the right number for pages and completeGoal.
 for example if you provide less pages for usally longer document then document will be low in quality, same apply for short pages document.
 so rather type to be extra on upper side of pages rather then providing very less number.
--maximum 200 pages, minimum 2 pages.
+-maximum 50 pages, minimum 2 pages. even if user force more then 50 pages then also provide 50 pages only (STRICT RULE).
 `),
     completeGoal: z.string().describe(`
 Analyze the entire chat context—including the user's current prompt, previous instructions, and any follow-up messages—to clearly articulate the final end goal of this document or workflow. Your output should:
