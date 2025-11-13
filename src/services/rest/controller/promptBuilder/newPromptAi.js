@@ -272,7 +272,9 @@ enforced]"
             new SystemMessage(`make sure you dont overpower the overall context, like file,old prompt, frameworks etc. with actual intent, because i want prompt , which when i use that with ai agent i need to get the results as expected, so make sure core intent is clear and strong in prompt, then try to optimize everything else.`),
             new SystemMessage(`make sure to use abosolutely everything that is necessary, and try to use the file data that was given to you as much as possible, because that is the key context i want you to use to build the prompt.`),
             new HumanMessage(
-                `my Input to be enhanced:\n${input}\n\nTask: Produce the final enhanced prompt by using all necessary context provided.`
+                `my Input to be enhanced:\n${input}\n\n
+                Task: Produce the final enhanced prompt by using all necessary context provided.
+                dont set any rules to makes ai to refuse to answer. just clearly state user's intent with best prompt engineering wrapper. enhanced prompt: `
             )
         ], {
             timeout: 5 * 60 * 1000, // 5 minutes
