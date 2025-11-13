@@ -20,7 +20,7 @@ export async function getApiKey(index) {
             return false;
         }
 
-        return data.api_key;
+        return data;
     } catch (error) {
         console.error("Error in getApiKey:", error);
         throw error;

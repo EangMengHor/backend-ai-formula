@@ -10,6 +10,9 @@ import { mtrDevGetUserApiKeys } from "../controller/mtrDevDash/mtrDevGetUserApiK
 import { mtrDevGetSubscriptionBySessionId } from "../controller/mtrDevDash/mtrDevGetSubscriptionBySessionId.js";
 import { mtrDeveloperCheckout } from "../controller/mtrDevDash/mtrDeveloperCheckout.js";
 import { mtrDevGetUserCreditBalance } from "../controller/mtrDevDash/mtrDevGetUserCreditBalance.js";
+import { mtrDevGetPaymentLogs } from "../controller/mtrDevDash/mtrDevGetPaymentLogs.js";
+import { mtrDevGetApiUsageLogs } from "../controller/mtrDevDash/mtrDevGetApiUsageLogs.js";
+import { mtrDevGetPaymentById } from "../controller/mtrDevDash/mtrDevGetPaymentById.js";
 // import { mtrDevPurchaseCredits } from "../controller/mtrDevDash/mtrDevPurchaseCredits.js";
 // import { mtrDevGetDashboardData } from "../controller/mtrDevDash/mtrDevGetDashboardData.js";
 
@@ -31,10 +34,11 @@ mtrDevDashboard.route("/get-subscription-by-sessionId").post(mtrDevGetSubscripti
 mtrDevDashboard.route("/mtr-developer-checkout").post(mtrDevApiKeyMiddleware, mtrDeveloperCheckout)
 mtrDevDashboard.route("/user-credit-balance").get(mtrDevApiKeyMiddleware, mtrDevGetUserCreditBalance)
 
-// // purchase credits 
-// mtrDevDashboard.route("/purchase-credits").post(mtrDevApiKeyMiddleware, mtrDevPurchaseCredits)
-
-// // dashboard data
-// mtrDevDashboard.route("/dashboard-data").get(mtrDevApiKeyMiddleware, mtrDevGetDashboardData)
+// get Payment logs
+mtrDevDashboard.route("/developer-payment-logs").get(mtrDevApiKeyMiddleware, mtrDevGetPaymentLogs)
+// get Payment details by ID
+mtrDevDashboard.route("/developer-payment/:paymentId").get(mtrDevApiKeyMiddleware, mtrDevGetPaymentById)
+// get API usage logs
+mtrDevDashboard.route("/developer-api-usage-logs").get(mtrDevApiKeyMiddleware, mtrDevGetApiUsageLogs)
 
 export default mtrDevDashboard

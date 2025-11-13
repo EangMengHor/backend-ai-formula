@@ -1,34 +1,41 @@
 import { comparePassword } from "../db/services/auth/becrypt.js";
 import { getApiKey } from "../db/services/MTR/apiKey/getApiKey.js";
 import { incrementApiCall } from "../db/services/MTR/apiKey/incrementApiCall.js";
+import { logApiUsage } from "../db/services/MTR/developerApi/logApiUsage.js";
 import { MTR_Status_Codes } from "../services/mtrStatusCode.js";
+import logApiActivity from "../services/rest/controller/mtr/logAndMoniter/logApiActivity.js";
+import developerApiUsageMonitoring from "../services/rest/controller/mtr/logAndMoniter/logApiUsage.js";
 import { apiError } from "../services/rest/response/apiError.response.js";
+
+export const PAID_APIS = {
+    "/activateAmendment": 3,
+    "/calculate-tax-projection": 5,
+    "/mtr-chatbot": 1,
+    "/find-amendment": 3
+};
+
 function isTaxlensDomain(str) {
     if (!str) return false;
 
     try {
-        // Normalise the string to a URL (adds scheme if missing)
         const parsed = str.startsWith('http') ? new URL(str) : new URL('https://' + str);
         const hostname = parsed.hostname.toLowerCase();
-
-        // Split into labels and reverse for suffix check
         const labels = hostname.split('.').reverse();
 
-        // Must end with ".taxlens.ai"  OR be exactly "taxlens.ai"
         const endsWithTaxlens = labels[0] === 'ai' && labels[1] === 'taxlens';
-        const isExact = hostname === 'taxlens.ai' ;
+        const isExact = hostname === 'taxlens.ai';
 
         return endsWithTaxlens || isExact;
     } catch (e) {
-        // Invalid URL → definitely not a taxlens domain
         return false;
     }
 }
+
 export async function mtrApiKeyMiddleware(req, res, next) {
     try {
         const origin = req.get('origin') || '';
         const referer = req.get('referer') || '';
-        const host = req.headers.host || '';   // req.hostname is just the host part without port
+        const host = req.headers.host || '';
 
         console.log(
             'MTR API Key Middleware - Origin:',
@@ -39,20 +46,22 @@ export async function mtrApiKeyMiddleware(req, res, next) {
             host
         );
 
-        // Check each possible source
         const fromOrigin = isTaxlensDomain(origin);
         const fromReferer = isTaxlensDomain(referer);
         const fromHost = isTaxlensDomain(host);
+        const api = await req.header("x-api-key");
+        const index = api.split("_")[api.split("_").length - 1];
 
         const isInternalClient = fromOrigin || fromReferer || fromHost;
+        const apiMetadata = await getApiKey(index);
 
         if (isInternalClient) {
+            req.isInternalClient = true;
             console.log('Bypass API key check for internal taxlens.ai client');
             return next();
         }
+
         console.log('External client detected');
-        // otherwise enforce API key
-        const api = await req.header("x-api-key");
 
         if (!api) {
             return res.status(MTR_Status_Codes.UNAUTHORIZED).json(
@@ -64,11 +73,9 @@ export async function mtrApiKeyMiddleware(req, res, next) {
             );
         }
 
-        const index = api.split("_")[api.split("_").length - 1];
-        const apiHash = await getApiKey(index);
+        console.log("Fetched API key hash for index:", index, apiMetadata);
 
-        const isValid = await comparePassword(api, apiHash);
-
+        const isValid = await comparePassword(api, apiMetadata.api_key);
         if (!isValid) {
             return res.status(MTR_Status_Codes.FORBIDDEN).json(
                 new apiError(
@@ -78,7 +85,39 @@ export async function mtrApiKeyMiddleware(req, res, next) {
                 )
             );
         }
-        incrementApiCall(req.header("x-api-key"))
+
+        incrementApiCall(req.header("x-api-key"));
+
+        const cleanEndpoint = req.path.replace("/api/mtr", "");
+        const keyId = api.split("_")[api.split("_").length - 1];
+
+        req.developerMetadata = {
+            developerId: apiMetadata.userId,
+            apiKeyId: keyId,
+            creditsUsed: PAID_APIS[cleanEndpoint],
+            cleanedEndpoint: cleanEndpoint
+        };
+
+        if (PAID_APIS[cleanEndpoint]) {
+            console.log("Paid API detected:", req.isInternalClient, req.developerMetadata);
+
+            if (!req.isInternalClient) {
+                developerApiUsageMonitoring({
+                    developerId: req.developerMetadata?.developerId,
+                    apiKeyId: req.developerMetadata?.apiKeyId,
+                    creditToDeduct: req.developerMetadata?.creditsUsed,
+                    apiEndpoint: req.developerMetadata?.cleanedEndpoint
+                });
+            }
+        } else {
+            developerApiUsageMonitoring({
+                developerId: req.developerMetadata?.developerId,
+                apiKeyId: req.developerMetadata?.apiKeyId,
+                creditToDeduct: 0,
+                apiEndpoint: req.developerMetadata?.cleanedEndpoint
+            });
+        }
+
         next();
     } catch (error) {
         console.error("Error in mtrApiKey middleware:", error);
