@@ -12,6 +12,9 @@ export async function getApiKey(index) {
             .single();
 
         if (error) {
+            if (error.code === "PGRST116") {
+                return false; // API key not found
+            }
             console.error("Error fetching API key:", error);
             throw error;
         }

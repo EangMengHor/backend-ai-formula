@@ -2,6 +2,7 @@ import { comparePassword } from "../db/services/auth/becrypt.js";
 import { getApiKey } from "../db/services/MTR/apiKey/getApiKey.js";
 import { incrementApiCall } from "../db/services/MTR/apiKey/incrementApiCall.js";
 import { logApiUsage } from "../db/services/MTR/developerApi/logApiUsage.js";
+import { getDevUserCredits } from "../db/services/mtrDevDashboard/getDevUserCredits.js";
 import { MTR_Status_Codes } from "../services/mtrStatusCode.js";
 import logApiActivity from "../services/rest/controller/mtr/logAndMoniter/logApiActivity.js";
 import developerApiUsageMonitoring from "../services/rest/controller/mtr/logAndMoniter/logApiUsage.js";
@@ -50,10 +51,8 @@ export async function mtrApiKeyMiddleware(req, res, next) {
         const fromReferer = isTaxlensDomain(referer);
         const fromHost = isTaxlensDomain(host);
         const api = await req.header("x-api-key");
-        const index = api.split("_")[api.split("_").length - 1];
 
         const isInternalClient = fromOrigin || fromReferer || fromHost;
-        const apiMetadata = await getApiKey(index);
 
         if (isInternalClient) {
             req.isInternalClient = true;
@@ -72,7 +71,18 @@ export async function mtrApiKeyMiddleware(req, res, next) {
                 )
             );
         }
-
+        const index = api.split("_")[api.split("_").length - 1];
+        console.log("Extracted API key index:", index);
+        const apiMetadata = await getApiKey(index);
+        if (!apiMetadata) {
+            return res.status(MTR_Status_Codes.FORBIDDEN).json(
+                new apiError(
+                    MTR_Status_Codes.FORBIDDEN,
+                    "Forbidden",
+                    "Invalid API key provided. Not found or revoked."
+                )
+            );
+        }
         console.log("Fetched API key hash for index:", index, apiMetadata);
 
         const isValid = await comparePassword(api, apiMetadata.api_key);
@@ -97,17 +107,29 @@ export async function mtrApiKeyMiddleware(req, res, next) {
             creditsUsed: PAID_APIS[cleanEndpoint],
             cleanedEndpoint: cleanEndpoint
         };
-
+        console.log("Developer metadata attached to request:", req.developerMetadata);
         if (PAID_APIS[cleanEndpoint]) {
             console.log("Paid API detected:", req.isInternalClient, req.developerMetadata);
 
-            if (!req.isInternalClient) {
-                developerApiUsageMonitoring({
-                    developerId: req.developerMetadata?.developerId,
-                    apiKeyId: req.developerMetadata?.apiKeyId,
-                    creditToDeduct: req.developerMetadata?.creditsUsed,
-                    apiEndpoint: req.developerMetadata?.cleanedEndpoint
-                });
+            const credits = await getDevUserCredits(apiMetadata.userId);
+            console.log("Developer credit balance:", credits);
+            if (credits < PAID_APIS[cleanEndpoint]) {
+                console.log("Insufficient credits for developer:", apiMetadata.userId);
+                return res.status(MTR_Status_Codes.PAYMENT_REQUIRED).json(
+                    new apiError(
+                        MTR_Status_Codes.PAYMENT_REQUIRED,
+                        "Payment Required",
+                        "Insufficient credits to access this API endpoint. Please purchase more credits. required:" + PAID_APIS[cleanEndpoint] + " available:" + credits
+                    )
+                );
+                // if (!req.isInternalClient) {
+                //     developerApiUsageMonitoring({
+                //         developerId: req.developerMetadata?.developerId,
+                //         apiKeyId: req.developerMetadata?.apiKeyId,
+                //         creditToDeduct: req.developerMetadata?.creditsUsed,
+                //         apiEndpoint: req.developerMetadata?.cleanedEndpoint
+                //     });
+                // }
             }
         } else {
             developerApiUsageMonitoring({
@@ -123,7 +145,7 @@ export async function mtrApiKeyMiddleware(req, res, next) {
         console.error("Error in mtrApiKey middleware:", error);
         return res.status(500).json({
             success: false,
-            message: "Internal Server Error in API Key Middleware"
+            message: "Internal Server Error in API Key Middleware" + (error?.message || "")
         });
     }
 }
