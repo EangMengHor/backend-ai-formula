@@ -1,23 +1,40 @@
 import Stripe from "stripe";
 import envVariables from "../../envConfig.js";
 
-const stripe = new Stripe(envVariables.STRIPE_SECRET_KEY, {
-    apiVersion: "2024-06-20", // Use latest API version
-});
+// Create stripe instances for different accounts
+const stripeInstances = {
+    mtr: new Stripe(envVariables.STRIPE_SECRET_KEY, {
+        apiVersion: "2024-06-20", // Use latest API version
+    }),
+    "mtr-dev": new Stripe(envVariables.STRIPE_SECRET_KEY_JS || envVariables.STRIPE_SECRET_KEY, {
+        apiVersion: "2024-06-20", // Use latest API version
+    })
+};
 
-export async function createSubscription(metadata) {
+/**
+ * Get stripe instance for the specified account
+ * @param {string} account - Account type: "mtr" or "mtr-dev"
+ * @returns {Stripe} Stripe instance for the account
+ */
+function getStripeInstance(account = "mtr") {
+    console.log(`Using Stripe account: ${account}`);
+    return stripeInstances[account] || stripeInstances.mtr;
+}
+
+export async function createSubscription(metadata, account = "mtr") {
     try {
+        const stripe = getStripeInstance(account);
         return await stripe.checkout.sessions.create(metadata);
     } catch (error) {
 
         console.error("Error in createSubscription:", error);
         throw error;
     }
-
 }
 
-export async function cancelSubscriptionService(subscriptionId) {
+export async function cancelSubscriptionService(subscriptionId, account = "mtr") {
     try {
+        const stripe = getStripeInstance(account);
         return await stripe.subscriptions.cancel(subscriptionId);
     } catch (error) {
         console.error("Error in cancelSubscription:", error);
@@ -25,8 +42,9 @@ export async function cancelSubscriptionService(subscriptionId) {
     }
 }
 
-export async function getSubscriptionByIdService(id) {
+export async function getSubscriptionByIdService(id, account = "mtr") {
     try {
+        const stripe = getStripeInstance(account);
         // Try to retrieve as subscription first
         if (id.startsWith('sub_')) {
             const subscription = await stripe.subscriptions.retrieve(id, {
@@ -90,8 +108,9 @@ export async function getSubscriptionByIdService(id) {
     }
 }
 
-export async function getSubscriptionBySessionIdService(sessionId) {
+export async function getSubscriptionBySessionIdService(sessionId, account = "mtr") {
     try {
+        const stripe = getStripeInstance(account);
         const session = await stripe.checkout.sessions.retrieve(sessionId, {
             expand: [
                 'subscription',
