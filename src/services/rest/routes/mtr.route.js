@@ -47,6 +47,7 @@ import {
 import { findAmendment } from "../controller/mtr/findAmendment.js";
 import { createMtrNewSession } from "../controller/mtr/createMtrNewSession.js";
 import { uploadFileToSession } from "../controller/mtr/uploadFileToSession.js";
+import { organizeFiles } from "../controller/mtr/organizeFiles.js";
 
 const mtrRouter = Router()
 
@@ -200,6 +201,13 @@ mtrRouter.route("/upload-file-to-session").post(
     mtrApiKeyMiddleware,
     jwtMiddleware,
     uploadFileToSession // This validates AND proxies the request
+)
+
+mtrRouter.route("/organize-file").post(
+    generalLimiter,
+    mtrApiKeyMiddleware,
+    jwtMiddleware,
+    organizeFiles
 )
 
 export default mtrRouter

@@ -27,7 +27,8 @@ export async function queryPinecone(
     metaData = {
         rerank: false,
         rerankThreshold: 70,
-    }
+    },
+    filter = null
 ) {
     if (!VDBConfig) {
         VDBConfig = {
@@ -64,7 +65,14 @@ export async function queryPinecone(
     });
 
     // 1) Get a bigger candidate pool (up to 300 max)
-    const initialResults = await vectorStore.similaritySearch(query, limit);
+    const initialResults = (filter && typeof filter === "object" && Object.keys(filter).length > 0) ? await vectorStore.similaritySearch(
+        query,
+        limit,
+        filter
+    ) : await vectorStore.similaritySearch(
+        query,
+        limit
+    )
     console.log(`Initial similarity search results: ${initialResults.length}`, initialResults);
 
     if (!Array.isArray(initialResults) || initialResults.length === 0) {

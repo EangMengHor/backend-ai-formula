@@ -12,7 +12,8 @@ export const PAID_APIS = {
     "/activateAmendment": 3,
     "/calculate-tax-projection": 5,
     "/mtr-chatbot": 1,
-    "/find-amendment": 3
+    "/find-amendment": 3,
+    "/organize-file": 2
 };
 
 function isTaxlensDomain(str) {
@@ -51,7 +52,6 @@ export async function mtrApiKeyMiddleware(req, res, next) {
         const fromReferer = isTaxlensDomain(referer);
         const fromHost = isTaxlensDomain(host);
         const api = await req.header("x-api-key");
-
         const isInternalClient = fromOrigin || fromReferer || fromHost;
 
         if (isInternalClient) {
