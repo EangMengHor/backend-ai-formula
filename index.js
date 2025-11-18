@@ -39,6 +39,7 @@ import { promptBuilderRouter } from "./src/services/rest/routes/promptBuilder.ro
 import proxy from "express-http-proxy";
 import axios from "axios";
 import mtrDevDashboard from "./src/services/rest/routes/mtrDevDashboard.route.js";
+import taxFillingRouter from "./src/services/rest/routes/taxfilling.route.js";
 // import fs from "fs";
 // Initialize Express application
 const app = express();
@@ -264,6 +265,8 @@ app.use("/finance", realtimeFinanceFeed);
 app.use("/api/triggers", triggers);
 // MTR
 app.use("/api/mtr", mtrRouter);
+
+app.use("/api/mtr/tax-filling", taxFillingRouter);
 // MTR dashboard
 app.use("/api/mtr/developer", mtrDevDashboard);
 

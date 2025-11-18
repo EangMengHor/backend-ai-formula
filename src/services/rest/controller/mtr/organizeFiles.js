@@ -425,7 +425,6 @@ all possible purpose class :
                 creditToDeduct: req.developerMetadata?.creditsUsed,
                 apiEndpoint: req.developerMetadata?.cleanedEndpoint
             })
-
         }
         console.log(`[organizeFiles] Successfully generated summaries for ${allSummary.length} files`);
         return res.status(MTR_Status_Codes.SUCCESS).json(
