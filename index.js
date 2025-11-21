@@ -44,6 +44,9 @@ import mtrDevDashboard from "./src/services/rest/routes/mtrDevDashboard.route.js
 const app = express();
 const PORT = parseInt(process.env.PORT, 10) || 8080;
 
+// Trust proxy for proper IP forwarding
+app.set('trust proxy', 1);
+
 
 // Dynamic origin checker for jamesscott.tech and localhost
 const allowedPatterns = [

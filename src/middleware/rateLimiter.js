@@ -6,9 +6,27 @@ import RedisClient from 'ioredis'
 
 // Create a `ioredis` client
 const client = new RedisClient(envVariables.REDIS_CONNECTION_STRING)
+
+
+export const testRateLimit = rateLimit({
+    windowMs: 60 * 1000, // 1 minute
+    max: 5,
+    message: {
+        error: 'Too many requests',
+        message: 'You have exceeded the 5 requests in 1 minute limit!',
+        retryAfter: 'Please try again later.'
+    },
+    standardHeaders: true,
+    legacyHeaders: false,
+    store: new RedisStore({
+        sendCommand: (command, ...args) =>
+            client.call(command, ...args),
+    }),
+})
+
 /**
  * General API rate limiter
- * Limits all API requests to 100 per 15 minutes per IP
+ * Limits all API requests to 200 per 15 minutes per IP
  */
 export const generalLimiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 minutes
