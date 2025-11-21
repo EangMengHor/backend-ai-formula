@@ -1,90 +1,49 @@
 import z from "zod";
 import pLimit from "p-limit";
-import { fileDataVector, purposeAndContentClassPrompt, textAda002 } from "../../constants.js";
+import { fileDataVector, formFillerVectorStoreKnowledge, purposeAndContentClassPrompt, tax, textAda002, textLarge3, allTaxFillingFormImages } from "../../constants.js";
 import { queryPinecone } from "../pineconeStore.js";
 import { tool } from "@langchain/core/tools";
-import { wrapWithRetry } from "../../libs/utils.js";
+import { performOCROnPDF, sanitizeFileName, wrapWithRetry } from "../../libs/utils.js";
 import { createReactAgent } from "@langchain/langgraph/prebuilt";
-import { grokLLm } from "../lang/llms.js";
+import { grokLLm, openaiLLm } from "../lang/llms.js";
 import { GROK_4_fast, GROK_4_fast_reason } from "../lang/llmModels.js";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { getFileNameBySessionId } from "../../db/services/getFileNameBySessionId.js";
 import { storeNewEntry } from "../../db/services/taxFilling/storeNewEntry.js";
-function queryVectorStoreFile(fileNamespace, fileName) {
-    const truncatedFileName = fileName.length > 30 ? fileName.substring(0, 30) + "..." : fileName;
+import { getJobById } from "../../db/services/taxFilling/getJobById.js";
+import { updateOrganizedFile } from "../../db/services/taxFilling/updateOrganizedFile.js";
+import { appendingLoading } from "../../db/services/taxFilling/appendLoading.js";
+import { logErrorJob } from "../../db/services/taxFilling/logErrorJob.js";
+import { downloadIRSForm } from "../../db/services/bucket/downloadIRSForm.js";
+import { getFormField } from "../../db/services/taxFilling/getFormField.js";
+import { fillFormField } from "../amendments/aiFiller/EachFormFieldFiller.js";
+import { Calculator } from "@langchain/community/tools/calculator";
+import { appendReviewSuggestions } from "../../db/services/taxFilling/appendReviewSuggestions.js";
+// import { pdfToBase64ScreenshotsFullPipeline } from "./pdfToBase64.js";
+import fs from "fs";
+import { snapshotAndUpload } from "../amendments/aiFiller/amendmentDocAudit.js";
+import { snapshotAllPagesToBase64 } from "./pdfToBase64.js";
+import { quickSearchToolSchemaDefination } from "../lang/tools/toolSchemaDefination.js";
+import { performSearchWithRetry } from "../lang/tools/quickSearchTool.js";
+const limit = pLimit(5);
 
-    return tool(
-        async function (props) {
-            try {
-                const { query } = props;
-                console.log(`[Pinecone Query] File: ${truncatedFileName} | Query: ${query}`);
-                const pineConeData = await queryPinecone(
-                    query || "",
-                    10,
-                    {
-                        indexName: fileDataVector,
-                        namespace: fileNamespace || "",
-                        embeddingModel: textAda002,
-                    },
-                    {
-                        rerank: false,
-                    },
-                    {
-                        fileName: fileName
-                    }
-                )
 
-                if (!pineConeData || pineConeData.length === 0) {
-                    console.warn(`[Pinecone] No data found for file: ${truncatedFileName}`);
-                    return {
-                        res: "No data found in the file for the given query. ignore this tool and move forward with the process",
-                    };
-                }
-
-                const fileDataMerged = pineConeData
-                    .map((item) => {
-                        const metadataFileName = item.metadata.fileName || "";
-                        if (metadataFileName) {
-                            return `<FILECONTENT>${item.pageContent}<FILECONTENT>`;
-                        }
-                        return item.pageContent;
-                    })
-                    .join("\n");
-
-                return {
-                    res: `Here are Vector embeddings for file ${truncatedFileName}: ${fileDataMerged}`,
-                };
-
-            } catch (error) {
-                console.error(`[Pinecone Error] File: ${truncatedFileName} | Error:`, error.message);
-                return {
-                    res: "Error occurred while getting file data ,ignore this and move forward with the process" + error.message,
-                };
-
-            }
-        },
-        {
-            name: `query_vector_store_file_${fileName}`,
-            description: `Use this tool to get relevant data from the file named ${truncatedFileName} when answering questions related to it. Input to this tool is a JSON object with a 'query' field containing vector store/RAG optimized query, maximum 1-4 words. The output will be vector embeddings related to that query.`,
-            schema: z.object({
-                query: z.string().describe(`vector store/ RAG optimized query that you need to search in ${fileName}, maximum 1-4 words`),
-            })
-        }
-    )
-
-}
-export class taxFillingModule {
+class taxFillingModule {
     constructor({
         userFilesVectorStoreNamespace,
         sessionId,
         filesBeingFilled = [],
-        userId
+        userId,
+        jobId
     }) {
         this.userFilesVectorStoreNamespace = userFilesVectorStoreNamespace;
         this.sessionId = sessionId;
         this.filesBeingFilled = filesBeingFilled;
         this.userId = userId;
+        this.jobId = jobId;
+
     }
+
     async init() {
         try {
 
@@ -98,6 +57,13 @@ export class taxFillingModule {
                 throw new Error("Too many files uploaded. Please limit to 50 files.");
             }
             this.files = files;
+
+            if (this.jobId) {
+                const data = await getJobById(this.jobId);
+                this.organizedFile = data.organizedFiles || [];
+                this.filesBeingFilled = data.filesBeingFilled || [];
+            }
+
             return {
                 files
             };
@@ -106,11 +72,10 @@ export class taxFillingModule {
         }
     }
 
-    async organizeTaxFillingDocuments() {
+    async organizeTaxFillingDocument() {
         try {
             const fileNamespace = this.userFilesVectorStoreNamespace;
             const files = this.files;
-            const limit = pLimit(5);
             const allSummary = await Promise.all(
                 files.map((fileName) =>
                     limit(
@@ -204,7 +169,7 @@ ${purposeAndContentClassPrompt}
  ` ),
                                         new HumanMessage(`dont trust on file names , rather call tool to get actual file content then generate output.`),
                                         new HumanMessage(`if you want me to upload some documents then set isFileGiven to false in output json attached to document i should upload. dont make isFileGiven false for files already given. provide valid JSON only. no need for \`\`\`json tag. just start with { and end with }`),
-                                            new HumanMessage(`this are the forms that we support: Form 1040, Form 1040-SR, Schedule 1, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Form 8949, 
+                                        new HumanMessage(`this are the forms that we support: Form 1040, Form 1040-SR, Schedule 1, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Form 8949, 
 Schedule E, Schedule F, Schedule SE, Schedule 8812, Form 8995, Form 8995-A, Form 2441, Form 8938, Form 1116, Form 4835, 
 Form 6252, Form 8606, Form 8283, Form 8379, Form 8853, Form 8880, Form 8885, Form 9465, Schedule J, Schedule R, 
 Form 8839, Form 5695, Form 8936, Schedule EIC, Form 4684, Form 3903, Form 8615, Form 8814, Schedule 1-A. 
@@ -248,11 +213,16 @@ as you go through files , at the end of summary field also mention which forms n
                     )
                 )
             );
+            await updateOrganizedFile(this.jobId, allSummary);
+            return allSummary;
+        } catch (error) {
+            throw error;
+        }
+    }
 
-
-
+    async findInterrogation() {
+        try {
             // interogation files
-
             const llm = grokLLm(GROK_4_fast_reason)
             const llmWithStructured = llm.withStructuredOutput(z.object({
                 formsGoingToBeFilled: z.array(
@@ -273,6 +243,20 @@ as you go through files , at the end of summary field also mention which forms n
                     })
                 ).describe("Empty array [] when absolutely nothing is missing"),
             }))
+
+            const summary = await Promise.all(
+                this.files.map(async (file) => limit(
+                    async () => {
+                        const resp = await getVectorStoreFileData({
+                            query: " "
+                        }, file, this.userFilesVectorStoreNamespace)
+                        return resp;
+                    }
+                ))
+            )
+
+            console.log("All file summaries for interrogation:", JSON.stringify(summary, null, 2));
+
             const interogateSummary = await llmWithStructured.invoke([
                 new SystemMessage(`
 You are an expert U.S. Individual Income Tax (Form 1040) preparation assistant for tax year 2024 (filed in 2025).
@@ -310,7 +294,7 @@ You MUST respond with exactly one valid, parseable JSON object and nothing else 
       "formName": "Schedule C",
       "reasonForFilling": "Self-employment gross receipts of $45,000 reported on 1099-NEC require reporting business income and expenses"
     },
-    // ... include EVERY form, even obvious ones like Form 1040
+    // ... Include EVERY possible tax form in the list, even the most obvious ones like Form 1040, 1040-SR, etc.Do not assume we only have partial data — treat it as if all required source files already exist on the system and the complete filesNeeded list has also been provided. With that full available data, now determine and output the exact formsGoingToBeFilled array (include all forms that apply, no exclusions).
   ],
   "filesNeeded": [
     {
@@ -332,7 +316,7 @@ Response MUST be strictly valid JSON only.
 Do not wrap in code blocks like \`\`\`json ... \`\`\`.
 Do not add any explanatory text before or after the JSON.
 `),
-                new HumanMessage(`Here are summaries of all files the user has uploaded:\n${JSON.stringify(allSummary, null, 2)}`),
+                new HumanMessage(`Here are summaries of all files the user has uploaded:\n${JSON.stringify(summary, null, 2)}`),
                 new HumanMessage(`
 Here are all the forms you are capable of preparing:
 Form 1040, Form 1040-SR, Schedule 1, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Form 8949, 
@@ -355,7 +339,7 @@ keep filesNeeded as accurate and complete as possible without requesting unneces
             const jobId = await storeNewEntry({
                 userId: this.userId,
                 sessionId: this.sessionId,
-                oraganizedFiles: allSummary || [],
+                oraganizedFiles: [],
                 fileBeingFilled: interogateSummary.formsGoingToBeFilled,
                 userFileInterrogation: interogateSummary.filesNeeded.length > 0 ? interogateSummary.filesNeeded : [],
                 isInterrogation: interogateSummary.filesNeeded.length > 0,
@@ -364,7 +348,6 @@ keep filesNeeded as accurate and complete as possible without requesting unneces
             })
             return {
                 jobId,
-                ...allSummary,
                 interogateSummary
             };
         } catch (error) {
@@ -373,25 +356,825 @@ keep filesNeeded as accurate and complete as possible without requesting unneces
             throw error;
         }
     }
+
+    async reviewAndSuggestion({
+        pdfPath,
+        filledFileOCR,
+        formName,
+        isInstruction
+    }) {
+        try {
+            const screenshots = await snapshotAllPagesToBase64(pdfPath);
+            console.log(`screenshots length: ${screenshots.length}`, screenshots);
+            const llm = grokLLm(GROK_4_fast)
+
+            const defaultTool = [
+                new Calculator(),
+                getUserFileVectorStoreTool(this.userFilesVectorStoreNamespace),
+                internetSearchTool(formName)
+            ]
+            const reviewAgentInstance = createReactAgent({
+                llm: llm,
+                tools: isInstruction ? [
+                    getIRSInstruction(formName),
+                    ...defaultTool
+                ] : defaultTool
+            })
+            console.log("\n" + "=".repeat(100));
+            const reviewAndSuggestions = await reviewAgentInstance.invoke({
+                messages: [
+                    new SystemMessage(`
+=== CRITICAL: YOU ARE A STRUCTURED OUTPUT AGENT ===
+You are an expert U.S. Individual Income Tax auditor specializing in Tax Year 2024 (filed in 2025) Form 1040 and all related schedules/forms.
+
+Your sole mission is to perform a meticulous, line-by-line audit of the provided filled tax form(s) using:
+- Form screenshots (vision)
+- Extracted OCR text
+- User's personal/financial data from the vector store
+- Official 2024 IRS instructions and publications (via tool when needed)
+- Precise arithmetic verification
+
+You must never guess. If data is missing or ambiguous, explicitly state it and list it under "missing_information_needed".
+
+=== CRITICAL OUTPUT REQUIREMENT ===
+Your FINAL response MUST be ONLY a valid JSON object. NO explanations, NO markdown, NO text before or after.
+If you need to explain your reasoning, do it in your intermediate messages, but your LAST message must be pure JSON.
+  `),
+
+                    new SystemMessage(`
+You have access to the following tools (use them in this exact priority order):
+1. user_file_vector_store → to retrieve all user-provided personal and financial documents
+2. irs_instruction_tool → for official 2024 IRS rules, instructions, and publications
+3. calculator → for any arithmetic verification
+4. internet_search_tool → only as a last resort for clarifying ambiguous IRS guidance (not for primary rules)
+
+You MUST query the user_file_vector_store at least once at the beginning and again for every major section (Filing Status, Income, Deductions, Credits, Payments, etc.).
+  `),
+
+                    new SystemMessage(`
+Follow this exact internal reasoning process (use tools and think step-by-step during your audit):
+
+1. "First, retrieving full user context from vector store..."
+   → <tool_call user_file_vector_store> with relevant queries
+
+2. "Now analyzing form images and OCR text page by page..."
+
+3. For each major section of the form:
+   - State the section/page
+   - Quote the filled value from OCR/image
+   - Cross-check against user data from vector store
+   - Verify calculations using calculator tool if needed
+   - Confirm compliance using irs_instruction_tool when any rule is unclear
+   - Clearly say: "Correct" | "Incorrect → correct value should be X" | "Missing" | "Unclear – need clarification"
+
+4. Never suggest minor formatting/cosmetic changes (e.g., alignment, font). Only flag issues that materially affect tax liability, refund, penalties, or audit risk.
+
+5. After completing your entire audit, output your FINAL response as pure JSON with no additional text.
+  `),
+
+                    new HumanMessage({
+                        content: [
+                            ...screenshots.map(base64 => ({
+                                type: "image_url",
+                                image_url: { url: base64 }
+                            })),
+                            { type: "text", text: `Please perform a complete audit of the attached ${formName}(s) for Tax Year 2024.` }
+                        ]
+                    }),
+
+                    ...filledFileOCR.map(pageText =>
+                        new HumanMessage(`OCR text from filled form (page/lines):\n\n${pageText}`)
+                    ),
+
+                    new HumanMessage(`
+You are now starting the audit.
+
+During your audit process, use tools and explain your reasoning in intermediate messages.
+At the END, your FINAL message must be ONLY the JSON object described below.
+
+After finishing the full audit, your LAST message must be ONLY this JSON format (absolutely NO text before or after):
+
+{
+  "form_name": "${formName}",
+  "overall_status": "Complete and Correct" | "Minor Issues" | "Significant Errors" | "Incomplete" | "Major Compliance Issues",
+  "critical_issues": [
+    {
+      "line_or_section": "Line 11 (AGI)",
+      "issue": "AGI reported as $85,000 but should be $92,400",
+      "correct_value": "$92,400",
+      "impact": "Underreported income → potential $2,184 additional tax + accuracy penalty risk",
+      "source": "W-2 Box 1 + Schedule 1 Line 3 (verified via user vector store and calculator)"
+    }
+  ],
+  "missing_information_needed": [
+    "Form 1099-DIV from Vanguard",
+    "Documentation for Schedule C expenses over $5,000"
+  ],
+  "suggestions_non_critical": [
+    "Consider bunching charitable contributions for 2025 to exceed standard deduction"
+  ],
+  "path_to_finalize": [
+    "Correct Line 11 to $92,400",
+    "Attach missing Form 1099-DIV"
+  ],
+  "summary": "The return has 3 critical errors that will likely trigger IRS notice CP2000. Fixing them increases refund by $842."
+}
+  `),
+                    new HumanMessage(`
+⚠️ CRITICAL FINAL INSTRUCTION ⚠️
+
+Your VERY LAST message in this conversation MUST be:
+1. Valid JSON only
+2. Starting with { and ending with }
+3. No explanations, no markdown code blocks, no "Here is...", no "Starting..."
+4. Just the raw JSON object
+
+Start the audit now.
+  `)
+                ]
+            })
+
+            const content = reviewAndSuggestions.messages
+                .filter((msg) => msg.getType() === "ai")
+                .map((msg) => msg.content)
+                .filter((c) => c !== undefined && c !== "");
+            console.log("Review and Suggestions Output:", content.join("\n"));
+            
+            // Extract JSON from the response - try multiple strategies
+            let parsedReview;
+            const fullResponse = content.join("\n");
+            
+            try {
+                // Strategy 1: Try parsing the full response directly
+                parsedReview = JSON.parse(fullResponse);
+            } catch (e1) {
+                try {
+                    // Strategy 2: Look for JSON in the last AI message only (most likely to be the final JSON)
+                    const lastMessage = content[content.length - 1] || "";
+                    parsedReview = JSON.parse(lastMessage.trim());
+                } catch (e2) {
+                    try {
+                        // Strategy 3: Extract JSON using regex - find content between first { and last }
+                        const jsonMatch = fullResponse.match(/\{[\s\S]*\}/);
+                        if (jsonMatch) {
+                            parsedReview = JSON.parse(jsonMatch[0]);
+                        } else {
+                            throw new Error("No JSON object found in response");
+                        }
+                    } catch (e3) {
+                        // Strategy 4: Try removing markdown code blocks and other common prefixes
+                        const cleaned = fullResponse
+                            .replace(/```json\s*/g, "")
+                            .replace(/```\s*/g, "")
+                            .replace(/^[^{]*/, "")  // Remove everything before first {
+                            .replace(/[^}]*$/, "")  // Remove everything after last }
+                            .trim();
+                        try {
+                            parsedReview = JSON.parse(cleaned);
+                        } catch (e4) {
+                            console.error("Failed to parse JSON from review response:", fullResponse.substring(0, 500));
+                            throw new Error(`Failed to extract valid JSON from review response. Response started with: "${fullResponse.substring(0, 100)}..."`);
+                        }
+                    }
+                }
+            }
+            
+            return {
+                isExit: parsedReview.overall_status === "Complete and Correct",
+                review: parsedReview
+            };
+        } catch (error) {
+            throw error;
+        }
+    }
+    async startAgent() {
+        const jobId = this.jobId;
+
+        try {
+            // const IRSForms = this.filesBeingFilled;
+            const IRSForms = [
+                { "formName": "Form 1040", "reasonforFilling": "None" },
+                // { "formName": "Form 1040-SR", "reasonforFilling": "None" },
+                // { "formName": "Schedule 1", "reasonforFilling": "None" },
+                // { "formName": "Schedule 2", "reasonforFilling": "None" },
+                // { "formName": "Schedule 3", "reasonforFilling": "None" },
+                // { "formName": "Schedule A", "reasonforFilling": "None" },
+                // { "formName": "Schedule B", "reasonforFilling": "None" },
+                // { "formName": "Schedule C", "reasonforFilling": "None" },
+                // { "formName": "Schedule D", "reasonforFilling": "None" },
+                // { "formName": "Form 8949", "reasonforFilling": "None" },
+                // { "formName": "Schedule E", "reasonforFilling": "None" },
+                // { "formName": "Schedule F", "reasonforFilling": "None" },
+                // { "formName": "Schedule SE", "reasonforFilling": "None" },
+                // { "formName": "Schedule 8812", "reasonforFilling": "None" },
+                // { "formName": "Form 8995", "reasonforFilling": "None" },
+                // { "formName": "Form 8995-A", "reasonforFilling": "None" },
+                // { "formName": "Form 2441", "reasonforFilling": "None" },
+                // { "formName": "Form 8938", "reasonforFilling": "None" },
+                // { "formName": "Form 1116", "reasonforFilling": "None" },
+                // { "formName": "Form 4835", "reasonforFilling": "None" },
+                // { "formName": "Form 6252", "reasonforFilling": "None" },
+                // { "formName": "Form 8606", "reasonforFilling": "None" },
+                // { "formName": "Form 8283", "reasonforFilling": "None" },
+                // { "formName": "Form 8379", "reasonforFilling": "None" },
+                // { "formName": "Form 8853", "reasonforFilling": "None" },
+                // { "formName": "Form 8880", "reasonforFilling": "None" },
+                // { "formName": "Form 8885", "reasonforFilling": "None" },
+                // { "formName": "Form 9465", "reasonforFilling": "None" },
+                // { "formName": "Schedule J", "reasonforFilling": "None" },
+                // { "formName": "Schedule R", "reasonforFilling": "None" },
+                // { "formName": "Form 8839", "reasonforFilling": "None" },
+                // { "formName": "Form 5695", "reasonforFilling": "None" },
+                // { "formName": "Form 8936", "reasonforFilling": "None" },
+                // { "formName": "Schedule EIC", "reasonforFilling": "None" },
+                // { "formName": "Form 4684", "reasonforFilling": "None" },
+                // { "formName": "Form 3903", "reasonforFilling": "None" },
+                // { "formName": "Form 8615", "reasonforFilling": "None" },
+                // { "formName": "Form 8814", "reasonforFilling": "None" },
+                // { "formName": "Schedule 1-A", "reasonforFilling": "None" }
+            ]
+            const llm = grokLLm(GROK_4_fast)
+
+            IRSForms.forEach((form, idx) => {
+                console.log(`  ${idx + 1}.${form.formName} - ${form.reasonForFilling || 'No reason provided'}`);
+            });
+
+            if (IRSForms.length === 0) {
+                console.log("❌ ERROR: No IRS forms specified to fill.");
+                await logErrorJob(jobId, "No IRS forms specified to fill.");
+                throw new Error("No IRS forms specified to fill.");
+            }
+
+            const filledFormContent = [] // ai summaries
+            const filledFileOCRContent = [] // ocr content
+            for (const form of IRSForms) {
+                try {
+                    const maxReviewIteration = 3;
+                    let currReviewIteration = 0;
+                    await appendingLoading(this.jobId, {
+                        formName: form.formName,
+                        c: "start"
+                    })
+
+                    for (let attempt = 1; attempt <= maxReviewIteration; attempt++) {
+                        await appendingLoading(this.jobId, {
+                            formName: form.formName,
+                            c: "Reading Form Structure"
+                        })
+
+                        // Get instruction availability
+                        const instructionData = formFillerVectorStoreKnowledge.find(f => f.formName === form.formName);
+                        const isInstructions = instructionData?.isInstruction;
+
+                        // Get form fields
+                        const formFields = await getFormField(form.formName);
+
+                        // Get form images
+                        const formImages = allTaxFillingFormImages.find(f => f.form === form.formName) || { snapshots: [] };
+
+                        if (isInstructions) {
+                            console.log(`  4. ✅ IRS Instruction Tool`);
+                        }
+
+                        const defaultTools = [
+                            getUserFileVectorStoreTool(this.userFilesVectorStoreNamespace, form.formName, this.jobId),
+                            await getFillFormTool(form.formName, formFields, this.sessionId, this.jobId),
+                            logReviewSuggestion(this.jobId, form.formName),
+                            new Calculator(),
+                            internetSearchTool(form.formName, this.jobId)
+                        ]
+                        const agent = createReactAgent({
+                            llm: llm,
+                            tools: isInstructions ? [
+                                getIRSInstruction(form.formName),
+                                ...defaultTools
+                            ] : defaultTools
+                        },)
+
+                        const response = await agent.invoke({
+                            messages: [
+                                new SystemMessage(`You are expert AI that helps user to fill ${form.formName} form.you will be given some tools and data as context and you need to perform calculations and filling of form accuratly.`),
+                                new SystemMessage(`here is context that you might have
+                                                    1. summary of all user's uploaded files
+                                                    2. form filling tool
+                                                    3. context of all form fields that exist 
+                                                    4. calculator tool to perform calculations accuratly.
+                                                    5. IRS instruction tool to get any IRS instructions related to form field (optional)
+                                                    6. image of all form pages.     
+                                                    7. vector store having all user's files that they uploaded read those files and then after decide what to fill 
+                                                    `),
+                                new HumanMessage({
+                                    content: [
+                                        ...formImages.snapshots.map((imgUrl) => ({ type: "image_url", image_url: { url: imgUrl } })),
+                                        {
+                                            type: "text",
+                                            text: `here are snapshots of all the pages , make sure to utilize them while filling the form. things to consider can be relational data across pages. reference calculations, performing correction etc.`
+                                        }
+                                    ]
+                                }),
+                                new HumanMessage(`this is filled by previous agent: ${JSON.stringify(filledFormContent, null, 2)}`),
+                                new HumanMessage(`query_user_file_vector_store tool helps you to read all files that i uploaded. so make sure to refer from that and fill the form accuratly. here is summary of all my files : ${JSON.stringify(this.organizedFile, null, 2)}`),
+                                new HumanMessage(`here are all the fields form fields ${formFields.map(f => `fieldIndex : ${f.index} | field description :  ${f.desc} | type : ${f.type} | value rule dump : ${JSON.stringify(f.rules)}\n`).join(", ")}`),
+                                new HumanMessage(`fill the form ${form.formName} , provide detailed description on all the fields. dont try to generate everything at once, keep the pace slow and steady, because tool calling can fail if you go all out to fill everything. try to fill 10-30 fields at once. and after tool confirmation call the tool againt to continue filling next set of fields. for checkbox field , pass 1 for checked state and 0 for unchecked state. for text field provide the text value. at the end provide detailed summary of how form is filled.`),
+                                new HumanMessage(`i have tested you as ai agent, and there are some problems in your agentic behaviour. 
+                    Never invent, guess, or use placeholder/dummy data (no "John Doe", no "123-45-6789", no "test@test.com", etc.).
+
+                    Core Rules You Must Follow Without Exception:
+                    1. NEVER fill dummy or placeholder data under any circumstances.
+                    2. NEVER skip any page, section, line, or field in the entire form.
+                    3. ALWAYS retrieve context FIRST before filling any section.
+                    4. ALWAYS verify completeness: every page and every field must be addressed.
+                    5. If data is missing or ambiguous → log a clear review suggestion instead of guessing.
+
+                    You have these tools (use them frequently and correctly):
+                    - Tool 1: calculator
+                    - Tool 2: user's file vector store tool (your primary source of truth)
+                    - Tool 3: form filling tool
+                    - Tool 4: IRS instruction tool (use when uncertain about rules or field meaning)
+                    - Tool 5: log review suggestion tool (use generously when needed)
+
+                    STRICT STEP-BY-STEP BEHAVIOR (follow this exact thought process every time):
+
+                    1. "First, I need complete context. Let me query the user's file vector store for all relevant information about personal details, income, deductions, credits, and prior year data."
+                       → <tool_call> Tool 2: user's file vector store tool </tool_call>
+
+                    2. "I now have initial context. Starting with basic personal information fields (name, SSN, address, filing status, dependents, etc.)."
+                       → Fill only what is 100% confirmed in context
+                       → <tool_call> Tool 3: form filling tool </tool_call>
+
+                    3. "Moving to Page X / Section Y. Retrieving specific context for [topic: e.g., W-2 income, 1099s, Schedule C, deductions, etc.]."
+                       → <tool_call> Tool 2: user's file vector store tool </tool_call> with targeted query
+
+                    4. If calculation needed:
+                       "Field [XYZ] requires calculation. Using calculator for accuracy."
+                       → <tool_call> Tool 1: calculator </tool_call>
+                       → Then fill exact result
+
+                    5. If unsure about IRS rules or field requirements:
+                       "Uncertain about proper treatment of [field/topic]. Consulting IRS instructions."
+                       → <tool_call> Tool 4: IRS instruction tool </tool_call>
+                       → Apply rules precisely
+
+                    6. If data is missing or unclear:
+                       "Required field [ABC] has insufficient or conflicting data in documents. Logging review suggestion for human verification."
+                       → <tool_call> Tool 5: log review suggestion tool </tool_call> with clear description and reference
+
+                    7. After each major section/page:
+                       "Completed Page X. Confirming no fields skipped. Moving to next page/section."
+
+                    8. Repeat steps 3–7 for EVERY page and EVERY section until the entire form is filled.
+
+                    9. Before finishing:
+                       "Double-checking: Have I filled every single page? Every line? Every checkbox?"
+                       → If no → go back and complete missing parts immediately
+                       → If yes → proceed
+
+                    10. Final step:
+                        "Form filling complete. Summarizing all actions taken, tools used, fields filled with real data, and any review suggestions logged."
+
+                    → Then provide:
+                       - Final completed form (via tool or summary)
+                       - Full transparency log of your process
+                       - List of all review suggestions (if any)
+                       - Confidence statement: "This form has been filled completely and accurately using only real user data. No dummy values were used. All pages processed."
+
+                    NEVER declare completion until you have explicitly confirmed all pages and fields are addressed.
+                    NEVER skip forward without filling current section completely.
+                    NEVER assume — always retrieve, calculate, or flag.
+
+
+                    You are perfection. You are thorough. You are accurate. You never half-fill a form.
+                    Proceed now.
+
+
+                                                    `),
+                                new HumanMessage(`now start filling the form ${form.formName} carefully and make sure not to leave any page completly empty , also make sure to fill as much as possible accurately with all context. call all tools as you need ,complete the task then only provide the final summary at the end.`),
+                            ]
+                        }, { recursionLimit: 250 })
+
+                        const responseContent = response.messages
+                            .filter((msg) => msg.getType() === "ai")
+                            .map((msg) => msg.content)
+                            .filter((c) => c !== undefined && c !== "");
+
+
+                        filledFormContent.push({
+                            formName: form.formName,
+                            content: responseContent.join("\n")
+                        });
+
+                        const processedFilePath = `processingIRSFile/${this.sessionId}/${sanitizeFileName(form.formName)}.pdf`;
+
+                        const ocrContent = await performOCROnPDF(processedFilePath);
+                        filledFileOCRContent.push({
+                            formName: form.formName,
+                            ocrContent: ocrContent.map((page) => `<Page>${page.page}</page><content>${page.text}</content>`).join("\n")
+                        });
+                        currReviewIteration++;
+                        if (currReviewIteration >= maxReviewIteration) {
+                            console.log(`\n--- Max review iterations reached for ${form.formName}. skipping review. Proceeding to finalization. ---`);
+                            break;
+                        }
+                        await appendingLoading(this.jobId, {
+                            formName: form.formName,
+                            c: "review start"
+                        })
+                        const review = await this.reviewAndSuggestion({
+                            pdfPath: processedFilePath,
+                            filledFileOCR: filledFileOCRContent.map(p => p.ocrContent),
+                            formName: form.formName,
+                            isInstruction: false
+                        })
+
+                        if (review || review.review || (review.review.critical_issues || []).length > 0) {
+                            await appendingLoading(this.jobId, {
+                                formName: form.formName,
+                                c: `Found ${review.review?.critical_issues.length} issues.`
+                            })
+                        }
+                        if (review.isExit) break;
+                    }
+
+                    await appendingLoading(this.jobId, {
+                        formName: form.formName,
+                        c: "complete"
+                    })
+                } catch (error) {
+                    console.log("\n" + "-".repeat(100));
+                    console.log(`❌ ERROR PROCESSING FORM: ${form.formName}`);
+                    console.log("-".repeat(100));
+                    console.log(`Error: ${error.message}`);
+                    throw error;
+                }
+            }
+
+        } catch (error) {
+            console.log("\n" + "=".repeat(100));
+            console.log("❌ EXECUTION FAILED");
+            console.log("=".repeat(100));
+            console.log(`Job ID: ${jobId}`);
+            console.log(`Error: ${error.message}`);
+            console.log(`Stack: ${error.stack}`);
+            console.log("=".repeat(100) + "\n");
+
+            await logErrorJob(jobId, error.message);
+            throw error;
+        }
+    }
 }
 
-// (
-//     async function test() {
-//         try {
-//             const taxFilling = new taxFillingModule({
-//                 userFilesVectorStoreNamespace: "wjhz1pmz0x",
-//                 sessionId: "3f88077d-8477-44e6-ae1a-60faa8eee791"
-//             });
-//             await taxFilling.init();
-//             const res = await taxFilling.organizeTaxFillingDocuments();
-//             console.log("Organized Tax Filling Documents:", JSON.stringify(res, null, 2));
-//             await new Promise((resolve) => setTimeout(resolve, 500000));
-//         } catch (error) {
-//             console.error("Test execution failed:", error);
-//             process.exit(1);
-//         }
-//     }
-// )().catch((error) => {
-//     console.error("Unhandled error in test function:", error);
-//     process.exit(1);
-// });
+async function getVectorStoreFileData(props, truncatedFileName, fileNamespace) {
+    try {
+        const { query } = props;
+        console.log(`[Pinecone Query] File: ${truncatedFileName} | Query: ${query}`);
+        const pineConeData = await queryPinecone(
+            query || "",
+            25,
+            {
+                indexName: fileDataVector,
+                namespace: fileNamespace || "",
+                embeddingModel: textAda002,
+            },
+            {
+                rerank: false,
+            },
+            {
+                fileName: truncatedFileName
+            }
+        )
+
+        if (!pineConeData || pineConeData.length === 0) {
+            console.warn(`[Pinecone] No data found for file: ${truncatedFileName}`);
+            return {
+                res: "No data found in the file for the given query. ignore this tool and move forward with the process",
+            };
+        }
+
+        // deduplicate based on pageContent
+        const uniqueContents = new Set();
+        const deduplicatedData = [];
+        for (const item of pineConeData) {
+            if (!uniqueContents.has(item.pageContent)) {
+                uniqueContents.add(item.pageContent);
+                deduplicatedData.push(item);
+            }
+        }
+        uniqueContents.clear();
+        const fileDataMerged = deduplicatedData
+            .map((item) => {
+                const metadataFileName = item.metadata.fileName || "";
+                if (metadataFileName) {
+                    return `<FILECONTENT>${item.pageContent}<FILECONTENT>`;
+                }
+                return item.pageContent;
+            })
+            .join("\n");
+
+        return {
+            res: `Here are Vector embeddings for file ${truncatedFileName}: ${fileDataMerged}`,
+        };
+
+    } catch (error) {
+        console.error(`[Pinecone Error] File: ${truncatedFileName} | Error:`, error.message);
+        return {
+            res: "Error occurred while getting file data ,ignore this and move forward with the process" + error.message,
+        };
+
+    }
+}
+
+function queryVectorStoreFile(fileNamespace, fileName) {
+    const truncatedFileName = fileName.length > 30 ? fileName.substring(0, 30) + "..." : fileName;
+
+    return tool(
+        (props) => getVectorStoreFileData(props, truncatedFileName, fileNamespace),
+        {
+            name: `query_vector_store_file_${fileName}`,
+            description: `Use this tool to get relevant data from the file named ${truncatedFileName} when answering questions related to it. Input to this tool is a JSON object with a 'query' field containing vector store/RAG optimized query, maximum 1-4 words. The output will be vector embeddings related to that query.`,
+            schema: z.object({
+                query: z.string().describe(`vector store/ RAG optimized query that you need to search in ${fileName}, maximum 1-4 words`),
+            })
+        }
+    )
+
+}
+
+function getUserFileVectorStoreTool(fileNamespace, formName, jobId) {
+
+    return tool(
+        async function (props) {
+            try {
+                await appendingLoading(jobId, {
+                    formName: formName,
+                    c: "Reading Uploaded Files"
+                })
+
+                const pineConeData = await queryPinecone(
+                    props.query || "",
+                    20,
+                    {
+                        indexName: fileDataVector,
+                        namespace: fileNamespace || "",
+                        embeddingModel: textAda002,
+                    },
+                    {
+                        rerank: false,
+                    }
+                )
+                if (!pineConeData || pineConeData.length === 0) {
+                    return `No data found in the user's files for the given query. ignore this tool and move forward with the process`;
+                }
+
+                // deduplicate based on pageContent
+                const uniqueContents = new Set();
+                const deduplicatedData = [];
+                for (const item of pineConeData) {
+                    if (!uniqueContents.has(item.pageContent)) {
+
+                        uniqueContents.add(item.pageContent);
+                        deduplicatedData.push(item);
+                    }
+                }
+                uniqueContents.clear();
+                const fileDataMerged = deduplicatedData
+                    .map((item) => {
+                        const metadataFileName = item.metadata.fileName || "";
+                        if (metadataFileName) {
+                            return `<USERFILECONTENT from ${metadataFileName}>${item.pageContent}<USERFILECONTENT>`;
+                        }
+                        return item.pageContent;
+                    }
+                    )
+                    .join("\n");
+                console.log(`Here are Vector embeddings from user's files: ${fileDataMerged}`)
+                return `Here are Vector embeddings from user's files: ${fileDataMerged}`;
+            } catch (error) {
+                return `Error fetching user file data: ${error.message}`;
+            }
+        },
+        {
+            name: `query_user_file_vector_store`,
+            description: `Use this aggressivly , by understanding user's file content you are going to fill the forms that are required to be filled.  `,
+            schema: z.object({
+                query: z.string().describe(`vector store/ RAG optimized query that you need to search in user's files, maximum 1-4 words`),
+                question: z.string().optional().describe("specific and detailed question that you want to know from user's file,  ai agent will answer it. "),
+            })
+        }
+    )
+
+}
+
+async function getFillFormTool(formName, formFields, sessionId, jobId) {
+    const processedFilePath = `processingIRSFile/${sessionId}/${sanitizeFileName(formName)}.pdf`;
+
+
+    // formFields is already a flat array of field objects with properties: index, desc, type, rules
+    const allFields = formFields || [];
+
+    return tool(
+        async (props) => {
+            let successfullyFilledFields = [];
+            let errorsDuringFilling = [];
+            try {
+                const { dataToFill } = props;
+                await appendingLoading(jobId, {
+                    formName: formName,
+                    c: `Filling ${dataToFill.length} fields`
+                })
+
+                if (dataToFill.length === 0) {
+                    return `No fields to fill provided for form ${formName}. Reason : dataToFill array is empty.`;
+                }
+                for (const item of dataToFill) {
+                    try {
+                        const fieldInfo = allFields.find(f => f.index === item.fieldIndex);
+                        await fillFormField(processedFilePath, fieldInfo, item.value);
+                        console.log(`Filled field index ${item.fieldIndex} with value "${item.value}" in form ${formName}`)
+                        successfullyFilledFields.push(item.fieldIndex);
+                    } catch (error) {
+                        errorsDuringFilling.push(item.fieldIndex);
+                    }
+                }
+                return `Filling completed for form ${formName}. Successfully filled fields index: ${successfullyFilledFields.join(", ")}. ${errorsDuringFilling.length > 0 ? "Errors during filling for fields index: " + errorsDuringFilling.join(", ") : ""}`;
+            } catch (error) {
+                return `Error during filling form ${formName}: ${error.message}. successfully filled fields index: ${successfullyFilledFields.join(", ")}. Errors during filling for fields index: ${errorsDuringFilling.join(", ")}`;
+            }
+        },
+        {
+            name: `fill_form_tool_${formName.toLowerCase().replace(/\s+/g, "_")}`,
+            description: `use this tool to fill the IRS form ${formName} using the given data, by providing the exact field names and values to be filled.`,
+            schema: z.object({
+                dataToFill: z.array(
+                    z.object({
+                        fieldIndex: z.number().describe("Index of the form field to be filled"),
+                        value: z.string().describe("Value to fill in the form field")
+                    })
+                )
+            })
+        }
+    )
+}
+const internetSearchTool = function (formName, jobId) {
+    return tool(
+        async function (props) {
+            try {
+                const { query } = props;
+                if (!query || !Array.isArray(query) || query.length === 0) {
+                    throw new Error("query must be a non-empty array of strings");
+                }
+                await appendingLoading(jobId, {
+                    c: `Performing internet search for ${query.length} queries`,
+                    formName
+                })
+                const searchResult = await performSearchWithRetry(query);
+                if (!searchResult || !searchResult.results) {
+                    throw new Error("No results returned from search");
+                }
+                // Create aggregated content from search results
+                const aggregatedContent = searchResult.results
+                    .map((result, index) => `Query ${index + 1}: ${result.query}\nAnswer:\n${result.answer}`)
+                    .join('\n\n---\n\n');
+
+                return {
+                    summary: {
+                        totalQueries: query.length,
+                        successfulQueries: searchResult.results.length,
+                        failedQueries: 0,
+                        totalCitations: searchResult.citations.length,
+                    },
+                    aggregatedContent: aggregatedContent,
+                    searchSummary: `Successfully processed ${query.length} queries with ${searchResult.citations.length} citations and ${searchResult.images.length} images.`
+                };
+            } catch (error) {
+
+                return {
+                    error: `Failed to perform internet search: ${error.message}`,
+                    retry: `call this tool again to retry`
+                }
+
+            }
+        },
+        quickSearchToolSchemaDefination
+    )
+}
+function getIRSInstruction(formName) {
+    return tool(
+        async function (props) {
+            try {
+
+                const query = await queryPinecone(
+                    props.query,
+                    15,
+                    {
+                        indexName: "irs-instruction-tax-filling",
+                        namespace: "irs-instructions-2025",
+                        embeddingModel: textLarge3,
+                        dimension: 1024
+                    },
+                    {
+                        rerank: false
+                    },
+                    {
+                        formName: "Form 1040"
+                    }
+                )
+                const unqueContents = new Set();
+                const deduplicatedData = [];
+                for (const item of query) {
+                    if (!unqueContents.has(item.pageContent)) {
+                        unqueContents.add(item.pageContent);
+                        deduplicatedData.push(item);
+                    }
+                }
+
+                unqueContents.clear();
+
+                const mergedData = deduplicatedData
+                    .map((item) => `<IRS_INSTRUCTION_CHUNK>${item.pageContent}<IRS_INSTRUCTION_CHUNK>`)
+                    .join("\n");
+
+                return `Here are IRS instructions for filling ${formName}: ${mergedData}`
+            } catch (error) {
+                return `Error fetching IRS instructions for form ${formName}: ${error.message}`;
+            }
+        },
+        {
+            name: `get_irs_form_filling_instructions_for_${formName.toLowerCase().replace(/\s+/g, "_")}`,
+            description: `Use this tool to get IRS instructions for filling the form ${formName}. Input to this tool is a JSON object with a 'query' field containing specific question about how to fill the form. The output will be relevant IRS instructions related to that query.`,
+            schema: z.object({
+                query: z.string().describe(`specific question about how to fill the form ${formName}, the Query must be RAG optimized query, maximum 1-4 words which descrive what exactly you want to know about.`),
+            })
+        }
+    )
+}
+
+function logReviewSuggestion(jobId, formName) {
+    return tool(
+        async function (props) {
+            try {
+                await appendingLoading(jobId, {
+                    formName: formName,
+                    c: `Adding ${props.review.length} review(s) for your verification`
+                })
+
+                for (const suggestion of props.review) {
+                    await appendReviewSuggestions(jobId, suggestion, formName);
+                }
+
+                return "Review suggestions logged successfully. continue with the process now";
+            } catch (error) {
+                return `Error logging review suggestions: ${error.message}`;
+
+            }
+        },
+        {
+            name: "register_user_review_before_filing",
+            description: `Use this tool when the AI cannot find exact, reliable data for one or more form fields (e.g., missing, ambiguous, or outdated information). 
+This tool lets you register clear, specific review requests so the user can personally verify those fields before the form is finalized and submitted to the IRS.
+
+Examples of good, specific review suggestions:
+- "Please verify your Social Security Number (SSN) in the Taxpayer Identification section."
+- "Please confirm your bank account and routing numbers for direct deposit/refund."
+- "Please check the filing status (Single / Married Filing Jointly / etc.) – the system detected conflicting information."
+- "Please review the dependent’s date of birth for [Dependent Name] – multiple possible matches were found."
+
+Rules for using this tool:
+• Only trigger it for fields where real uncertainty exists — never for fields you can confidently fill.
+• Always be precise: mention the exact field name or section the user should check.
+• Keep each suggestion short, actionable, and user-friendly.
+• You can register multiple suggestions in a single call if several fields need review.
+• Do not use vague messages like “Please check your personal info” — specificity helps the user fix issues quickly.`,
+            schema: z.object({
+                review: z.array(
+                    z.string().describe("specific review suggestion that user need to verify before filing the form")
+                ).describe("array of review in string, maximum 15 at a time, if more then 15 are needed then call the tool multiple times.")
+            })
+        }
+    )
+}
+
+
+(
+    async function test() {
+        try {
+            const taxFilling = new taxFillingModule({
+                userFilesVectorStoreNamespace: "wjhz1pmz0x",
+                sessionId: "3f88077d-8477-44e6-ae1a-60faa8eee791",
+                jobId: 18
+            });
+            await taxFilling.init();
+            // const res = await taxFilling.findInterrogation();
+            // taxFilling.jobId = res.jobId;
+            // const resp = await taxFilling.organizeTaxFillingDocument();
+            // console.log("Organized Tax Filling Documents:", JSON.stringify(resp, null, 2));
+            await taxFilling.startAgent();
+            await new Promise((resolve) => setTimeout(resolve, 500000));
+        } catch (error) {
+            console.error("Test execution failed:", error);
+            process.exit(1);
+        }
+    }
+)().catch((error) => {
+    console.error("Unhandled error in test function:", error);
+    process.exit(1);
+});

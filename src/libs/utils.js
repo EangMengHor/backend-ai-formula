@@ -933,3 +933,73 @@ export function generateOTP() {
     // Ensure 6-digit string output with leading zeros
     return otp.toString().padStart(6, '0');
 }
+
+export function sanitizeFileName(fileName) {
+    return fileName
+        .toLowerCase()
+        .replace(/\s+/g, "-")
+        .replace(/[^a-z0-9\-_.]/g, "")
+        .substring(0, 100);
+}
+
+async function createFlattenedForOCR(originalPath) {
+    const originalBytes = fs.readFileSync(originalPath);
+    const pdfDoc = await PDFDocument.load(originalBytes, {
+        ignoreEncryption: true,
+        updateMetadata: false
+    });
+
+    // This is the key: flatten form fields so text becomes visible
+    const form = pdfDoc.getForm();
+    if (form) {
+        form.flatten({
+            updateFieldAppearances: true  // ensures text looks exactly as user sees it
+        });
+    }
+
+    // Save as new PDF bytes (in memory)
+    const flattenedBytes = await pdfDoc.save({
+        useObjectStreams: false   // better compatibility with some OCR engines
+    });
+
+    return flattenedBytes;
+}
+/**
+ * Main OCR function – now works perfectly on filled digital forms
+ */
+export async function performOCROnPDF(originalPdfPath) {
+    try {
+        // Step 1: Create flattened version in memory (original stays unchanged!)
+        const flattenedPdfBytes = await createFlattenedForOCR(originalPdfPath);
+
+        // Step 2: Upload flattened version to OCR
+        const formData = new FormData();
+        const blob = new Blob([flattenedPdfBytes], { type: 'application/pdf' });
+
+        formData.append('data0', blob, path.basename(originalPdfPath));
+        formData.append('formName', 'sample');
+
+        const response = await fetch('https://backend.jamesscott.tech/webhook/OCR', {
+            method: 'POST',
+            body: formData
+            // No headers needed – fetch adds correct boundary
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`OCR API error ${response.status}: ${errorText}`);
+        }
+
+        const ocrResult = await response.json();
+
+        if (Array.isArray(ocrResult) && ocrResult.length > 0) {
+            return ocrResult;
+        }
+
+        return [];
+
+    } catch (error) {
+        console.error(`   OCR Failed:`, error.message);
+        return [];
+    }
+}

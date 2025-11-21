@@ -32,46 +32,7 @@ async function downloadPDF(url, outputPath) {
  * @param {string} pdfPath - Path to the PDF file
  * @returns {Promise<Array>} Array of objects with page number and text
  */
-async function performOCROnPDF(pdfPath) {
-    try {
-        // Read the PDF file
-        const pdfBuffer = fs.readFileSync(pdfPath);
 
-        // Create FormData for OCR API
-        const formData = new FormData();
-        formData.append('data0', pdfBuffer, {
-            filename: path.basename(pdfPath),
-            contentType: 'application/pdf'
-        });
-        formData.append('formName', 'sample');
-
-        // Call OCR API
-        console.log(`   🔍 Performing OCR on entire PDF...`);
-        const response = await fetch('https://backend.jamesscott.tech/webhook/OCR', {
-            method: 'POST',
-            body: formData,
-            headers: formData.getHeaders()
-        });
-
-        if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(`OCR API failed: ${response.statusText} - ${errorText}`);
-        }
-
-        const ocrResult = await response.json();
-
-        // OCR API returns array of objects with page and text
-        if (Array.isArray(ocrResult)) {
-            console.log(`   ✅ OCR completed for ${ocrResult.length} pages`);
-            return ocrResult;
-        }
-
-        return [];
-    } catch (error) {
-        console.error(`   ❌ Error performing OCR:`, error.message);
-        return [];
-    }
-}
 (
 
 

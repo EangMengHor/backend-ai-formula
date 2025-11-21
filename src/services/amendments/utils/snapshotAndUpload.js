@@ -43,7 +43,6 @@ export async function snapshotAndUpload(pdfPath, pageNumber, destPath, scale = 2
     process.cwd(),
     `snap-${baseName}-p${pageNumber}-${uniqueId}.png`
   );
-
   // Save PNG locally
   fs.writeFileSync(tmpFile, canvas.toBuffer("image/png"));
 

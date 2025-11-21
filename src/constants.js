@@ -17996,7 +17996,7 @@ export const allTaxFillingFormImages = [
         ]
     },
     {
-        "form": "Form 1040 SR",
+        "form": "Form 1040-SR",
         "folder": "Form_1040-SR",
         "pages": 4,
         "snapshots": [
@@ -18120,7 +18120,7 @@ export const allTaxFillingFormImages = [
         ]
     },
     {
-        "form": "Form 8995 A",
+        "form": "Form 8995-A",
         "folder": "Form_8995-A",
         "pages": 2,
         "snapshots": [
@@ -18548,7 +18548,7 @@ export const allTaxFillingFormImages = [
         ]
     },
     {
-        "form": "Schedule 1 A",
+        "form": "Schedule 1-A",
         "folder": "Schedule_1-A",
         "pages": 3,
         "snapshots": [
@@ -18761,3 +18761,42 @@ all possible purpose class :
 6. prior_year_reference
 7. correspondence
 8. misc`
+
+export const formFillerVectorStoreKnowledge = [
+    { "formName": "Schedule 1", "isInstruction": true },
+    { "formName": "Schedule 2", "isInstruction": true },
+    { "formName": "Schedule 3", "isInstruction": true },
+    { "formName": "Form 1040-SR", "isInstruction": true },
+    { "formName": "Schedule A", "isInstruction": false },
+    { "formName": "Form 1040", "isInstruction": true },
+    { "formName": "Schedule B", "isInstruction": true },
+    { "formName": "Schedule C", "isInstruction": true },
+    { "formName": "Schedule D", "isInstruction": true },
+    { "formName": "Schedule SE", "isInstruction": true },
+    { "formName": "Schedule 8812", "isInstruction": true },
+    { "formName": "Schedule F", "isInstruction": true },
+    { "formName": "Form 8995", "isInstruction": true },
+    { "formName": "Schedule E", "isInstruction": false },
+    { "formName": "Form 8995-A", "isInstruction": true },
+    { "formName": "Form 8949", "isInstruction": true },
+    { "formName": "Form 2441", "isInstruction": true },
+    { "formName": "Form 4835", "isInstruction": true },
+    { "formName": "Form 8863", "isInstruction": true },
+    { "formName": "Form 8800", "isInstruction": false },
+    { "formName": "Form 8379", "isInstruction": true },
+    { "formName": "Form 8885", "isInstruction": true },
+    { "formName": "Form 1116", "isInstruction": true },
+    { "formName": "Schedule J", "isInstruction": false },
+    { "formName": "Form 9465", "isInstruction": true },
+    { "formName": "Schedule R", "isInstruction": true },
+    { "formName": "Form 8936", "isInstruction": true },
+    { "formName": "Form 8283", "isInstruction": true },
+    { "formName": "Schedule EIC", "isInstruction": true },
+    { "formName": "Form 5695", "isInstruction": true },
+    { "formName": "Form 3903", "isInstruction": false },
+    { "formName": "Form 8889", "isInstruction": false },
+    { "formName": "Schedule 1-A", "isInstruction": false },
+    { "formName": "Form 8615", "isInstruction": true },
+    { "formName": "Form 8814", "isInstruction": true },
+    { "formName": "Form 4684", "isInstruction": true }
+]
