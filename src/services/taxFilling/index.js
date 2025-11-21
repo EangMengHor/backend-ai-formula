@@ -499,11 +499,11 @@ Start the audit now.
                 .map((msg) => msg.content)
                 .filter((c) => c !== undefined && c !== "");
             console.log("Review and Suggestions Output:", content.join("\n"));
-            
+
             // Extract JSON from the response - try multiple strategies
             let parsedReview;
             const fullResponse = content.join("\n");
-            
+
             try {
                 // Strategy 1: Try parsing the full response directly
                 parsedReview = JSON.parse(fullResponse);
@@ -538,7 +538,7 @@ Start the audit now.
                     }
                 }
             }
-            
+
             return {
                 isExit: parsedReview.overall_status === "Complete and Correct",
                 review: parsedReview
