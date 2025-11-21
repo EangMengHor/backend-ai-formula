@@ -42,7 +42,8 @@ import {
     supportTicketLimiter,
     deleteFileLimiter,
     userHistoryLimiter,
-    generalLimiter
+    generalLimiter,
+    testRateLimit
 } from "../../../middleware/rateLimiter.js";
 import { findAmendment } from "../controller/mtr/findAmendment.js";
 import { createMtrNewSession } from "../controller/mtr/createMtrNewSession.js";
@@ -54,6 +55,13 @@ const mtrRouter = Router()
 // api key generate
 // mtrRouter.route("/generate-api-key").post()
 
+
+mtrRouter.route("/test-ratelimit").post(
+    testRateLimit,
+    (_, res) => {
+        return res.status(MTR_Status_Codes.SUCCESS).json(new apiResponse(MTR_Status_Codes.SUCCESS, {}, "Rate limit test successful"));
+    }
+)
 // 2. API Key Validation - 60 req/min/IP
 mtrRouter.route("/validate-api-key").post(
     apiKeyValidationLimiter,
