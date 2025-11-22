@@ -73,7 +73,7 @@ export async function queryPinecone(
         query,
         limit
     )
-    console.log(`Initial similarity search results: ${initialResults.length}`, initialResults);
+    console.log(`Initial similarity search results: ${initialResults.length}`);
 
     if (!Array.isArray(initialResults) || initialResults.length === 0) {
         return [];
