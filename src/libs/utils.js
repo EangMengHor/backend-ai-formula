@@ -860,6 +860,11 @@ export async function mergePDFs(pdfPaths, destPath) {
     const mergedPdf = await PDFDocument.create();
 
     for (const pdfPath of pdfPaths) {
+        // check if file exist
+        if(!fs.existsSync(pdfPath)){
+            console.warn(`⚠️ PDF file not found, skipping: ${pdfPath}`);
+            continue;
+        }
         // Load input
         const pdfBytes = fs.readFileSync(pdfPath);
         const pdf = await PDFDocument.load(pdfBytes, { updateMetadata: false });
