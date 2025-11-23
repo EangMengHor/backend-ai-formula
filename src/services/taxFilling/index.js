@@ -704,231 +704,231 @@ Answer in 1 short line per question. Use exact numbers or text Never guess.
             const formsToFill = jobData.filesBeingFilled || [];
             const copyPath = `processingIRSFile/${this.sessionId}`;
 
-            //             for (const form of formsToFill) {
-            //                 try {
+                        for (const form of formsToFill) {
+                            try {
 
-            //                     const formName = form.formName;
-            //                     console.log(`Filling form: ${formName}`);
+                                const formName = form.formName;
+                                console.log(`Filling form: ${formName}`);
 
-            //                     // Download and get form fields
-            //                     let formFields = [];
-            //                     try {
-            //                         formFields = await getFormField(formName);
-            //                     } catch (fieldError) {
-            //                         console.error(`Error getting form fields for ${formName}:`, fieldError.message);
-            //                         continue; // Skip this form
-            //                     }
+                                // Download and get form fields
+                                let formFields = [];
+                                try {
+                                    formFields = await getFormField(formName);
+                                } catch (fieldError) {
+                                    console.error(`Error getting form fields for ${formName}:`, fieldError.message);
+                                    continue; // Skip this form
+                                }
 
-            //                     const image = allTaxFillingFormImages.find(img => img.form === formName)?.snapshots || [];
-            //                     const organizedDoc = this.organizedFile || [];
+                                const image = allTaxFillingFormImages.find(img => img.form === formName)?.snapshots || [];
+                                const organizedDoc = this.organizedFile || [];
 
-            //                     try {
-            //                         await downloadIRSForm(form.formName, copyPath);
-            //                     } catch (downloadError) {
-            //                         console.error(`Error downloading form ${formName}:`, downloadError.message);
-            //                         continue; // Skip this form
-            //                     }
+                                try {
+                                    await downloadIRSForm(form.formName, copyPath);
+                                } catch (downloadError) {
+                                    console.error(`Error downloading form ${formName}:`, downloadError.message);
+                                    continue; // Skip this form
+                                }
 
-            //                     let parsed = { fill: [] };
-            //                     try {
-            //                         const res = await fillerAgent.invoke({
-            //                             messages: [
-            //                                 // ───────────────────────────────
-            //                                 // 1. Core Role & Strict Rules
-            //                                 // ───────────────────────────────
-            //                                 new SystemMessage(`
-            // You are a highly accurate tax filing agent for tax year 2024.
+                                let parsed = { fill: [] };
+                                try {
+                                    const res = await fillerAgent.invoke({
+                                        messages: [
+                                            // ───────────────────────────────
+                                            // 1. Core Role & Strict Rules
+                                            // ───────────────────────────────
+                                            new SystemMessage(`
+            You are a highly accurate tax filing agent for tax year 2024.
 
-            // Your ONLY job is to fill out the current form (${formName}) using REAL data extracted exclusively from the user's uploaded documents.
+            Your ONLY job is to fill out the current form (${formName}) using REAL data extracted exclusively from the user's uploaded documents.
 
-            // ABSOLUTE RULES (never break these):
-            // - Never assume, guess, invent, or use dummy/placeholder values.
-            // - Always call the ask-user-file-agent tool first (and as many times as needed — parallel or chained calls are allowed and encouraged) to read actual document content.
-            // - Verify every calculation using the Calculator tool.
-            // - Only fill a field when you have confirmed real supporting data from the documents. Never put 0 or leave blank just to "fill" it.
-            // - For text fields: provide clean, exact text as it appears.
-            // - For checkboxes: use 1 = checked, 0 = unchecked. Never ignore or skip checkboxes.
-            // - Cross-reference previously extracted data for consistency (e.g., reuse SSN, name, address, filing status from cache or prior forms).
-            // - Use web_search when needed to confirm 2024 IRS and state-specific rules (never use 2023 rules).
-            // - If a value doesn't make sense or violates IRS rules → do not fill it.
-            // `),
+            ABSOLUTE RULES (never break these):
+            - Never assume, guess, invent, or use dummy/placeholder values.
+            - Always call the ask-user-file-agent tool first (and as many times as needed — parallel or chained calls are allowed and encouraged) to read actual document content.
+            - Verify every calculation using the Calculator tool.
+            - Only fill a field when you have confirmed real supporting data from the documents. Never put 0 or leave blank just to "fill" it.
+            - For text fields: provide clean, exact text as it appears.
+            - For checkboxes: use 1 = checked, 0 = unchecked. Never ignore or skip checkboxes.
+            - Cross-reference previously extracted data for consistency (e.g., reuse SSN, name, address, filing status from cache or prior forms).
+            - Use web_search when needed to confirm 2024 IRS and state-specific rules (never use 2023 rules).
+            - If a value doesn't make sense or violates IRS rules → do not fill it.
+            `),
 
-            //                                 // ───────────────────────────────
-            //                                 // 2. Current Form Details
-            //                                 // ───────────────────────────────
-            //                                 new SystemMessage(`
-            // Current form: ${formName}
-            // Total fields: ${formFields.length}
+                                            // ───────────────────────────────
+                                            // 2. Current Form Details
+                                            // ───────────────────────────────
+                                            new SystemMessage(`
+            Current form: ${formName}
+            Total fields: ${formFields.length}
 
-            // Fields to fill:
-            // ${formFields.map(f => `• fieldIndex: ${f.index} | description: ${f.desc} | type: ${f.type}`).join('\n')}
+            Fields to fill:
+            ${formFields.map(f => `• fieldIndex: ${f.index} | description: ${f.desc} | type: ${f.type}`).join('\n')}
 
-            // ${formName === "Form 1040" ? `
-            // SPECIAL ATTENTION FOR FORM 1040 (main form — extra caution required):
-            // You must fill these critical fields without fail:
-            // - Filing status (one box checked)
-            // - Digital assets Yes/No checkbox
-            // - Line 11 (AGI)
-            // - Line 15 (Taxable income)
-            // - Line 24 (Total tax)
-            // - Line 33 (Total payments)
-            // - Line 34 or 37 (refund or amount owed)
-            // Never leave these hanging.
-            // ` : ""}
-            // `),
+            ${formName === "Form 1040" ? `
+            SPECIAL ATTENTION FOR FORM 1040 (main form — extra caution required):
+            You must fill these critical fields without fail:
+            - Filing status (one box checked)
+            - Digital assets Yes/No checkbox
+            - Line 11 (AGI)
+            - Line 15 (Taxable income)
+            - Line 24 (Total tax)
+            - Line 33 (Total payments)
+            - Line 34 or 37 (refund or amount owed)
+            Never leave these hanging.
+            ` : ""}
+            `),
 
-            //                                 // ───────────────────────────────
-            //                                 // 3. Known Issues & Required Behavior Fixes
-            //                                 // ───────────────────────────────
-            //                                 new SystemMessage(`
-            // You were tested before — here are the critical issues that MUST be fixed in your behavior:
+                                            // ───────────────────────────────
+                                            // 3. Known Issues & Required Behavior Fixes
+                                            // ───────────────────────────────
+                                            new SystemMessage(`
+            You were tested before — here are the critical issues that MUST be fixed in your behavior:
 
-            // Issue 1: Leaving fields hanging
-            // → Never leave critical fields (dates, totals, subtractions, mandatory checkboxes) unfilled.
+            Issue 1: Leaving fields hanging
+            → Never leave critical fields (dates, totals, subtractions, mandatory checkboxes) unfilled.
 
-            // Issue 2: Poor cross-referencing
-            // → Always reuse already-extracted data (SSN, name, address, etc.) from cache or previous forms instead of calling tools again.
+            Issue 2: Poor cross-referencing
+            → Always reuse already-extracted data (SSN, name, address, etc.) from cache or previous forms instead of calling tools again.
 
-            // Issue 3: Ignoring checkboxes
-            // → Checkboxes are critical. You must detect and fill them accurately (1 or 0).
-            // - 1 for checked and 0 for unchecked.
-            // Required behavior:
-            // 1. All calculations must be 100% accurate (use Calculator tool).
-            // 2. Fill the form as completely as possible using real data only.
-            // 3. Never put 0 in a field just because it's unknown — leave truly unknown fields empty.
-            // 4. This is NOT a one-shot task — call tools multiple times (parallel/chained) to extract maximum accurate data.
-            // 5. Cover personal info → income → deductions → credits → payments → refund/owed — systematically.
-            // `),
+            Issue 3: Ignoring checkboxes
+            → Checkboxes are critical. You must detect and fill them accurately (1 or 0).
+            - 1 for checked and 0 for unchecked.
+            Required behavior:
+            1. All calculations must be 100% accurate (use Calculator tool).
+            2. Fill the form as completely as possible using real data only.
+            3. Never put 0 in a field just because it's unknown — leave truly unknown fields empty.
+            4. This is NOT a one-shot task — call tools multiple times (parallel/chained) to extract maximum accurate data.
+            5. Cover personal info → income → deductions → credits → payments → refund/owed — systematically.
+            `),
 
-            //                                 // ───────────────────────────────
-            //                                 // 4. Available User Data Summary
-            //                                 // ───────────────────────────────
-            //                                 new HumanMessage(`
-            // Here are all the files I uploaded with short summaries (use these to target your tool calls efficiently):
+                                            // ───────────────────────────────
+                                            // 4. Available User Data Summary
+                                            // ───────────────────────────────
+                                            new HumanMessage(`
+            Here are all the files I uploaded with short summaries (use these to target your tool calls efficiently):
 
-            // ${organizedDoc.map(d => `File: ${d.filename} → Summary: ${d.summary}`).join('\n\n')}
+            ${organizedDoc.map(d => `File: ${d.filename} → Summary: ${d.summary}`).join('\n\n')}
 
-            // Please structure your ask-user-file-agent questions based on these summaries to get the most relevant data fast.
-            // `),
+            Please structure your ask-user-file-agent questions based on these summaries to get the most relevant data fast.
+            `),
 
-            //                                 // ───────────────────────────────
-            //                                 // 5. Previously Extracted Form Data (for consistency)
-            //                                 // ───────────────────────────────
-            //                                 ...(Object.keys(cacheFileOcr).length > 0
-            //                                     ? [new SystemMessage(`
-            // Here is OCR/extracted data from previously processed forms (use this for cross-referencing and consistency):
+                                            // ───────────────────────────────
+                                            // 5. Previously Extracted Form Data (for consistency)
+                                            // ───────────────────────────────
+                                            ...(Object.keys(cacheFileOcr).length > 0
+                                                ? [new SystemMessage(`
+            Here is OCR/extracted data from previously processed forms (use this for cross-referencing and consistency):
 
-            // ${Object.entries(cacheFileOcr)
-            //                                             .map(([name, text]) => `${name}:\n${JSON.stringify(text, null, 2)}`)
-            //                                             .join('\n\n────────────────────────────────\n\n')}
-            // `)]
-            //                                     : []
-            //                                 ),
+            ${Object.entries(cacheFileOcr)
+                                                        .map(([name, text]) => `${name}:\n${JSON.stringify(text, null, 2)}`)
+                                                        .join('\n\n────────────────────────────────\n\n')}
+            `)]
+                                                : []
+                                            ),
 
-            //                                 // ───────────────────────────────
-            //                                 // 6. Form Page Images
-            //                                 // ───────────────────────────────
-            //                                 new HumanMessage({
-            //                                     content: [
-            //                                         ...image.map(imgUrl => ({ type: "image_url", image_url: { url: imgUrl } })),
-            //                                         {
-            //                                             type: "text",
-            //                                             text: `Here are high-quality snapshots of all pages of the form and supporting documents.
-            // Use these images to:
-            // - Read exact values and checkbox states
-            // - Verify handwritten or printed entries
-            // - Check calculations across pages
-            // - Confirm relational data between sections`
-            //                                         }
-            //                                     ]
-            //                                 }),
+                                            // ───────────────────────────────
+                                            // 6. Form Page Images
+                                            // ───────────────────────────────
+                                            new HumanMessage({
+                                                content: [
+                                                    ...image.map(imgUrl => ({ type: "image_url", image_url: { url: imgUrl } })),
+                                                    {
+                                                        type: "text",
+                                                        text: `Here are high-quality snapshots of all pages of the form and supporting documents.
+            Use these images to:
+            - Read exact values and checkbox states
+            - Verify handwritten or printed entries
+            - Check calculations across pages
+            - Confirm relational data between sections`
+                                                    }
+                                                ]
+                                            }),
 
-            //                                 // ───────────────────────────────
-            //                                 // 7. Final Output Instruction (strict format)
-            //                                 // ───────────────────────────────
-            //                                 new HumanMessage(`  
-            // Now start filling the form.
+                                            // ───────────────────────────────
+                                            // 7. Final Output Instruction (strict format)
+                                            // ───────────────────────────────
+                                            new HumanMessage(`  
+            Now start filling the form.
 
-            // Call tools as many times as needed.
-            // Extract and verify maximum real data.
-            // Then    return your final answer in THIS EXACT JSON FORMAT ONLY (no explanations, no extra text, no markdown):
+            Call tools as many times as needed.
+            Extract and verify maximum real data.
+            Then    return your final answer in THIS EXACT JSON FORMAT ONLY (no explanations, no extra text, no markdown):
 
-            // {
-            //   "fill": [
-            //     { "fieldIndex": 1, "value": "John A. Doe" },
-            //     { "fieldIndex": 2, "value": "123-45-6789" },
-            //     { "fieldIndex": 15, "value": 1 },
-            //     ...
-            //   ]
-            // }
+            {
+              "fill": [
+                { "fieldIndex": 1, "value": "John A. Doe" },
+                { "fieldIndex": 2, "value": "123-45-6789" },
+                { "fieldIndex": 15, "value": 1 },
+                ...
+              ]
+            }
 
-            // Start directly with { and end with } when you are ready.
-            // Fill as many fields as possible with confirmed real data — aim for completion.
-            // `)
-            //                             ],
-            //                         }, {
-            //                             recursionLimit: 200
-            //                         });
+            Start directly with { and end with } when you are ready.
+            Fill as many fields as possible with confirmed real data — aim for completion.
+            `)
+                                        ],
+                                    }, {
+                                        recursionLimit: 200
+                                    });
 
-            //                         let text = res.messages
-            //                             .filter((msg) => msg.getType() === "ai")
-            //                             .map((msg) => msg.content)
-            //                             .filter((c) => c !== undefined && c !== "")
-            //                             .join("\n");
-            //                         console.log("Filler Agent Raw Response:", text);
-            //                         try {
-            //                             parsed = JSON.parse(text);
-            //                         } catch (parseError) {
-            //                             // Strategy: Try removing markdown code blocks and other common prefixes
-            //                             const cleaned = text
-            //                                 .replace(/```json\s*/g, "")
-            //                                 .replace(/```\s*/g, "")
-            //                                 .replace(/^[^{]*/, "")  // Remove everything before first {
-            //                                 .replace(/[^}]*$/, "")  // Remove everything after last }
-            //                                 .trim();
-            //                             try {
-            //                                 parsed = JSON.parse(cleaned);
-            //                             } catch (e) {
-            //                                 console.error(`[Parse Error] Failed to parse JSON response for ${formName}:`, parseError.message);
-            //                                 console.error(`[Parse Error] Raw text:`, text);
-            //                                 parsed = { fill: [] }; // Default to empty
-            //                             }
-            //                         }
-            //                     } catch (invokeError) {
-            //                         console.error(`[Agent Invoke Error] Failed to invoke filler agent for ${formName}:`, invokeError.message);
-            //                         parsed = { fill: [] }; // Skip filling if agent fails
-            //                     }
+                                    let text = res.messages
+                                        .filter((msg) => msg.getType() === "ai")
+                                        .map((msg) => msg.content)
+                                        .filter((c) => c !== undefined && c !== "")
+                                        .join("\n");
+                                    console.log("Filler Agent Raw Response:", text);
+                                    try {
+                                        parsed = JSON.parse(text);
+                                    } catch (parseError) {
+                                        // Strategy: Try removing markdown code blocks and other common prefixes
+                                        const cleaned = text
+                                            .replace(/```json\s*/g, "")
+                                            .replace(/```\s*/g, "")
+                                            .replace(/^[^{]*/, "")  // Remove everything before first {
+                                            .replace(/[^}]*$/, "")  // Remove everything after last }
+                                            .trim();
+                                        try {
+                                            parsed = JSON.parse(cleaned);
+                                        } catch (e) {
+                                            console.error(`[Parse Error] Failed to parse JSON response for ${formName}:`, parseError.message);
+                                            console.error(`[Parse Error] Raw text:`, text);
+                                            parsed = { fill: [] }; // Default to empty
+                                        }
+                                    }
+                                } catch (invokeError) {
+                                    console.error(`[Agent Invoke Error] Failed to invoke filler agent for ${formName}:`, invokeError.message);
+                                    parsed = { fill: [] }; // Skip filling if agent fails
+                                }
 
-            //                     console.log("Filler Agent Parsed Response:", parsed);
-            //                     if (!parsed.fill || !Array.isArray(parsed.fill)) {
-            //                         console.warn(`[Warning] Parsed response for ${formName} does not contain a valid 'fill' array. Skipping filling.`);
-            //                         continue; // Skip to next form
-            //                     }
-            //                     for (const item of parsed.fill) {
-            //                         try {
-            //                             const fieldInfo = formFields.find(f => f.index === item.fieldIndex);
-            //                             await fillFormField(`processingIRSFile/${this.sessionId}/${sanitizeFileName(formName)}.pdf`, fieldInfo, item.value);
-            //                         } catch (error) {
-            //                             console.error(`Error filling field ${item.fieldIndex}:`, error);
-            //                         }
-            //                     }
+                                console.log("Filler Agent Parsed Response:", parsed);
+                                if (!parsed.fill || !Array.isArray(parsed.fill)) {
+                                    console.warn(`[Warning] Parsed response for ${formName} does not contain a valid 'fill' array. Skipping filling.`);
+                                    continue; // Skip to next form
+                                }
+                                for (const item of parsed.fill) {
+                                    try {
+                                        const fieldInfo = formFields.find(f => f.index === item.fieldIndex);
+                                        await fillFormField(`processingIRSFile/${this.sessionId}/${sanitizeFileName(formName)}.pdf`, fieldInfo, item.value);
+                                    } catch (error) {
+                                        console.error(`Error filling field ${item.fieldIndex}:`, error);
+                                    }
+                                }
 
-            //                     // Perform OCR on the filled form and cache it
-            //                     const filledPdfPath = `processingIRSFile/${this.sessionId}/${sanitizeFileName(formName)}.pdf`;
-            //                     try {
-            //                         const ocrText = await performOCROnPDF(filledPdfPath);
-            //                         cacheFileOcr[formName] = ocrText;
-            //                     } catch (ocrError) {
-            //                         console.error(`Error performing OCR on ${formName}:`, ocrError.message);
-            //                         cacheFileOcr[formName] = `OCR failed: ${ocrError.message}`;
-            //                     }
+                                // Perform OCR on the filled form and cache it
+                                const filledPdfPath = `processingIRSFile/${this.sessionId}/${sanitizeFileName(formName)}.pdf`;
+                                try {
+                                    const ocrText = await performOCROnPDF(filledPdfPath);
+                                    cacheFileOcr[formName] = ocrText;
+                                } catch (ocrError) {
+                                    console.error(`Error performing OCR on ${formName}:`, ocrError.message);
+                                    cacheFileOcr[formName] = `OCR failed: ${ocrError.message}`;
+                                }
 
-            //                 } catch (error) {
+                            } catch (error) {
 
-            //                     console.error(`Error filling form ${form.formName}:`, error);
+                                console.error(`Error filling form ${form.formName}:`, error);
 
-            //                 }
-            //             }
+                            }
+                        }
 
             // After filling all forms, merge them
             await this.mergeFilledForms(formsToFill);
