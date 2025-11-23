@@ -27,3 +27,4 @@ export const GROK_4 = "grok-4-0709";
 export const GROK_3 = "grok-3";
 export const GROK_4_fast = "grok-4-fast-non-reasoning"
 export const GROK_4_fast_reason = "grok-4-fast-reasoning"
+export const GROK_4_1_fast = "grok-4-1-fast-non-reasoning"

@@ -1,0 +1,582 @@
+[
+  {
+    "formFields": {
+      "fields": [
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].c2_1[0]",
+          "whatToFill": "Check this box if you are attaching Form 8814."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].c2_2[0]",
+          "whatToFill": "Check this box if you are attaching Form 4972."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].c2_3[0]",
+          "whatToFill": "Check this box if you are attaching another form (write the form number in the box)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_01[0]",
+          "whatToFill": "Enter the total tax from line 16."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_02[0]",
+          "whatToFill": "Enter the amount from Schedule 2, line 3 (line 17)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_03[0]",
+          "whatToFill": "Enter the total of lines 16 and 17 (line 18)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_04[0]",
+          "whatToFill": "Enter the child tax credit or credit for other dependents from Schedule 8812 (line 19)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_05[0]",
+          "whatToFill": "Enter the amount from Schedule 3, line 8 (line 20)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_06[0]",
+          "whatToFill": "Enter the total of lines 19 and 20 (line 21)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_07[0]",
+          "whatToFill": "Subtract line 21 from line 18. If zero or less, enter -0- (line 22)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_08[0]",
+          "whatToFill": "Enter other taxes, including self-employment tax, from Schedule 2, line 21 (line 23)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_09[0]",
+          "whatToFill": "Add lines 22 and 23. This is your total tax (line 24)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_10[0]",
+          "whatToFill": "Enter federal income tax withheld from Form(s) W-2 (line 25a)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_11[0]",
+          "whatToFill": "Enter federal income tax withheld from Form(s) 1099 (line 25b)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_12[0]",
+          "whatToFill": "Enter federal income tax withheld from other forms (line 25c)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_13[0]",
+          "whatToFill": "Add lines 25a through 25c (line 25d)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_14[0]",
+          "whatToFill": "Enter 2024 estimated tax payments and amount applied from 2023 return (line 26)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_15[0]",
+          "whatToFill": "Enter earned income credit (EIC) (line 27)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_16[0]",
+          "whatToFill": "Enter additional child tax credit from Schedule 8812 (line 28)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_17[0]",
+          "whatToFill": "Enter American opportunity credit from Form 8863, line 8 (line 29)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_18[0]",
+          "whatToFill": "Enter any reserved for future use credits (line 30)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_19[0]",
+          "whatToFill": "Enter amount from Schedule 3, line 15 (line 31)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_20[0]",
+          "whatToFill": "Add lines 27, 28, 29, and 31. These are your total other payments and refundable credits (line 32)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_21[0]",
+          "whatToFill": "Add lines 25d, 26, and 32. These are your total payments (line 33)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_22[0]",
+          "whatToFill": "If line 33 is more than line 24, subtract line 24 from line 33. This is the amount you overpaid (line 34)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_23[0]",
+          "whatToFill": "Amount of line 34 you want refunded to you (line 35a)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].c2_4[0]",
+          "whatToFill": "Check this box if Form 8888 is attached (line 35a)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_24[0]",
+          "whatToFill": "Enter the routing number for direct deposit (line 35b)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].RoutingNo[0].f2_25[0]",
+          "whatToFill": "Enter the routing number for direct deposit (line 35b)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].c2_5[0]",
+          "whatToFill": "Check this box for checking account (line 35b)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].c2_5[1]",
+          "whatToFill": "Check this box for savings account (line 35b)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].AccountNo[0].f2_26[0]",
+          "whatToFill": "Enter the account number for direct deposit (line 35c)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_27[0]",
+          "whatToFill": "Amount of line 34 you want applied to your 2025 estimated tax (line 36)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_28[0]",
+          "whatToFill": "If line 24 is more than line 33, subtract line 33 from line 24. This is the amount you owe (line 37)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_29[0]",
+          "whatToFill": "Enter estimated tax penalty, if any (line 38)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].c2_6[0]",
+          "whatToFill": "Check this box if you want to allow another person to discuss this return with the IRS (Yes)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].c2_6[1]",
+          "whatToFill": "Check this box if you do NOT want to allow another person to discuss this return with the IRS (No)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_30[0]",
+          "whatToFill": "Enter the designee's name (third party designee section)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_31[0]",
+          "whatToFill": "Enter the designee's phone number (third party designee section)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_32[0]",
+          "whatToFill": "Enter the designee's personal identification number (PIN) (third party designee section)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_33[0]",
+          "whatToFill": "Your signature (sign here section)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_34[0]",
+          "whatToFill": "Date you signed (sign here section)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_35[0]",
+          "whatToFill": "Your occupation (sign here section)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_36[0]",
+          "whatToFill": "If the IRS sent you an Identity Protection PIN, enter it here (sign here section)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_37[0]",
+          "whatToFill": "Spouse's signature (if joint return, both must sign)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_38[0]",
+          "whatToFill": "Date spouse signed (sign here section)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_39[0]",
+          "whatToFill": "Spouse's occupation (sign here section)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_40[0]",
+          "whatToFill": "If the IRS sent your spouse an Identity Protection PIN, enter it here (sign here section)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].c2_7[0]",
+          "whatToFill": "Check this box if you are self-employed (Paid Preparer Use Only section)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_41[0]",
+          "whatToFill": "Preparer's name (Paid Preparer Use Only section)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_42[0]",
+          "whatToFill": "Preparer's signature (Paid Preparer Use Only section)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_43[0]",
+          "whatToFill": "Date preparer signed (Paid Preparer Use Only section)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page2[0].f2_44[0]",
+          "whatToFill": "Preparer's PTIN (Paid Preparer Use Only section)."
+        }
+      ]
+    },
+    "pageIndex": 1,
+    "formName": "Form 1040"
+  },
+  {
+    "formFields": {
+      "fields": [
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].f1_01[0]",
+          "whatToFill": "Tax year beginning (enter the starting year for the tax period)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].f1_02[0]",
+          "whatToFill": "Tax year ending (enter the ending year for the tax period)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].f1_03[0]",
+          "whatToFill": "Your first name and middle initial."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].f1_04[0]",
+          "whatToFill": "Your last name."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].f1_05[0]",
+          "whatToFill": "Your social security number."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].f1_06[0]",
+          "whatToFill": "Spouse's first name and middle initial (if filing jointly)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].f1_07[0]",
+          "whatToFill": "Spouse's last name (if filing jointly)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].f1_08[0]",
+          "whatToFill": "Spouse's social security number (if filing jointly)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].f1_09[0]",
+          "whatToFill": "Home address (number and street)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Address_ReadOrder[0].f1_10[0]",
+          "whatToFill": "Apartment number (if applicable)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Address_ReadOrder[0].f1_11[0]",
+          "whatToFill": "City, town, or post office."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Address_ReadOrder[0].f1_12[0]",
+          "whatToFill": "State."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Address_ReadOrder[0].f1_13[0]",
+          "whatToFill": "ZIP code."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Address_ReadOrder[0].f1_14[0]",
+          "whatToFill": "Foreign country name (if applicable)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Address_ReadOrder[0].f1_15[0]",
+          "whatToFill": "Foreign province/state/county (if applicable)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Address_ReadOrder[0].f1_16[0]",
+          "whatToFill": "Foreign postal code (if applicable)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Address_ReadOrder[0].f1_17[0]",
+          "whatToFill": "Check here if you, or your spouse if filing jointly, want $3 to go to the Presidential Election Campaign Fund."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].c1_1[0]",
+          "whatToFill": "Check if 'You' want $3 to go to the Presidential Election Campaign Fund."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].c1_2[0]",
+          "whatToFill": "Check if 'Spouse' wants $3 to go to the Presidential Election Campaign Fund."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].FilingStatus_ReadOrder[0].c1_3[0]",
+          "whatToFill": "Check if your filing status is 'Single'."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].FilingStatus_ReadOrder[0].c1_3[1]",
+          "whatToFill": "Check if your filing status is 'Married filing jointly'."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].FilingStatus_ReadOrder[0].c1_3[2]",
+          "whatToFill": "Check if your filing status is 'Married filing separately'."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].c1_3[0]",
+          "whatToFill": "Check if your filing status is 'Head of household'."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].c1_3[1]",
+          "whatToFill": "Check if your filing status is 'Qualifying surviving spouse'."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].f1_18[0]",
+          "whatToFill": "If married filing separately, enter spouse's name."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].c1_4[0]",
+          "whatToFill": "Check if you are a nonresident alien or dual-status alien spouse as a U.S. resident for the entire year."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].f1_19[0]",
+          "whatToFill": "If you checked HOH or QSS, enter the child's name if the qualifying person is a child but not your dependent."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].c1_5[0]",
+          "whatToFill": "Check if you received a digital asset as a reward, award, or payment for property or services."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].c1_5[1]",
+          "whatToFill": "Check if you sold, exchanged, or otherwise disposed of a digital asset (or financial interest in a digital asset)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].c1_6[0]",
+          "whatToFill": "Check if someone can claim you as a dependent."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].c1_7[0]",
+          "whatToFill": "Check if someone can claim your spouse as a dependent."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].c1_8[0]",
+          "whatToFill": "Check if you were born before January 2, 1960."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].c1_9[0]",
+          "whatToFill": "Check if you are blind."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].c1_10[0]",
+          "whatToFill": "Check if spouse was born before January 2, 1960."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].c1_11[0]",
+          "whatToFill": "Check if spouse is blind."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].c1_12[0]",
+          "whatToFill": "Check if spouse itemizes on a separate return or is a dual-status alien."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Dependents_ReadOrder[0].c1_13[0]",
+          "whatToFill": "Check if you have more than four dependents."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Table_Dependents[0].Row1[0].f1_20[0]",
+          "whatToFill": "First name of dependent 1."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Table_Dependents[0].Row1[0].f1_21[0]",
+          "whatToFill": "Last name of dependent 1."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Table_Dependents[0].Row1[0].f1_22[0]",
+          "whatToFill": "Social security number of dependent 1."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Table_Dependents[0].Row1[0].c1_14[0]",
+          "whatToFill": "Check if dependent 1 qualifies for child tax credit."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Table_Dependents[0].Row1[0].c1_15[0]",
+          "whatToFill": "Check if dependent 1 qualifies for credit for other dependents."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Table_Dependents[0].Row2[0].f1_23[0]",
+          "whatToFill": "First name of dependent 2."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Table_Dependents[0].Row2[0].f1_24[0]",
+          "whatToFill": "Last name of dependent 2."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Table_Dependents[0].Row2[0].f1_25[0]",
+          "whatToFill": "Social security number of dependent 2."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Table_Dependents[0].Row2[0].c1_16[0]",
+          "whatToFill": "Check if dependent 2 qualifies for child tax credit."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Table_Dependents[0].Row2[0].c1_17[0]",
+          "whatToFill": "Check if dependent 2 qualifies for credit for other dependents."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Table_Dependents[0].Row3[0].f1_26[0]",
+          "whatToFill": "First name of dependent 3."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Table_Dependents[0].Row3[0].f1_27[0]",
+          "whatToFill": "Last name of dependent 3."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Table_Dependents[0].Row3[0].f1_28[0]",
+          "whatToFill": "Social security number of dependent 3."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Table_Dependents[0].Row3[0].c1_18[0]",
+          "whatToFill": "Check if dependent 3 qualifies for child tax credit."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Table_Dependents[0].Row3[0].c1_19[0]",
+          "whatToFill": "Check if dependent 3 qualifies for credit for other dependents."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Table_Dependents[0].Row4[0].f1_29[0]",
+          "whatToFill": "First name of dependent 4."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Table_Dependents[0].Row4[0].f1_30[0]",
+          "whatToFill": "Last name of dependent 4."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Table_Dependents[0].Row4[0].f1_31[0]",
+          "whatToFill": "Social security number of dependent 4."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Table_Dependents[0].Row4[0].c1_20[0]",
+          "whatToFill": "Check if dependent 4 qualifies for child tax credit."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Table_Dependents[0].Row4[0].c1_21[0]",
+          "whatToFill": "Check if dependent 4 qualifies for credit for other dependents."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].f1_32[0]",
+          "whatToFill": "Total amount from Forms W-2, box 1 (wages, salaries, tips, etc.)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].f1_33[0]",
+          "whatToFill": "Wages not reported on Form(s) W-2."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].f1_34[0]",
+          "whatToFill": "Tax-exempt interest (Line 2a)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].f1_35[0]",
+          "whatToFill": "Taxable interest (Line 2b)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].f1_36[0]",
+          "whatToFill": "Ordinary dividends (Line 3b)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].f1_37[0]",
+          "whatToFill": "Qualified dividends (Line 3a)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].f1_38[0]",
+          "whatToFill": "IRA distributions (Line 4a)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].f1_39[0]",
+          "whatToFill": "Taxable amount of IRA distributions (Line 4b)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].f1_40[0]",
+          "whatToFill": "Pensions and annuities (Line 5a)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].f1_41[0]",
+          "whatToFill": "Taxable amount of pensions and annuities (Line 5b)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].f1_42[0]",
+          "whatToFill": "Social security benefits (Line 6a)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].f1_43[0]",
+          "whatToFill": "Taxable amount of social security benefits (Line 6b)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].f1_44[0]",
+          "whatToFill": "Capital gain or (loss) (Line 7)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].f1_45[0]",
+          "whatToFill": "Other income (Line 8)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].f1_46[0]",
+          "whatToFill": "Add lines 1a through 8 (Line 9)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].f1_47[0]",
+          "whatToFill": "Adjustments to income (Line 10)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].f1_48[0]",
+          "whatToFill": "Adjusted gross income (Line 11)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].f1_49[0]",
+          "whatToFill": "Standard deduction or itemized deductions (Line 12)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].f1_50[0]",
+          "whatToFill": "Qualified business income deduction (Line 13)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].f1_51[0]",
+          "whatToFill": "Add lines 12 and 13 (Line 14)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].c1_22[0]",
+          "whatToFill": "Check if you used the lump-sum election method."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].c1_23[0]",
+          "whatToFill": "Check if Schedule D is attached."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].f1_52[0]",
+          "whatToFill": "Subtract line 14 from line 11 (Line 15)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].f1_53[0]",
+          "whatToFill": "Non-taxable combat pay election (Line 1i)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].f1_54[0]",
+          "whatToFill": "Medicaid waiver payments not reported on Form(s) W-2 (Line 1d)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].f1_55[0]",
+          "whatToFill": "Employer-provided adoption benefits from Form 8839 (Line 1f)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].Line4a-11_ReadOrder[0].f1_56[0]",
+          "whatToFill": "Wages from Form 8919 (Line 1g)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].f1_57[0]",
+          "whatToFill": "Other earned income not reported elsewhere (Line 1h)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].f1_58[0]",
+          "whatToFill": "Digital asset benefits from Form 2441 (Line 1e)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].f1_59[0]",
+          "whatToFill": "Other income (Line 1z)."
+        },
+        {
+          "formFieldName": "topmostSubform[0].Page1[0].f1_60[0]",
+          "whatToFill": "Add lines 1a through 1z (Line 1i)."
+        }
+      ]
+    },
+    "pageIndex": 0,
+    "formName": "Form 1040"
+  }
+]

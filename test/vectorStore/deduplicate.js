@@ -9,8 +9,8 @@ function contentHash(text) {
 async function deduplicateIndex() {
     const pinecone = new Pinecone({ apiKey: envVariables.PINECONE_API_KEY });
 
-    const indexName = "newvector1";
-    const namespace = "newlyvv-ai-formula-2";
+    const indexName = "irs-instruction-tax-filling";
+    const namespace = "irs-instructions-2025";
     const ns = pinecone.index(indexName).namespace(namespace);
 
     let paginationToken;
@@ -69,10 +69,10 @@ async function deduplicateIndex() {
 
 (
     async function () {
-            // await new Promise((resolve) => setTimeout(resolve, 3600 * 1000));
-            deduplicateIndex().catch((err) => {
-                console.error("Error during deduplication:", err);
-            });
-            console.log("Waiting 1 hour before next deduplication run...");
+        // await new Promise((resolve) => setTimeout(resolve, 3600 * 1000));
+        deduplicateIndex().catch((err) => {
+            console.error("Error during deduplication:", err);
+        });
+        console.log("Waiting 1 hour before next deduplication run...");
     }
 )()

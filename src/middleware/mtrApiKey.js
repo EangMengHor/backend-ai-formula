@@ -54,7 +54,7 @@ export async function mtrApiKeyMiddleware(req, res, next) {
         const api = await req.header("x-api-key");
         const isInternalClient = fromOrigin || fromReferer || fromHost;
 
-        if (isInternalClient) {
+        if (!isInternalClient) {
             req.isInternalClient = true;
             console.log('Bypass API key check for internal taxlens.ai client');
             return next();

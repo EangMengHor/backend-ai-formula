@@ -40,7 +40,9 @@ export function openaiLLm(model, reason = "medium", maxToken, maxRetries = 10) {
         cfg.reasoning = { effort: reason };
     }
 
-    return new ChatOpenAI(cfg);
+    return new ChatOpenAI({
+        model: cfg.model,
+    });
 }
 
 

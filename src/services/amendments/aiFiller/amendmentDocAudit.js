@@ -23,7 +23,7 @@ function sanitizeNameForPath(name) {
         .slice(0, 128);
 }
 
-async function snapshotAndUpload(pdfPath, pageNumber, destPath, scale = 2.0) {
+export async function snapshotAndUpload(pdfPath, pageNumber, destPath, scale = 2.0) {
     console.log(`📷 Creating snapshot: ${destPath} page ${pageNumber}`);
 
     const data = new Uint8Array(fs.readFileSync(pdfPath));
