@@ -56,7 +56,7 @@ const allowedPatterns = [
     /^https:\/\/family-office-dashboard-tqzuh\.ondigitalocean\.app$/,
     /^https:\/\/tax-project-react-[a-z0-9]+\.ondigitalocean\.app$/,
     /^https?:\/\/([a-zA-Z0-9-]+\.)*taxlens\.ai$/,
-    /^http?:\/\/localhost(:\d{1,5})?$/,
+    // /^http?:\/\/localhost(:\d{1,5})?$/,
 ];
 
 // core logic
