@@ -25,6 +25,6 @@ export async function changeTriggerStatus(triggerId, value) {
         return data;
     } catch (error) {
         console.error("Error changing trigger status:", error);
-        throw new Error(error.message || "Failed to change trigger status");
+        // throw new Error(error.message || "Failed to change trigger status");
     }
 }
