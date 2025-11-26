@@ -40,6 +40,7 @@ import proxy from "express-http-proxy";
 import axios from "axios";
 import mtrDevDashboard from "./src/services/rest/routes/mtrDevDashboard.route.js";
 import taxFillingRouter from "./src/services/rest/routes/taxfilling.route.js";
+import mtrPersonaService from "./src/services/rest/routes/mtrPersonaService.route.js";
 // import fs from "fs";
 // Initialize Express application
 const app = express();
@@ -273,12 +274,16 @@ app.use("/api/mtr/tax-filling", taxFillingRouter);
 // MTR dashboard
 app.use("/api/mtr/developer", mtrDevDashboard);
 
+// MTR persona
+app.use("/api/mtr/persona", mtrPersonaService)
 // email out reach
 app.use("/api/email-outreach", emailOutreachRouter);
 
 
 // prompt builder
 app.use("/api/prompt-builder", promptBuilderRouter)
+
+
 
 app.get("/test-cors", (req, res) => {
     res.setHeader("Access-Control-Allow-Origin", req.headers.origin);
