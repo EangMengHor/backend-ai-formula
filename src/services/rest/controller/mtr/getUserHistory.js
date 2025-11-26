@@ -1,5 +1,6 @@
 import { getChatsByUserId } from "../../../../db/services/getChatsByUserId.js";
 import { getProjectionByUserId } from "../../../../db/services/MTR/getProjectionsByUserId.js";
+import { getUserPersonaSession } from "../../../../db/services/mtrPersona/getUserPersonaSessions.js";
 import { apiError } from "../../response/apiError.response.js";
 import { apiResponse } from "../../response/apiResponse.response.js";
 
@@ -15,6 +16,7 @@ export async function getUserHistory(req, res) {
         // fetch 1040 amendment jobs 
         const session = await getChatsByUserId(userId)
         const projectionData = await getProjectionByUserId(userId)
+        const expertAiData = await getUserPersonaSession(userId)
         let hist = []
         console.log("Sessions found for user:", session, projectionData);
         hist.push(...session.map((sess) => ({
@@ -28,9 +30,13 @@ export async function getUserHistory(req, res) {
             sessionId: proj.id,
             createdAt: proj.created_at,
         })))
-
+        hist.push(...expertAiData.map((persona) => ({
+            type: "persona",
+            sessionId: persona.sessionId,
+            createdAt: persona.created_at,
+        })))
         return res.status(200).json(
-            new apiResponse(200, hist , "User history retrieved successfully")
+            new apiResponse(200, hist, "User history retrieved successfully")
         );
 
     } catch (error) {
