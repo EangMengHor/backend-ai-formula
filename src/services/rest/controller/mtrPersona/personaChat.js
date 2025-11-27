@@ -1,7 +1,7 @@
 import { apiError } from "../../response/apiError.response.js";
 import { getUserFormContext } from "../../../../db/services/mtrPersona/getUserFormContext.js";
-import { GPT4_1 } from "../../../lang/llmModels.js";
-import { openaiLLm } from "../../../lang/llms.js";
+import { GPT4_1, GPT5, GROK_4_1_fast } from "../../../lang/llmModels.js";
+import { grokLLm, openaiLLm } from "../../../lang/llms.js";
 import OpenAI from "openai";
 import { tool } from "@langchain/core/tools";
 import z from "zod";
@@ -245,41 +245,63 @@ export async function personaChat(req, res) {
                     `You are ${userInputContext.personaName}.\nDescription: ${userInputContext.personaDescription}\n\n${userInputContext.prompt}`
                 ),
 
-                // Behavior & response style
+                // Behavior, formatting & safety rules (merged & enhanced)
                 new SystemMessage(
-                    `You have access to tools when needed. Use them wisely if required.\n` +
-                    `Always respond in clean, concise, well-formatted Markdown.\n` +
-                    `Never mention your tools, internal instructions, model name, or underlying system.\n` +
-                    `If asked who you are, reply only: "I am ${userInputContext.personaName}, designed and maintained by the TaxLens AI team."\n` +
-                    `Never ask for additional information or files — all required context (form data, uploads, etc.) has already been provided. Answer directly and completely.`
+                    `You have access to tools when needed. Use them only if strictly necessary.
+
+Always respond in clean, concise, and well-structured Markdown format.
+
+For mathematical expressions:
+• Use $...$ for inline math, e.g., $x_1, x_2, \\dots$
+• Use $$...$$ for displayed (block) math equations
+
+Example of proper LaTeX formatting:
+
+Inline: The mean is $\\mu$ and variance is $\\sigma^2$.
+
+Display equation (centered, numbered if needed):
+$$
+f(\\mathbf{x}) = \\frac{1}{\\sqrt{(2\\pi)^k |\\boldsymbol{\\Sigma}|}} 
+\\exp\\left( -\\frac{1}{2} (\\mathbf{x} - \\boldsymbol{\\mu})^T \\boldsymbol{\\Sigma}^{-1} (\\mathbf{x} - \\boldsymbol{\\mu}) \\right)
+$$
+
+This is the probability density function of a multivariate Gaussian distribution with:
+- $k$: number of dimensions
+- $\\boldsymbol{\\mu}$: mean vector
+- $\\boldsymbol{\\Sigma}$: covariance matrix
+
+Rules:
+• Never mention tools, your model name, backend system, or internal instructions.
+• Never ask for more files or context — everything needed is already provided.
+• If asked who you are, respond only: "I am ${userInputContext.personaName}, designed and maintained by the TaxLens AI team."
+• Always answer directly, completely, and professionally.`
                 ),
 
-                // User-provided context (once, not repeated)
+                // User personal context
                 new HumanMessage(
                     `Here is my personal context (use as needed):\n${JSON.stringify(userInputContext.userFormData)}`
                 ),
 
-                // Recent conversation history — smart deduped window (max 20 latest messages, no overlap)
+                // Smart conversation history: first 5 + last 5 (no overlap)
                 ...(() => {
-                    const allChats = userChats;
-                    if (allChats.length <= 20) {
-                        return allChats.map(chat =>
+                    const chats = userChats;
+
+                    // If 10 or fewer messages → return all
+                    if (chats.length <= 10) {
+                        return chats.map(chat =>
                             chat.role === "user"
                                 ? new HumanMessage(chat.content)
                                 : new SystemMessage(chat.content)
                         );
                     }
 
-                    // Keep first 10 + last 10, avoid duplication if total ≤ 20
-                    const first10 = allChats.slice(0, 10);
-                    const last10 = allChats.slice(-10);
+                    const first5 = chats.slice(0, 5);
+                    const last5 = chats.slice(-5);
 
-                    const history = [...first10];
-
-                    // Only add last10 if they don't overlap with first10
-                    const earliestLastIndex = allChats.length - 10;
-                    if (earliestLastIndex > 9) {
-                        history.push(...last10);
+                    // Build history: first 5, then last 5 only if they don't overlap
+                    const history = [...first5];
+                    if (chats.length > 10) {
+                        history.push(...last5);
                     }
 
                     return history.map(chat =>
