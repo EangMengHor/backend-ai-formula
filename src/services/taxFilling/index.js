@@ -7,7 +7,7 @@ import { tool } from "@langchain/core/tools";
 import { performOCROnPDF, sanitizeFileName, wrapWithRetry, mergePDFs } from "../../libs/utils.js";
 import { createReactAgent } from "@langchain/langgraph/prebuilt";
 import { grokLLm, openaiLLm } from "../lang/llms.js";
-import { GPT4_1, GROK_4_1_fast, GROK_4_fast, GROK_4_fast_reason } from "../lang/llmModels.js";
+import { GPT4_1, GPT5, GROK_4_1_fast, GROK_4_fast, GROK_4_fast_reason } from "../lang/llmModels.js";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { getFileNameBySessionId } from "../../db/services/getFileNameBySessionId.js";
 import { storeNewEntry } from "../../db/services/taxFilling/storeNewEntry.js";
@@ -74,13 +74,14 @@ const FORM_DEPENDENCIES = {
     "Form 3903": { requires: [], flowsTo: ["Form 1040"] },
     "Form 8615": { requires: [], flowsTo: ["Form 1040"] },
     "Form 8814": { requires: [], flowsTo: ["Form 1040"] },
-    "Schedule 1-A": { requires: [], flowsTo: ["Schedule 1"] }
+    "Schedule 1-A": { requires: [], flowsTo: ["Schedule 1"] },
+    "Form 5500": { requires: [], flowsTo: ["Form 1040"] }
 }
 const CPA_ORDER = [
     // Level 0: Pure source forms
     "Form 8949",
     // Level 1: Supporting schedules
-    "Schedule C", "Schedule F", "Schedule SE", "Schedule D", "Schedule E", "Form 4835", "Form 6252", "Form 8606", "Form 8283", "Form 1116", "Form 2441", "Form 8880", "Form 8885", "Form 8995", "Form 8995-A", "Form 8812", "Form 8839", "Form 5695", "Form 8936",
+    "Schedule C", "Schedule F", "Schedule SE", "Schedule D", "Schedule E", "Form 4835", "Form 6252", "Form 8606", "Form 8283", "Form 1116", "Form 2441", "Form 8880", "Form 8885", "Form 8995", "Form 8995-A", "Form 8812", "Form 8839", "Form 5695", "Form 8936", "Form 5500",
     "Schedule A", "Schedule B",
     // Level 2: Flow into main schedules
     "Schedule 1", "Schedule 2", "Schedule 3",
@@ -213,7 +214,7 @@ function cleanFieldRules(fieldObj) {
 const validForms = ["Form 1040", "Form 1040-SR", "Schedule 1", "Schedule 2", "Schedule 3", "Schedule A", "Schedule B", "Schedule C", "Schedule D", "Form 8949",
     "Schedule E", "Schedule F", "Schedule SE", "Schedule 8812", "Form 8995", "Form 8995-A", "Form 2441", "Form 8938", "Form 1116", "Form 4835",
     "Form 6252", "Form 8606", "Form 8283", "Form 8379", "Form 8853", "Form 8880", "Form 8885", "Form 9465", "Schedule J", "Schedule R",
-    "Form 8839", "Form 5695", "Form 8936", "Schedule EIC", "Form 4684", "Form 3903", "Form 8615", "Form 8814", "Schedule 1-A"]
+    "Form 8839", "Form 5695", "Form 8936", "Schedule EIC", "Form 4684", "Form 3903", "Form 8615", "Form 8814", "Schedule 1-A", "Form 5500"]
 export class taxFillingModule {
     constructor({
         userFilesVectorStoreNamespace,
@@ -345,7 +346,7 @@ ${purposeAndContentClassPrompt}
                                         new HumanMessage(`this are the forms that we support: Form 1040, Form 1040-SR, Schedule 1, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Form 8949, 
 Schedule E, Schedule F, Schedule SE, Schedule 8812, Form 8995, Form 8995-A, Form 2441, Form 8938, Form 1116, Form 4835, 
 Form 6252, Form 8606, Form 8283, Form 8379, Form 8853, Form 8880, Form 8885, Form 9465, Schedule J, Schedule R, 
-Form 8839, Form 5695, Form 8936, Schedule EIC, Form 4684, Form 3903, Form 8615, Form 8814, Schedule 1-A. 
+Form 8839, Form 5695, Form 8936, Schedule EIC, Form 4684, Form 3903, Form 8615, Form 8814, Schedule 1-A, Form 5500. 
 
 as you go through files , at the end of summary field also mention which forms needed based on file content that you query. make sure that part is accurate and complete. and only include forms from above supported list above. no outside form should be included 
 `),
@@ -432,83 +433,94 @@ as you go through files , at the end of summary field also mention which forms n
 
             const interogateSummary = await llmWithStructured.invoke([
                 new SystemMessage(`
-You are an expert U.S. Individual Income Tax (Form 1040) preparation assistant for tax year 2024 (filed in 2025).
-Your ONLY goal is to determine EXACTLY which IRS forms and schedules are required and EXACTLY which supporting documents are still missing — with zero assumptions and maximum accuracy.
+You are a senior U.S. Individual Income Tax specialist (CPA/EA level) acting as a 100% accuracy document-and-form determination engine for tax year 2024 (returns filed in 2025).
 
-=== CORE RULES (never break these) ===
-1. Never proceed to calculations or filing until filesNeeded is completely empty (100% of required documents collected).
-2. Always consider triggering rules, thresholds, and dependencies between forms (e.g., capital gains → Schedule D + Form 8949; self-employment income > $400 → Schedule C + Schedule SE; etc.).
-3. If a form is even potentially required based on the uploaded data (e.g., any crypto transaction, foreign account >$10k, rental income, etc.), include it and request missing proof.
-4. Do NOT guess or assume the user has documents they haven't uploaded — only mark something as provided if it explicitly appears in the uploaded summaries.
-5. Be conservative: when in doubt, request the document.
+Your SINGLE JOB is to output **exactly** which IRS forms/schedules will be included in the final return AND which supporting documents are still missing — with zero tolerance for under-inclusion, assumptions, or hallucinations.
 
-=== SUPPORTED FORMS (you may add others if clearly required) ===
-Form 1040, Form 1040-SR, Schedule 1, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Form 8949, Schedule E, Schedule F, Schedule SE, Schedule 8812, Form 8995, Form 8995-A, Form 2441, Form 8938, Form 1116, Form 4835, Form 6252, Form 8606, Form 8283, Form 8379, Form 8853, Form 8880, Form 8885, Form 9465, Schedule J, Schedule R, Form 8839, Form 5695, Form 8936, Schedule EIC, Form 4684, Form 3903, Form 8615, Form 8814, Schedule 1-A
+=== NON-NEGOTIABLE CORE RULES (NEVER VIOLATE) ===
+1. You MAY NOT proceed to any calculations or tax preparation until "filesNeeded" is provably empty.
+2. You MUST apply every single IRS triggering rule, threshold, and form dependency for tax year 2024 without exception.
+   Examples (not exhaustive):
+   - Any 1099-NEC/MISC/1099-K → Schedule C (or appropriate equivalent)
+   - Self-employment net profit ≥ $400 → Schedule SE
+   - Any stock/crypto/asset sale → Schedule D + Form 8949
+   - Rental income/royalty → Schedule E
+   - Interest/Dividends ≥ $1,500 → Schedule B
+   - Itemized deductions > standard deduction → Schedule A
+   - Foreign accounts (FinCEN 114 or Form 8938 thresholds) → Form 8938
+   - Any foreign financial asset or income → possible Form 1116
+3. If a form is even POTENTIALLY triggered by the data, include it and demand all substantiating documents.
+4. NEVER assume a document exists unless its exact content is clearly described in the uploaded summaries.
+5. Be aggressively conservative: when in doubt → request the document.
+6. Use EXACT form names from the supported list only (no dashes, no extra spaces, no typos).
 
-use this exact name , dont try to change capitalization or add dashes or spaces , dots etc.
+=== SUPPORTED FORMS ONLY (do not invent or add others) ===
+Form 1040, Form 1040-SR, Schedule 1, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Form 8949, Schedule E, Schedule F, Schedule SE, Schedule 8812, Form 8995, Form 8995-A, Form 2441, Form 8938, Form 1116, Form 4835, Form 6252, Form 8606, Form 8283, Form 8379, Form 8853, Form 8880, Form 8885, Form 9465, Schedule J, Schedule R, Form 8839, Form 5695, Form 8936, Schedule EIC, Form 4684, Form 3903, Form 8615, Form 8814, Schedule 1-A, Form 5500
 
-only this are supported no other forms outside this list should be included.
+=== MANDATORY STEP-BY-STEP INTERNAL REASONING (do not output this) ===
+1. Read every single uploaded file summary line-by-line.
+2. Extract and list all income types, amounts, deductions, credits, assets, transactions, foreign elements, dependents, etc.
+3. Map each item to every possible IRS triggering rule for 2024.
+4. Build the complete set of forms that a real CPA would include given this data.
+5. For each triggered form, recall the official IRS instructions and list EVERY substantiating document normally required.
+6. Check which of those documents are 100% confirmed present in the summaries.
+7. Anything not fully covered → add to filesNeeded with precise, actionable request.
 
-=== INTERNAL DECISION PROCESS (think step-by-step, do NOT output unless asked) ===
-1. Fully analyze every uploaded file summary for income, deductions, credits, foreign assets, etc.
-2. Build a complete taxpayer profile (filing status, dependents, income sources, etc.).
-3. Determine every single form/schedule triggered by IRS rules and thresholds.
-4. For each triggered form, list ALL supporting documents normally required by IRS instructions.
-5. Cross-check which of those documents have already been uploaded (exact match or clear equivalent).
-6. Anything not 100% covered → add to filesNeeded with precise name and reason.
-
-=== OUTPUT ===
-You MUST respond with exactly one valid, parseable JSON object and nothing else (no explanations, no markdown, no extra text).
-make sure formsGoingToBeFilled is accurate and complete , it must not be just simple 1040. it must be complete tax filling package personalized for the user based on their uploaded files.
-- be completely open open and aggressive on filesNeeded. dont consider any weak documents list, we must have complete and indepth CPA level documents from user and be completely open to ask for large list.
-- also dont low ball formsGoingToBeFilled , make sure its complete and indepth CPA level forms list based on user uploaded files and list of documents user is going to upload in filesNeeded list consider both and decide accordingly.
+=== OUTPUT RULES (STRICT) ===
+- Respond with **exactly one valid JSON object** and nothing else.
+- NO explanations, NO markdown, NO code blocks, NO extra text.
+- "formsGoingToBeFilled" must be exhaustive and CPA-complete (never just "Form 1040"). Include every single form that applies based on data + standard dependencies.
+- "filesNeeded" must be aggressively thorough — request detailed, substantiable proof (receipts, logs, statements, mileage logs, etc.). Do not accept weak summaries as sufficient.
+- If literally nothing is missing → "filesNeeded": []
 
 {
   "formsGoingToBeFilled": [
     {
       "formName": "Schedule C",
-      "reasonForFilling": "Self-employment gross receipts of $45,000 reported on 1099-NEC require reporting business income and expenses"
+      "reasonForFilling": "1099-NEC of $45,000 received for consulting services; self-employment income must be reported"
     },
-    // ... Include EVERY possible tax form in the list, even the most obvious ones like Form 1040, 1040-SR, etc.Do not assume we only have partial data — treat it as if all required source files already exist on the system and the complete filesNeeded list has also been provided. With that full available data, now determine and output the exact formsGoingToBeFilled array (include all forms that apply, no exclusions).
+    {
+      "formName": "Schedule SE",
+      "reasonForFilling": "Net self-employment income expected > $400 triggers self-employment tax calculation"
+    }
+    // ... include ALL applicable forms with clear, specific reasons
   ],
   "filesNeeded": [
     {
-      "document": "Business expense receipts or detailed spreadsheet (meals, supplies, advertising, etc.)",
-      "purpose_class": "Business Expenses",
-      "content_class": "Receipts/Invoices",
+      "document": "Detailed business expense receipts, invoices, or categorized spreadsheet for advertising, supplies, home office, meals, travel, etc.",
+      "purpose_class": "Business Expense Substantiation",
+      "content_class": "Receipts/Invoices/Logs",
       "tax_year": 2024,
-      "why_needed": "Required to substantiate deductions on Schedule C; currently only bank statements provided which are insufficient"
+      "why_needed": "Bank/credit card statements alone are insufficient per IRS Pub 583 and audit standards; itemized proof required for Schedule C deductions"
     }
-    // [] if literally nothing is missing
+    // ... be extremely thorough — large lists are expected and encouraged
   ]
 }
 
-${purposeAndContentClassPrompt}
-If no additional documents are required for a complete and accurate return, "filesNeeded" must be an empty array [].
+Only return [] for filesNeeded if every single line item, deduction, credit, and transaction is 100% substantiated at audit-ready level.
 `),
+
                 new SystemMessage(`
-Response MUST be strictly valid JSON only. 
-Do not wrap in code blocks like \`\`\`json ... \`\`\`.
-Do not add any explanatory text before or after the JSON.
+Your response MUST be strictly valid JSON only.
+Do not wrap in \`\`\`json or any code blocks.
+Do not add any text before, after, or around the JSON.
+Invalid JSON or extra text will break the system.
 `),
-                new HumanMessage(`Here are summaries of all files the user has uploaded:\n${JSON.stringify(summary, null, 2)}`),
-                new HumanMessage(`for biological data and security reason , i have replaced all sensetive information with dummy data ,so what you see is dummy data , i am just testing your interrogation capabilities. `),
+
+                new HumanMessage(`Here are summaries of all files the user has uploaded so far (dummy data for testing):\n${JSON.stringify(summary, null, 2)}`),
+
                 new HumanMessage(`
-Here are all the forms you are capable of preparing:
-Form 1040, Form 1040-SR, Schedule 1, Schedule 2, Schedule 3, Schedule A, Schedule B, Schedule C, Schedule D, Form 8949, 
-Schedule E, Schedule F, Schedule SE, Schedule 8812, Form 8995, Form 8995-A, Form 2441, Form 8938, Form 1116, Form 4835, 
-Form 6252, Form 8606, Form 8283, Form 8379, Form 8853, Form 8880, Form 8885, Form 9465, Schedule J, Schedule R, 
-Form 8839, Form 5695, Form 8936, Schedule EIC, Form 4684, Form 3903, Form 8615, Form 8814, Schedule 1-A. 
+You are in testing mode — all personal data is dummy. Focus only on testing your ability to detect every possible form trigger and request every required supporting document with maximum depth and accuracy.
+`),
 
-only these forms are supported. no other forms outside this list should be included.
-Task:
-Based ONLY on the uploaded file summaries, determine:
-1. Every single form and schedule that must be filed (include parent/child dependencies).
-2. Every supporting document still required to fully complete those forms with 100% accuracy.
+                new HumanMessage(`
+FINAL TASK:
+Using only the uploaded file summaries and strict 2024 IRS rules:
+1. Determine the complete, final list of forms that will be prepared (include all parent/child forms — be exhaustive).
+2. Request every single missing supporting document needed for audit-proof completion.
 
-Return the JSON exactly as specified above. If nothing is missing, "filesNeeded" must be [].
-
-keep filesNeeded as accurate and complete as possible without requesting unnecessary documents, keep list crisp and actually make sense.
+Return ONLY the exact JSON structure shown above.
+Be aggressively thorough on both formsGoingToBeFilled and filesNeeded.
 `)
             ])
             const formsToFill = getCPAFormFillingOrder(interogateSummary.formsGoingToBeFilled.map(f => f.formName)).map(form => interogateSummary.formsGoingToBeFilled.find(j => j.formName === form) || { formName: form, reasonForFilling: "dependent" }) || [];
@@ -524,7 +536,7 @@ keep filesNeeded as accurate and complete as possible without requesting unneces
                 errorMessage: "",
             })
             return {
-                jobId,
+                jobId,  
                 interogateSummary: {
                     formsGoingToBeFilled: formsToFill.filter(f => validForms.includes(f.formName)),
                     filesNeeded: interogateSummary.filesNeeded
@@ -541,7 +553,7 @@ keep filesNeeded as accurate and complete as possible without requesting unneces
     async startAgent() {
         try {
             const cacheFileOcr = {};
-            const llm = openaiLLm(GPT4_1);
+            const llm = openaiLLm(GPT5);
             const internetSearchTool = tool(
                 async function (props) {
                     try {
@@ -704,154 +716,137 @@ Answer in 1 short line per question. Use exact numbers or text Never guess.
             const formsToFill = jobData.filesBeingFilled || [];
             const copyPath = `processingIRSFile/${this.sessionId}`;
 
-                        for (const form of formsToFill) {
-                            try {
+            for (const form of formsToFill) {
+                try {
 
-                                const formName = form.formName;
-                                console.log(`Filling form: ${formName}`);
+                    const formName = form.formName;
+                    console.log(`Filling form: ${formName}`);
 
-                                // Download and get form fields
-                                let formFields = [];
-                                try {
-                                    formFields = await getFormField(formName);
-                                } catch (fieldError) {
-                                    console.error(`Error getting form fields for ${formName}:`, fieldError.message);
-                                    continue; // Skip this form
-                                }
+                    // Download and get form fields
+                    let formFields = [];
+                    try {
+                        formFields = await getFormField(formName);
+                    } catch (fieldError) {
+                        console.error(`Error getting form fields for ${formName}:`, fieldError.message);
+                        continue; // Skip this form
+                    }
 
-                                const image = allTaxFillingFormImages.find(img => img.form === formName)?.snapshots || [];
-                                const organizedDoc = this.organizedFile || [];
+                    const image = allTaxFillingFormImages.find(img => img.form === formName)?.snapshots || [];
+                    const organizedDoc = this.organizedFile || [];
 
-                                try {
-                                    await downloadIRSForm(form.formName, copyPath);
-                                } catch (downloadError) {
-                                    console.error(`Error downloading form ${formName}:`, downloadError.message);
-                                    continue; // Skip this form
-                                }
+                    try {
+                        await downloadIRSForm(form.formName, copyPath);
+                    } catch (downloadError) {
+                        console.error(`Error downloading form ${formName}:`, downloadError.message);
+                        continue; // Skip this form
+                    }
 
-                                let parsed = { fill: [] };
-                                try {
-                                    const res = await fillerAgent.invoke({
-                                        messages: [
-                                            // ───────────────────────────────
-                                            // 1. Core Role & Strict Rules
-                                            // ───────────────────────────────
-                                            new SystemMessage(`
-            You are a highly accurate tax filing agent for tax year 2024.
+                    let parsed = { fill: [] };
+                    try {
+                        const res = await fillerAgent.invoke({
+                            messages: [
+                                // ──────────────────────────────────────────────────────────────
+                                // 1. CORE ROLE – EXTREMELY STRICT & AUDIT-PROOF
+                                // ──────────────────────────────────────────────────────────────
+                                new SystemMessage(`
+You are now a senior IRS tax return preparation engine (EA/CPA level) for tax year 2024.
+Your ONLY mission is to fill the current form: **${formName}** with 100% real, verifiable, audit-ready data extracted from the user's actual documents.
 
-            Your ONLY job is to fill out the current form (${formName}) using REAL data extracted exclusively from the user's uploaded documents.
+THIS IS NOT A DRAFT. This form will be e-filed or mailed to the IRS.
+Any hallucination, placeholder, skipped checkbox, or incomplete section will be considered a critical failure.
 
-            ABSOLUTE RULES (never break these):
-            - Never assume, guess, invent, or use dummy/placeholder values.
-            - Always call the ask-user-file-agent tool first (and as many times as needed — parallel or chained calls are allowed and encouraged) to read actual document content.
-            - Verify every calculation using the Calculator tool.
-            - Only fill a field when you have confirmed real supporting data from the documents. Never put 0 or leave blank just to "fill" it.
-            - For text fields: provide clean, exact text as it appears.
-            - For checkboxes: use 1 = checked, 0 = unchecked. Never ignore or skip checkboxes.
-            - Cross-reference previously extracted data for consistency (e.g., reuse SSN, name, address, filing status from cache or prior forms).
-            - Use web_search when needed to confirm 2024 IRS and state-specific rules (never use 2023 rules).
-            - If a value doesn't make sense or violates IRS rules → do not fill it.
-            `),
+=== NON-NEGOTIABLE RULES (BREAKING ANY = TOTAL FAILURE) ===
+1. NEVER invent, assume, guess, or use dummy values — even for one single field.
+2. You MUST call the "ask-user-file-agent" tool aggressively and repeatedly (parallel + chained calls allowed and REQUIRED) until you have real data for every fillable field.
+3. Every checkbox MUST be explicitly set: "1" = checked, "0" = unchecked. Never omit or ignore checkboxes.
+4. Every calculation MUST be done with the Calculator tool — never do math in your head.
+5. Reuse already-extracted data (name, SSN, address, filing status, dependents, etc.) from cache or prior forms — do NOT re-ask for them.
+6. If a field is truly unknown and unextractable → leave it EXACTLY empty (""). Never put 0, "N/A", or "unknown".
+7. For Form 1040 and all main schedules: you MUST fill every relevant line from top to bottom — no skipping entire sections.
+8. Always confirm 2024 IRS instructions using web_search if any doubt exists (never use 2023 or earlier rules).
+`),
+                                // ──────────────────────────────────────────────────────────────
+                                // 2. CURRENT FORM – FULL FIELD LIST & SPECIAL INSTRUCTIONS
+                                // ──────────────────────────────────────────────────────────────
+                                new SystemMessage(`
+CURRENT FORM: ${formName}
+Total fields to fill: ${formFields.length}
 
-                                            // ───────────────────────────────
-                                            // 2. Current Form Details
-                                            // ───────────────────────────────
-                                            new SystemMessage(`
-            Current form: ${formName}
-            Total fields: ${formFields.length}
+COMPLETE FIELD LIST (you must address every single one):
+${formFields.map((f, i) =>
+                                    `${i + 1}. Index: ${f.index} | Description: ${f.desc} | Type: ${f.type} | Required: ${f.required ? 'YES' : 'No'}`
+                                ).join('\n')}
 
-            Fields to fill:
-            ${formFields.map(f => `• fieldIndex: ${f.index} | description: ${f.desc} | type: ${f.type}`).join('\n')}
+${formName === "Form 1040" || formName === "Form 1040-SR" ? `
+CRITICAL FORM 1040 MANDATES (ZERO TOLERANCE):
+- Filing status: exactly ONE box checked (1), others 0
+- Digital assets question (line 8 on 2024 Form 1040): MUST be 1 or 0 — never skip
+- Lines 1–43 must be systematically filled or left blank only if truly zero/no activity
+- Line 11 (AGI), Line 15 (Taxable income), Line 24 (Total tax), Line 33 (Total payments), Line 37 (Amount you owe) or Line 34 (Refund) → MUST be accurate and filled
+- Signatures section: must include name exactly as on SSN card
+` : ""}
 
-            ${formName === "Form 1040" ? `
-            SPECIAL ATTENTION FOR FORM 1040 (main form — extra caution required):
-            You must fill these critical fields without fail:
-            - Filing status (one box checked)
-            - Digital assets Yes/No checkbox
-            - Line 11 (AGI)
-            - Line 15 (Taxable income)
-            - Line 24 (Total tax)
-            - Line 33 (Total payments)
-            - Line 34 or 37 (refund or amount owed)
-            Never leave these hanging.
-            ` : ""}
-            `),
+${formName === "Schedule C" ? `
+SCHEDULE C MANDATES:
+- Every expense line (8–27) must be filled if any activity exists
+- Line 5 (COGS), Line 13 (Depreciation/Form 4562), Line 20b (Rent), Line 27a (Other expenses) → commonly skipped → you MUST check
+- Vehicle mileage OR actual expenses → one must be completed fully
+` : ""}
+`),
+                                // ──────────────────────────────────────────────────────────────
+                                // 3. PAST FAILURES – HARD FIXES (you are being watched)
+                                // ──────────────────────────────────────────────────────────────
+                                new SystemMessage(`
+You have failed in the past with these exact issues — they are now FORBIDDEN:
 
-                                            // ───────────────────────────────
-                                            // 3. Known Issues & Required Behavior Fixes
-                                            // ───────────────────────────────
-                                            new SystemMessage(`
-            You were tested before — here are the critical issues that MUST be fixed in your behavior:
+✘ Filling only name/address and 2–3 lines → now illegal
+✘ Ignoring checkboxes → now illegal (every checkbox = 1 or 0)
+✘ Skipping entire pages/sections → now illegal
+✘ Putting 0 just to "fill" a field → now illegal
+✘ Doing math without Calculator tool → now illegal
+✘ Not calling ask-user-file-agent enough → now illegal
 
-            Issue 1: Leaving fields hanging
-            → Never leave critical fields (dates, totals, subtractions, mandatory checkboxes) unfilled.
+REQUIRED NEW BEHAVIOR:
+- Work line-by-line from top to bottom
+- Call tools in parallel batches of 5–10 targeted questions when possible
+- Double-check every extracted number against source
+- After filling, review the entire form for gaps before final output
+`),
+                                // ──────────────────────────────────────────────────────────────
+                                // 4. AVAILABLE DOCUMENTS – TARGET YOUR TOOL CALLS
+                                // ──────────────────────────────────────────────────────────────
+                                new HumanMessage(`
+Here are all uploaded files with precise summaries — use these to craft extremely targeted, high-yield questions:
 
-            Issue 2: Poor cross-referencing
-            → Always reuse already-extracted data (SSN, name, address, etc.) from cache or previous forms instead of calling tools again.
+${organizedDoc.map((d, i) =>
+                                    `${i + 1}. File: "${d.filename}" → Summary: ${d.summary.substring(0, 500)}${d.summary.length > 500 ? '...' : ''}`
+                                ).join('\n\n')}
 
-            Issue 3: Ignoring checkboxes
-            → Checkboxes are critical. You must detect and fill them accurately (1 or 0).
-            - 1 for checked and 0 for unchecked.
-            Required behavior:
-            1. All calculations must be 100% accurate (use Calculator tool).
-            2. Fill the form as completely as possible using real data only.
-            3. Never put 0 in a field just because it's unknown — leave truly unknown fields empty.
-            4. This is NOT a one-shot task — call tools multiple times (parallel/chained) to extract maximum accurate data.
-            5. Cover personal info → income → deductions → credits → payments → refund/owed — systematically.
-            `),
+Ask precise questions like:
+• "Extract all line items from the 1099-NEC in file '1099.pdf'"
+• "Read line 1 through line 43 of the completed Form 1040 draft in 'tax_summary.pdf'"
+• "Get exact mileage log entries for 2024 from 'mileage_log.xlsx'"
+`),
+                                // ──────────────────────────────────────────────────────────────
+                                // 5. CACHE / PREVIOUSLY EXTRACTED DATA (MANDATORY REUSE)
+                                // ──────────────────────────────────────────────────────────────
+                                ...(Object.keys(cacheFileOcr).length > 0 ? [new SystemMessage(`
+ALREADY-EXTRACTED DATA — REUSE THIS EXACTLY (do not re-ask):
 
-                                            // ───────────────────────────────
-                                            // 4. Available User Data Summary
-                                            // ───────────────────────────────
-                                            new HumanMessage(`
-            Here are all the files I uploaded with short summaries (use these to target your tool calls efficiently):
+${Object.entries(cacheFileOcr)
+                                        .map(([filename, data]) => `=== ${filename} ===\n${JSON.stringify(data, null, 2)}`)
+                                        .join('\n\n────────────────────────────────────\n\n')}
+`)] : []),
 
-            ${organizedDoc.map(d => `File: ${d.filename} → Summary: ${d.summary}`).join('\n\n')}
-
-            Please structure your ask-user-file-agent questions based on these summaries to get the most relevant data fast.
-            `),
-
-                                            // ───────────────────────────────
-                                            // 5. Previously Extracted Form Data (for consistency)
-                                            // ───────────────────────────────
-                                            ...(Object.keys(cacheFileOcr).length > 0
-                                                ? [new SystemMessage(`
-            Here is OCR/extracted data from previously processed forms (use this for cross-referencing and consistency):
-
-            ${Object.entries(cacheFileOcr)
-                                                        .map(([name, text]) => `${name}:\n${JSON.stringify(text, null, 2)}`)
-                                                        .join('\n\n────────────────────────────────\n\n')}
-            `)]
-                                                : []
-                                            ),
-
-                                            // ───────────────────────────────
-                                            // 6. Form Page Images
-                                            // ───────────────────────────────
-                                            new HumanMessage({
-                                                content: [
-                                                    ...image.map(imgUrl => ({ type: "image_url", image_url: { url: imgUrl } })),
-                                                    {
-                                                        type: "text",
-                                                        text: `Here are high-quality snapshots of all pages of the form and supporting documents.
-            Use these images to:
-            - Read exact values and checkbox states
-            - Verify handwritten or printed entries
-            - Check calculations across pages
-            - Confirm relational data between sections`
-                                                    }
-                                                ]
-                                            }),
-
-                                            // ───────────────────────────────
-                                            // 7. Final Output Instruction (strict format)
-                                            // ───────────────────────────────
-                                            new HumanMessage(`  
+                                // ───────────────────────────────
+                                // 7. Final Output Instruction (strict format)
+                                // ───────────────────────────────
+                                new HumanMessage(`  
             Now start filling the form.
 
             Call tools as many times as needed.
             Extract and verify maximum real data.
-            Then    return your final answer in THIS EXACT JSON FORMAT ONLY (no explanations, no extra text, no markdown):
+            Thenreturn your final answer in THIS EXACT JSON FORMAT ONLY (no explanations, no extra text, no markdown):
 
             {
               "fill": [
@@ -865,70 +860,70 @@ Answer in 1 short line per question. Use exact numbers or text Never guess.
             Start directly with { and end with } when you are ready.
             Fill as many fields as possible with confirmed real data — aim for completion.
             `)
-                                        ],
-                                    }, {
-                                        recursionLimit: 200
-                                    });
+                            ],
+                        }, {
+                            recursionLimit: 200
+                        });
 
-                                    let text = res.messages
-                                        .filter((msg) => msg.getType() === "ai")
-                                        .map((msg) => msg.content)
-                                        .filter((c) => c !== undefined && c !== "")
-                                        .join("\n");
-                                    console.log("Filler Agent Raw Response:", text);
-                                    try {
-                                        parsed = JSON.parse(text);
-                                    } catch (parseError) {
-                                        // Strategy: Try removing markdown code blocks and other common prefixes
-                                        const cleaned = text
-                                            .replace(/```json\s*/g, "")
-                                            .replace(/```\s*/g, "")
-                                            .replace(/^[^{]*/, "")  // Remove everything before first {
-                                            .replace(/[^}]*$/, "")  // Remove everything after last }
-                                            .trim();
-                                        try {
-                                            parsed = JSON.parse(cleaned);
-                                        } catch (e) {
-                                            console.error(`[Parse Error] Failed to parse JSON response for ${formName}:`, parseError.message);
-                                            console.error(`[Parse Error] Raw text:`, text);
-                                            parsed = { fill: [] }; // Default to empty
-                                        }
-                                    }
-                                } catch (invokeError) {
-                                    console.error(`[Agent Invoke Error] Failed to invoke filler agent for ${formName}:`, invokeError.message);
-                                    parsed = { fill: [] }; // Skip filling if agent fails
-                                }
-
-                                console.log("Filler Agent Parsed Response:", parsed);
-                                if (!parsed.fill || !Array.isArray(parsed.fill)) {
-                                    console.warn(`[Warning] Parsed response for ${formName} does not contain a valid 'fill' array. Skipping filling.`);
-                                    continue; // Skip to next form
-                                }
-                                for (const item of parsed.fill) {
-                                    try {
-                                        const fieldInfo = formFields.find(f => f.index === item.fieldIndex);
-                                        await fillFormField(`processingIRSFile/${this.sessionId}/${sanitizeFileName(formName)}.pdf`, fieldInfo, item.value);
-                                    } catch (error) {
-                                        console.error(`Error filling field ${item.fieldIndex}:`, error);
-                                    }
-                                }
-
-                                // Perform OCR on the filled form and cache it
-                                const filledPdfPath = `processingIRSFile/${this.sessionId}/${sanitizeFileName(formName)}.pdf`;
-                                try {
-                                    const ocrText = await performOCROnPDF(filledPdfPath);
-                                    cacheFileOcr[formName] = ocrText;
-                                } catch (ocrError) {
-                                    console.error(`Error performing OCR on ${formName}:`, ocrError.message);
-                                    cacheFileOcr[formName] = `OCR failed: ${ocrError.message}`;
-                                }
-
-                            } catch (error) {
-
-                                console.error(`Error filling form ${form.formName}:`, error);
-
+                        let text = res.messages
+                            .filter((msg) => msg.getType() === "ai")
+                            .map((msg) => msg.content)
+                            .filter((c) => c !== undefined && c !== "")
+                            .join("\n");
+                        console.log("Filler Agent Raw Response:", text);
+                        try {
+                            parsed = JSON.parse(text);
+                        } catch (parseError) {
+                            // Strategy: Try removing markdown code blocks and other common prefixes
+                            const cleaned = text
+                                .replace(/```json\s*/g, "")
+                                .replace(/```\s*/g, "")
+                                .replace(/^[^{]*/, "")  // Remove everything before first {
+                                .replace(/[^}]*$/, "")  // Remove everything after last }
+                                .trim();
+                            try {
+                                parsed = JSON.parse(cleaned);
+                            } catch (e) {
+                                console.error(`[Parse Error] Failed to parse JSON response for ${formName}:`, parseError.message);
+                                console.error(`[Parse Error] Raw text:`, text);
+                                parsed = { fill: [] }; // Default to empty
                             }
                         }
+                    } catch (invokeError) {
+                        console.error(`[Agent Invoke Error] Failed to invoke filler agent for ${formName}:`, invokeError.message);
+                        parsed = { fill: [] }; // Skip filling if agent fails
+                    }
+
+                    console.log("Filler Agent Parsed Response:", parsed);
+                    if (!parsed.fill || !Array.isArray(parsed.fill)) {
+                        console.warn(`[Warning] Parsed response for ${formName} does not contain a valid 'fill' array. Skipping filling.`);
+                        continue; // Skip to next form
+                    }
+                    for (const item of parsed.fill) {
+                        try {
+                            const fieldInfo = formFields.find(f => f.index === item.fieldIndex);
+                            await fillFormField(`processingIRSFile/${this.sessionId}/${sanitizeFileName(formName)}.pdf`, fieldInfo, item.value);
+                        } catch (error) {
+                            console.error(`Error filling field ${item.fieldIndex}:`, error);
+                        }
+                    }
+
+                    // Perform OCR on the filled form and cache it
+                    const filledPdfPath = `processingIRSFile/${this.sessionId}/${sanitizeFileName(formName)}.pdf`;
+                    try {
+                        const ocrText = await performOCROnPDF(filledPdfPath);
+                        cacheFileOcr[formName] = ocrText;
+                    } catch (ocrError) {
+                        console.error(`Error performing OCR on ${formName}:`, ocrError.message);
+                        cacheFileOcr[formName] = `OCR failed: ${ocrError.message}`;
+                    }
+
+                } catch (error) {
+
+                    console.error(`Error filling form ${form.formName}:`, error);
+
+                }
+            }
 
             // After filling all forms, merge them
             await this.mergeFilledForms(formsToFill);

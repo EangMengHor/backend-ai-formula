@@ -412,7 +412,9 @@ Based ONLY on the uploaded file summaries, determine:
 Return the JSON exactly as specified above. If nothing is missing, "filesNeeded" must be [].
 
 keep filesNeeded as accurate and complete as possible without requesting unnecessary documents, keep list crisp and actually make sense.
-`)
+
+`),
+new HumanMessage(`must pick form 5500 we are testing that. along with other forms`)
             ])
 
             const jobId = await storeNewEntry({
