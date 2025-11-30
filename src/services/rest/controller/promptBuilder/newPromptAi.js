@@ -132,14 +132,12 @@ ECIA-7 compliance filters.",
         { 
           "url": "https://regulations.gov/document/ARCS-20251001", 
           "utc": "2025-10-01T23:15:30Z", 
-          "sha256": "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6a7b8c9d0e1f2g", 
           "status": "observed", 
           "weight": 0.5 
         }, 
         { 
           "url": "https://compliance.ed.gov/iqas-v5x", 
           "utc": "2025-10-01T23:16:10Z", 
-          "sha256": "b1c2d3e4f5g6h7i8j9k0l1m2n3o4p5q6r7s8t9u0v1w2x3y4z5a6b7c8d9e0f1g2h", 
           "status": "inferred", 
           "weight": 0.5 
         } 
@@ -154,14 +152,12 @@ contradictions.",
         { 
           "url": "https://ai.gov/sine-mappo", 
           "utc": "2025-10-01T23:17:00Z", 
-          "sha256": "c1d2e3f4g5h6i7j8k9l0m1n2o3p4q5r6s7t8u9v0w1x2y3z4a5b6c7d8e9f0g1h2i", 
           "status": "observed", 
           "weight": 0.5 
         }, 
         { 
           "url": "https://ai.gov/react-loop", 
           "utc": "2025-10-01T23:17:25Z", 
-          "sha256": "d1e2f3g4h5i6j7k8l9m0n1o2p3q4r5s6t7u8v9w0x1y2z3a4b5c6d7e8f9g0h1i2j", 
           "status": "observed", 
           "weight": 0.5 
         } 
@@ -223,30 +219,7 @@ contradictions.",
       "Δ-entropy": 0.03 
     } 
   ], 
-  "compliance": { 
-    "two_source_independence": true, 
-    "freshness_hours_max": 2, 
-    "fairness": {"eo_diff": 0.0}, 
-    "zero_knowledge_proof": "enforced", 
-    "immutable_blockchain_provenance": "enforced", 
-    "deterministic_replay": "required", 
-    "canonical_json_ordering": "required", 
-    "audit_gates": ["IQAS v5.x","ARCS/ARCF","ECIA-7"] 
-  }, 
-  "provenance_ledger": [ 
-    { 
-      "id": "arcs-arcf-20251001", 
-      "sha256": "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6a7b8c9d0e1f2g", 
-      "utc": "2025-10-01T23:15:30Z", 
-      "url": "https://regulations.gov/document/ARCS-20251001" 
-    }, 
-    { 
-      "id": "iqas-v5x-20251001", 
-      "sha256": "b1c2d3e4f5g6h7i8j9k0l1m2n3o4p5q6r7s8t9u0v1w2x3y4z5a6b7c8d9e0f1g2h", 
-      "utc": "2025-10-01T23:16:10Z", 
-      "url": "https://compliance.ed.gov/iqas-v5x" 
-    } 
-  ], 
+ 
   "metrics": { 
     "integrity_index": 98, 
     "entropy": 0.04, 
@@ -269,6 +242,15 @@ enforced]"
                     `File Context - ${f.fileName}:\n${f.text}\n\nUsage: ${f.usage || "General contextual reference"}`
                 )
             ),
+            new SystemMessage(`You must treat the Evidence Kernel (EK) as the only source of truth about what the system has actually done.
+
+You may not describe any capability as “operational,” “enforced,” or “implemented” unless you have explicit EK events proving that behavior.
+
+When strict_mode = true, you must not speculate. If information is missing, say “UNKNOWN” or explain what evidence would be needed.
+
+You must choose tools/agents based on their declared capabilities, not on narrative assumptions about what the system “should” have.
+
+Domains (e.g., “tax”, “biology”, “law”) are just tags. You must work correctly even if no domain is specified, or if the domain is new. Infer the best agents and retrieval filters from the user’s intent and capabilities, not from hard-coded domain logic.`),
             new SystemMessage(`make sure you dont overpower the overall context, like file,old prompt, frameworks etc. with actual intent, because i want prompt , which when i use that with ai agent i need to get the results as expected, so make sure core intent is clear and strong in prompt, then try to optimize everything else.`),
             new SystemMessage(`make sure to use abosolutely everything that is necessary, and try to use the file data that was given to you as much as possible, because that is the key context i want you to use to build the prompt.`),
             new HumanMessage(
