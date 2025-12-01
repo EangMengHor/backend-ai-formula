@@ -223,15 +223,17 @@ export const standAloneQueryArray = z.object({
         .describe("this is array of valid terms that are used in users question."),
 });
 
+// each persona
+export const eachSuperiorPersonaSchema = z.array(
+    z.object({
+        name: z.string().describe("name of the persona"),
+        description: z.string().describe("description of the persona"),
+        id: z.number().describe("id of the persona"),
+    })
+)
 // superior persona on realtime
 export const superiorPersonaSchema = z.object({
-    personas: z.array(
-        z.object({
-            name: z.string().describe("name of the persona"),
-            description: z.string().describe("description of the persona"),
-            id: z.number().describe("id of the persona"),
-        })
-    ),
+    personas: eachSuperiorPersonaSchema.describe("list of personas"),
 });
 
 //   tax project

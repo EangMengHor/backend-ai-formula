@@ -2,7 +2,7 @@ import { createReactAgent } from "@langchain/langgraph/prebuilt";
 import { noSuperiorPersonaError, agentGenerationError, noPersonaInsideSuperiorPersonaError } from "../../../../content/error.js";
 import { getAllPersonas } from "../../../../db/services/getAllPersonas.js";
 import { getAllSuperiorPersona } from "../../../../db/services/getAllSuperiorPersona.js";
-import { superiorPersonaSchema, swarmSelectorSchema } from "../../../../Schema.js";
+import { eachSuperiorPersonaSchema, superiorPersonaSchema, swarmSelectorSchema } from "../../../../Schema.js";
 import { agentCapabilityUnderstanding, createAgentPrompt, executorAgentsSystemPrompt, knowledgeDataPrefix, restrictedAccessOfSystem, selectorAndCreatorAgentSystemPrompt } from "../../chat/SYSTEM_PROMPT.js";
 import { GPT4_1 } from "../../llmModels.js";
 import { openaiLLm } from "../../llms.js";
@@ -11,6 +11,7 @@ import { outputCompiler } from "../../../../libs/fun.js";
 import { StoreEachAgentRes } from "../../../../db/services/agenticSimulation/StoreEachAgentRes.js";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { logCost, calculateGPT41Cost } from "../costLogger.js";
+import z from "zod";
 export async function swarmRunner(ctx, mode = "normal", _) {
     const isAdmin = ctx.isAdmin;
     const prompt =
@@ -58,7 +59,19 @@ export async function swarmRunner(ctx, mode = "normal", _) {
         if (!prompt) {
             throw new Error("Missing prompt in context");
         }
-        if (
+
+        console.log("Using persistant agent data for swarm", ctx);
+        if (ctx?.persistantAgent && ctx.persistantAgent?.length > 0 ) {
+            socket.emitLoadingStatus("Using Selected Agents");
+
+            if (eachSuperiorPersonaSchema.safeParse(ctx.persistantAgent)?.success || false) {
+                refinedSuperiorPersona = ctx.persistantAgent;
+            }
+            else {
+                throw new Error("Persistant Agent Data is not valid as per schema");
+            }
+        }
+        else if (
             ctx?.modeConfig?.mode == "helios" || (
                 isAutoSwarm &&
                 (workflowId == null || workflowId == -1 || workflowData.personaList?.length === 0)

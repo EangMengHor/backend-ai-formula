@@ -1,4 +1,4 @@
-    // --- Rewritten SSEEmitter using Server-Sent Events instead of WebSocket ---
+// --- Rewritten SSEEmitter using Server-Sent Events instead of WebSocket ---
 
 import FirecrawlApp from "@mendable/firecrawl-js";
 import { appendRedisData, deleteRedisData, getRedisData, setRedisData } from "../../db/redis.js";
@@ -358,7 +358,8 @@ export default async function handleSSEChat(req, res) {
             req.user.id,
             body.collectionIds || [],
             body.intentModel || [],
-            req
+            req,
+            body.persistantAgent
         );
     } catch (error) {
         console.error("💥 Chat error:", error);
