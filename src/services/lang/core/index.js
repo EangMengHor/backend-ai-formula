@@ -26,7 +26,8 @@ export async function chatCore(
     reqUserId,
     collectionIds,
     intentModel,
-    request
+    request,
+    persistantAgent = false,
 ) {
     try {
         // describe user's chat mode preference ("simulation","normal","deep thinking")
@@ -36,7 +37,7 @@ export async function chatCore(
             isAutoSimulation: isAutoSim && isSim ? isAutoSim : false,
             mode: (intentModel?.includes("documentation") && mode == "helios" ? "quick" : mode) || "quick",
         }
-        console.log("Mode Config:", modeConfig);
+        console.log("Mode Config:", modeConfig, request);
         // create user context object
         const contextObject = new userContext({
             userId: reqUserId,
@@ -49,6 +50,7 @@ export async function chatCore(
             modeConfig,
             conversationId: socket.conversationId,
             intentModel: intentModel || [],
+            persistantAgent: persistantAgent
         })
 
         const data = await contextObject.compileUserContext();

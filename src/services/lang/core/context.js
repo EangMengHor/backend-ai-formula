@@ -54,6 +54,7 @@ export class userContext {
         modeConfig = {},
         conversationId = null, // Optional conversation ID
         intentModel = [], // Optional intent model
+        persistantAgent = false
     }) {
         console.log(intentModel, "is the intent model selected by user.")
         if (!userId || !socket) {
@@ -95,6 +96,7 @@ export class userContext {
         this.isVerbosity = false
         this.currSection = 0 // current section that is being processed
         this.leftOverAnswer = [] // ai worked on list of sections in the from verboseSection
+        this.persistantAgent = persistantAgent; // whether this is persistant agent or not
         /*      
         ==================User Context Data========================
         */
