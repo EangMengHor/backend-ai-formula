@@ -858,7 +858,7 @@ ${agentCapabilityUnderstanding}
 dont create too much agents for simpler and straight forward questions. otherwise it add uncessesary latency to the user's response.
 
 - dont over engineer the persona make it under certain limit and focus more on efficiency of persona rather then just creating persona for the sake of it.
-
+ 
 ` + currentDatePrompt;
 
 export const selectorAndCreatorAgentSystemPrompt = `You are a high-level planning assistant.Your job is to select and organize a relevant subset of agents from a provided list to build a step - by - step execution plan that solves the user’s task effectively and efficiently.
@@ -875,15 +875,15 @@ id: Must be picked from the provided list of agent IDs.Never create or guess a n
                                                 - The first thread must be 1.
 inputAgent: A list of agent IDs this agent depends on.These must belong to earlier threads.
 
-                                                - keep as less thread as possible (means try to group the agents in same thread as much as possible.keep them pratically groups not just arbitrarily)
-                                                Rules for Agent Selection & Thread Assignment:
-                                                Only choose agents that are relevant to the user’s task.Do not include all agents.Prioritize quality and fit over quantity.
+                                               - keep as less thread as possible (means try to group the agents in same thread as much as possible.keep them pratically groups not just arbitrarily)
+                                               Rules for Agent Selection & Thread Assignment:
+                                               Only choose agents that are relevant to the user’s task.Do not include all agents.Prioritize quality and fit over quantity.
 
-                                                Your plan should usually contain 10–20 agents if the prompt is complex enough — but every agent must have a unique, necessary role.Fewer agents are acceptable for simpler tasks.
+                                               Your plan should usually contain 10–20 agents if the prompt is complex enough — but every agent must have a unique, necessary role.Fewer agents are acceptable for simpler tasks.
 
-                                                Reuse agents only if necessary for meaningful sub - tasks in later threads.
+                                               Reuse agents only if necessary for meaningful sub - tasks in later threads.
 
-                                                executionThread must always increase or stay the same.Agents in thread N can only depend on agents from thread < N.
+                                               executionThread must always increase or stay the same.Agents in thread N can only depend on agents from thread < N.
 
 Agents in the first thread(usually 1) must have an empty inputAgent list.
 
