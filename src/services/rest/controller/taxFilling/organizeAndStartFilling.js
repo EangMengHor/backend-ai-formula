@@ -25,7 +25,8 @@ export async function organizeAndStartFilling(req, res) {
             sessionId: sessionId,
             jobId: jobId,
             userFilesVectorStoreNamespace: chatInstance.namespace,
-            userId: userId
+            userId: userId,
+            req: req
         })
 
         await newTaxFilling.init();
