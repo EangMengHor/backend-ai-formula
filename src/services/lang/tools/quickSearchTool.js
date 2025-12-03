@@ -39,7 +39,7 @@ export const performSearchWithRetry = wrapWithRetry(async function performSearch
     }
 }, 3, 20_000); // 3 retries with 20 second delay
 
-export default function quickSearchTool(userContextObject) {
+export default function quickSearchTool(userContextObject, schema = quickSearchToolSchemaDefination) {
     if (userContextObject === undefined || userContextObject === null) {
         throw new Error("User context object is required for quick search tool.");
     }
@@ -123,6 +123,6 @@ export default function quickSearchTool(userContextObject) {
 
     return tool(
         quickSearchFn,
-        quickSearchToolSchemaDefination
+        schema
     );
 }
