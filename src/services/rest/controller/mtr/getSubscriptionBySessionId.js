@@ -53,7 +53,7 @@ function extractCleanData(fullData) {
             planName: fullData.lineItem?.description || 'One-Time Purchase',
             pricePaid: fullData.amount.toFixed(2),   // Already decimal
             transactionId: fullData.chargeId,        // <-- use ch_xxx
-            transactionDate: new Date(fullData.lineItem?.created * 1000).toISOString(),
+            transactionDate: new Date(fullData.price?.created * 1000).toISOString(),
 
             // REQUIRED FOR TAPFIALIATE
             customer: fullData.customer,   // cus_xxx

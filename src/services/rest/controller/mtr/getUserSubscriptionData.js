@@ -1,8 +1,10 @@
+import { getRedisData, setRedisData } from "../../../../db/redis.js";
 import { getMTRServices } from "../../../../db/services/MTR/getMTRServices.js";
 import { getPaymentLogs } from "../../../../db/services/MTR/getPaymentLogs.js";
 import { getUserById } from "../../../../db/services/MTR/getUserById.js";
 import { getUserCreditDeduction } from "../../../../db/services/MTR/getUserCreditDeduction.js";
 import { getUserPayments } from "../../../../db/services/MTR/getUserPayments.js";
+import { getSubscriptionByIdService } from "../../../stripe/stripe.js";
 import { apiError } from "../../response/apiError.response.js";
 import { apiResponse } from "../../response/apiResponse.response.js";
 
@@ -79,7 +81,52 @@ export async function getUserSubscriptionData(req, res) {
             getUserCreditDeduction(userId),
             getMTRServices()
         ]);
+        const redisSubscriptionKey = `mtr_subscription_${userId}`;
+        const subRedisData = await getRedisData(redisSubscriptionKey);
+        let isActiveSubscription = false;
+        // Check from Redis cache first
+        if (!subRedisData?.isActiveSubscription) {
+            console.log(`[Subscription Cache] No active subscription found in cache - Querying database`);
 
+            if (!userPayments) userPayments = await getUserPayments(userId);
+
+            // Find latest subscriptionId from payments that starts with "sub_"
+            const latestSubscription = userPayments
+                .filter(p => p.subscriptionId?.startsWith("sub_"))
+                .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
+
+            if (!latestSubscription) {
+                console.log(`[Subscription Error] No subscription record found in payment history`);
+                return { valid: false, totalCredits, message: "No active subscription found" };
+            }
+
+            console.log(`[Subscription Found] Latest subscription ID: ${latestSubscription.subscriptionId}`);
+
+            const subData = await getSubscriptionByIdService(latestSubscription.subscriptionId);
+
+            const validStatus = ["active", "trialing"]; // Strict policy (no past_due access)
+
+            if (!subData || !validStatus.includes(subData.data.status)) {
+                console.log(`[Subscription Invalid] Status: ${subData?.data?.status || 'unknown'} - Not in valid states: ${validStatus.join(', ')}`);
+                isActiveSubscription = false;
+            }
+            else {
+                isActiveSubscription = true;
+                await setRedisData({
+                    key: redisSubscriptionKey,
+                    value: { isActiveSubscription: true },
+                    expiryInSeconds: 1800
+                });
+            }
+            console.log(`[Subscription Valid] Status: ${subData.data.status} - Caching for 1 hour`);
+
+            // Cache active subscription for 1 hour
+
+        }
+        else {
+            console.log(`[Subscription Cache] Active subscription confirmed from cache`);
+            isActiveSubscription = true;
+        }
         if (!userData) {
             return res.status(404).json(
                 new apiError(404, "User not found.", "Not Found")
@@ -96,10 +143,9 @@ export async function getUserSubscriptionData(req, res) {
             created_at: i.created_at
         }))
         const usedCredits = userCreditDeduction.reduce((acc, curr) => acc + curr.creditsDeducted, 0)
-
         return res.status(200).json(
             new apiResponse(200, {
-                user: filteredUser,
+                user: isActiveSubscription ? filteredUser : { ...filteredUser, isActiveSubscription: false },
                 credits: {
                     total: userData?.credits + userData?.additionalCredits - usedCredits || 0,
                     used: usedCredits
