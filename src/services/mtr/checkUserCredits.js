@@ -20,51 +20,51 @@ export async function checkUserCredits(userId, requiredCredits) {
         // -------------------------------
         // 1. SUBSCRIPTION VALIDATION LOGIC
         // -------------------------------
-        console.log(`[Subscription Check] Validating subscription status for user ${userId}`);
-        const redisSubscriptionKey = `mtr_subscription_${userId}`;
-        const subRedisData = await getRedisData(redisSubscriptionKey);
-        // Check from Redis cache first
-        if (!subRedisData?.isActiveSubscription) {
-            console.log(`[Subscription Cache] No active subscription found in cache - Querying database`);
+        // console.log(`[Subscription Check] Validating subscription status for user ${userId}`);
+        // const redisSubscriptionKey = `mtr_subscription_${userId}`;
+        // const subRedisData = await getRedisData(redisSubscriptionKey);
+        // // Check from Redis cache first
+        // if (!subRedisData?.isActiveSubscription) {
+        //     console.log(`[Subscription Cache] No active subscription found in cache - Querying database`);
 
-            if (!payments) payments = await getUserPayments(userId);
+        //     if (!payments) payments = await getUserPayments(userId);
 
-            // Find latest subscriptionId from payments that starts with "sub_"
-            const latestSubscription = payments
-                .filter(p => p.subscriptionId?.startsWith("sub_"))
-                .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
+        //     // Find latest subscriptionId from payments that starts with "sub_"
+        //     const latestSubscription = payments
+        //         .filter(p => p.subscriptionId?.startsWith("sub_"))
+        //         .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
 
-            if (!latestSubscription) {
-                console.log(`[Subscription Error] No subscription record found in payment history`);
-                return { valid: false, totalCredits, message: "No active subscription found" };
-            }
+        //     if (!latestSubscription) {
+        //         console.log(`[Subscription Error] No subscription record found in payment history`);
+        //         return { valid: false, totalCredits, message: "No active subscription found" };
+        //     }
 
-            console.log(`[Subscription Found] Latest subscription ID: ${latestSubscription.subscriptionId}`);
+        //     console.log(`[Subscription Found] Latest subscription ID: ${latestSubscription.subscriptionId}`);
 
-            const subData = await getSubscriptionByIdService(latestSubscription.subscriptionId);
+        //     const subData = await getSubscriptionByIdService(latestSubscription.subscriptionId);
 
-            const validStatus = ["active", "trialing"]; // Strict policy (no past_due access)
+        //     const validStatus = ["active", "trialing"]; // Strict policy (no past_due access)
 
-            if (!subData || !validStatus.includes(subData.data.status)) {
-                console.log(`[Subscription Invalid] Status: ${subData?.data?.status || 'unknown'} - Not in valid states: ${validStatus.join(', ')}`);
-                return {
-                    valid: false,
-                    totalCredits,
-                    message: "No active subscription found"
-                };
-            }
+        //     if (!subData || !validStatus.includes(subData.data.status)) {
+        //         console.log(`[Subscription Invalid] Status: ${subData?.data?.status || 'unknown'} - Not in valid states: ${validStatus.join(', ')}`);
+        //         return {
+        //             valid: false,
+        //             totalCredits,
+        //             message: "No active subscription found"
+        //         };
+        //     }
 
-            console.log(`[Subscription Valid] Status: ${subData.data.status} - Caching for 1 hour`);
+        //     console.log(`[Subscription Valid] Status: ${subData.data.status} - Caching for 1 hour`);
 
-            // Cache active subscription for 1 hour
-            await setRedisData({
-                key: redisSubscriptionKey,
-                value: { isActiveSubscription: true },
-                expiryInSeconds: 3600
-            });
-        } else {
-            console.log(`[Subscription Cache] Active subscription confirmed from cache`);
-        }
+        //     // Cache active subscription for 1 hour
+        //     await setRedisData({
+        //         key: redisSubscriptionKey,
+        //         value: { isActiveSubscription: true },
+        //         expiryInSeconds: 3600
+        //     });
+        // } else {
+        //     console.log(`[Subscription Cache] Active subscription confirmed from cache`);
+        // }
         // ---------------- ---------------
         // 2. TRIAL CREDIT DEDUCTION LOGIC
         // -------------------------------
