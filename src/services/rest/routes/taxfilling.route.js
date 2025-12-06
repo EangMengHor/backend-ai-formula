@@ -5,6 +5,9 @@ import { pollTaxFillingJob } from "../controller/taxFilling/pollTaxFillingJob.js
 import { organizeAndStartFilling } from "../controller/taxFilling/organizeAndStartFilling.js";
 import { getUserTaxFilling } from "../controller/taxFilling/getUserTaxFilling.js";
 import { mtrMiddleware } from "../../../middleware/mtrMiddleware.js";
+import { taxfillingdocument } from "../../../db/services/bucket/bucketNames.js";
+import { startFormDOL } from "../controller/taxFilling/startFormDOL.js";
+import { pollFormDOL } from "../controller/taxFilling/pollFormDOL.js";
 
 const taxFillingRouter = Router();
 
@@ -30,5 +33,17 @@ taxFillingRouter.route("/get-user-tax-fillings").get(
     jwtMiddleware,
     getUserTaxFilling
 )
+
+// Form 5500 (DOL) routes
+taxFillingRouter.route("/start-form-dol").post(
+    jwtMiddleware,
+    (req, res, next) => mtrMiddleware(6, req, res, next),
+    startFormDOL
+);
+
+taxFillingRouter.route("/poll-form-dol/:id").get(
+    jwtMiddleware,
+    pollFormDOL
+);
 
 export default taxFillingRouter;
