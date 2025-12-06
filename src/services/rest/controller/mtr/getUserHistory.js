@@ -1,6 +1,7 @@
 import { getChatsByUserId } from "../../../../db/services/getChatsByUserId.js";
 import { getProjectionByUserId } from "../../../../db/services/MTR/getProjectionsByUserId.js";
 import { getUserPersonaSession } from "../../../../db/services/mtrPersona/getUserPersonaSessions.js";
+import { getAllFormsByUserId } from "../../../../db/services/DOLForm/getAllFormsByUserId.js";
 import { apiError } from "../../response/apiError.response.js";
 import { apiResponse } from "../../response/apiResponse.response.js";
 
@@ -17,6 +18,7 @@ export async function getUserHistory(req, res) {
         const session = await getChatsByUserId(userId)
         const projectionData = await getProjectionByUserId(userId)
         const expertAiData = await getUserPersonaSession(userId)
+        const dolForms = await getAllFormsByUserId(userId)
         let hist = []
         console.log("Sessions found for user:", session, projectionData);
         hist.push(...session.map((sess) => ({
@@ -34,6 +36,14 @@ export async function getUserHistory(req, res) {
             type: "persona",
             sessionId: persona.sessionId,
             createdAt: persona.created_at,
+        })))
+        hist.push(...dolForms.map((form) => ({
+            type: "form5500",
+            formId: form.id,
+            sessionId: form.sessionId,
+            createdAt: form.created_at,
+            status: form.isError ? "error" : (form.fileUrl ? "completed" : "processing"),
+            fileUrl: form.fileUrl
         })))
         return res.status(200).json(
             new apiResponse(200, hist, "User history retrieved successfully")
