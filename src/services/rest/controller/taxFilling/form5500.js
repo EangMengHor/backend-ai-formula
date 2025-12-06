@@ -413,7 +413,7 @@ const userFormData = [
     }
 ];
 
-export async function form5500({ sessionId, formId, userData, userId, serviceId, deductCredit }) {
+export async function form5500({ sessionId, formId, userData, userId, serviceId, creditToDeduct }) {
     try {
         console.log("[Form 5500] Starting Form 5500 processing workflow...");
         console.log(`[Form 5500] Session ID: ${sessionId}, Form ID: ${formId}`);
@@ -423,30 +423,39 @@ export async function form5500({ sessionId, formId, userData, userId, serviceId,
         // Fetch chat instance to get namespace
         console.log("[Form 5500] Fetching chat instance for namespace...");
         const chatInstance = await getFileOfChat(sessionId);
-        if (!chatInstance || !chatInstance.namespace) {
-            throw new Error("Chat instance or namespace not found for session");
+
+        // Check if user has uploaded files or only manual entries
+        const hasUploadedFiles = chatInstance && chatInstance.namespace;
+        const userFilesVectorStoreNamespace = hasUploadedFiles ? chatInstance.namespace : null;
+
+        if (hasUploadedFiles) {
+            console.log(`[Form 5500] Using namespace: ${userFilesVectorStoreNamespace}`);
+        } else {
+            console.log("[Form 5500] No namespace found - user has only manual entries (no uploaded files)");
         }
-        const userFilesVectorStoreNamespace = chatInstance.namespace;
-        console.log(`[Form 5500] Using namespace: ${userFilesVectorStoreNamespace}`);
 
         // ═══════════════════════════════════════════════════════════════
-        // STEP 1: CONTEXT GATHERING - Fetch session files
+        // STEP 1: CONTEXT GATHERING - Fetch session files (if applicable)
         // ═══════════════════════════════════════════════════════════════
-        console.log("[Form 5500] Step 1: Fetching session files...");
-
         let sessionFiles = [];
-        try {
-            const rawFiles = await getFileNameBySessionId(sessionId);
-            sessionFiles = [...new Set(rawFiles)];
-            console.log(`[Form 5500] Found ${sessionFiles.length} files:`, sessionFiles);
-        } catch (error) {
-            console.error("[Form 5500] Error fetching session files:", error);
-            throw new Error("Failed to fetch session files");
-        }
 
-        if (sessionFiles.length === 0) {
-            console.warn("[Form 5500] No files found for session");
-            throw new Error("No files uploaded for this session");
+        if (hasUploadedFiles) {
+            console.log("[Form 5500] Step 1: Fetching session files...");
+            try {
+                const rawFiles = await getFileNameBySessionId(sessionId);
+                sessionFiles = [...new Set(rawFiles)];
+                console.log(`[Form 5500] Found ${sessionFiles.length} files:`, sessionFiles);
+            } catch (error) {
+                console.error("[Form 5500] Error fetching session files:", error);
+                throw new Error("Failed to fetch session files");
+            }
+
+            if (sessionFiles.length === 0) {
+                console.warn("[Form 5500] No files found for session despite having namespace");
+                throw new Error("No files uploaded for this session");
+            }
+        } else {
+            console.log("[Form 5500] Step 1: Skipping file fetch - user provided manual entries only");
         }
 
         // ═══════════════════════════════════════════════════════════════
@@ -542,6 +551,17 @@ export async function form5500({ sessionId, formId, userData, userId, serviceId,
 
             // If file is uploaded, extract data using agent
             if (userDataItem.isFileUploaded && userDataItem.fileVectorized) {
+                // Check if we actually have uploaded files available
+                if (!hasUploadedFiles) {
+                    console.warn(`[Form 5500] User marked file as uploaded but no namespace exists - skipping RAG extraction`);
+                    structuredData.push({
+                        formRequest: userDataItem.formRequest,
+                        formDescription: userDataItem.description,
+                        fieldsData: null
+                    });
+                    continue;
+                }
+
                 console.log(`[Form 5500] File uploaded: ${userDataItem.uploadedFile.name} - Extracting data...`);
 
                 // Create file extraction agent
@@ -636,16 +656,13 @@ Description: ${userDataItem.description}
                     fieldsData: userDataItem.formData
                 });
             } else {
-                console.log(`[Form 5500] No data available for ${userDataItem.formRequest}`);
-                structuredData.push({
-                    formRequest: userDataItem.formRequest,
-                    formDescription: userDataItem.description,
-                    fieldsData: null
-                });
+                // No data available - skip this item to avoid sending empty/null data to LLM
+                console.log(`[Form 5500] No data available for ${userDataItem.formRequest} - skipping`);
+                // Don't push null data - it wastes tokens and provides no value
             }
         }
 
-        console.log(structuredData, "[Form 5500] Structured Data");
+        console.log(`[Form 5500] Structured Data (${structuredData.length} items with actual data):`, JSON.stringify(structuredData, null, 2));
 
         console.log(`\n[Form 5500] Step 2 Complete. Structured data prepared for ${structuredData.length} sections.`);
 
@@ -720,6 +737,7 @@ Return ONLY this exact JSON structure:
     }
   ]
 }
+- fill array can't be empty - atleast provide 1 field if data is totally not fillable. if fill array is empty then it is invalid. "fill" field is most important part so properly add all data ,but if no data is available still provide atleast 1 field with some value so it dont fall into empty/invalid json.
 
 JSON FORMATTING RULES (CRITICAL):
 ✓ NO trailing commas before closing ] or }
@@ -975,7 +993,7 @@ Return your complete JSON now.
                     });
                     if (userId && serviceId && deductCredit) {
                         try {
-                            await deductCredit(userId, serviceId, deductCredit);
+                            await deductCredit(userId, serviceId, creditToDeduct);
                             console.log(`[Tax Projection] Credits deducted for user ${userId}`);
                         } catch (creditError) {
                             console.error('[Tax Projection] Credit deduction failed:', creditError);
@@ -1011,6 +1029,11 @@ Return your complete JSON now.
 
             } else {
                 console.warn("[Form 5500] No fields to fill in parsed response");
+                await updateErrorStatus({
+                    id: formId,
+                    isError: true,
+                    errorMessage: "No fields to fill in parsed agent response."
+                });
                 return {
                     success: false,
                     message: "No fields extracted from agent response"

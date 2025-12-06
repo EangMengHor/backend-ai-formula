@@ -114,7 +114,7 @@ export async function startFormDOL(req, res) {
         console.log(`[Start Form DOL] Created form entry with ID: ${formEntry.id}`);
 
         // Start form filling process in background (fire-and-forget)
-        form5500({ sessionId, formId: formEntry.id, userData, userId: userId, serviceId: req.serviceId, deductCredit: req.deductCredit })
+        form5500({ sessionId, formId: formEntry.id, userData, userId: userId, serviceId: req.serviceId, creditToDeduct: req.deductCredit })
             .then(result => {
                 console.log(`[Start Form DOL] Background process completed for form ${formEntry.id}`);
             })
