@@ -422,11 +422,11 @@ export async function form5500({ sessionId, formId, userData }) {
         // Fetch chat instance to get namespace
         console.log("[Form 5500] Fetching chat instance for namespace...");
         const chatInstance = await getFileOfChat(sessionId);
-        
+
         // Check if user has uploaded files or only manual entries
         const hasUploadedFiles = chatInstance && chatInstance.namespace;
         const userFilesVectorStoreNamespace = hasUploadedFiles ? chatInstance.namespace : null;
-        
+
         if (hasUploadedFiles) {
             console.log(`[Form 5500] Using namespace: ${userFilesVectorStoreNamespace}`);
         } else {
@@ -437,7 +437,7 @@ export async function form5500({ sessionId, formId, userData }) {
         // STEP 1: CONTEXT GATHERING - Fetch session files (if applicable)
         // ═══════════════════════════════════════════════════════════════
         let sessionFiles = [];
-        
+
         if (hasUploadedFiles) {
             console.log("[Form 5500] Step 1: Fetching session files...");
             try {
@@ -560,7 +560,7 @@ export async function form5500({ sessionId, formId, userData }) {
                     });
                     continue;
                 }
-                
+
                 console.log(`[Form 5500] File uploaded: ${userDataItem.uploadedFile.name} - Extracting data...`);
 
                 // Create file extraction agent
