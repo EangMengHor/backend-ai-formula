@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<efast:Filing xmlns:efast="http://efast.gov/2024">
+<efast:Filing>  <efast:FilingHeader>    <efast:FilingId>987654321251211122614</efast:FilingId>
+    <efast:Timestamp>2025-12-11T12:26:14-06:00</efast:Timestamp>
+    <efast:EIN>987654321</efast:EIN>
+    <efast:PN>002</efast:PN>
+    <efast:PlanYearBeginDate>2024-01-01</efast:PlanYearBeginDate>
+    <efast:PlanYearEndDate>2024-12-31</efast:PlanYearEndDate>
+    <efast:FormYear>2024</efast:FormYear>
+    <efast:FormVersion>2024v01.00</efast:FormVersion>
+    <efast:FilingSoftwareId>000000000</efast:FilingSoftwareId>
+
+  </efast:FilingHeader>
+  <efast:FilingData>    <efast:Form5500>      <efast:PlanYearBeginDate>2024-01-01</efast:PlanYearBeginDate>
+      <efast:PlanYearEndDate>2024-12-31</efast:PlanYearEndDate>
+      <efast:TypePlanEntityCd>2</efast:TypePlanEntityCd>
+      <efast:PlanName>XYZ Company Pension Plan</efast:PlanName>
+      <efast:SponsDfePlanNum>002</efast:SponsDfePlanNum>
+      <efast:SponsorDfe>        <efast:Name>XYZ Company Inc</efast:Name>
+        <efast:USMailingAddress>          <efast:AddressLine1>456 Corporate Blvd</efast:AddressLine1>
+          <efast:City>New York</efast:City>
+          <efast:State>NY</efast:State>
+          <efast:ZipCode>10001</efast:ZipCode>
+
+        </efast:USMailingAddress>
+        <efast:PhoneNum>2125559876</efast:PhoneNum>
+        <efast:EIN>987654321</efast:EIN>
+
+      </efast:SponsorDfe>
+      <efast:Administrator>        <efast:NameSameAsSponsorInd>1</efast:NameSameAsSponsorInd>
+
+      </efast:Administrator>
+
+    </efast:Form5500>
+
+  </efast:FilingData>
+
+</efast:Filing>
+</efast:Filing>

@@ -1,0 +1,89 @@
+════════════════════════════════════════════════════════════════════════════════
+                    FORM 5500 E-FILING SUMMARY
+              Annual Return/Report of Employee Benefit Plan
+════════════════════════════════════════════════════════════════════════════════
+
+Generated: 2025-12-11T15:20:49.233Z
+Session ID: 7026674b-f318-40ba-943f-63d534cc0603
+
+────────────────────────────────────────────────────────────────────────────────
+VALIDATION STATUS
+────────────────────────────────────────────────────────────────────────────────
+✓ XML validation PASSED
+
+────────────────────────────────────────────────────────────────────────────────
+PART 1 - PLAN IDENTIFICATION
+────────────────────────────────────────────────────────────────────────────────
+
+Plan Year: 2024-01-01 to 2024-12-31
+Plan Type: Single-Employer Plan
+Initial Filing: No
+Amended Filing: No
+Final Filing: No
+
+────────────────────────────────────────────────────────────────────────────────
+PART 2 - PLAN INFORMATION
+────────────────────────────────────────────────────────────────────────────────
+
+Plan Name: ABC Corporation 401(k) Retirement Plan
+Plan Number: 001
+Effective Date: 2010-01-01
+
+SPONSOR:
+  Name: ABC Corporation
+  DBA: N/A
+  EIN: 123456789
+  Address: 1257 Corporate Center Drive Suite 400
+           Richmond, VA 23218
+  Phone: 8045551822
+  Business Code: N/A
+
+────────────────────────────────────────────────────────────────────────────────
+PART 3 - ADMINISTRATOR
+────────────────────────────────────────────────────────────────────────────────
+
+Name: ABC Corporation Benefits Committee
+EIN: N/A
+Address:  ,  
+Phone: N/A
+
+────────────────────────────────────────────────────────────────────────────────
+PART 4 - PARTICIPANTS
+────────────────────────────────────────────────────────────────────────────────
+
+Total at Beginning of Year: 140
+Active at Beginning of Year: 140
+Active at End of Year: 150
+Retired/Separated Receiving Benefits: 18
+Retired/Separated Future Benefits: 0
+Beneficiaries: 0
+Total: 0
+With Account Balances (EOY): 155
+Contributing Employers: 0
+
+────────────────────────────────────────────────────────────────────────────────
+PART 5 - PLAN CHARACTERISTICS
+────────────────────────────────────────────────────────────────────────────────
+
+Pension Benefit Codes: 
+Welfare Benefit Codes: 
+
+────────────────────────────────────────────────────────────────────────────────
+PART 6 - FUNDING & BENEFIT ARRANGEMENTS
+────────────────────────────────────────────────────────────────────────────────
+
+Funding Arrangement:
+  Insurance: No
+  Section 412: No
+  Trust: Yes
+  General Assets: No
+
+Benefit Arrangement:
+  Insurance: No
+  Section 412: No
+  Trust: Yes
+  General Assets: No
+
+════════════════════════════════════════════════════════════════════════════════
+                         END OF SUMMARY
+════════════════════════════════════════════════════════════════════════════════

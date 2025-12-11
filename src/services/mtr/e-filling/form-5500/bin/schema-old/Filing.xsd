@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XMLSpy v2013 rel. 2 sp2 (x64) (http://www.altova.com)-->
+<xs:schema xmlns="http://efast.gov/2025" xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="http://efast.gov/2025" elementFormDefault="qualified" attributeFormDefault="unqualified">
+	<xs:annotation>
+		<xs:documentation>EFAST2 Filing-level structures 2025</xs:documentation>
+	</xs:annotation>
+	<xs:include schemaLocation="efastTypes.xsd"/>
+	<xs:include schemaLocation="Form5500.xsd"/>
+	<xs:include schemaLocation="Form5558.xsd"/>
+	<xs:include schemaLocation="SchA.xsd"/>
+	<xs:include schemaLocation="SchMB.xsd"/>
+	<xs:include schemaLocation="SchSB.xsd"/>
+	<xs:include schemaLocation="SchC.xsd"/>
+	<xs:include schemaLocation="SchD.xsd"/>
+	<xs:include schemaLocation="SchG.xsd"/>
+	<xs:include schemaLocation="SchH.xsd"/>
+	<xs:include schemaLocation="SchI.xsd"/>
+	<xs:include schemaLocation="SchR.xsd"/>
+	<xs:include schemaLocation="SchDCG.xsd"/>
+	<xs:include schemaLocation="SchMEP.xsd"/>
+	<xs:include schemaLocation="StructuredAttachments.xsd"/>
+	<xs:include schemaLocation="Attachments.xsd"/>
+	<xs:include schemaLocation="DCGAttachments.xsd"/>
+	<xs:include schemaLocation="SF.xsd"/>
+	<xs:include schemaLocation="EZ.xsd"/>
+	<xs:element name="Filing" type="FilingType"/>
+	<xs:element name="ExtFiling" type="ExtFilingType"/>
+	<xs:element name="ValidFiling" type="ValidFilingType"/>
+	<xs:element name="ProcessedFiling" type="ProcessedFilingType"/>
+	<xs:element name="BatchDistribution" type="BatchDistributionType"/>
+	<xs:complexType name="FilingType">
+		<xs:sequence>
+			<xs:element ref="FilingHeader"/>
+			<xs:choice>
+				<xs:element ref="FilingData"/>
+				<xs:element ref="ShortFormData"/>
+				<xs:element ref="EZFormData"/>
+			</xs:choice>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="ExtFilingType">
+		<xs:sequence>
+			<xs:element ref="FilingHeader"/>
+			<xs:element ref="ExtFormData"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="ValidFilingType">
+		<xs:sequence>
+			<xs:sequence>
+				<xs:element ref="FilingHeader"/>
+				<xs:choice>
+					<xs:element ref="FilingData"/>
+					<xs:element ref="ShortFormData"/>
+					<xs:element ref="EZFormData"/>
+					<xs:element ref="ExtFormData"/>
+				</xs:choice>
+			</xs:sequence>
+			<xs:sequence>
+				<xs:element ref="Bypass"/>
+				<xs:element name="PlanNumEntityInd" type="CheckboxType" minOccurs="0"/>
+				<xs:element name="PlanNameEntityInd" type="CheckboxType" minOccurs="0"/>
+				<xs:element name="PlanSponsZipEntityInd" type="CheckboxType" minOccurs="0"/>
+				<xs:element name="PlanFeatureCodeEntityInd" type="CheckboxType" minOccurs="0"/>
+				<xs:element name="PlanFndngBenefitEntityInd" type="CheckboxType" minOccurs="0"/>
+				<xs:element name="TotPartcpEntityInd" type="CheckboxType" minOccurs="0"/>
+				<xs:element name="PlanAssetEntityInd" type="CheckboxType" minOccurs="0"/>
+				<xs:element name="MatchEntityInd" type="CheckboxType" minOccurs="0"/>
+				<xs:element name="NoMatchEntityInd" type="CheckboxType" minOccurs="0"/>
+				<xs:element name="BadPlanSponsAddressInd" type="CheckboxType" minOccurs="0"/>
+				<xs:element name="BadPlanAdminAddressInd" type="CheckboxType" minOccurs="0"/>
+				<xs:element name="SuspectPlanNumReuseEntityInd" type="CheckboxType" minOccurs="0"/>
+				<xs:element name="SuspectInitialFilingReuseEntityInd" type="CheckboxType" minOccurs="0"/>
+				<xs:element name="DueDate" type="DateType" minOccurs="0"/>
+				<xs:element name="SubmittedDate" type="DateType" minOccurs="0"/>
+				<xs:element ref="AuthInds" minOccurs="0"/>
+				<xs:element name="SuspectDupInd" type="CheckboxType" minOccurs="0"/>
+				<xs:element name="SuspectDupExtInd" type="CheckboxType" minOccurs="0"/>
+			</xs:sequence>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:element name="FilingHeader" type="FilingHeaderType"/>
+	<xs:complexType name="FilingHeaderType">
+		<xs:sequence>
+			<xs:element name="FilingId" type="FilingIdType"/>
+			<xs:element name="Timestamp" type="TimestampType">
+				<xs:annotation>
+					<xs:documentation>The date and time when the filing was signed</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="EIN" type="EINType"/>
+			<xs:element name="PN" type="PNType"/>
+			<xs:element name="PlanYearBeginDate" type="DateType"/>
+			<xs:element name="PlanYearEndDate" type="DateType"/>
+			<xs:element name="AmendedInd" type="CheckboxType" minOccurs="0"/>
+			<xs:element name="RefAckId" type="AckIdType" minOccurs="0"/>
+			<xs:element name="FormYear" type="FormYearType"/>
+			<xs:element name="FormVersion" type="VersionType"/>
+			<xs:element name="PriorYearInd" type="CheckboxType" minOccurs="0"/>
+			<xs:element name="FilingSoftwareId" type="SoftwareIdType"/>
+			<xs:element name="AdminSignature" type="SignatureType" minOccurs="0"/>
+			<xs:element name="SponsorSignature" type="SignatureType" minOccurs="0"/>
+			<xs:element name="DfeSignature" type="SignatureType" minOccurs="0"/>
+			<xs:element name="ESignature" type="SignatureType" minOccurs="0"/>
+			<xs:element name="AgentSecurityCode" type="AgentSecurityCodeType" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="AgentSecurityCodeType">
+		<xs:complexContent>
+			<xs:extension base="SignatureType">
+				<xs:sequence>
+					<xs:element name="SecuredDate" type="DateType" minOccurs="0"/>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:element name="FilingData" type="FilingDataType"/>
+	<xs:element name="ShortFormData" type="ShortFormDataType"/>
+	<xs:element name="EZFormData" type="EZFormDataType"/>
+	<xs:element name="ExtFormData" type="ExtFormDataType"/>
+	<xs:complexType name="SignatureType">
+		<xs:sequence>
+			<xs:element name="SignerId" type="UserIdType"/>
+			<xs:element name="PIN" type="PINType"/>
+			<xs:element name="SignedDate" type="TimestampType"/>
+			<xs:element name="SignedName" type="PersonNameType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:simpleType name="VersionType">
+		<xs:annotation>
+			<xs:documentation>A string of the form 2025v01.00</xs:documentation>
+			<xs:appinfo>
+				<ErrorText>a string of the form 2025v01.00</ErrorText>
+			</xs:appinfo>
+		</xs:annotation>
+		<xs:restriction base="StringType">
+			<xs:pattern value="\d{4}v\d{2}\.\d{2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ErrorCodeType">
+		<xs:annotation>
+			<xs:documentation>Edit test error code from the DER, or one of the following: FORM_YEAR, SCHEMA, SOFTWAREID, ATTACHMENT, EIN</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="StringType"/>
+	</xs:simpleType>
+	<xs:simpleType name="SeverityType">
+		<xs:annotation>
+			<xs:documentation>Edit test error severity: UNPROCESSABLE, STOP, ERROR, or WARNING</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="StringType">
+			<xs:enumeration value="UNPROCESSABLE"/>
+			<xs:enumeration value="STOP"/>
+			<xs:enumeration value="ERROR"/>
+			<xs:enumeration value="WARNING"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:element name="AuthInds">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="SponsSignatureValidInd" type="CheckboxType" minOccurs="0"/>
+				<xs:element name="DfeSignatureValidInd" type="CheckboxType" minOccurs="0"/>
+				<xs:element name="AdminSignatureValidInd" type="CheckboxType" minOccurs="0"/>
+				<xs:element name="ESignatureValidInd" type="CheckboxType" minOccurs="0"/>
+				<xs:element name="AgentSignatureValidInd" type="CheckboxType" minOccurs="0"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:complexType name="FilingStructureType">
+		<xs:sequence>
+			<xs:element ref="FilingHeader"/>
+			<xs:choice>
+				<xs:element name="FilingData"/>
+				<xs:element name="ShortFormData"/>
+				<xs:element name="EZFormData"/>
+			</xs:choice>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="ExtFilingStructureType">
+		<xs:sequence>
+			<xs:element ref="FilingHeader"/>
+			<xs:sequence>
+				<xs:element name="ExtFormData"/>
+			</xs:sequence>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:element name="Bypass" type="BypassType">
+		<xs:annotation>
+			<xs:documentation>Bypass</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:complexType name="BypassType">
+		<xs:sequence>
+			<xs:element name="BypassC" type="CheckboxType" default="0" minOccurs="0"/>
+			<xs:element name="BypassD" type="CheckboxType" default="0" minOccurs="0"/>
+			<xs:element name="BypassE" type="CheckboxType" default="0" minOccurs="0"/>
+			<xs:element name="BypassG" type="CheckboxType" default="0" minOccurs="0"/>
+			<xs:element name="BypassH" type="CheckboxType" default="0" minOccurs="0"/>
+			<xs:element name="BypassI" type="CheckboxType" default="0" minOccurs="0"/>
+			<xs:element name="BypassJ" type="CheckboxType" default="0" minOccurs="0"/>
+			<xs:element name="BypassM" type="CheckboxType" default="0" minOccurs="0"/>
+			<xs:element name="BypassN" type="CheckboxType" default="0" minOccurs="0"/>
+			<xs:element name="BypassO" type="CheckboxType" default="0" minOccurs="0"/>
+			<xs:element name="BypassP" type="CheckboxType" default="0" minOccurs="0"/>
+			<xs:element name="BypassR" type="CheckboxType" default="0" minOccurs="0"/>
+			<xs:element name="BypassS" type="CheckboxType" default="0" minOccurs="0"/>
+			<xs:element name="BypassT" type="CheckboxType" default="0" minOccurs="0"/>
+			<xs:element name="BypassW" type="CheckboxType" default="0" minOccurs="0"/>
+			<xs:element name="BypassX" type="CheckboxType" default="0" minOccurs="0"/>
+			<xs:element name="BypassZ" type="CheckboxType" default="0" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="FilingDataType">
+		<xs:sequence>
+			<xs:element ref="Form5500"/>
+			<xs:element ref="SchA" minOccurs="0" maxOccurs="999"/>
+			<xs:choice minOccurs="0">
+				<xs:element ref="SchMB"/>
+				<xs:element ref="SchSB"/>
+			</xs:choice>
+			<xs:element ref="SchC" minOccurs="0"/>
+			<xs:element ref="SchD" minOccurs="0"/>
+			<xs:element ref="SchG" minOccurs="0"/>
+			<xs:element ref="SchH" minOccurs="0"/>
+			<xs:element ref="SchI" minOccurs="0"/>
+			<xs:element ref="SchR" minOccurs="0"/>
+			<xs:choice minOccurs="0">
+				<xs:element ref="SchDCG" minOccurs="0" maxOccurs="999"/>
+				<xs:element ref="SchMEP" minOccurs="0"/>
+			</xs:choice>
+			<xs:element ref="StructuredAttachments" minOccurs="0"/>
+			<xs:element ref="Attachments" minOccurs="0"/>
+			<xs:element ref="DCGAttachments" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="ShortFormDataType">
+		<xs:sequence>
+			<xs:element ref="SF"/>
+			<xs:choice minOccurs="0">
+				<xs:element ref="SchMB"/>
+				<xs:element ref="SchSB"/>
+			</xs:choice>
+			<xs:element ref="SchMEP" minOccurs="0"/>
+			<xs:element ref="StructuredAttachments" minOccurs="0"/>
+			<xs:element ref="Attachments" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="EZFormDataType">
+		<xs:sequence>
+			<xs:element ref="EZ"/>
+			<xs:element ref="EZAttachment" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="ExtFormDataType">
+		<xs:sequence>
+			<xs:element ref="Form5558"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="BatchDistributionType">
+		<xs:sequence>
+			<xs:element name="FilingCount" type="Count8Type"/>
+			<xs:element ref="ProcessedFiling" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="ProcessedFilingType">
+		<xs:complexContent>
+			<xs:extension base="ValidFilingType">
+				<xs:sequence>
+					<xs:element name="SubmissionMsgInfo">
+						<xs:annotation>
+							<xs:documentation>Elements copied from Submission request message</xs:documentation>
+						</xs:annotation>
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="RequestId" type="RequestIdType" minOccurs="0"/>
+								<xs:element name="From" type="URIType" minOccurs="0"/>
+								<xs:element name="TransmissionSoftwareId" type="SoftwareIdType" minOccurs="0"/>
+								<xs:element name="MessageTimestamp" type="TimestampType" minOccurs="0"/>
+								<xs:element name="TransmitterId" type="TransmitterIdType" minOccurs="0"/>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="ReceiptMsgInfo">
+						<xs:annotation>
+							<xs:documentation>Elements copied from Submission response message</xs:documentation>
+						</xs:annotation>
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="ResponseId" type="ResponseIdType" minOccurs="0"/>
+								<xs:element name="Timestamp" type="TimestampType" minOccurs="0"/>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+					<xs:element ref="FilingStatusInfo"/>
+					<xs:element name="SystemGenerated" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="DLN" type="DLNType" minOccurs="0"/>
+								<xs:element name="ReceivedTimestamp" type="TimestampType"/>
+								<xs:element name="ValidatedTimestamp" type="TimestampType" minOccurs="0"/>
+								<xs:element name="CompletedProcessingTimestamp" type="TimestampType" minOccurs="0"/>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+				<xs:attribute name="VersionNum" type="VersionNumType"/>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:element name="FilingTable">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element ref="ValidFiling" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<!--********************************************************************-->
+	<!-- FilingStatusInfo, Error and ErrorList elements for use in AckType and ProcessedFilingType-->
+	<xs:element name="FilingStatusInfo" type="FilingStatusInfoType"/>
+	<xs:element name="Error" type="ErrorType"/>
+	<xs:element name="ErrorList" type="ErrorListType"/>
+	<xs:complexType name="ErrorListType">
+		<xs:sequence>
+			<xs:element ref="Error" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="ErrorType">
+		<xs:sequence>
+			<xs:element name="ErrorCode" type="ErrorCodeType" minOccurs="0"/>
+			<xs:element name="ErrorText" type="StringType" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Textual description of the error, either from the DER or another meaningful description. Only included in AckType.</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="ErrorLocation" type="StringType" minOccurs="0"/>
+			<xs:element name="Severity" type="SeverityType" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="FilingStatusInfoType">
+		<xs:sequence>
+			<xs:element name="AckId" type="AckIdType"/>
+			<xs:element name="FilingStatus" type="FilingStatusType"/>
+			<xs:element ref="ErrorList" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:simpleType name="VersionNumType">
+		<xs:annotation>
+			<xs:documentation>2-digit string</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="StringType">
+			<xs:pattern value="[0-9]{2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+</xs:schema>

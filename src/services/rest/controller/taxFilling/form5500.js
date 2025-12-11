@@ -423,7 +423,7 @@ export async function form5500({ sessionId, formId, userData, userId, serviceId,
         // Fetch chat instance to get namespace
         console.log("[Form 5500] Fetching chat instance for namespace...");
         const chatInstance = await getFileOfChat(sessionId);
-
+ 
         // Check if user has uploaded files or only manual entries
         const hasUploadedFiles = chatInstance && chatInstance.namespace;
         const userFilesVectorStoreNamespace = hasUploadedFiles ? chatInstance.namespace : null;
