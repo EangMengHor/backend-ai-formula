@@ -35,25 +35,31 @@ class XMLValidator {
         console.log('[XMLValidator] Initializing with schemas...');
         this.schemaDir = schemaDir;
 
+        // CRITICAL: We MUST load schemas for production use. Fail hard if schemas can't be loaded.
+        const filingSchemaPath = path.join(schemaDir, 'Filing.xsd');
+
+        if (!fs.existsSync(filingSchemaPath)) {
+            const error = new Error(`CRITICAL: Filing.xsd not found at ${filingSchemaPath}. Cannot proceed without XSD schemas.`);
+            console.error('[XMLValidator] Schema loading failed:', error.message);
+            throw error;
+        }
+
         try {
-            // Load the main Filing schema (includes all others)
-            const filingSchemaPath = path.join(schemaDir, 'Filing.xsd');
-
-            if (!fs.existsSync(filingSchemaPath)) {
-                throw new Error(`Filing.xsd not found at ${filingSchemaPath}`);
-            }
-
             // Read all schema files and create a combined schema
             const schemaContent = this.loadSchemaWithIncludes(filingSchemaPath);
 
             // Parse the schema
             this.mainSchema = libxmljs.parseXml(schemaContent);
 
-            console.log('[XMLValidator] Schemas loaded successfully');
+            if (!this.mainSchema) {
+                throw new Error('Schema parsing returned null');
+            }
+
+            console.log('[XMLValidator] Schemas loaded and parsed successfully');
         } catch (error) {
-            console.error('[XMLValidator] Error loading schemas:', error.message);
-            // Continue without schema validation - will use structural validation only
-            this.mainSchema = null;
+            console.error('[XMLValidator] CRITICAL ERROR loading schemas:', error.message);
+            // DO NOT continue without schema validation - this is a filing system
+            throw new Error(`Failed to load XSD schemas: ${error.message}. Cannot validate Form 5500 XML without schemas.`);
         }
 
         return this;
@@ -109,27 +115,33 @@ class XMLValidator {
             // Structural validation (well-formed XML)
             console.log('[XMLValidator] XML is well-formed');
 
-            // XSD Schema validation (if schema loaded)
-            if (this.mainSchema) {
-                try {
-                    const isValid = xmlDoc.validate(this.mainSchema);
+            // XSD Schema validation (REQUIRED - schemas are mandatory)
+            if (!this.mainSchema) {
+                throw new Error('CRITICAL: XML validator not properly initialized. Schema is missing.');
+            }
 
-                    if (!isValid) {
-                        const validationErrors = xmlDoc.validationErrors || [];
-                        for (const err of validationErrors) {
-                            result.errors.push({
-                                type: 'schema',
-                                message: err.message || err.toString(),
-                                line: err.line,
-                                column: err.column
-                            });
-                        }
-                        result.valid = false;
+            try {
+                const isValid = xmlDoc.validate(this.mainSchema);
+
+                if (!isValid) {
+                    const validationErrors = xmlDoc.validationErrors || [];
+                    for (const err of validationErrors) {
+                        result.errors.push({
+                            type: 'schema',
+                            message: err.message || err.toString(),
+                            line: err.line,
+                            column: err.column
+                        });
                     }
-                } catch (schemaError) {
-                    console.warn('[XMLValidator] Schema validation error:', schemaError.message);
-                    // Continue with structural validation
+                    result.valid = false;
                 }
+            } catch (schemaError) {
+                console.error('[XMLValidator] Schema validation error:', schemaError.message);
+                result.errors.push({
+                    type: 'schema',
+                    message: `Schema validation failed: ${schemaError.message}`
+                });
+                result.valid = false;
             }
 
             // Business rule validation
@@ -319,17 +331,39 @@ class XMLValidator {
         const errors = [];
         const ns = { efast: EFAST_NAMESPACE };
 
+        // Comprehensive list of required fields for Form 5500
         const requiredFields = [
+            // Filing Header - CRITICAL
+            { path: '//efast:FilingHeader/efast:FilingId', name: 'Filing ID' },
+            { path: '//efast:FilingHeader/efast:Timestamp', name: 'Filing Timestamp' },
+            { path: '//efast:FilingHeader/efast:EIN', name: 'Filing Header EIN' },
+            { path: '//efast:FilingHeader/efast:PN', name: 'Filing Header Plan Number' },
+            { path: '//efast:FilingHeader/efast:PlanYearBeginDate', name: 'Filing Header Plan Year Begin' },
+            { path: '//efast:FilingHeader/efast:PlanYearEndDate', name: 'Filing Header Plan Year End' },
+            { path: '//efast:FilingHeader/efast:FormYear', name: 'Form Year' },
+            { path: '//efast:FilingHeader/efast:FormVersion', name: 'Form Version' },
+            { path: '//efast:FilingHeader/efast:FilingSoftwareId', name: 'Filing Software ID' },
+
+            // Part 1 - Plan Year and Identification
             { path: '//efast:PlanYearBeginDate', name: 'Plan Year Begin Date' },
             { path: '//efast:PlanYearEndDate', name: 'Plan Year End Date' },
+
+            // Part 2 - Plan Information
             { path: '//efast:PlanName', name: 'Plan Name' },
-            { path: '//efast:SponsDfePlanNum', name: 'Plan Number' },
-            { path: '//efast:SponsorDfe/efast:Name', name: 'Sponsor Name' },
+            { path: '//efast:SponsDfePlanNum', name: 'Plan Number (3 digits)' },
+
+            // Part 2 - Sponsor/Employer Information
+            { path: '//efast:SponsorDfe/efast:Name', name: 'Sponsor Legal Name' },
             { path: '//efast:SponsorDfe/efast:EIN', name: 'Sponsor EIN' },
-            { path: '//efast:FilingHeader/efast:EIN', name: 'Filing Header EIN' },
-            { path: '//efast:FilingHeader/efast:PN', name: 'Filing Header PN' }
+
+            // Sponsor Address - either US or Foreign is required
+            // We'll check for at least one address type below
+
+            // Part 3 - Administrator - either "same as sponsor" OR full admin details required
+            // Handled by choice validation in business rules
         ];
 
+        // Validate all standard required fields
         for (const field of requiredFields) {
             const value = this.getElementText(xmlDoc, field.path, ns);
             if (!value || value.trim() === '') {
@@ -339,6 +373,70 @@ class XMLValidator {
                     field: field.path
                 });
             }
+        }
+
+        // Validate conditional requirements
+
+        // REQUIREMENT: Sponsor must have at least one mailing address (US or Foreign)
+        const usMailingAddr = xmlDoc.find('//efast:SponsorDfe/efast:USMailingAddress', ns);
+        const foreignMailingAddr = xmlDoc.find('//efast:SponsorDfe/efast:ForeignMailingAddress', ns);
+        if ((!usMailingAddr || usMailingAddr.length === 0) &&
+            (!foreignMailingAddr || foreignMailingAddr.length === 0)) {
+            errors.push({
+                type: 'required',
+                message: 'Sponsor must have either a US Mailing Address or Foreign Mailing Address',
+                field: 'SponsorDfe Address'
+            });
+        }
+
+        // REQUIREMENT: If US address provided, required components must exist
+        if (usMailingAddr && usMailingAddr.length > 0) {
+            const addressLine1 = this.getElementText(xmlDoc, '//efast:SponsorDfe/efast:USMailingAddress/efast:AddressLine1', ns);
+            const city = this.getElementText(xmlDoc, '//efast:SponsorDfe/efast:USMailingAddress/efast:City', ns);
+            const state = this.getElementText(xmlDoc, '//efast:SponsorDfe/efast:USMailingAddress/efast:State', ns);
+            const zipCode = this.getElementText(xmlDoc, '//efast:SponsorDfe/efast:USMailingAddress/efast:ZipCode', ns);
+
+            if (!addressLine1 || !addressLine1.trim()) {
+                errors.push({ type: 'required', message: 'US Address Line 1 is required', field: 'USMailingAddress/AddressLine1' });
+            }
+            if (!city || !city.trim()) {
+                errors.push({ type: 'required', message: 'City is required for US Address', field: 'USMailingAddress/City' });
+            }
+            if (!state || !state.trim()) {
+                errors.push({ type: 'required', message: 'State is required for US Address', field: 'USMailingAddress/State' });
+            }
+            if (!zipCode || !zipCode.trim()) {
+                errors.push({ type: 'required', message: 'ZIP Code is required for US Address', field: 'USMailingAddress/ZipCode' });
+            }
+        }
+
+        // REQUIREMENT: If Foreign address provided, required components must exist
+        if (foreignMailingAddr && foreignMailingAddr.length > 0) {
+            const addressLine1 = this.getElementText(xmlDoc, '//efast:SponsorDfe/efast:ForeignMailingAddress/efast:AddressLine1', ns);
+            const city = this.getElementText(xmlDoc, '//efast:SponsorDfe/efast:ForeignMailingAddress/efast:City', ns);
+            const country = this.getElementText(xmlDoc, '//efast:SponsorDfe/efast:ForeignMailingAddress/efast:Country', ns);
+
+            if (!addressLine1 || !addressLine1.trim()) {
+                errors.push({ type: 'required', message: 'Foreign Address Line 1 is required', field: 'ForeignMailingAddress/AddressLine1' });
+            }
+            if (!city || !city.trim()) {
+                errors.push({ type: 'required', message: 'City is required for Foreign Address', field: 'ForeignMailingAddress/City' });
+            }
+            if (!country || !country.trim()) {
+                errors.push({ type: 'required', message: 'Country is required for Foreign Address', field: 'ForeignMailingAddress/Country' });
+            }
+        }
+
+        // REQUIREMENT: Administrator must have either NameSameAsSponsorInd OR full admin details
+        const adminSameInd = this.getElementText(xmlDoc, '//efast:Administrator/efast:NameSameAsSponsorInd', ns);
+        const adminName = this.getElementText(xmlDoc, '//efast:Administrator/efast:Name', ns);
+
+        if ((!adminSameInd || adminSameInd !== '1') && (!adminName || !adminName.trim())) {
+            errors.push({
+                type: 'required',
+                message: 'Administrator information required: either set NameSameAsSponsorInd=1 or provide Administrator Name',
+                field: 'Administrator'
+            });
         }
 
         return errors;

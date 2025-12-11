@@ -855,45 +855,46 @@ class Form5500XmlBuilder {
         const type = this.types[typeName];
         if (!type) return;
 
-        // Check pattern
+        // Check pattern - CRITICAL: patterns must match
         if (type.pattern) {
             try {
                 const regex = new RegExp(type.pattern);
                 if (!regex.test(value)) {
-                    this.warnings.push({
+                    this.errors.push({
                         type: 'pattern',
                         field: path,
-                        message: `Value "${value}" at ${path} does not match pattern. ${type.errorText || ''}`
+                        message: `Value "${value}" at ${path} does not match required pattern. ${type.errorText || ''}`
                     });
                 }
             } catch { }
         }
 
-        // Check enumeration
+        // Check enumeration - CRITICAL: must be valid enum value
         if (type.enumeration?.length > 0) {
             if (!type.enumeration.includes(value)) {
-                this.warnings.push({
+                this.errors.push({
                     type: 'enumeration',
                     field: path,
-                    message: `Value "${value}" at ${path} must be one of: ${type.enumeration.join(', ')}`
+                    message: `Invalid value "${value}" at ${path}. Must be one of: ${type.enumeration.join(', ')}`
                 });
             }
         }
 
-        // Check length
+        // Check maxLength - CRITICAL: DOL will reject if exceeded
         if (type.maxLength && value.length > type.maxLength) {
-            this.warnings.push({
+            this.errors.push({
                 type: 'length',
                 field: path,
-                message: `Value at ${path} exceeds max length of ${type.maxLength}`
+                message: `Value at ${path} exceeds maximum allowed length of ${type.maxLength} characters (current: ${value.length})`
             });
         }
 
+        // Check minLength - WARNING: may indicate incomplete data
         if (type.minLength && value.length < type.minLength) {
             this.warnings.push({
                 type: 'length',
                 field: path,
-                message: `Value at ${path} is shorter than min length of ${type.minLength}`
+                message: `Value at ${path} is shorter than minimum length of ${type.minLength} characters (current: ${value.length})`
             });
         }
     }

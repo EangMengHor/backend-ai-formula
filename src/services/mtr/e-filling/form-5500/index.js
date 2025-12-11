@@ -418,6 +418,115 @@ BEGIN by querying the user's documents for the required information.`;
     }
 
     /**
+     * Validate confidence levels for extracted values
+     * Ensures critical fields have acceptable confidence levels
+     * @param {Object} parsedOutput - Parsed AI output with values and confidence
+     * @returns {Object} Validation result with warnings/errors
+     */
+    validateConfidenceLevels(parsedOutput) {
+        const result = {
+            valid: true,
+            errors: [],
+            warnings: [],
+            lowConfidenceFields: []
+        };
+
+        const values = parsedOutput.values || {};
+        const confidence = parsedOutput.confidence || {};
+
+        // Define critical fields that MUST have high confidence
+        const criticalFields = [
+            'employerEin',
+            'sponsorName',
+            'planName',
+            'planNumber',
+            'planYearBeginDate',
+            'planYearEndDate'
+        ];
+
+        // Define important fields that should have at least medium confidence
+        const importantFields = [
+            'sponsorAddressLine1',
+            'sponsorCity',
+            'sponsorState',
+            'sponsorZipCode',
+            'typePlanEntityCd'
+        ];
+
+        // Check critical fields
+        for (const field of criticalFields) {
+            if (values[field]) {
+                const fieldConfidence = confidence[field];
+
+                if (!fieldConfidence || fieldConfidence === 'none') {
+                    result.errors.push({
+                        field,
+                        message: `Critical field "${field}" has no confidence level. Value: "${values[field]}"`,
+                        value: values[field],
+                        confidence: fieldConfidence
+                    });
+                    result.valid = false;
+                } else if (fieldConfidence === 'low') {
+                    result.errors.push({
+                        field,
+                        message: `Critical field "${field}" has LOW confidence. Value may be incorrect: "${values[field]}"`,
+                        value: values[field],
+                        confidence: fieldConfidence
+                    });
+                    result.valid = false;
+                } else if (fieldConfidence === 'medium') {
+                    result.warnings.push({
+                        field,
+                        message: `Critical field "${field}" has MEDIUM confidence. Please verify: "${values[field]}"`,
+                        value: values[field],
+                        confidence: fieldConfidence
+                    });
+                    result.lowConfidenceFields.push(field);
+                }
+                // 'high' confidence is acceptable
+            }
+        }
+
+        // Check important fields
+        for (const field of importantFields) {
+            if (values[field]) {
+                const fieldConfidence = confidence[field];
+
+                if (!fieldConfidence || fieldConfidence === 'none' || fieldConfidence === 'low') {
+                    result.warnings.push({
+                        field,
+                        message: `Important field "${field}" has ${fieldConfidence || 'NO'} confidence. Please verify: "${values[field]}"`,
+                        value: values[field],
+                        confidence: fieldConfidence
+                    });
+                    result.lowConfidenceFields.push(field);
+                }
+            }
+        }
+
+        // Log confidence validation results
+        if (result.errors.length > 0) {
+            console.log('[EFile] ⚠️  CONFIDENCE VALIDATION FAILED - Critical fields have low confidence:');
+            for (const err of result.errors) {
+                console.log(`  ❌ ${err.field}: ${err.message}`);
+            }
+        }
+
+        if (result.warnings.length > 0) {
+            console.log('[EFile] ⚠️  Confidence warnings for important fields:');
+            for (const warn of result.warnings) {
+                console.log(`  ⚠️  ${warn.field}: ${warn.message}`);
+            }
+        }
+
+        if (result.valid && result.warnings.length === 0) {
+            console.log('[EFile] ✓ Confidence validation passed - all critical fields have acceptable confidence');
+        }
+
+        return result;
+    }
+
+    /**
      * Generate human-readable summary document
      */
     generateReadableSummary(values, validationResult) {
@@ -596,6 +705,24 @@ BEGIN by querying the user's documents for the required information.`;
             const lastMessage = response.messages[response.messages.length - 1];
             const parsedOutput = this.parseAgentOutput(lastMessage.content);
 
+            // Step 5a: Validate confidence levels
+            console.log('[EFile] Step 5a: Validating confidence levels for extracted values...');
+            const confidenceValidation = this.validateConfidenceLevels(parsedOutput);
+
+            // STOP if critical fields have low/no confidence
+            if (!confidenceValidation.valid) {
+                const errorMsg = 'E-filing aborted: Critical fields have insufficient confidence levels';
+                console.error(`[EFile] ❌ ${errorMsg}`);
+                return {
+                    success: false,
+                    errors: [errorMsg],
+                    confidenceErrors: confidenceValidation.errors,
+                    confidenceWarnings: confidenceValidation.warnings,
+                    missingFields: parsedOutput.missingFields || [],
+                    message: 'AI extraction failed confidence validation. Critical fields (EIN, Plan Name, Plan Number, etc.) must have high confidence.'
+                };
+            }
+
             // Step 6: Normalize and validate values
             console.log('[EFile] Step 6: Normalizing and validating field values...');
             const normalizedValues = normalizeValues(parsedOutput.values || {});
@@ -727,7 +854,11 @@ BEGIN by querying the user's documents for the required information.`;
                 valuesPath,
                 validation: validationResult,
                 fieldsExtracted: Object.keys(normalizedValues).length,
-                missingFields: parsedOutput.missingFields || []
+                missingFields: parsedOutput.missingFields || [],
+                confidenceValidation: {
+                    warnings: confidenceValidation.warnings,
+                    lowConfidenceFields: confidenceValidation.lowConfidenceFields
+                }
             };
 
         } catch (error) {

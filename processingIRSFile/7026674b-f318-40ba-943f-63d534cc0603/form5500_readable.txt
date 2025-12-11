@@ -3,13 +3,16 @@
               Annual Return/Report of Employee Benefit Plan
 ════════════════════════════════════════════════════════════════════════════════
 
-Generated: 2025-12-11T15:20:49.233Z
+Generated: 2025-12-11T16:16:24.341Z
 Session ID: 7026674b-f318-40ba-943f-63d534cc0603
 
 ────────────────────────────────────────────────────────────────────────────────
 VALIDATION STATUS
 ────────────────────────────────────────────────────────────────────────────────
-✓ XML validation PASSED
+✗ XML validation FAILED
+
+Errors:
+  - Schema validation failed: Invalid XSD schema
 
 ────────────────────────────────────────────────────────────────────────────────
 PART 1 - PLAN IDENTIFICATION
@@ -27,7 +30,7 @@ PART 2 - PLAN INFORMATION
 
 Plan Name: ABC Corporation 401(k) Retirement Plan
 Plan Number: 001
-Effective Date: 2010-01-01
+Effective Date: 2024-01-01
 
 SPONSOR:
   Name: ABC Corporation
@@ -42,7 +45,7 @@ SPONSOR:
 PART 3 - ADMINISTRATOR
 ────────────────────────────────────────────────────────────────────────────────
 
-Name: ABC Corporation Benefits Committee
+Name: N/A
 EIN: N/A
 Address:  ,  
 Phone: N/A
@@ -51,14 +54,14 @@ Phone: N/A
 PART 4 - PARTICIPANTS
 ────────────────────────────────────────────────────────────────────────────────
 
-Total at Beginning of Year: 140
-Active at Beginning of Year: 140
-Active at End of Year: 150
-Retired/Separated Receiving Benefits: 18
-Retired/Separated Future Benefits: 0
-Beneficiaries: 0
-Total: 0
-With Account Balances (EOY): 155
+Total at Beginning of Year: 0
+Active at Beginning of Year: 0
+Active at End of Year: 62
+Retired/Separated Receiving Benefits: 14
+Retired/Separated Future Benefits: 28
+Beneficiaries: 4
+Total: 108
+With Account Balances (EOY): 0
 Contributing Employers: 0
 
 ────────────────────────────────────────────────────────────────────────────────
