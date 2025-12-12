@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XMLSpy v2013 rel. 2 sp2 (x64) (http://www.altova.com)  -->
+<xs:schema xmlns="http://efast.gov/2025" xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="http://efast.gov/2025" elementFormDefault="qualified" attributeFormDefault="unqualified">
+	<xs:annotation>
+		<xs:documentation>EFAST2 WSDL Message Types 2025</xs:documentation>
+	</xs:annotation>
+	<xs:include schemaLocation="Filing.xsd"/>
+	<!--********************************************************************-->
+	<!--********************************************************************-->
+	<!-- Request and Response WSDL Messages for Service Operations -->
+	<xs:element name="SendSubmissionRequest" type="SendSubmissionRequestType"/>
+	<xs:element name="SendSubmissionResponse" type="SendSubmissionResponseType"/>
+	<xs:element name="GetSubmissionStatusRequest" type="GetSubmissionStatusRequestType"/>
+	<xs:element name="GetSubmissionStatusResponse" type="GetSubmissionStatusResponseType"/>
+	<xs:element name="GetFilingStatusRequest" type="GetFilingStatusRequestType"/>
+	<xs:element name="GetFilingStatusResponse" type="GetFilingStatusResponseType"/>
+	<xs:element name="PreValidateFilingRequest" type="PreValidateFilingRequestType"/>
+	<xs:element name="PreValidateFilingResponse" type="PreValidateFilingResponseType"/>
+	<xs:element name="Efast2Exception" type="Efast2ExceptionType"/>
+	<xs:element name="FilingList">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="Filing" type="FilingStructureType" maxOccurs="100"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:element name="ExtFilingList">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="ExtFiling" type="ExtFilingStructureType" maxOccurs="100"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:complexType name="SendSubmissionRequestType">
+		<xs:sequence>
+			<xs:element name="RequestHeader" type="RequestHeaderType"/>
+			<xs:element name="SubmissionRequest" type="SubmissionRequestType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="SendSubmissionResponseType">
+		<xs:sequence>
+			<xs:element name="ResponseHeader" type="ResponseHeaderType"/>
+			<xs:element name="SubmissionResponse" type="SubmissionResponseType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="GetSubmissionStatusRequestType">
+		<xs:sequence>
+			<xs:element name="RequestHeader" type="RequestHeaderType"/>
+			<xs:element name="SubmissionStatusRequest" type="SubmissionStatusRequestType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="GetSubmissionStatusResponseType">
+		<xs:sequence>
+			<xs:element name="ResponseHeader" type="ResponseHeaderType"/>
+			<xs:element name="SubmissionStatusResponse" type="StatusResponseType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="GetFilingStatusRequestType">
+		<xs:sequence>
+			<xs:element name="RequestHeader" type="RequestHeaderType"/>
+			<xs:element name="FilingStatusRequest" type="FilingStatusRequestType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="GetFilingStatusResponseType">
+		<xs:sequence>
+			<xs:element name="ResponseHeader" type="ResponseHeaderType"/>
+			<xs:element name="FilingStatusResponse" type="StatusResponseType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PreValidateFilingRequestType">
+		<xs:sequence>
+			<xs:element name="RequestHeader" type="RequestHeaderType"/>
+			<xs:element name="ValidateFilingRequest" type="ValidateFilingRequestType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="PreValidateFilingResponseType">
+		<xs:sequence>
+			<xs:element name="ResponseHeader" type="ResponseHeaderType"/>
+			<xs:element name="ValidateFilingResponse" type="ValidateFilingResponseType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="Efast2ExceptionType">
+		<xs:sequence>
+			<xs:element name="RequestErrorClassification" type="RequestErrorClassificationType"/>
+			<xs:element name="RequestErrorCode" type="RequestErrorCodeType" minOccurs="0"/>
+			<xs:element name="RequestErrorMessage" type="xs:string" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!--********************************************************************-->
+	<!--********************************************************************-->
+	<xs:complexType name="SubmissionRequestType">
+		<xs:choice>
+			<xs:element ref="FilingList"/>
+			<xs:element ref="ExtFilingList"/>
+		</xs:choice>
+	</xs:complexType>
+	<xs:complexType name="SubmissionResponseType">
+		<xs:sequence>
+			<xs:element name="ReceiptList">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="Receipt" maxOccurs="100">
+							<xs:complexType>
+								<xs:sequence>
+									<xs:element name="FilingId" type="FilingIdType"/>
+									<xs:element name="AckId" type="AckIdType"/>
+									<xs:element name="ReceivedTimestamp" type="TimestampType"/>
+								</xs:sequence>
+							</xs:complexType>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="SubmissionStatusRequestType">
+		<xs:sequence>
+			<xs:element name="SubmissionRequestIdList">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="SubmissionRequestId" type="RequestIdType" maxOccurs="10"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="FilingStatusRequestType">
+		<xs:sequence>
+			<xs:element name="RequesterId" type="TransmitterIdType"/>
+			<xs:element name="RequesterPIN" type="PINType"/>
+			<xs:element name="AckIdList">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="AckId" type="AckIdType" maxOccurs="100"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="StatusResponseType">
+		<xs:sequence>
+			<xs:element name="FilingsUnprocessableCount" type="Count4Type">
+				<xs:annotation>
+					<xs:documentation>Pre-edit reject</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="FilingsStoppedCount" type="Count4Type">
+				<xs:annotation>
+					<xs:documentation>Edit test severity Stop</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="FilingsErrorCount" type="Count4Type">
+				<xs:annotation>
+					<xs:documentation>Edit test severity Error</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="FilingsReceivedCount" type="Count4Type">
+				<xs:annotation>
+					<xs:documentation>Edit test OK</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="FilingsProcessingCount" type="Count4Type">
+				<xs:annotation>
+					<xs:documentation>Logged but in process</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="FilingsNotFoundCount" type="Count4Type">
+				<xs:annotation>
+					<xs:documentation>No matching FilingId</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="FilingsTotalCount" type="Count4Type"/>
+			<xs:element name="FilingStatusList" minOccurs="0">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="FilingStatus" maxOccurs="unbounded">
+							<xs:complexType>
+								<xs:sequence>
+									<xs:element name="AckId" type="AckIdType"/>
+									<xs:element name="FilingId" type="FilingIdType"/>
+									<xs:element name="Ack" type="AckType"/>
+								</xs:sequence>
+							</xs:complexType>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="ValidateFilingRequestType">
+		<xs:sequence>
+			<xs:element name="Filing" type="FilingStructureType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="ValidateFilingResponseType">
+		<xs:sequence>
+			<xs:element name="ValidateFilingInfo" minOccurs="0">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="EIN" type="EINType" minOccurs="0"/>
+						<xs:element name="PN" type="PNType" minOccurs="0"/>
+						<xs:element name="FormYear" type="FormYearType" minOccurs="0"/>
+						<xs:element name="PlanYearBeginDate" type="DateType" minOccurs="0"/>
+						<xs:element name="PlanYearEndDate" type="DateType" minOccurs="0"/>
+						<xs:element name="AmendedInd" type="CheckboxType" minOccurs="0"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="ValidateFilingStatusInfo">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="ValidateFilingStatus" type="ValidateFilingStatusType"/>
+						<xs:element ref="ErrorList" minOccurs="0"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="RequestHeaderType">
+		<xs:sequence>
+			<xs:element name="RequestId" type="RequestIdType"/>
+			<xs:element name="From" type="xs:anyURI"/>
+			<xs:element name="MessageTimestamp" type="TimestampType"/>
+			<xs:element name="TransmitterId" type="TransmitterIdType"/>
+			<xs:element name="PIN" type="PINType"/>
+			<xs:element name="TransmissionSoftwareId" type="SoftwareIdType"/>
+			<xs:element name="TestInd" type="CheckboxType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="ResponseHeaderType">
+		<xs:sequence>
+			<xs:element name="ResponseId" type="ResponseIdType"/>
+			<xs:element name="RelatesToId" type="RequestIdType"/>
+			<xs:element name="To" type="xs:anyURI"/>
+			<xs:element name="Timestamp" type="TimestampType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="AckType">
+		<xs:sequence>
+			<xs:element name="FilingInfo" minOccurs="0">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="EIN" type="EINType" minOccurs="0"/>
+						<xs:element name="PN" type="PNType" minOccurs="0"/>
+						<xs:element name="FormYear" type="FormYearType" minOccurs="0"/>
+						<xs:element name="PlanYearBeginDate" type="DateType" minOccurs="0"/>
+						<xs:element name="PlanYearEndDate" type="DateType" minOccurs="0"/>
+						<xs:element name="AmendedInd" type="CheckboxType" minOccurs="0"/>
+						<xs:element name="ReceivedTimestamp" type="TimestampType" minOccurs="0"/>
+						<xs:element name="ValidatedTimestamp" type="TimestampType" minOccurs="0"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element ref="FilingStatusInfo" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<!--********************************************************************-->
+	<xs:simpleType name="RequestErrorClassificationType">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="MESSAGE_FORMAT_ERROR"/>
+			<xs:enumeration value="REQUEST_ERROR"/>
+			<xs:enumeration value="RESOURCE_UNAVAILABLE"/>
+			<xs:enumeration value="SYSTEM_ERROR"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="RequestErrorCodeType">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="BAD_REQUEST_MESSAGE"/>
+			<xs:enumeration value="REQUEST_TOO_LARGE"/>
+			<xs:enumeration value="SCHEMA_VALIDATION_ERROR"/>
+			<xs:enumeration value="UNKNOWN_REQUEST_TYPE"/>
+			<xs:enumeration value="AUTHENTICATION_FAILURE"/>
+			<xs:enumeration value="AUTHORIZATION_FAILURE"/>
+			<xs:enumeration value="INVALID_TRANSMISSION_SOFTWARE_ID"/>
+			<xs:enumeration value="TEST_INDICATOR_MISMATCH"/>
+			<xs:enumeration value="INVALID_REQUEST_ID"/>
+			<xs:enumeration value="VIRUS_DETECTED"/>
+			<xs:enumeration value="XML_THREAT_DETECTED"/>
+			<xs:enumeration value="PLANNED_OUTAGE"/>
+			<xs:enumeration value="INTERNAL_ERROR"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ValidateFilingStatusType">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="FILING_VALID"/>
+			<xs:enumeration value="FILING_UNPROCESSABLE"/>
+			<xs:enumeration value="FILING_ERROR"/>
+			<xs:enumeration value="FILING_STOP"/>
+			<xs:enumeration value="FILING_WARNING"/>
+		</xs:restriction>
+	</xs:simpleType>
+</xs:schema>

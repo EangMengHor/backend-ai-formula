@@ -218,4 +218,10 @@ mtrRouter.route("/organize-file").post(
     organizeFiles
 )
 
+
+mtrRouter.route("/e-filling-form-5500").post(
+    (req, res, next) => mtrMiddleware(7, req, res, next),
+    jwtMiddleware,
+    
+)
 export default mtrRouter

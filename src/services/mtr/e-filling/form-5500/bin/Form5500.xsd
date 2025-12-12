@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XMLSpy v2013 rel. 2 sp2 (x64) (http://www.altova.com)  -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://efast.gov/2025" targetNamespace="http://efast.gov/2025" elementFormDefault="qualified" attributeFormDefault="unqualified">
+	<xs:annotation>
+		<xs:documentation>Form 5500 2025 </xs:documentation>
+	</xs:annotation>
+	<xs:include schemaLocation="efastTypes.xsd"/>
+	<!--================================================================-->
+	<!--====================== Form 5500 =================================-->
+	<!--================================================================-->
+	<xs:element name="Form5500" type="Form5500Type">
+		<xs:annotation>
+			<xs:documentation>Form 5500</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:complexType name="Form5500Type">
+		<xs:sequence>
+			<xs:element name="PlanYearBeginDate" type="DateType"/>
+			<xs:element name="PlanYearEndDate" type="DateType"/>
+			<xs:element name="TypePlanEntityCd" type="Enum1To4Type" minOccurs="0"/>
+			<xs:element name="TypeDFEPlanEntityCd" type="TypeDFEEntityType" minOccurs="0"/>
+			<xs:element name="InitialFilingInd" type="CheckboxType" minOccurs="0"/>
+			<xs:element name="AmendedInd" type="CheckboxType" minOccurs="0"/>
+			<xs:element name="FinalFilingInd" type="CheckboxType" minOccurs="0"/>
+			<xs:element name="ShortPlanYrInd" type="CheckboxType" minOccurs="0"/>
+			<xs:element name="CollectiveBargainInd" type="CheckboxType" minOccurs="0"/>
+			<xs:element name="Form5558ApplicationFiledInd" type="CheckboxType" minOccurs="0"/>
+			<xs:element name="ExtAutomaticInd" type="CheckboxType" minOccurs="0"/>
+			<xs:element name="DFVCProgramInd" type="CheckboxType" minOccurs="0"/>
+			<xs:element name="ExtSpecialInd" type="CheckboxType" minOccurs="0"/>
+			<xs:element name="ExtSpecialText" type="String35Type" minOccurs="0"/>
+			<xs:element name="AdoptedPlanSECUREAct" type="CheckboxType" minOccurs="0"/>
+			<xs:element name="PlanName" type="PlanNameType"/>
+			<xs:element name="SponsDfePlanNum" type="PNType"/>
+			<xs:element name="PlanEffDate" type="DateType" minOccurs="0"/>
+			<xs:element name="SponsorDfe" type="SponsorDfeType"/>
+			<xs:element name="BusinessCode" type="BusinessCodeType" minOccurs="0"/>
+			<xs:element name="Administrator" type="AdminType"/>
+			<xs:element name="LastRptPlanName" type="PlanNameType" minOccurs="0"/>
+			<xs:element name="LastRptSponsName" type="SponsorNameType" minOccurs="0"/>
+			<xs:element name="LastRptSponsEIN" type="EINType" minOccurs="0"/>
+			<xs:element name="LastRptPlanNum" type="PNType" minOccurs="0"/>
+			<xs:element name="AdminSignature" minOccurs="0">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="SignedDate" type="TimestampType" minOccurs="0"/>
+						<xs:element name="ManualSignedDate" type="TimestampType" minOccurs="0"/>
+						<xs:element name="SignedName" type="PersonNameType" minOccurs="0"/>
+						<xs:element name="ManualSignedName" type="PersonNameType" minOccurs="0"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="SponsSignature" minOccurs="0">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="SignedDate" type="TimestampType" minOccurs="0"/>
+						<xs:element name="ManualSignedDate" type="TimestampType" minOccurs="0"/>
+						<xs:element name="SignedName" type="PersonNameType" minOccurs="0"/>
+						<xs:element name="ManualSignedName" type="PersonNameType" minOccurs="0"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="DfeSignature" minOccurs="0">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="SignedDate" type="TimestampType" minOccurs="0"/>
+						<xs:element name="ManualSignedDate" type="TimestampType" minOccurs="0"/>
+						<xs:element name="SignedName" type="PersonNameType" minOccurs="0"/>
+						<xs:element name="ManualSignedName" type="PersonNameType" minOccurs="0"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="TotPartcpBoyCnt" type="Count8Type" minOccurs="0"/>
+			<xs:element name="TotActPartcpBoyCnt" type="Count8Type" minOccurs="0"/>
+			<xs:element name="TotActivePartcpCnt" type="Count8Type" minOccurs="0"/>
+			<xs:element name="RtdSepPartcpRcvgCnt" type="Count8Type" minOccurs="0"/>
+			<xs:element name="RtdSepPartcpFutCnt" type="Count8Type" minOccurs="0"/>
+			<xs:element name="SubtlActRtdSepCnt" type="Count8Type" minOccurs="0"/>
+			<xs:element name="BenefRcvgBnftCnt" type="Count8Type" minOccurs="0"/>
+			<xs:element name="TotActRtdSepBenefCnt" type="Count8Type" minOccurs="0"/>
+			<xs:element name="PartcpAccountBalCntBoy" type="Count8Type" minOccurs="0"/>
+			<xs:element name="PartcpAccountBalCnt" type="Count8Type" minOccurs="0"/>
+			<xs:element name="SepPartcpPartlVstdCnt" type="Count8Type" minOccurs="0"/>
+			<xs:element name="ContribEmployersCnt" type="Count4Type" minOccurs="0"/>
+			<xs:element name="PensionCodeTable" minOccurs="0">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="TypePensionBnftCode" type="TypePensionBnftCodeType" maxOccurs="20"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="WelfareCodeTable" minOccurs="0">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="TypeWelfareBnftCode" type="TypeWelfareBnftCodeType" maxOccurs="20"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="FundingArrangement" minOccurs="0">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="InsuranceInd" type="CheckboxType" minOccurs="0"/>
+						<xs:element name="CdSection412Ind" type="CheckboxType" minOccurs="0"/>
+						<xs:element name="TrustInd" type="CheckboxType" minOccurs="0"/>
+						<xs:element name="GeneralAssetInd" type="CheckboxType" minOccurs="0"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="BenefitArrangement" minOccurs="0">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="InsuranceInd" type="CheckboxType" minOccurs="0"/>
+						<xs:element name="CdSection412Ind" type="CheckboxType" minOccurs="0"/>
+						<xs:element name="TrustInd" type="CheckboxType" minOccurs="0"/>
+						<xs:element name="GeneralAssetInd" type="CheckboxType" minOccurs="0"/>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="SchRAttachedInd" type="CheckboxType" minOccurs="0"/>
+			<xs:element name="SchMBAttachedInd" type="CheckboxType" minOccurs="0"/>
+			<xs:element name="SchSBAttachedInd" type="CheckboxType" minOccurs="0"/>
+			<xs:element name="SchDCGAttachedInd" type="CheckboxType" minOccurs="0"/>
+			<xs:element name="SchDCGAttachedCnt" type="Count3Type" minOccurs="0"/>
+			<xs:element name="SchMEPAttachedInd" type="CheckboxType" minOccurs="0"/>
+			<xs:element name="SchHAttachedInd" type="CheckboxType" minOccurs="0"/>
+			<xs:element name="SchIAttachedInd" type="CheckboxType" minOccurs="0"/>
+			<xs:element name="SchAAttachedInd" type="CheckboxType" minOccurs="0"/>
+			<xs:element name="NumSchAAttachedCnt" type="Count3Type" minOccurs="0"/>
+			<xs:element name="SchCAttachedInd" type="CheckboxType" minOccurs="0"/>
+			<xs:element name="SchDAttachedInd" type="CheckboxType" minOccurs="0"/>
+			<xs:element name="SchGAttachedInd" type="CheckboxType" minOccurs="0"/>
+			<xs:element name="SubjM1FilingRqmtInd" type="YesNoType" minOccurs="0"/>
+			<xs:element name="ComplianceM1FilingRqmtInd" type="YesNoType" minOccurs="0"/>
+			<xs:element name="M1ReceiptConfirmationCode" type="M1RcptConfirmationCodeType" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="SponsorDfeType">
+		<xs:sequence>
+			<xs:element name="Name" type="SponsorNameType"/>
+			<xs:element name="DbaName" type="SponsorNameType" minOccurs="0"/>
+			<xs:element name="CareOfName" type="SponsorNameType" minOccurs="0"/>
+			<xs:choice>
+				<xs:element name="USMailingAddress" type="USAddressType" minOccurs="0"/>
+				<xs:element name="ForeignMailingAddress" type="ForeignAddressType" minOccurs="0"/>
+			</xs:choice>
+			<xs:choice minOccurs="0">
+				<xs:element name="USLocationAddress" type="USAddressType" minOccurs="0"/>
+				<xs:element name="ForeignLocationAddress" type="ForeignAddressType" minOccurs="0"/>
+			</xs:choice>
+			<xs:choice minOccurs="0">
+				<xs:element name="PhoneNum" type="PhoneNumberType" minOccurs="0"/>
+				<xs:element name="ForeignPhoneNum" type="ForeignPhoneNumberType" minOccurs="0"/>
+			</xs:choice>
+			<xs:element name="EIN" type="EINType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:simpleType name="M1RcptConfirmationCodeType">
+		<xs:annotation>
+			<xs:documentation>12-digit numeric code</xs:documentation>
+			<xs:appinfo>
+				<ErrorText>numeric strings of exactly 12 digits. All other characters, including hyphens, parentheses, or spaces, are invalid.</ErrorText>
+			</xs:appinfo>
+		</xs:annotation>
+		<xs:restriction base="IntegerNNType">
+			<xs:totalDigits value="12"/>
+		</xs:restriction>
+	</xs:simpleType>
+</xs:schema>

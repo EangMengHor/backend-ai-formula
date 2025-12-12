@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Filing xmlns="http://efast.gov/2024">
+  <FilingHeader>
+    <FilingId>000000000000000000001</FilingId>
+    <Timestamp>2025-12-11T12:14:03-06:00</Timestamp>
+    <EIN>123456789</EIN>
+    <PN>001</PN>
+    <PlanYearBeginDate>2024-01-01</PlanYearBeginDate>
+    <PlanYearEndDate>2024-12-31</PlanYearEndDate>
+    <AmendedInd>0</AmendedInd>
+    <FormYear>2024</FormYear>
+    <FormVersion>2024v01.00</FormVersion>
+    <PriorYearInd>0</PriorYearInd>
+    <FilingSoftwareId>000000000</FilingSoftwareId>
+  </FilingHeader>
+  <FilingData>
+    <Form5500>
+      <PlanYearBeginDate>2024-01-01</PlanYearBeginDate>
+      <PlanYearEndDate>2024-12-31</PlanYearEndDate>
+      <TypePlanEntityCd>2</TypePlanEntityCd>
+      <InitialFilingInd>0</InitialFilingInd>
+      <AmendedInd>0</AmendedInd>
+      <FinalFilingInd>0</FinalFilingInd>
+      <ShortPlanYrInd>0</ShortPlanYrInd>
+      <CollectiveBargainInd>0</CollectiveBargainInd>
+      <PlanName>ABC Corporation 401(k) Retirement Plan</PlanName>
+      <SponsDfePlanNum>001</SponsDfePlanNum>
+      <PlanEffDate>2020-01-01</PlanEffDate>
+      <SponsorDfe>
+        <Name>ABC Corporation</Name>
+        <DbaName>ABC Corp</DbaName>
+        <USMailingAddress>
+          <AddressLine1>123 Main Street</AddressLine1>
+          <AddressLine2>Suite 400</AddressLine2>
+          <City>New York</City>
+          <State>NY</State>
+          <ZipCode>10001</ZipCode>
+        </USMailingAddress>
+        <PhoneNum>2125551234</PhoneNum>
+        <EIN>123456789</EIN>
+      </SponsorDfe>
+      <BusinessCode>541110</BusinessCode>
+      <Administrator>
+        <NameSameAsSponsorInd>1</NameSameAsSponsorInd>
+      </Administrator>
+      <TotPartcpBoyCnt>150</TotPartcpBoyCnt>
+      <TotActPartcpBoyCnt>140</TotActPartcpBoyCnt>
+      <TotActivePartcpCnt>145</TotActivePartcpCnt>
+      <RtdSepPartcpRcvgCnt>5</RtdSepPartcpRcvgCnt>
+      <RtdSepPartcpFutCnt>10</RtdSepPartcpFutCnt>
+      <SubtlActRtdSepCnt>160</SubtlActRtdSepCnt>
+      <BenefRcvgBnftCnt>2</BenefRcvgBnftCnt>
+      <TotActRtdSepBenefCnt>162</TotActRtdSepBenefCnt>
+      <PartcpAccountBalCntBoy>148</PartcpAccountBalCntBoy>
+      <PartcpAccountBalCnt>152</PartcpAccountBalCnt>
+      <SepPartcpPartlVstdCnt>3</SepPartcpPartlVstdCnt>
+      <ContribEmployersCnt>1</ContribEmployersCnt>
+      <PensionCodeTable>
+        <TypePensionBnftCode>1C</TypePensionBnftCode>
+        <TypePensionBnftCode>1G</TypePensionBnftCode>
+      </PensionCodeTable>
+      <FundingArrangement>
+        <InsuranceInd>0</InsuranceInd>
+        <CdSection412Ind>0</CdSection412Ind>
+        <TrustInd>1</TrustInd>
+        <GeneralAssetInd>0</GeneralAssetInd>
+      </FundingArrangement>
+      <BenefitArrangement>
+        <InsuranceInd>0</InsuranceInd>
+        <CdSection412Ind>0</CdSection412Ind>
+        <TrustInd>1</TrustInd>
+        <GeneralAssetInd>0</GeneralAssetInd>
+      </BenefitArrangement>
+      <SchRAttachedInd>1</SchRAttachedInd>
+      <SchHAttachedInd>0</SchHAttachedInd>
+      <SchIAttachedInd>1</SchIAttachedInd>
+      <SubjM1FilingRqmtInd>0</SubjM1FilingRqmtInd>
+    </Form5500>
+  </FilingData>
+</Filing>

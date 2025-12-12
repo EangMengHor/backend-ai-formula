@@ -284,7 +284,6 @@ app.use("/api/email-outreach", emailOutreachRouter);
 app.use("/api/prompt-builder", promptBuilderRouter)
 
 
-
 app.get("/test-cors", (req, res) => {
     res.setHeader("Access-Control-Allow-Origin", req.headers.origin);
     res.setHeader("Access-Control-Allow-Credentials", "true");
