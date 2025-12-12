@@ -8,6 +8,8 @@ import { mtrMiddleware } from "../../../middleware/mtrMiddleware.js";
 import { taxfillingdocument } from "../../../db/services/bucket/bucketNames.js";
 import { startFormDOL } from "../controller/taxFilling/startFormDOL.js";
 import { pollFormDOL } from "../controller/taxFilling/pollFormDOL.js";
+import { startEFilling } from "../controller/taxFilling/startEFilling.js";
+import { pollEFilling } from "../controller/taxFilling/pollEFilling.js";
 
 const taxFillingRouter = Router();
 
@@ -44,6 +46,18 @@ taxFillingRouter.route("/start-form-dol").post(
 taxFillingRouter.route("/poll-form-dol/:id").get(
     jwtMiddleware,
     pollFormDOL
+);
+
+// E-Filling (Form 5500 XML) routes
+taxFillingRouter.route("/start-e-filling").post(
+    jwtMiddleware,
+    (req, res, next) => mtrMiddleware(7, req, res, next),
+    startEFilling
+);
+
+taxFillingRouter.route("/poll-e-filling/:id").get(
+    jwtMiddleware,
+    pollEFilling
 );
 
 export default taxFillingRouter;

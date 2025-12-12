@@ -28,6 +28,11 @@ import { generateAIContext, generateEnhancedAIContext, normalizeValues, validate
 import { fileDataVector, textAda002 } from "../../../../constants.js";
 import { queryPinecone } from "../../../pineconeStore.js";
 
+// Import database utilities for persistence
+import { updateFinalResult } from '../../../../db/services/EFilling/updateFinalResult.js';
+import { updateEntryForErrorById } from '../../../../db/services/EFilling/updateEntryForErrorById.js';
+import { deductCredit } from '../../deductCredit.js';
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 // Using 2024 schema as DOL only supports 2022-2024 form years
@@ -38,15 +43,21 @@ const SCHEMA_DIR = path.join(__dirname, 'schema2024');
  * Orchestrates AI-powered form filling and XML generation
  */
 class EFile {
-    constructor({ namespace, sessionId }) {
+    constructor({ namespace, sessionId, formId = null, userId = null, serviceId = null, creditToDeduct = null }) {
         this.namespace = namespace;
         this.sessionId = sessionId;
+        this.formId = formId;
+        this.userId = userId;
+        this.serviceId = serviceId;
+        this.creditToDeduct = creditToDeduct;
         this.xmlBuilder = null;
         this.xmlValidator = null;
 
         console.log('[EFile] Initialized with:');
         console.log(`  - Namespace: ${namespace}`);
         console.log(`  - Session ID: ${sessionId}`);
+        console.log(`  - Form ID: ${formId}`);
+        console.log(`  - User ID: ${userId}`);
     }
 
     /**
@@ -688,6 +699,68 @@ BEGIN by querying the user's documents comprehensively for ALL required informat
     }
 
     /**
+     * Update database with final result or error
+     */
+    async updateDatabase({ success, XML = null, summaryText = null, errorMessage = null }) {
+        if (!this.formId) {
+            console.log('[EFile] No formId provided, skipping database update');
+            return;
+        }
+
+        try {
+            if (success) {
+                console.log('[EFile] Updating database with successful result...');
+                await updateFinalResult({
+                    id: this.formId,
+                    XML: XML,
+                    reviewForUser: summaryText
+                });
+                console.log('[EFile] Database updated successfully');
+
+                // Deduct credits after successful completion
+                if (this.userId && this.serviceId && this.creditToDeduct) {
+                    try {
+                        await deductCredit(this.userId, this.serviceId, this.creditToDeduct);
+                        console.log(`[EFile] Credits deducted for user ${this.userId}`);
+                    } catch (creditError) {
+                        console.error('[EFile] Credit deduction failed:', creditError);
+                        // Don't throw - result is already saved
+                    }
+                }
+            } else {
+                console.log('[EFile] Updating database with error...');
+                await updateEntryForErrorById({
+                    id: this.formId,
+                    errorMessage: errorMessage || 'Unknown error occurred'
+                });
+                console.log('[EFile] Error status updated in database');
+            }
+        } catch (error) {
+            console.error('[EFile] Failed to update database:', error);
+            throw error;
+        }
+    }
+
+    /**
+     * Clean up session folder after successful processing
+     */
+    async cleanupSessionFolder() {
+        try {
+            const outputDir = path.join(process.cwd(), 'processingIRSFile', this.sessionId);
+
+            if (fs.existsSync(outputDir)) {
+                fs.rmSync(outputDir, { recursive: true, force: true });
+                console.log(`[EFile] Cleaned up session folder: ${outputDir}`);
+            } else {
+                console.log(`[EFile] Session folder does not exist: ${outputDir}`);
+            }
+        } catch (error) {
+            console.error('[EFile] Error cleaning up session folder:', error);
+            // Don't throw - cleanup failure shouldn't fail the workflow
+        }
+    }
+
+    /**
      * Main initialization and execution method
      */
     async init() {
@@ -868,6 +941,31 @@ BEGIN by querying the user's documents comprehensively for ALL required informat
             console.log(`Fields Extracted: ${Object.keys(normalizedValues).length}`);
             console.log(`Missing Fields: ${parsedOutput.missingFields?.length || 0}`);
 
+            // Update database and cleanup (if formId provided)
+            if (this.formId) {
+                console.log('\n[EFile] Updating database with results...');
+
+                try {
+                    // Read the summary file for reviewForUser
+                    const summaryContent = fs.readFileSync(summaryPath, 'utf8');
+
+                    // Update database with success
+                    await this.updateDatabase({
+                        success: true,
+                        XML: buildResult.xml,
+                        summaryText: summaryContent
+                    });
+
+                    // Clean up session folder after successful DB update
+                    console.log('[EFile] Cleaning up session folder...');
+                    await this.cleanupSessionFolder();
+
+                } catch (dbError) {
+                    console.error('[EFile] Database update failed, keeping session folder:', dbError);
+                    // Don't throw - the XML is generated, just DB update failed
+                }
+            }
+
             return {
                 success: true,
                 outputDir,
@@ -888,12 +986,26 @@ BEGIN by querying the user's documents comprehensively for ALL required informat
             console.error('[EFile] ERROR IN WORKFLOW');
             console.error('═'.repeat(80));
             console.error(error);
+
+            // Update database with error if formId exists
+            if (this.formId) {
+                try {
+                    await this.updateDatabase({
+                        success: false,
+                        errorMessage: error.message || 'Unknown error occurred during e-filing'
+                    });
+                } catch (dbError) {
+                    console.error('[EFile] Failed to update error status in database:', dbError);
+                }
+            }
+
             throw error;
         }
     }
 }
 
-// Self-invoking test function
+// Self-invoking test function (commented out - use only for testing)
+/*
 (async function main() {
     try {
         console.log('\n' + '█'.repeat(80));
@@ -922,6 +1034,7 @@ BEGIN by querying the user's documents comprehensively for ALL required informat
         process.exit(1);
     }
 })();
+*/
 
 export { EFile };
 export default EFile;
