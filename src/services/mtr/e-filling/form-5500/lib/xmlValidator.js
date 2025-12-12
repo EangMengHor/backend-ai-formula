@@ -342,6 +342,70 @@ class XMLValidator {
                 });
             }
 
+            // Rule 11: Address line length validation (35 chars max)
+            const addressPaths = [
+                '//efast:USMailingAddress/efast:AddressLine1',
+                '//efast:USMailingAddress/efast:AddressLine2',
+                '//efast:USLocationAddress/efast:AddressLine1',
+                '//efast:USLocationAddress/efast:AddressLine2',
+                '//efast:ForeignMailingAddress/efast:AddressLine1',
+                '//efast:ForeignMailingAddress/efast:AddressLine2',
+                '//efast:ForeignLocationAddress/efast:AddressLine1',
+                '//efast:ForeignLocationAddress/efast:AddressLine2',
+                '//efast:Administrator/efast:USAddress/efast:AddressLine1',
+                '//efast:Administrator/efast:USAddress/efast:AddressLine2',
+                '//efast:Administrator/efast:ForeignAddress/efast:AddressLine1',
+                '//efast:Administrator/efast:ForeignAddress/efast:AddressLine2'
+            ];
+            for (const addrPath of addressPaths) {
+                const addrValue = this.getElementText(xmlDoc, addrPath, ns);
+                if (addrValue && addrValue.length > 35) {
+                    errors.push({
+                        rule: 'Address_Length',
+                        message: `Address line exceeds maximum length of 35 characters (current: ${addrValue.length}).`,
+                        field: addrPath,
+                        value: addrValue
+                    });
+                }
+            }
+
+            // Rule 12: Pension Benefit Codes required for pension plans
+            // Reuse typePlanEntity from Rule 3 above
+            // Type 1=Multiemployer, 2=Single-employer, 3=Multiple-employer, 4=DFE
+            // All pension plans should have pension benefit codes
+            if (typePlanEntity && ['1', '2', '3'].includes(typePlanEntity)) {
+                const pensionCodes = xmlDoc.find('//efast:PensionCodeTable/efast:TypePensionBnftCode', ns);
+                if (!pensionCodes || pensionCodes.length === 0) {
+                    errors.push({
+                        rule: 'PensionCodeTable_Required',
+                        message: 'PensionCodeTable with at least one TypePensionBnftCode is required for pension plans.',
+                        field: 'PensionCodeTable'
+                    });
+                }
+            }
+
+            // Rule 13: M-1 contradiction check - if NOT subject to M-1, compliance fields should NOT exist
+            if (subjM1 === '2') {
+                // Not subject to M-1 filing
+                const complianceInd = this.getElementText(xmlDoc, '//efast:ComplianceM1FilingRqmtInd', ns);
+                const m1Code = this.getElementText(xmlDoc, '//efast:M1ReceiptConfirmationCode', ns);
+
+                if (complianceInd) {
+                    errors.push({
+                        rule: 'M1_Contradiction',
+                        message: 'ComplianceM1FilingRqmtInd should not be present when SubjM1FilingRqmtInd is 2 (not subject to M-1).',
+                        field: 'ComplianceM1FilingRqmtInd'
+                    });
+                }
+                if (m1Code) {
+                    errors.push({
+                        rule: 'M1_Contradiction',
+                        message: 'M1ReceiptConfirmationCode should not be present when SubjM1FilingRqmtInd is 2 (not subject to M-1).',
+                        field: 'M1ReceiptConfirmationCode'
+                    });
+                }
+            }
+
         } catch (error) {
             console.error('[XMLValidator] Error in business rule validation:', error.message);
         }

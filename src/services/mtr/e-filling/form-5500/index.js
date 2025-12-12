@@ -22,7 +22,7 @@ import { fileURLToPath } from 'url';
 import { Form5500XmlBuilder, createForm5500XmlBuilder } from './lib/Form5500XmlBuilder.js';
 import { Form5500SchemaParser } from './lib/Form5500SchemaParser.js';
 import { XMLValidator, createXMLValidator } from './lib/xmlValidator.js';
-import { generateAIContext, normalizeValues, validateFields, FORM5500_FIELDS } from './lib/fieldMapper.js';
+import { generateAIContext, generateEnhancedAIContext, normalizeValues, validateFields, FORM5500_FIELDS } from './lib/fieldMapper.js';
 
 // Import existing dependencies
 import { fileDataVector, textAda002 } from "../../../../constants.js";
@@ -78,10 +78,10 @@ class EFile {
      * This replaces the hardcoded constants.js context
      */
     buildDynamicContext() {
-        console.log('[EFile] Building dynamic AI context from XSD field definitions...');
+        console.log('[EFile] Building ENHANCED AI context with comprehensive validation rules...');
 
-        // Get base context from field mapper
-        let context = generateAIContext();
+        // Use the new enhanced context with complete field specifications
+        let context = generateEnhancedAIContext();
 
         // Add extraction strategy
         context += `
@@ -261,7 +261,11 @@ Respond with JSON:
                             ...parsed
                         });
 
-                        console.log(`[EFile] Answer: "${parsed.answer}" (${parsed.confidence} confidence)`);
+                        // Properly serialize objects for logging
+                        const answerDisplay = typeof parsed.answer === 'object'
+                            ? JSON.stringify(parsed.answer)
+                            : parsed.answer;
+                        console.log(`[EFile] Answer: "${answerDisplay}" (${parsed.confidence} confidence)`);
 
                     } catch (error) {
                         console.error(`[EFile] Error querying "${question}":`, error.message);
@@ -303,58 +307,43 @@ ${dynamicContext}
 
 ## YOUR WORKFLOW
 
-1. **GATHER INFORMATION**: Use the queryUserDocuments tool extensively to extract all required data from user documents.
+1. **GATHER INFORMATION**: Use the queryUserDocuments tool extensively to extract ALL required data from user documents. Query comprehensively - don't stop after getting basic info.
 
-2. **ASK COMPREHENSIVE QUESTIONS**: Query for ALL of the following categories:
-   
-   **Plan Identification:**
-   - What is the official plan name?
-   - What is the 3-digit plan number?
-   - What is the plan effective date?
-   - What are the plan year begin and end dates?
-   
-   **Sponsor/Employer:**
-   - What is the sponsor's full legal name?
-   - Does the sponsor have a DBA (doing business as) name?
-   - What is the sponsor's EIN (9 digits)?
-   - What is the sponsor's complete business address?
-   - What is the sponsor's phone number?
-   - What is the NAICS business code?
-   
-   **Administrator:**
-   - Is the plan administrator the same as the sponsor?
-   - If different, what is the administrator's name and contact info?
-   
-   **Participants:**
-   - How many total participants at beginning of year?
-   - How many active participants at end of year?
-   - How many retired/separated participants?
-   - How many beneficiaries receiving benefits?
-   - Participants with account balances?
-   
-   **Plan Characteristics:**
-   - Is this a pension or welfare plan?
-   - What pension benefit codes apply? (1A-3Z)
-   - What welfare benefit codes apply? (4A-4Z)
-   - What is the plan type? (single employer, multiemployer, MEP, DFE)
-   
-   **Funding/Benefits:**
-   - How is the plan funded? (insurance, trust, general assets)
-   - How are benefits provided?
-   
-   **Filing Status:**
-   - Is this an initial filing?
-   - Is this an amended filing?
-   - Is this a final filing?
-   - Is this a short plan year?
+2. **ASK COMPREHENSIVE QUESTIONS**: Query for ALL fields listed in the field specifications above. For EVERY field in the context, attempt to find its value.
 
-3. **ANALYZE AND COMPILE**: After gathering information, compile all extracted values into the required JSON format.
+3. **ANALYZE AND COMPILE**: After gathering information, compile all extracted values into JSON.
 
-4. **IDENTIFY GAPS**: List any fields that couldn't be found in missingFields.
+4. **CRITICAL - USE EXACT FIELD NAMES**: When outputting JSON, you MUST use the EXACT field names (camelCase) from the "FIELD-BY-FIELD SPECIFICATIONS" section above. For example:
+   - Use "totPartcpBoyCnt" NOT "totalParticipantsBOY" or "totalParticipantsBOYCnt"
+   - Use "totActivePartcpCnt" NOT "activeParticipantsEOY" or "activeParticipantsEOYCnt"
+   - Use "rtdSepPartcpRcvgCnt" NOT "retiredSeparatedParticipants" or "retiredSeparatedParticipantsCnt"
+   - Use "benefRcvgBnftCnt" NOT "beneficiariesReceivingBenefits" or "beneficiariesReceivingBenefitsCnt"
+   - Use "partcpAccountBalCnt" NOT "participantsWithAcctBal" or "participantsWithAcctBalEOYCnt"
+   - Use "sponsorAddressLine1" NOT "sponsorAddress" or "sponsorAddr1"
+   - Use "adminAddressLine1" NOT "adminAddress" or "administratorAddressLine1"
 
-5. **OUTPUT JSON**: Provide ONLY the final JSON object with values, confidence levels, and notes.
+   THE FIELD NAMES ARE CASE-SENSITIVE. Use camelCase exactly as shown in the specifications.
 
-BEGIN by querying the user's documents for the required information.`;
+5. **QUERY EXHAUSTIVELY**: For each major category below, query the documents thoroughly:
+
+   **Plan Identification** (planName, planNumber, planEffDate, planYearBeginDate, planYearEndDate)
+   **Sponsor** (sponsorName, sponsorDbaName, employerEin, sponsorAddressLine1, sponsorAddressLine2, sponsorCity, sponsorState, sponsorZipCode, sponsorPhoneNum, businessCode)
+   **Administrator** (adminNameSameAsSponsorInd, adminName, adminAddressLine1, adminCity, adminState, adminZipCode, adminPhoneNum, adminEin)
+   **Participants** (totPartcpBoyCnt, totActPartcpBoyCnt, totActivePartcpCnt, rtdSepPartcpRcvgCnt, rtdSepPartcpFutCnt, subtlActRtdSepCnt, benefRcvgBnftCnt, partcpAccountBalCntBoy, partcpAccountBalCnt, sepPartcpPartlVstdCnt, contribEmployersCnt)
+   **Plan Type** (typePlanEntityCd, typeDFEPlanEntityCd, pensionBnftCodes, welfareBnftCodes)
+   **Funding** (fundingInsuranceInd, fundingCdSection412Ind, fundingTrustInd, fundingGeneralAssetInd)
+   **Benefits** (benefitInsuranceInd, benefitCdSection412Ind, benefitTrustInd, benefitGeneralAssetInd)
+   **Filing Status** (initialFilingInd, amendedInd, finalFilingInd, shortPlanYrInd, collectiveBargainInd, form5558ApplicationFiledInd, extAutomaticInd, dfvcProgramInd, extSpecialInd, extSpecialText, adoptedPlanSECUREAct)
+   **Schedules** (schRAttachedInd, schMBAttachedInd, schSBAttachedInd, schDCGAttachedInd, schMEPAttachedInd, schHAttachedInd, schIAttachedInd, schAAttachedInd, schCAttachedInd, schDAttachedInd, schGAttachedInd)
+   **M-1 Filing** (subjM1FilingRqmtInd, complianceM1FilingRqmtInd, m1ReceiptConfirmationCode)
+
+6. **OUTPUT JSON**: Return a JSON object with:
+   - "values": object with ALL extracted fields using EXACT field names
+   - "confidence": object with confidence level for each field
+   - "missingFields": array of field names that couldn't be found
+   - "notes": array of extraction notes
+
+BEGIN by querying the user's documents comprehensively for ALL required information.`;
     }
 
     /**

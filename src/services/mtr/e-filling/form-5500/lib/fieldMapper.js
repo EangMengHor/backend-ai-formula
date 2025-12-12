@@ -523,32 +523,35 @@ export const FORM5500_FIELDS = {
         xsdPath: 'Form5500/PensionCodeTable/TypePensionBnftCode',
         type: 'array',
         itemType: 'string',
-        itemPattern: /^[0-3][A-Z]$/,
+        itemPattern: /^[123][A-Z]$/,
         maxItems: 20,
-        required: false,
-        description: 'Pension benefit codes (e.g., 1A, 1B, 2C)',
-        validValues: [
-            '1A - Defined benefit (other than cash balance)',
-            '1B - Defined benefit (cash balance)',
-            '1C - Defined contribution (profit-sharing)',
-            '1D - Defined contribution (stock bonus)',
-            '1E - Defined contribution (money purchase)',
-            '1F - Defined contribution (ESOP)',
-            '1G - Defined contribution (401(k) feature)',
-            '1H - Defined contribution (target benefit)',
-            '1I - Defined contribution (other)',
-            '1J - Defined contribution (Roth 401(k))',
-            '2A - Multiemployer defined benefit',
-            '2B - Multiemployer defined contribution',
-            '2C - MEP - defined benefit',
-            '2D - MEP - defined contribution',
-            '2E - PEP - defined contribution',
-            '2F - PEP - defined benefit',
-            '3A - DB/DC combo plan',
-            '3B - IRA-based plan (SEP, SIMPLE)',
-            '3C - 403(b) plan',
-            '3D - Other'
-        ]
+        required: true, // REQUIRED for pension plans
+        description: 'Pension benefit codes - REQUIRED for ALL pension plans',
+        validValues: ['1A', '1B', '1C', '1D', '1E', '1F', '1G', '1H', '1I', '1J', '1K', '1L', '1M', '1N',
+                      '2A', '2B', '2C', '2D', '2E', '2F', '2G', '2H', '2I', '2J', '2K', '2L', '2M', '2N', '2O', '2P', '2Q', '2R', '2S', '2T',
+                      '3A', '3B', '3C', '3D', '3E', '3F', '3G', '3H', '3I'],
+        defaultValues: ['2E', '2F', '2T'], // Common 401(k) defaults
+        valueDescriptions: {
+            '2E': 'Profit-sharing plan',
+            '2F': '401(k) feature',
+            '2T': 'Target benefit plan',
+            '1A': 'Defined benefit - pension',
+            '1B': 'Defined benefit - cash balance',
+            '2J': 'Money purchase pension'
+        },
+        aiGuidance: {
+            extractionHint: 'Extract pension benefit codes from plan documents. For 401(k) plans use: ["2E", "2F", "2T"]. Look for plan type description in trust agreement or plan document.',
+            example: ['2E', '2F', '2T'],
+            commonPlanTypes: {
+                '401(k) plan': ['2E', '2F', '2T'],
+                '401(k) profit sharing': ['2E', '2F'],
+                'defined benefit': ['1A'],
+                'cash balance': ['1B'],
+                'money purchase': ['2J']
+            },
+            required: 'CRITICAL: At least ONE pension code REQUIRED for pension plans. If not found in documents, default to 401(k) codes.',
+            vectorStoreQuery: 'What type of pension plan is this? Look for 401(k), defined benefit, profit sharing, money purchase in plan document.'
+        }
     },
     welfareBnftCodes: {
         xsdPath: 'Form5500/WelfareCodeTable/TypeWelfareBnftCode',
@@ -1020,11 +1023,281 @@ export function validateFields(values) {
     };
 }
 
+/**
+ * Generate ENHANCED AI context with comprehensive validation rules
+ * This provides the AI with complete awareness of all requirements
+ * @returns {string} Enhanced context for AI agent
+ */
+export function generateEnhancedAIContext() {
+    return `# FORM 5500 COMPLETE EXTRACTION GUIDE
+
+You are extracting Form 5500 data from user documents using vector store queries.
+Follow these rules STRICTLY to ensure valid XML generation.
+
+## CRITICAL: WHAT TO EXTRACT vs WHAT TO GENERATE
+
+### EXTRACT from Vector Store (Query User Documents):
+- Plan name, plan number, plan effective date
+- Sponsor company name, address, EIN, phone
+- Administrator information
+- Participant counts
+- Plan type (401(k), defined benefit, etc.)
+- Funding arrangements
+- Business description (to infer NAICS code)
+
+### AUTO-GENERATE (Do NOT query - system will generate):
+- filingId (system generates from EIN + timestamp)
+- formYear (use plan year from documents)
+- filingSoftwareId (system default: 000000000)
+- Timestamps
+
+## PART 1: FIELD LENGTH LIMITS (ENFORCE STRICTLY)
+
+### Address Fields: MAX 35 characters EACH
+**CRITICAL**: If address exceeds 35 chars, MUST split into two lines.
+
+Example transformations:
+❌ WRONG: sponsorAddressLine1 = "1257 Corporate Center Drive, Suite 400" (42 chars)
+✓ CORRECT:
+   sponsorAddressLine1 = "1257 Corporate Center Drive" (30 chars)
+   sponsorAddressLine2 = "Suite 400" (9 chars)
+
+**Vector Query**: "What is the sponsor mailing address?"
+**Action**: Split at comma or logical break point if over 35 chars.
+
+### Phone Numbers: EXACTLY 10 digits
+Format: Remove ALL formatting
+❌ WRONG: "(804) 555-1822", "804-555-1822"
+✓ CORRECT: "8045551822"
+
+**Vector Query**: "What is the sponsor phone number?"
+**Action**: Extract and remove all non-digit characters.
+
+### EIN: EXACTLY 9 digits
+Format: Remove hyphens
+❌ WRONG: "12-3456789", "12 3456789"
+✓ CORRECT: "123456789"
+
+**Vector Query**: "What is the employer EIN or tax ID?"
+**Action**: Extract and remove all non-digit characters. Must be 9 digits.
+
+### Plan Number: EXACTLY 3 digits
+Format: Pad with zeros if needed
+❌ WRONG: "1", "12"
+✓ CORRECT: "001", "012"
+
+**Vector Query**: "What is the plan number?"
+**Action**: Pad with leading zeros to 3 digits.
+
+### Business Code (NAICS): EXACTLY 6 digits
+**Vector Query**: "What is the company's business or industry?"
+**Action**: Infer 6-digit NAICS code from business description if not explicitly stated.
+Common codes:
+- 541110: Legal services
+- 541211: CPA firms
+- 621111: Doctor offices
+- 999999: Unknown/Other
+
+### State Codes: 2 uppercase letters
+❌ WRONG: "Virginia", "va", "V"
+✓ CORRECT: "VA"
+
+**Vector Query**: "What state is the sponsor located in?"
+**Action**: Convert full state name to 2-letter code.
+
+## PART 2: XSD CHOICE CONSTRAINTS (CRITICAL)
+
+### Administrator (MOST COMMON ERROR)
+You MUST choose EXACTLY ONE option. NEVER mix both.
+
+**Option A**: Administrator same as sponsor
+- Set adminNameSameAsSponsorInd = "1"
+- Do NOT provide: adminName, adminAddressLine1, adminCity, adminState, adminZipCode
+
+**Option B**: Administrator is different
+- Set adminNameSameAsSponsorInd = "0" (or leave empty)
+- MUST provide: adminName + complete address (adminAddressLine1, adminCity, adminState, adminZipCode)
+
+❌ WRONG: Providing adminName WITHOUT address or indicator
+❌ WRONG: Setting adminNameSameAsSponsorInd="1" AND providing adminName
+✓ CORRECT: adminNameSameAsSponsorInd="1", no other admin fields
+✓ CORRECT: adminNameSameAsSponsorInd="0" + adminName + full address
+
+**Vector Query**: "Who is the plan administrator? Is it the same as the sponsor company?"
+**Decision Logic**:
+- If answer is "same as sponsor" or admin not mentioned → Option A
+- If different administrator mentioned → Option B (must get full address)
+
+## PART 3: REQUIRED FIELDS (MUST EXTRACT)
+
+### Absolutely Required (form invalid without these):
+- planName **Query**: "What is the full legal plan name?"
+- planNumber **Query**: "What is the 3-digit plan number?" (pad to 3 digits)
+- planYearBeginDate **Query**: "What is the plan year begin date?" (format YYYY-MM-DD)
+- planYearEndDate **Query**: "What is the plan year end date?" (format YYYY-MM-DD)
+- employerEin **Query**: "What is the employer EIN?" (9 digits, no hyphens)
+- sponsorName **Query**: "What is the legal name of the sponsor/employer?"
+- sponsorAddressLine1 **Query**: "What is the sponsor address?" (max 35 chars)
+- sponsorCity **Query**: "What city is the sponsor in?"
+- sponsorState **Query**: "What state is the sponsor in?" (2 letters)
+- sponsorZipCode **Query**: "What is the sponsor ZIP code?"
+- sponsorPhoneNum **Query**: "What is the sponsor phone number?" (10 digits)
+- typePlanEntityCd **Query**: "Is this a single-employer, multiemployer, or other plan type?"
+  Values: 1=Multiemployer, 2=Single-employer, 3=Multiple-employer, 4=DFE
+
+### CRITICAL: Pension Benefit Codes (REQUIRED for pension plans)
+pensionBnftCodes: MUST be non-empty array
+
+**Vector Query**: "What type of pension plan is this? Is it a 401(k), defined benefit, profit sharing, or other?"
+**Action**: Map plan type to codes:
+- 401(k) plan → ["2E", "2F", "2T"]
+- 401(k) with profit sharing → ["2E", "2F"]
+- Defined benefit → ["1A"]
+- Cash balance → ["1B"]
+- Money purchase → ["2J"]
+- If type unclear or not found → DEFAULT to ["2E", "2F", "2T"] (most common)
+
+**NEVER return empty array**. Always provide at least one code.
+
+### Required for Large Plans (100+ participants):
+- businessCode (6-digit NAICS)
+- contribEmployersCnt
+
+## PART 4: CONDITIONAL REQUIREMENTS
+
+### M-1 Filing Requirements:
+**Vector Query**: "Is this plan subject to Form M-1 filing? Is it part of a master trust?"
+
+**If subjM1FilingRqmtInd = "1"** (subject to M-1):
+- MUST provide: m1ReceiptConfirmationCode
+- MUST provide: complianceM1FilingRqmtInd
+
+**If subjM1FilingRqmtInd = "2"** (NOT subject):
+- Do NOT provide: complianceM1FilingRqmtInd
+- Do NOT provide: m1ReceiptConfirmationCode
+
+❌ WRONG: subjM1FilingRqmtInd="2" + complianceM1FilingRqmtInd="1" (contradictory)
+✓ CORRECT: subjM1FilingRqmtInd="2", no other M-1 fields
+
+### DFE Plans:
+**If typePlanEntityCd = "4"** (DFE):
+- MUST provide: typeDFEPlanEntityCd
+  Values: C=CCT, D=PSA, E=103-12, G=GIA, M=MTIA, P=PEP
+
+### Special Extensions:
+**If extSpecialInd = "1"**:
+- MUST provide: extSpecialText (max 35 chars)
+
+## PART 5: FORMAT SPECIFICATIONS
+
+### Dates: YYYY-MM-DD
+Transform all dates to ISO format:
+❌ WRONG: "01/01/2024", "Jan 1 2024", "1-1-24"
+✓ CORRECT: "2024-01-01"
+
+### Checkbox Fields: "0" or "1"
+- 1 = Yes/Checked/True
+- 0 = No/Unchecked/False
+
+Examples:
+- initialFilingInd: "1" if first filing, "0" if not
+- amendedInd: "1" if amended filing, "0" if not
+- finalFilingInd: "1" if final filing, "0" if not
+
+### Participant Counts: Integers only
+❌ WRONG: "140 participants", "140.0", "~140"
+✓ CORRECT: "140"
+
+## PART 6: VALIDATION CHECKLIST
+
+Before returning extracted data, verify:
+
+☐ All address lines ≤ 35 characters (split if needed)
+☐ Phone number = exactly 10 digits
+☐ EIN = exactly 9 digits
+☐ Plan number = exactly 3 digits
+☐ State codes = 2 uppercase letters
+☐ Dates in YYYY-MM-DD format
+☐ pensionBnftCodes array NOT empty (use ["2E", "2F", "2T"] as default)
+☐ Administrator follows CHOICE constraint (either indicator=1 OR name+address)
+☐ No contradictory M-1 indicators
+☐ All required fields present
+
+## PART 7: EXTRACTION WORKFLOW
+
+1. **Query Vector Store** for each required field
+2. **Transform** values to correct format (remove formatting, pad, truncate, etc.)
+3. **Validate** against length/format rules
+4. **Check** conditional requirements
+5. **Apply defaults** where needed (pension codes, checkboxes)
+6. **Return JSON** with values, confidence, and any issues
+
+## OUTPUT FORMAT
+
+Return JSON:
+{
+  "values": {
+    "fieldName": "extracted and validated value",
+    ...
+    "pensionBnftCodes": ["2E", "2F", "2T"],  // Never empty!
+    "sponsorAddressLine1": "123 Main St",     // Max 35 chars
+    "employerEin": "123456789",               // Exactly 9 digits
+    "adminNameSameAsSponsorInd": "1"          // If admin same as sponsor
+  },
+  "confidence": {
+    "fieldName": "high|medium|low|none",
+    ...
+  },
+  "notes": [
+    "Describe any transformations, defaults applied, or assumptions made"
+  ]
+}
+
+## COMMON ERRORS TO AVOID
+
+❌ Address over 35 chars in single line
+✓ Split into Line1 and Line2
+
+❌ Phone with formatting: "(804) 555-1822"
+✓ Digits only: "8045551822"
+
+❌ EIN with hyphens: "12-3456789"
+✓ Digits only: "123456789"
+
+❌ Empty pensionBnftCodes: []
+✓ Default: ["2E", "2F", "2T"]
+
+❌ adminName without address or indicator
+✓ Either adminNameSameAsSponsorInd="1" OR adminName + full address
+
+❌ subjM1FilingRqmtInd="2" + complianceM1FilingRqmtInd="1"
+✓ If not subject (2), omit other M-1 fields
+
+❌ State = "Virginia"
+✓ State = "VA"
+
+❌ Date = "01/01/2024"
+✓ Date = "2024-01-01"
+
+## REMEMBER
+
+- Query vector store for ALL data from user documents
+- Transform and validate EVERY extracted value
+- Apply defaults for missing required fields
+- Check CHOICE constraints (especially Administrator)
+- Verify conditional requirements (M-1, DFE, extensions)
+- Return complete, valid data that will pass XML validation
+
+The XML will FAIL if you don't follow these rules exactly.
+`;
+}
+
 export default {
     FORM5500_FIELDS,
     getFieldDefinition,
     getRequiredFields,
     generateAIContext,
+    generateEnhancedAIContext, // NEW enhanced version
     normalizeValues,
     validateFields
 };

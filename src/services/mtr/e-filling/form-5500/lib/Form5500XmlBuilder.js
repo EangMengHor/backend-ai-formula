@@ -266,10 +266,48 @@ class Form5500XmlBuilder {
             this.mapField(data, f5500, field, camel);
         }
 
-        // Code tables
+        // Code tables with smart defaults
+        // CRITICAL: Pension codes are REQUIRED for pension plans
         if (data.pensionBnftCodes || data.PensionCodeTable) {
-            f5500.PensionCodeTable = data.PensionCodeTable || { TypePensionBnftCode: data.pensionBnftCodes };
+            let pensionCodes = data.PensionCodeTable?.TypePensionBnftCode || data.pensionBnftCodes;
+
+            // If empty array or no codes, apply smart defaults based on plan type
+            if (!pensionCodes || (Array.isArray(pensionCodes) && pensionCodes.length === 0)) {
+                // Check plan type indicators to determine appropriate defaults
+                const planName = (data.planName || '').toLowerCase();
+
+                if (planName.includes('401(k)') || planName.includes('401k')) {
+                    // 401(k) plan defaults
+                    pensionCodes = ['2E', '2F', '2T'];  // Profit-sharing, 401(k) feature, Target benefit
+                    this.warnings.push({
+                        type: 'default_applied',
+                        field: 'PensionCodeTable',
+                        message: 'Pension benefit codes not found. Applied defaults for 401(k) plan: 2E (Profit-sharing), 2F (401(k) feature), 2T (Target benefit).',
+                        action: 'Verify these codes match your plan type.'
+                    });
+                } else if (planName.includes('profit sharing')) {
+                    pensionCodes = ['2E'];  // Profit-sharing
+                    this.warnings.push({
+                        type: 'default_applied',
+                        field: 'PensionCodeTable',
+                        message: 'Pension benefit codes not found. Applied default for profit-sharing plan: 2E.',
+                        action: 'Verify this code matches your plan type.'
+                    });
+                } else {
+                    // Generic pension plan default
+                    pensionCodes = ['2E', '2F', '2T'];
+                    this.warnings.push({
+                        type: 'default_applied',
+                        field: 'PensionCodeTable',
+                        message: 'Pension benefit codes not found. Applied generic defaults: 2E, 2F, 2T.',
+                        action: 'Verify these codes match your plan type. Common codes: 1A (defined benefit), 2E (profit-sharing), 2F (401(k) feature).'
+                    });
+                }
+            }
+
+            f5500.PensionCodeTable = { TypePensionBnftCode: pensionCodes };
         }
+
         if (data.welfareBnftCodes || data.WelfareCodeTable) {
             f5500.WelfareCodeTable = data.WelfareCodeTable || { TypeWelfareBnftCode: data.welfareBnftCodes };
         }
@@ -322,17 +360,25 @@ class Form5500XmlBuilder {
         }
 
         // M-1 fields with defaults (ENUMERATION: must be 1 or 2, not 0)
+        // CRITICAL: Avoid contradiction - if NOT subject to M-1, don't set compliance indicator
         this.mapField(data, f5500, 'SubjM1FilingRqmtInd', 'subjM1FilingRqmtInd');
         if (f5500.SubjM1FilingRqmtInd === undefined || f5500.SubjM1FilingRqmtInd === null || f5500.SubjM1FilingRqmtInd === '') {
             f5500.SubjM1FilingRqmtInd = '2';  // Default: Not subject to M-1 filing (2 = No)
         }
 
+        // Only set compliance indicator if SUBJECT to M-1 (value = '1')
         this.mapField(data, f5500, 'ComplianceM1FilingRqmtInd', 'complianceM1FilingRqmtInd');
-        if (f5500.ComplianceM1FilingRqmtInd === undefined || f5500.ComplianceM1FilingRqmtInd === null || f5500.ComplianceM1FilingRqmtInd === '') {
-            f5500.ComplianceM1FilingRqmtInd = '1';  // Default: In compliance (1 = Yes)
+        if (f5500.SubjM1FilingRqmtInd === '1') {
+            // Subject to M-1 - set compliance default if not provided
+            if (f5500.ComplianceM1FilingRqmtInd === undefined || f5500.ComplianceM1FilingRqmtInd === null || f5500.ComplianceM1FilingRqmtInd === '') {
+                f5500.ComplianceM1FilingRqmtInd = '1';  // Default: In compliance (1 = Yes)
+            }
+            this.mapField(data, f5500, 'M1ReceiptConfirmationCode', 'm1ReceiptConfirmationCode');
+        } else {
+            // NOT subject to M-1 - clear compliance fields to avoid contradiction
+            delete f5500.ComplianceM1FilingRqmtInd;
+            delete f5500.M1ReceiptConfirmationCode;
         }
-
-        this.mapField(data, f5500, 'M1ReceiptConfirmationCode', 'm1ReceiptConfirmationCode');
 
         // *** ENHANCED: Track all defaults applied for user review ***
         // Initialize defaults tracking array if needed
@@ -389,7 +435,94 @@ class Form5500XmlBuilder {
     }
 
     /**
-     * Map address fields for SponsorDfe
+     * Auto-fix address field that exceeds 35 character limit
+     * Splits into Line1 and Line2 intelligently
+     */
+    splitLongAddress(addressLine1, existingLine2) {
+        if (!addressLine1 || addressLine1.length <= 35) {
+            return { line1: addressLine1, line2: existingLine2 };
+        }
+
+        // Address exceeds 35 chars - need to split
+        let line1 = addressLine1;
+        let line2 = existingLine2 || '';
+
+        // Find good split point (comma, "Suite", "Apt", etc.)
+        const splitPoints = [
+            { pattern: /, (Suite|Ste|Apt|Apartment|Unit|#|Building|Bldg)/i, keepDelimiter: true },
+            { pattern: / (Suite|Ste|Apt|Apartment|Unit|#|Building|Bldg)/i, keepDelimiter: true },
+            { pattern: /,/, keepDelimiter: false }
+        ];
+
+        let splitFound = false;
+        for (const { pattern, keepDelimiter } of splitPoints) {
+            const match = addressLine1.match(pattern);
+            if (match && match.index < 35) {
+                const splitIndex = keepDelimiter ? match.index : match.index + 1;
+                line1 = addressLine1.substring(0, splitIndex).trim();
+                const remainder = addressLine1.substring(splitIndex).replace(/^,\s*/, '').trim();
+
+                if (line1.length <= 35) {
+                    line2 = remainder;
+                    if (existingLine2) {
+                        line2 += ', ' + existingLine2;
+                    }
+                    splitFound = true;
+                    break;
+                }
+            }
+        }
+
+        // If no good split point found, split at word boundary before char 35
+        if (!splitFound && addressLine1.length > 35) {
+            const truncated = addressLine1.substring(0, 35);
+            const lastSpace = truncated.lastIndexOf(' ');
+
+            if (lastSpace > 20) {
+                line1 = addressLine1.substring(0, lastSpace).trim();
+                line2 = addressLine1.substring(lastSpace + 1).trim();
+                if (existingLine2) {
+                    line2 += ', ' + existingLine2;
+                }
+            } else {
+                // Force split at 35 if no space found
+                line1 = addressLine1.substring(0, 35).trim();
+                line2 = addressLine1.substring(35).trim();
+                if (existingLine2) {
+                    line2 += ', ' + existingLine2;
+                }
+            }
+        }
+
+        // Validate line2 doesn't exceed 35 chars
+        if (line2 && line2.length > 35) {
+            line2 = line2.substring(0, 35);
+            this.warnings.push({
+                type: 'length_truncation',
+                field: 'AddressLine2',
+                message: `Address Line 2 truncated to 35 characters. Original exceeded limit.`,
+                action: 'Review address formatting.'
+            });
+        }
+
+        // Log the split
+        if (addressLine1 !== line1) {
+            this.warnings.push({
+                type: 'address_split',
+                field: 'AddressLine1',
+                message: `Address Line 1 exceeded 35 characters (${addressLine1.length} chars). Auto-split into two lines.`,
+                original: addressLine1,
+                line1: line1,
+                line2: line2,
+                action: 'Verify split is acceptable.'
+            });
+        }
+
+        return { line1, line2 };
+    }
+
+    /**
+     * Map address fields for SponsorDfe with auto-fix for length
      */
     mapAddressFields(data, f5500) {
         const sponsor = f5500.SponsorDfe;
@@ -401,8 +534,12 @@ class Form5500XmlBuilder {
         if (!sponsor[mailingKey] && (data.sponsorAddressLine1 || data.sponsorCity)) {
             sponsor[mailingKey] = {};
             const addr = sponsor[mailingKey];
-            addr.AddressLine1 = data.sponsorAddressLine1;
-            addr.AddressLine2 = data.sponsorAddressLine2;
+
+            // Auto-fix address length issues
+            const { line1, line2 } = this.splitLongAddress(data.sponsorAddressLine1, data.sponsorAddressLine2);
+            addr.AddressLine1 = line1;
+            if (line2) addr.AddressLine2 = line2;
+
             addr.City = data.sponsorCity;
 
             if (isForeignMailing) {
@@ -415,15 +552,19 @@ class Form5500XmlBuilder {
             }
         }
 
-        // Location address (optional)
+        // Location address (optional) with auto-fix
         const isForeignLocation = data.locationAddressType === 'foreign' || data.locationForeignCountry;
         const locationKey = isForeignLocation ? 'ForeignLocationAddress' : 'USLocationAddress';
 
         if (!sponsor[locationKey] && data.locationAddressLine1) {
             sponsor[locationKey] = {};
             const addr = sponsor[locationKey];
-            addr.AddressLine1 = data.locationAddressLine1;
-            addr.AddressLine2 = data.locationAddressLine2;
+
+            // Auto-fix address length issues
+            const { line1, line2 } = this.splitLongAddress(data.locationAddressLine1, data.locationAddressLine2);
+            addr.AddressLine1 = line1;
+            if (line2) addr.AddressLine2 = line2;
+
             addr.City = data.locationCity;
 
             if (isForeignLocation) {
@@ -468,15 +609,19 @@ class Form5500XmlBuilder {
         this.mapField(data, admin, 'PhoneNum', 'adminPhoneNum');
         this.mapField(data, admin, 'ForeignPhoneNum', 'adminForeignPhoneNum');
 
-        // Admin address - check for foreign first
+        // Admin address - check for foreign first with auto-fix
         const isForeignAdmin = data.adminAddressType === 'foreign' || data.adminForeignCountry;
         const adminAddrKey = isForeignAdmin ? 'ForeignAddress' : 'USAddress';
 
         if (!admin[adminAddrKey] && (data.adminAddressLine1 || data.adminCity)) {
             admin[adminAddrKey] = {};
             const addr = admin[adminAddrKey];
-            addr.AddressLine1 = data.adminAddressLine1;
-            addr.AddressLine2 = data.adminAddressLine2;
+
+            // Auto-fix address length issues
+            const { line1, line2 } = this.splitLongAddress(data.adminAddressLine1, data.adminAddressLine2);
+            addr.AddressLine1 = line1;
+            if (line2) addr.AddressLine2 = line2;
+
             addr.City = data.adminCity;
 
             if (isForeignAdmin) {
@@ -486,6 +631,31 @@ class Form5500XmlBuilder {
             } else {
                 addr.State = data.adminState;
                 addr.ZipCode = data.adminZipCode;
+            }
+        }
+
+        // *** ENHANCED: If admin has name but no address, default to sponsor address ***
+        // This is common when admin committee is at the same company location
+        if (admin.Name && !admin[adminAddrKey] && f5500.SponsorDfe) {
+            const sponsor = f5500.SponsorDfe;
+
+            // Copy sponsor's mailing address to admin
+            if (sponsor.USMailingAddress) {
+                admin.USAddress = { ...sponsor.USMailingAddress };
+                this.warnings.push({
+                    type: 'default_applied',
+                    field: 'Administrator.USAddress',
+                    message: 'Administrator address not found. Defaulted to sponsor address (common for benefit committees at same location).',
+                    action: 'Verify administrator is located at this address.'
+                });
+            } else if (sponsor.ForeignMailingAddress) {
+                admin.ForeignAddress = { ...sponsor.ForeignMailingAddress };
+                this.warnings.push({
+                    type: 'default_applied',
+                    field: 'Administrator.ForeignAddress',
+                    message: 'Administrator address not found. Defaulted to sponsor address (common for benefit committees at same location).',
+                    action: 'Verify administrator is located at this address.'
+                });
             }
         }
 

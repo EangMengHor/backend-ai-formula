@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <efast:Filing xmlns:efast="http://efast.gov/2024">
   <efast:FilingHeader>
-    <efast:FilingId>123456789251212065530</efast:FilingId>
-    <efast:Timestamp>2024-12-12T06:55:30-06:00</efast:Timestamp>
+    <efast:FilingId>123456789251212083501</efast:FilingId>
+    <efast:Timestamp>2025-12-12T08:35:01-06:00</efast:Timestamp>
     <efast:EIN>123456789</efast:EIN>
     <efast:PN>001</efast:PN>
     <efast:PlanYearBeginDate>2024-01-01</efast:PlanYearBeginDate>
@@ -27,34 +27,41 @@
       <efast:ExtAutomaticInd>0</efast:ExtAutomaticInd>
       <efast:DFVCProgramInd>0</efast:DFVCProgramInd>
       <efast:ExtSpecialInd>0</efast:ExtSpecialInd>
-      <efast:AdoptedPlanSECUREAct>0</efast:AdoptedPlanSECUREAct>
+      <efast:AdoptedPlanSECUREAct>1</efast:AdoptedPlanSECUREAct>
       <efast:PlanName>ABC Corporation 401(k) Retirement Plan</efast:PlanName>
       <efast:SponsDfePlanNum>001</efast:SponsDfePlanNum>
       <efast:PlanEffDate>2024-01-01</efast:PlanEffDate>
       <efast:SponsorDfe>
         <efast:Name>ABC Corporation</efast:Name>
         <efast:USMailingAddress>
-          <efast:AddressLine1>1257 Corporate Center Drive, Suite 400</efast:AddressLine1>
+          <efast:AddressLine1>1257 Corporate Center Drive</efast:AddressLine1>
+          <efast:AddressLine2>Suite 400</efast:AddressLine2>
           <efast:City>Richmond</efast:City>
           <efast:State>VA</efast:State>
           <efast:ZipCode>23218</efast:ZipCode>
         </efast:USMailingAddress>
-        <efast:PhoneNum>8045551822</efast:PhoneNum>
         <efast:EIN>123456789</efast:EIN>
       </efast:SponsorDfe>
+      <efast:BusinessCode>999999</efast:BusinessCode>
       <efast:Administrator>
         <efast:Name>ABC Corporation Benefits Committee</efast:Name>
+        <efast:USAddress>
+          <efast:AddressLine1>1257 Corporate Center Drive</efast:AddressLine1>
+          <efast:AddressLine2>Suite 400</efast:AddressLine2>
+          <efast:City>Richmond</efast:City>
+          <efast:State>VA</efast:State>
+          <efast:ZipCode>23218</efast:ZipCode>
+        </efast:USAddress>
       </efast:Administrator>
       <efast:TotPartcpBoyCnt>140</efast:TotPartcpBoyCnt>
-      <efast:TotActPartcpBoyCnt>140</efast:TotActPartcpBoyCnt>
-      <efast:TotActivePartcpCnt>62</efast:TotActivePartcpCnt>
       <efast:RtdSepPartcpRcvgCnt>14</efast:RtdSepPartcpRcvgCnt>
-      <efast:RtdSepPartcpFutCnt>3</efast:RtdSepPartcpFutCnt>
+      <efast:RtdSepPartcpFutCnt>28</efast:RtdSepPartcpFutCnt>
       <efast:SubtlActRtdSepCnt>108</efast:SubtlActRtdSepCnt>
       <efast:BenefRcvgBnftCnt>4</efast:BenefRcvgBnftCnt>
-      <efast:TotActRtdSepBenefCnt>446</efast:TotActRtdSepBenefCnt>
-      <efast:PartcpAccountBalCntBoy>142</efast:PartcpAccountBalCntBoy>
-      <efast:PartcpAccountBalCnt>155</efast:PartcpAccountBalCnt>
+      <efast:PensionCodeTable>
+        <efast:TypePensionBnftCode>2E</efast:TypePensionBnftCode>
+        <efast:TypePensionBnftCode>2F</efast:TypePensionBnftCode>
+      </efast:PensionCodeTable>
       <efast:FundingArrangement>
         <efast:InsuranceInd>0</efast:InsuranceInd>
         <efast:CdSection412Ind>0</efast:CdSection412Ind>
@@ -68,11 +75,17 @@
         <efast:GeneralAssetInd>0</efast:GeneralAssetInd>
       </efast:BenefitArrangement>
       <efast:SchRAttachedInd>1</efast:SchRAttachedInd>
+      <efast:SchMBAttachedInd>0</efast:SchMBAttachedInd>
+      <efast:SchSBAttachedInd>1</efast:SchSBAttachedInd>
+      <efast:SchDCGAttachedInd>0</efast:SchDCGAttachedInd>
+      <efast:SchMEPAttachedInd>0</efast:SchMEPAttachedInd>
       <efast:SchHAttachedInd>1</efast:SchHAttachedInd>
+      <efast:SchIAttachedInd>0</efast:SchIAttachedInd>
       <efast:SchAAttachedInd>1</efast:SchAAttachedInd>
-      <efast:SchCAttachedInd>0</efast:SchCAttachedInd>
+      <efast:SchCAttachedInd>1</efast:SchCAttachedInd>
+      <efast:SchDAttachedInd>0</efast:SchDAttachedInd>
+      <efast:SchGAttachedInd>0</efast:SchGAttachedInd>
       <efast:SubjM1FilingRqmtInd>2</efast:SubjM1FilingRqmtInd>
-      <efast:ComplianceM1FilingRqmtInd>1</efast:ComplianceM1FilingRqmtInd>
     </efast:Form5500>
   </efast:FilingData>
 </efast:Filing>

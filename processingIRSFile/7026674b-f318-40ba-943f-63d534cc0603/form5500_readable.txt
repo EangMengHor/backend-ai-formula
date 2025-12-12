@@ -3,7 +3,7 @@
               Annual Return/Report of Employee Benefit Plan
 ════════════════════════════════════════════════════════════════════════════════
 
-Generated: 2025-12-12T06:55:30.941Z
+Generated: 2025-12-12T08:35:01.929Z
 Session ID: 7026674b-f318-40ba-943f-63d534cc0603
 
 ────────────────────────────────────────────────────────────────────────────────
@@ -19,57 +19,24 @@ DEFAULTS APPLIED (User Review Required)
     Default values were applied to make the XML valid.
     Please review and update these values if needed:
 
-  • Initial Filing Indicator:
-      Field: InitialFilingInd
-      Default Value: 0 (Unchecked/No)
-      Reason: Field not found in documents
-
-  • Amended Filing Indicator:
-      Field: AmendedInd
-      Default Value: 0 (Unchecked/No)
-      Reason: Field not found in documents
-
-  • Final Filing Indicator:
-      Field: FinalFilingInd
-      Default Value: 0 (Unchecked/No)
-      Reason: Field not found in documents
-
-  • Collective Bargaining Indicator:
-      Field: CollectiveBargainInd
-      Default Value: 0 (Unchecked/No)
-      Reason: Field not found in documents
-
-  • Form 5558 Application Filed:
-      Field: Form5558ApplicationFiledInd
-      Default Value: 0 (Unchecked/No)
-      Reason: Field not found in documents
-
-  • Automatic Extension Indicator:
-      Field: ExtAutomaticInd
-      Default Value: 0 (Unchecked/No)
-      Reason: Field not found in documents
-
   • DFVC Program Indicator:
       Field: DFVCProgramInd
       Default Value: 0 (Unchecked/No)
       Reason: Field not found in documents
 
-  • Special Extension Indicator:
-      Field: ExtSpecialInd
-      Default Value: 0 (Unchecked/No)
-      Reason: Field not found in documents
+────────────────────────────────────────────────────────────────────────────────
+WARNINGS
+────────────────────────────────────────────────────────────────────────────────
 
-  • Adopted Plan SECURE Act:
-      Field: AdoptedPlanSECUREAct
-      Default Value: 0 (Unchecked/No)
-      Reason: Field not found in documents
+  ⚠️  Administrator address not found. Defaulted to sponsor address (common for benefit committees at same location).
+      Action: Verify administrator is located at this address.
 
 
 ────────────────────────────────────────────────────────────────────────────────
 PART 1 - PLAN IDENTIFICATION
 ────────────────────────────────────────────────────────────────────────────────
 
-Plan Year: 2023-01-01 to 2023-12-31
+Plan Year: 2024-01-01 to 2024-12-31
 Plan Type: Single-Employer Plan
 Initial Filing: No
 Amended Filing: No
@@ -87,10 +54,10 @@ SPONSOR:
   Name: ABC Corporation
   DBA: N/A
   EIN: 123456789
-  Address: 1257 Corporate Center Drive, Suite 400 
+  Address: 1257 Corporate Center Drive Suite 400
            Richmond, VA 23218
-  Phone: 8045551822
-  Business Code: N/A
+  Phone: N/A
+  Business Code: 999999
 
 ────────────────────────────────────────────────────────────────────────────────
 PART 3 - ADMINISTRATOR
@@ -106,20 +73,20 @@ PART 4 - PARTICIPANTS
 ────────────────────────────────────────────────────────────────────────────────
 
 Total at Beginning of Year: 140
-Active at Beginning of Year: 140
-Active at End of Year: 62
+Active at Beginning of Year: 0
+Active at End of Year: 0
 Retired/Separated Receiving Benefits: 14
-Retired/Separated Future Benefits: 3
+Retired/Separated Future Benefits: 28
 Beneficiaries: 4
-Total: 446
-With Account Balances (EOY): 155
+Total: 0
+With Account Balances (EOY): 0
 Contributing Employers: 0
 
 ────────────────────────────────────────────────────────────────────────────────
 PART 5 - PLAN CHARACTERISTICS
 ────────────────────────────────────────────────────────────────────────────────
 
-Pension Benefit Codes: 
+Pension Benefit Codes: 2E,2F
 Welfare Benefit Codes: 
 
 ────────────────────────────────────────────────────────────────────────────────
