@@ -3,7 +3,7 @@
               Annual Return/Report of Employee Benefit Plan
 ════════════════════════════════════════════════════════════════════════════════
 
-Generated: 2025-12-11T16:16:24.341Z
+Generated: 2025-12-11T17:33:07.077Z
 Session ID: 7026674b-f318-40ba-943f-63d534cc0603
 
 ────────────────────────────────────────────────────────────────────────────────
@@ -13,6 +13,55 @@ VALIDATION STATUS
 
 Errors:
   - Schema validation failed: Invalid XSD schema
+
+────────────────────────────────────────────────────────────────────────────────
+DEFAULTS APPLIED (User Review Required)
+────────────────────────────────────────────────────────────────────────────────
+
+⚠️  The following fields were not found in your documents.
+    Default values were applied to make the XML valid.
+    Please review and update these values if needed:
+
+  • Initial Filing Indicator:
+      Field: InitialFilingInd
+      Default Value: 0 (Unchecked/No)
+      Reason: Field not found in documents
+
+  • Amended Filing Indicator:
+      Field: AmendedInd
+      Default Value: 0 (Unchecked/No)
+      Reason: Field not found in documents
+
+  • Final Filing Indicator:
+      Field: FinalFilingInd
+      Default Value: 0 (Unchecked/No)
+      Reason: Field not found in documents
+
+  • Collective Bargaining Indicator:
+      Field: CollectiveBargainInd
+      Default Value: 0 (Unchecked/No)
+      Reason: Field not found in documents
+
+  • Form 5558 Application Filed:
+      Field: Form5558ApplicationFiledInd
+      Default Value: 0 (Unchecked/No)
+      Reason: Field not found in documents
+
+  • Automatic Extension Indicator:
+      Field: ExtAutomaticInd
+      Default Value: 0 (Unchecked/No)
+      Reason: Field not found in documents
+
+  • DFVC Program Indicator:
+      Field: DFVCProgramInd
+      Default Value: 0 (Unchecked/No)
+      Reason: Field not found in documents
+
+  • Special Extension Indicator:
+      Field: ExtSpecialInd
+      Default Value: 0 (Unchecked/No)
+      Reason: Field not found in documents
+
 
 ────────────────────────────────────────────────────────────────────────────────
 PART 1 - PLAN IDENTIFICATION
@@ -45,7 +94,7 @@ SPONSOR:
 PART 3 - ADMINISTRATOR
 ────────────────────────────────────────────────────────────────────────────────
 
-Name: N/A
+Name: ABC Corporation Benefits Committee
 EIN: N/A
 Address:  ,  
 Phone: N/A
@@ -54,14 +103,14 @@ Phone: N/A
 PART 4 - PARTICIPANTS
 ────────────────────────────────────────────────────────────────────────────────
 
-Total at Beginning of Year: 0
-Active at Beginning of Year: 0
+Total at Beginning of Year: 140
+Active at Beginning of Year: 62
 Active at End of Year: 62
-Retired/Separated Receiving Benefits: 14
-Retired/Separated Future Benefits: 28
+Retired/Separated Receiving Benefits: 18
+Retired/Separated Future Benefits: 0
 Beneficiaries: 4
-Total: 108
-With Account Balances (EOY): 0
+Total: 112
+With Account Balances (EOY): 155
 Contributing Employers: 0
 
 ────────────────────────────────────────────────────────────────────────────────

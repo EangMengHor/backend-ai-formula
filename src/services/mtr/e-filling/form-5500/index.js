@@ -529,7 +529,7 @@ BEGIN by querying the user's documents for the required information.`;
     /**
      * Generate human-readable summary document
      */
-    generateReadableSummary(values, validationResult) {
+    generateReadableSummary(values, validationResult, buildResult = {}) {
         let summary = '';
 
         summary += '═'.repeat(80) + '\n';
@@ -559,6 +559,39 @@ BEGIN by querying the user's documents for the required information.`;
                 for (const err of validationResult.businessRuleErrors) {
                     summary += `  - ${err.message}\n`;
                 }
+            }
+        }
+        summary += '\n';
+
+        // *** NEW: Defaults Applied Section ***
+        if (buildResult.defaultsApplied && buildResult.defaultsApplied.length > 0) {
+            summary += '─'.repeat(80) + '\n';
+            summary += 'DEFAULTS APPLIED (User Review Required)\n';
+            summary += '─'.repeat(80) + '\n\n';
+            summary += '⚠️  The following fields were not found in your documents.\n';
+            summary += '    Default values were applied to make the XML valid.\n';
+            summary += '    Please review and update these values if needed:\n\n';
+
+            for (const item of buildResult.defaultsApplied) {
+                summary += `  • ${item.description}:\n`;
+                summary += `      Field: ${item.field}\n`;
+                summary += `      Default Value: ${item.defaultValue} (${item.meaning})\n`;
+                summary += `      Reason: ${item.reason}\n\n`;
+            }
+        }
+
+        // *** NEW: Warnings Section ***
+        if (buildResult.warnings && buildResult.warnings.length > 0) {
+            summary += '─'.repeat(80) + '\n';
+            summary += 'WARNINGS\n';
+            summary += '─'.repeat(80) + '\n\n';
+
+            for (const warning of buildResult.warnings) {
+                summary += `  ⚠️  ${warning.message}\n`;
+                if (warning.action) {
+                    summary += `      Action: ${warning.action}\n`;
+                }
+                summary += '\n';
             }
         }
         summary += '\n';
@@ -780,9 +813,9 @@ BEGIN by querying the user's documents for the required information.`;
             fs.writeFileSync(xmlMinifiedPath, buildResult.xml.replace(/\s+/g, ' ').trim(), 'utf8');
             console.log(`[EFile] Saved minified XML: ${xmlMinifiedPath}`);
 
-            // Save readable summary
+            // Save readable summary with defaults and warnings
             const summaryPath = path.join(outputDir, 'form5500_readable.txt');
-            const summary = this.generateReadableSummary(normalizedValues, validationResult);
+            const summary = this.generateReadableSummary(normalizedValues, validationResult, buildResult);
             fs.writeFileSync(summaryPath, summary, 'utf8');
             console.log(`[EFile] Saved summary: ${summaryPath}`);
 

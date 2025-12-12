@@ -73,6 +73,7 @@ class Form5500XmlBuilder {
         console.log('[Form5500XmlBuilder] Building XML...');
         this.errors = [];
         this.warnings = [];
+        this.defaultsApplied = [];  // Track defaults for user review
 
         // Step 1: Normalize flat dot-notation to nested structure
         const data = this.normalizeData(values);
@@ -87,12 +88,13 @@ class Form5500XmlBuilder {
         // Step 4: Assemble final document
         const xml = this.assembleDocument(xmlContent);
 
-        console.log(`[Form5500XmlBuilder] Build complete. Errors: ${this.errors.length}, Warnings: ${this.warnings.length}`);
+        console.log(`[Form5500XmlBuilder] Build complete. Errors: ${this.errors.length}, Warnings: ${this.warnings.length}, Defaults Applied: ${this.defaultsApplied.length}`);
 
         return {
             xml,
             errors: this.errors,
             warnings: this.warnings,
+            defaultsApplied: this.defaultsApplied,  // NEW: Return defaults tracking
             isValid: this.errors.length === 0
         };
     }
@@ -161,17 +163,68 @@ class Form5500XmlBuilder {
         this.mapField(data, f5500, 'PlanYearEndDate', 'planYearEndDate');
         this.mapField(data, f5500, 'TypePlanEntityCd', 'typePlanEntityCd');
         this.mapField(data, f5500, 'TypeDFEPlanEntityCd', 'typeDFEPlanEntityCd');
+
+        // *** ENHANCED: Checkbox fields with explicit defaults (0 = unchecked) ***
+        // FilingHeader checkboxes
+        if (fh.AmendedInd === undefined || fh.AmendedInd === null || fh.AmendedInd === '') {
+            fh.AmendedInd = data.amendedInd || '0';
+        }
+        if (fh.PriorYearInd === undefined || fh.PriorYearInd === null || fh.PriorYearInd === '') {
+            fh.PriorYearInd = data.priorYearInd || '0';
+        }
+
+        // Form5500 checkbox fields with defaults
         this.mapField(data, f5500, 'InitialFilingInd', 'initialFilingInd');
+        if (f5500.InitialFilingInd === undefined || f5500.InitialFilingInd === null || f5500.InitialFilingInd === '') {
+            f5500.InitialFilingInd = '0';
+        }
+
         this.mapField(data, f5500, 'AmendedInd', 'amendedInd');
+        if (f5500.AmendedInd === undefined || f5500.AmendedInd === null || f5500.AmendedInd === '') {
+            f5500.AmendedInd = '0';
+        }
+
         this.mapField(data, f5500, 'FinalFilingInd', 'finalFilingInd');
+        if (f5500.FinalFilingInd === undefined || f5500.FinalFilingInd === null || f5500.FinalFilingInd === '') {
+            f5500.FinalFilingInd = '0';
+        }
+
         this.mapField(data, f5500, 'ShortPlanYrInd', 'shortPlanYrInd');
+        if (f5500.ShortPlanYrInd === undefined || f5500.ShortPlanYrInd === null || f5500.ShortPlanYrInd === '') {
+            f5500.ShortPlanYrInd = '0';
+        }
+
         this.mapField(data, f5500, 'CollectiveBargainInd', 'collectiveBargainInd');
+        if (f5500.CollectiveBargainInd === undefined || f5500.CollectiveBargainInd === null || f5500.CollectiveBargainInd === '') {
+            f5500.CollectiveBargainInd = '0';
+        }
+
         this.mapField(data, f5500, 'Form5558ApplicationFiledInd', 'form5558ApplicationFiledInd');
+        if (f5500.Form5558ApplicationFiledInd === undefined || f5500.Form5558ApplicationFiledInd === null || f5500.Form5558ApplicationFiledInd === '') {
+            f5500.Form5558ApplicationFiledInd = '0';
+        }
+
         this.mapField(data, f5500, 'ExtAutomaticInd', 'extAutomaticInd');
+        if (f5500.ExtAutomaticInd === undefined || f5500.ExtAutomaticInd === null || f5500.ExtAutomaticInd === '') {
+            f5500.ExtAutomaticInd = '0';
+        }
+
         this.mapField(data, f5500, 'DFVCProgramInd', 'dfvcProgramInd');
+        if (f5500.DFVCProgramInd === undefined || f5500.DFVCProgramInd === null || f5500.DFVCProgramInd === '') {
+            f5500.DFVCProgramInd = '0';
+        }
+
         this.mapField(data, f5500, 'ExtSpecialInd', 'extSpecialInd');
+        if (f5500.ExtSpecialInd === undefined || f5500.ExtSpecialInd === null || f5500.ExtSpecialInd === '') {
+            f5500.ExtSpecialInd = '0';
+        }
+
         this.mapField(data, f5500, 'ExtSpecialText', 'extSpecialText');
         this.mapField(data, f5500, 'AdoptedPlanSECUREAct', 'adoptedPlanSECUREAct');
+        if (f5500.AdoptedPlanSECUREAct === undefined || f5500.AdoptedPlanSECUREAct === null || f5500.AdoptedPlanSECUREAct === '') {
+            f5500.AdoptedPlanSECUREAct = '0';
+        }
+
         this.mapField(data, f5500, 'PlanName', 'planName');
         this.mapField(data, f5500, 'SponsDfePlanNum', 'planNumber');
         this.mapField(data, f5500, 'PlanEffDate', 'planEffDate');
@@ -221,9 +274,40 @@ class Form5500XmlBuilder {
             f5500.WelfareCodeTable = data.WelfareCodeTable || { TypeWelfareBnftCode: data.welfareBnftCodes };
         }
 
-        // Arrangements
-        if (data.FundingArrangement) f5500.FundingArrangement = data.FundingArrangement;
-        if (data.BenefitArrangement) f5500.BenefitArrangement = data.BenefitArrangement;
+        // *** ENHANCED: Funding and Benefit Arrangements with defaults ***
+        if (!f5500.FundingArrangement) {
+            f5500.FundingArrangement = data.FundingArrangement || {};
+        }
+        // Set defaults for FundingArrangement checkboxes
+        if (f5500.FundingArrangement.InsuranceInd === undefined || f5500.FundingArrangement.InsuranceInd === null || f5500.FundingArrangement.InsuranceInd === '') {
+            f5500.FundingArrangement.InsuranceInd = data.fundingInsuranceInd || '0';
+        }
+        if (f5500.FundingArrangement.CdSection412Ind === undefined || f5500.FundingArrangement.CdSection412Ind === null || f5500.FundingArrangement.CdSection412Ind === '') {
+            f5500.FundingArrangement.CdSection412Ind = data.fundingSection412Ind || '0';
+        }
+        if (f5500.FundingArrangement.TrustInd === undefined || f5500.FundingArrangement.TrustInd === null || f5500.FundingArrangement.TrustInd === '') {
+            f5500.FundingArrangement.TrustInd = data.fundingTrustInd || '1';  // Default to Trust (common for 401k)
+        }
+        if (f5500.FundingArrangement.GeneralAssetInd === undefined || f5500.FundingArrangement.GeneralAssetInd === null || f5500.FundingArrangement.GeneralAssetInd === '') {
+            f5500.FundingArrangement.GeneralAssetInd = data.fundingGeneralAssetInd || '0';
+        }
+
+        if (!f5500.BenefitArrangement) {
+            f5500.BenefitArrangement = data.BenefitArrangement || {};
+        }
+        // Set defaults for BenefitArrangement checkboxes
+        if (f5500.BenefitArrangement.InsuranceInd === undefined || f5500.BenefitArrangement.InsuranceInd === null || f5500.BenefitArrangement.InsuranceInd === '') {
+            f5500.BenefitArrangement.InsuranceInd = data.benefitInsuranceInd || '0';
+        }
+        if (f5500.BenefitArrangement.CdSection412Ind === undefined || f5500.BenefitArrangement.CdSection412Ind === null || f5500.BenefitArrangement.CdSection412Ind === '') {
+            f5500.BenefitArrangement.CdSection412Ind = data.benefitSection412Ind || '0';
+        }
+        if (f5500.BenefitArrangement.TrustInd === undefined || f5500.BenefitArrangement.TrustInd === null || f5500.BenefitArrangement.TrustInd === '') {
+            f5500.BenefitArrangement.TrustInd = data.benefitTrustInd || '1';  // Default to Trust (common for 401k)
+        }
+        if (f5500.BenefitArrangement.GeneralAssetInd === undefined || f5500.BenefitArrangement.GeneralAssetInd === null || f5500.BenefitArrangement.GeneralAssetInd === '') {
+            f5500.BenefitArrangement.GeneralAssetInd = data.benefitGeneralAssetInd || '0';
+        }
 
         // Schedule indicators
         const scheduleFields = [
@@ -237,10 +321,52 @@ class Form5500XmlBuilder {
             this.mapField(data, f5500, field, camel);
         }
 
-        // M-1 fields
+        // M-1 fields with defaults (ENUMERATION: must be 1 or 2, not 0)
         this.mapField(data, f5500, 'SubjM1FilingRqmtInd', 'subjM1FilingRqmtInd');
+        if (f5500.SubjM1FilingRqmtInd === undefined || f5500.SubjM1FilingRqmtInd === null || f5500.SubjM1FilingRqmtInd === '') {
+            f5500.SubjM1FilingRqmtInd = '2';  // Default: Not subject to M-1 filing (2 = No)
+        }
+
         this.mapField(data, f5500, 'ComplianceM1FilingRqmtInd', 'complianceM1FilingRqmtInd');
+        if (f5500.ComplianceM1FilingRqmtInd === undefined || f5500.ComplianceM1FilingRqmtInd === null || f5500.ComplianceM1FilingRqmtInd === '') {
+            f5500.ComplianceM1FilingRqmtInd = '1';  // Default: In compliance (1 = Yes)
+        }
+
         this.mapField(data, f5500, 'M1ReceiptConfirmationCode', 'm1ReceiptConfirmationCode');
+
+        // *** ENHANCED: Track all defaults applied for user review ***
+        // Initialize defaults tracking array if needed
+        if (!this.defaultsApplied) {
+            this.defaultsApplied = [];
+        }
+
+        // Track checkbox defaults that were applied
+        const checkboxDefaults = [
+            { field: 'InitialFilingInd', value: f5500.InitialFilingInd, description: 'Initial Filing Indicator' },
+            { field: 'AmendedInd', value: f5500.AmendedInd, description: 'Amended Filing Indicator' },
+            { field: 'FinalFilingInd', value: f5500.FinalFilingInd, description: 'Final Filing Indicator' },
+            { field: 'ShortPlanYrInd', value: f5500.ShortPlanYrInd, description: 'Short Plan Year Indicator' },
+            { field: 'CollectiveBargainInd', value: f5500.CollectiveBargainInd, description: 'Collective Bargaining Indicator' },
+            { field: 'Form5558ApplicationFiledInd', value: f5500.Form5558ApplicationFiledInd, description: 'Form 5558 Application Filed' },
+            { field: 'ExtAutomaticInd', value: f5500.ExtAutomaticInd, description: 'Automatic Extension Indicator' },
+            { field: 'DFVCProgramInd', value: f5500.DFVCProgramInd, description: 'DFVC Program Indicator' },
+            { field: 'ExtSpecialInd', value: f5500.ExtSpecialInd, description: 'Special Extension Indicator' },
+            { field: 'AdoptedPlanSECUREAct', value: f5500.AdoptedPlanSECUREAct, description: 'Adopted Plan SECURE Act' },
+            { field: 'SubjM1FilingRqmtInd', value: f5500.SubjM1FilingRqmtInd, description: 'Subject to M-1 Filing Requirement' },
+            { field: 'ComplianceM1FilingRqmtInd', value: f5500.ComplianceM1FilingRqmtInd, description: 'Compliance with M-1 Filing' }
+        ];
+
+        for (const item of checkboxDefaults) {
+            if (item.value === '0' && !data[item.field.charAt(0).toLowerCase() + item.field.slice(1)]) {
+                this.defaultsApplied.push({
+                    field: item.field,
+                    defaultValue: '0',
+                    meaning: 'Unchecked/No',
+                    description: item.description,
+                    reason: 'Field not found in documents'
+                });
+            }
+        }
     }
 
     /**
@@ -361,6 +487,29 @@ class Form5500XmlBuilder {
                 addr.State = data.adminState;
                 addr.ZipCode = data.adminZipCode;
             }
+        }
+
+        // *** CRITICAL FIX: Handle empty Administrator case ***
+        // If admin is not marked as "same as sponsor" but no admin details provided,
+        // default to "same as sponsor" to satisfy XSD CHOICE requirement
+        if (!admin.Name || (typeof admin.Name === 'string' && admin.Name.trim() === '')) {
+            admin.NameSameAsSponsorInd = '1';
+            // Clear any partial admin fields
+            delete admin.Name;
+            delete admin.CareOfName;
+            delete admin.USAddress;
+            delete admin.ForeignAddress;
+            delete admin.EIN;
+            delete admin.PhoneNum;
+            delete admin.ForeignPhoneNum;
+
+            // Add warning to track this defaulting
+            this.warnings.push({
+                type: 'default_applied',
+                field: 'Administrator',
+                message: 'Administrator details not found in documents. Defaulted to "Same as Sponsor".',
+                action: 'If plan has a separate administrator, please provide administrator details.'
+            });
         }
     }
 

@@ -48,12 +48,20 @@ class XMLValidator {
             // Read all schema files and create a combined schema
             const schemaContent = this.loadSchemaWithIncludes(filingSchemaPath);
 
-            // Parse the schema
-            this.mainSchema = libxmljs.parseXml(schemaContent);
+            // Parse the schema as XML first, then validate it's a proper XSD
+            const schemaParsed = libxmljs.parseXml(schemaContent);
 
-            if (!this.mainSchema) {
+            if (!schemaParsed) {
                 throw new Error('Schema parsing returned null');
             }
+
+            // Verify it's a valid XSD schema by checking for xs:schema root
+            const rootName = schemaParsed.root().name();
+            if (!rootName.includes('schema')) {
+                throw new Error(`Invalid XSD schema: root element is '${rootName}', expected 'schema'`);
+            }
+
+            this.mainSchema = schemaParsed;
 
             console.log('[XMLValidator] Schemas loaded and parsed successfully');
         } catch (error) {
@@ -198,12 +206,14 @@ class XMLValidator {
 
             // Rule 2: M1ReceiptConfirmationCode required if SubjM1FilingRqmtInd is not 0
             const subjM1 = this.getElementText(xmlDoc, '//efast:SubjM1FilingRqmtInd', ns);
-            if (subjM1 && subjM1 !== '0' && subjM1 !== '') {
+            // SubjM1FilingRqmtInd: 1 = Yes (subject to M-1), 2 = No (not subject)
+            // M1ReceiptConfirmationCode is only required when value is 1 (Yes)
+            if (subjM1 && subjM1 === '1') {
                 const m1Code = this.getElementText(xmlDoc, '//efast:M1ReceiptConfirmationCode', ns);
                 if (!m1Code || m1Code.trim() === '') {
                     errors.push({
                         rule: 'M1ReceiptConfirmationCode_Required',
-                        message: 'M1ReceiptConfirmationCode is required when SubjM1FilingRqmtInd is not 0',
+                        message: 'M1ReceiptConfirmationCode is required when SubjM1FilingRqmtInd is 1 (subject to M-1 filing)',
                         field: 'M1ReceiptConfirmationCode'
                     });
                 }

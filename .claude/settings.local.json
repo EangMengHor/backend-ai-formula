@@ -3,7 +3,8 @@
     "allow": [
       "Bash(find:*)",
       "Bash(cat:*)",
-      "Bash(node --check:*)"
+      "Bash(node --check:*)",
+      "Bash(node:*)"
     ]
   }
 }
