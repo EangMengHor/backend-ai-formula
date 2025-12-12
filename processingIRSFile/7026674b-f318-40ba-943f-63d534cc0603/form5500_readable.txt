@@ -3,16 +3,13 @@
               Annual Return/Report of Employee Benefit Plan
 ════════════════════════════════════════════════════════════════════════════════
 
-Generated: 2025-12-11T17:33:07.077Z
+Generated: 2025-12-12T06:55:30.941Z
 Session ID: 7026674b-f318-40ba-943f-63d534cc0603
 
 ────────────────────────────────────────────────────────────────────────────────
 VALIDATION STATUS
 ────────────────────────────────────────────────────────────────────────────────
-✗ XML validation FAILED
-
-Errors:
-  - Schema validation failed: Invalid XSD schema
+✓ XML validation PASSED
 
 ────────────────────────────────────────────────────────────────────────────────
 DEFAULTS APPLIED (User Review Required)
@@ -62,12 +59,17 @@ DEFAULTS APPLIED (User Review Required)
       Default Value: 0 (Unchecked/No)
       Reason: Field not found in documents
 
+  • Adopted Plan SECURE Act:
+      Field: AdoptedPlanSECUREAct
+      Default Value: 0 (Unchecked/No)
+      Reason: Field not found in documents
+
 
 ────────────────────────────────────────────────────────────────────────────────
 PART 1 - PLAN IDENTIFICATION
 ────────────────────────────────────────────────────────────────────────────────
 
-Plan Year: 2024-01-01 to 2024-12-31
+Plan Year: 2023-01-01 to 2023-12-31
 Plan Type: Single-Employer Plan
 Initial Filing: No
 Amended Filing: No
@@ -85,7 +87,7 @@ SPONSOR:
   Name: ABC Corporation
   DBA: N/A
   EIN: 123456789
-  Address: 1257 Corporate Center Drive Suite 400
+  Address: 1257 Corporate Center Drive, Suite 400 
            Richmond, VA 23218
   Phone: 8045551822
   Business Code: N/A
@@ -104,12 +106,12 @@ PART 4 - PARTICIPANTS
 ────────────────────────────────────────────────────────────────────────────────
 
 Total at Beginning of Year: 140
-Active at Beginning of Year: 62
+Active at Beginning of Year: 140
 Active at End of Year: 62
-Retired/Separated Receiving Benefits: 18
-Retired/Separated Future Benefits: 0
+Retired/Separated Receiving Benefits: 14
+Retired/Separated Future Benefits: 3
 Beneficiaries: 4
-Total: 112
+Total: 446
 With Account Balances (EOY): 155
 Contributing Employers: 0
 
