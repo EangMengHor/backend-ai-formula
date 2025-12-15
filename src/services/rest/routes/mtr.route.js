@@ -6,6 +6,7 @@ import { createNewAccount } from "../controller/mtr/createNewAccount.js";
 import { verifyOTP } from "../controller/mtr/verifyOTP.js";
 import { createCheckoutSession } from "../controller/mtr/createCheckoutSession.js";
 import { cancelSubscription } from "../controller/mtr/cancelSubscription.js";
+import { submitCancelSubscriptionFeedback } from "../controller/mtr/submitCancelSubscriptionFeedback.js";
 import { mtrLogin } from "../controller/mtr/signIn.js";
 import { getUserCredits } from "../controller/mtr/getUserCredits.js";
 import { jwtMiddleware } from "../../../middleware/jwt.middleware.js";
@@ -118,12 +119,7 @@ mtrRouter.route("/refresh-access-token").post(refreshTokenLimiter, refreshMtrAcc
 
 // 5. Subscription and Billing
 mtrRouter.route("/mtr-checkout").post(checkoutLimiter, mtrApiKeyMiddleware, jwtMiddleware, createCheckoutSession) // 20 req/min/IP
-mtrRouter.route("/mtr-cancel-subscription").post(
-    cancelSubscriptionLimiter, // 10 req/min/IP
-    mtrApiKeyMiddleware,
-    jwtMiddleware,
-    cancelSubscription
-)
+
 mtrRouter.route("/get-user-credits-lw/:id").get(
     subscriptionDataLimiter, // 100 req/min/IP
     mtrApiKeyMiddleware,
@@ -148,6 +144,16 @@ mtrRouter.route("/get-subscription-by-id/:subscriptionId").get(
     mtrApiKeyMiddleware,
     jwtMiddleware,
     getSubscriptionById
+)
+
+mtrRouter.route("/mtr-cancel-subscription").post(
+    jwtMiddleware,
+    cancelSubscription
+)
+
+mtrRouter.route("/mtr-cancel-subscription-feedback").post(
+    jwtMiddleware,
+    submitCancelSubscriptionFeedback
 )
 
 // 3. Chatbot - High-Cost Compute-Heavy
@@ -222,6 +228,6 @@ mtrRouter.route("/organize-file").post(
 mtrRouter.route("/e-filling-form-5500").post(
     (req, res, next) => mtrMiddleware(7, req, res, next),
     jwtMiddleware,
-    
+
 )
 export default mtrRouter

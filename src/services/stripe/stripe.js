@@ -32,16 +32,6 @@ export async function createSubscription(metadata, account = "mtr") {
     }
 }
 
-export async function cancelSubscriptionService(subscriptionId, account = "mtr") {
-    try {
-        const stripe = getStripeInstance(account);
-        return await stripe.subscriptions.cancel(subscriptionId);
-    } catch (error) {
-        console.error("Error in cancelSubscription:", error);
-        throw error;
-    }
-}
-
 export async function getSubscriptionByIdService(id, account = "mtr") {
     try {
         const stripe = getStripeInstance(account);
@@ -184,5 +174,19 @@ export async function getSubscriptionBySessionIdService(sessionId, account = "mt
     } catch (error) {
         console.error("Error in getSubscriptionBySessionId:", error);
         throw new Error(`Failed to get subscription: ${error.message}`);
+    }
+}
+
+// function cancel the plan -- no refund -- cancel at period end
+export async function cancelSubscriptionService(subscriptionId, account = "mtr") {
+    try {
+        const stripe = getStripeInstance(account);
+        const cancelSub = await stripe.subscriptions.update(subscriptionId, {
+            cancel_at_period_end: true
+        });
+        return cancelSub;
+    } catch (error) {
+        console.error("Error in cancelSubscription:", error);
+        throw new Error("Failed to cancel subscription");
     }
 }
