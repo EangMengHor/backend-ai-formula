@@ -143,6 +143,45 @@ export async function getUserSubscriptionData(req, res) {
             created_at: i.created_at
         }))
         const usedCredits = userCreditDeduction.reduce((acc, curr) => acc + curr.creditsDeducted, 0)
+
+        const latestSubscriptionId = filteredUserPayments.filter(p => p.isAdditionalCredits === false && p.subscriptionId?.startsWith("sub_"))[0]?.subscriptionId;
+        let userSubscriptionData = {
+            subscriptionId: null,
+            status: "unknown",
+            nextBilling: null,
+            nextCancellation: null,
+        }
+        if (latestSubscriptionId) {
+
+            const subData = await getSubscriptionByIdService(latestSubscriptionId);
+            console.log("Latest subscription data fetched by ID:", subData);
+            if (subData && subData.data.status == "active" && subData.data.cancel_at_period_end === true) {
+                userSubscriptionData = {
+                    subscriptionId: latestSubscriptionId,
+                    status: "active",
+                    nextBilling: new Date(subData.data.current_period_end * 1000),
+                    nextCancellation: new Date(subData.data.current_period_end * 1000),
+                };
+            }
+            else if (subData && subData.data.status == "active") {
+                userSubscriptionData = {
+                    subscriptionId: latestSubscriptionId,
+                    status: "active",
+                    nextBilling: new Date(subData.data.current_period_end * 1000),
+                    nextCancellation: null,
+                };
+            }
+            else {
+                userSubscriptionData = {
+                    subscriptionId: latestSubscriptionId,
+                    status: subData ? subData.data.status : "unknown",
+                    nextBilling: null,
+                    nextCancellation: null,
+                };
+            }
+
+        }
+
         return res.status(200).json(
             new apiResponse(200, {
                 // user: isActiveSubscription ? filteredUser : { ...filteredUser, isActiveSubscription: false },
@@ -151,6 +190,7 @@ export async function getUserSubscriptionData(req, res) {
                     total: userData?.credits + userData?.additionalCredits - usedCredits || 0,
                     used: usedCredits
                 },
+                subscription: userSubscriptionData, 
                 paymentLogs: filteredPaymentLogs,
                 userPayments: filteredUserPayments,
                 creditDeduction: filteredUserCreditDeduction
