@@ -112,17 +112,17 @@ mtrRouter.route("/find-amendment").post(
 // mtrRouter.route("/get-registration-data").post(getRegistrationData)
 
 // 1. Authentication and Account Routes
-mtrRouter.route("/register-new-account").post(registerAccountLimiter, createNewAccount) // 20 req/min/IP
-mtrRouter.route("/verify-otp").post(otpVerifyLimiter, verifyOTP) // 5 req/min/IP
-mtrRouter.route("/sign-in").post(signInLimiter, mtrLogin) // 30 req/min/IP
-mtrRouter.route("/refresh-access-token").post(refreshTokenLimiter, refreshMtrAccessToken) // 60 req/min/IP
+mtrRouter.route("/register-new-account").post(registerAccountLimiter, mtrApiKeyMiddleware, createNewAccount) // 20 req/min/IP
+mtrRouter.route("/verify-otp").post(otpVerifyLimiter, mtrApiKeyMiddleware, verifyOTP) // 5 req/min/IP
+mtrRouter.route("/sign-in").post(signInLimiter, mtrApiKeyMiddleware, mtrLogin) // 30 req/min/IP
+mtrRouter.route("/refresh-access-token").post(refreshTokenLimiter, mtrApiKeyMiddleware, refreshMtrAccessToken) // 60 req/min/IP
 
 // 5. Subscription and Billing
 mtrRouter.route("/mtr-checkout").post(checkoutLimiter, mtrApiKeyMiddleware, jwtMiddleware, createCheckoutSession) // 20 req/min/IP
 
 mtrRouter.route("/get-user-credits-lw/:id").get(
     subscriptionDataLimiter, // 100 req/min/IP
-    mtrApiKeyMiddleware,    
+    mtrApiKeyMiddleware,
     jwtMiddleware,
     getUserCredits
 )
