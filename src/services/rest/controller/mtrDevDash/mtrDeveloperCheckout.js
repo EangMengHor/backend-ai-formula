@@ -5,16 +5,18 @@ import envVariables from "../../../../envConfig.js";
 
 // Credit packages and their corresponding Stripe price IDs
 // keep the keys 
+const mode = "live"
+// const mode = "test"
 const CREDIT_PACKAGES = {
     1000: {
         credits: 1000,
-        priceId: "price_1SSZIuLLKzpERD7RIElpmApU",
+        priceId: mode == "live" ? "price_1SjymBLztbkAArmWieLntN8p" : "price_1SSZIuLLKzpERD7RIElpmApU",
         amount: 10000, // in cents
         label: "1000 Credits"
     },
     5000: {
         credits: 5000,
-        priceId: "price_1SSZJ7LLKzpERD7RwLuJHxwf",
+        priceId: mode == "live" ? "price_1Sjym2LztbkAArmWgBILbYdW" : "price_1SSZJ7LLKzpERD7RwLuJHxwf",
         amount: 45000, // in cents
         label: "5000 Credits"
     }
@@ -52,7 +54,7 @@ export async function mtrDeveloperCheckout(req, res) {
 
         // Create Stripe checkout session
         const checkoutMetadata = {
-            payment_method_types: ["card"], 
+            payment_method_types: ["card"],
             mode: "payment",
             line_items: [
                 {
@@ -60,6 +62,7 @@ export async function mtrDeveloperCheckout(req, res) {
                     quantity: 1
                 }
             ],
+            allow_promotion_codes: true,   // 👈 this enables the "Add promotion code" field
             success_url: `${envVariables.JS_DOC_URL}/checkout/success?session_id={CHECKOUT_SESSION_ID}&credits=${selectedPackage.credits}&userId=${userId}`,
             cancel_url: `${envVariables.JS_DOC_URL}/checkout/cancel`,
             metadata: {
@@ -69,6 +72,7 @@ export async function mtrDeveloperCheckout(req, res) {
                 type: "mtr_developer_credits"
             }
         };
+
 
         const session = await createSubscription(checkoutMetadata, "mtr-dev");
 

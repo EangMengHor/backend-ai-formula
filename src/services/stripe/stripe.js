@@ -119,6 +119,7 @@ export async function getSubscriptionBySessionIdService(sessionId, account = "mt
         const customerId = session.customer;
 
         let chargeId = null;
+        let amount = 0;
 
         // Subscription case → charge lives on the invoice itself
         if (session.subscription?.latest_invoice?.charge) {
@@ -130,7 +131,13 @@ export async function getSubscriptionBySessionIdService(sessionId, account = "mt
             chargeId = session.payment_intent.charges.data[0].id;
         }
 
-        const amount = session.amount_total / 100; // convert from cents to dollars
+        // Get amount from session first
+        amount = session.amount_total / 100; // convert from cents to dollars
+
+        // If amount is 0 (trial period), try to get the actual subscription price
+        if (amount === 0 && session.subscription?.items?.data?.[0]?.price?.unit_amount) {
+            amount = session.subscription.items.data[0].price.unit_amount / 100;
+        }
 
         // CASE 1: Subscription flow
         if (session.subscription) {
@@ -138,14 +145,18 @@ export async function getSubscriptionBySessionIdService(sessionId, account = "mt
             const price = subscription.items?.data[0]?.price;
             const planId = price?.id;
 
+            // Check if subscription is in trial period
+            const isTrialing = subscription.status === 'trialing' || (subscription.trial_end && subscription.trial_end > Date.now() / 1000);
+
             return {
                 type: 'subscription',
                 subscription,
                 price,
                 planId,
                 customer: customerId,
-                chargeId,          // <-- Needed for Tapfiliate
-                amount,            // <-- Needed for Tapfiliate
+                chargeId,          // <-- Will be null during trial, populated after first charge
+                amount,            // <-- Shows subscription price even during trial
+                isTrialing,        // <-- Indicates if subscription is in trial period
                 nextBilling: new Date(subscription.current_period_end * 1000),
                 status: subscription.status
             };
