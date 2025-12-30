@@ -122,7 +122,7 @@ mtrRouter.route("/mtr-checkout").post(checkoutLimiter, mtrApiKeyMiddleware, jwtM
 
 mtrRouter.route("/get-user-credits-lw/:id").get(
     subscriptionDataLimiter, // 100 req/min/IP
-    mtrApiKeyMiddleware,
+    mtrApiKeyMiddleware,    
     jwtMiddleware,
     getUserCredits
 )
