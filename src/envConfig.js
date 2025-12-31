@@ -55,10 +55,10 @@ const requiredEnvVariables = [
 ];
 
 requiredEnvVariables.forEach((key) => {
-    if (!process.env[key]) {
-        console.error(`Environment variable ${key} is missing.`);
-        process.exit(1);
-    }
+    // if (!process.env[key]) {
+    //     console.error(`Environment variable ${key} is missing.`);
+    //     process.exit(1);
+    // }
 });
 
 const envVariables = {

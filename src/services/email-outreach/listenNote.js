@@ -31,7 +31,8 @@ function normalizeFreshness(freshness = "week") {
  * Build a Listen Notes API client
  */
 function getClient() {
-    const apiKey = envVariables.LISTEN_NOTE_API;
+    // const apiKey = envVariables.LISTEN_NOTE_API;
+    const apiKey = "bb98ea86efeb4718acf5d8cfdfa2bcaf";
     if (!apiKey) {
         throw new Error("Missing LISTEN_NOTE_API in environment");
     }
@@ -228,13 +229,12 @@ async function searchPodcastsWithFreshness({ query, freshness = "week", limit = 
         console.log("Finished, total enriched:", enriched.length);
         return enriched.slice(0, limit);
     } catch (error) {
-
         console.error("searchPodcastsWithFreshness error:", error.message);
-
+        throw error; // Re-throw to propagate error properly
     }
 }
 
-// // // quick manual smoke test
+// // quick manual smoke test
 // (async () => {
 //     const results = await searchPodcastsWithFreshness({
 //         query: "Star Wars",
