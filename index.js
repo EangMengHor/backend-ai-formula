@@ -58,6 +58,7 @@ const allowedPatterns = [
     /^https:\/\/tax-project-react-[a-z0-9]+\.ondigitalocean\.app$/,
     /^https?:\/\/([a-zA-Z0-9-]+\.)*taxlens\.ai$/,
     /^http?:\/\/localhost(:\d{1,5})?$/,
+    /^https?:\/\/([a-zA-Z0-9-]+\.)*base44\.app$/,
 ];
 
 // core logic
