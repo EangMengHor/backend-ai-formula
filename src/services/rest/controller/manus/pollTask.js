@@ -2,6 +2,7 @@ import { getRedisData, setRedisData } from "../../../../db/redis.js";
 import { getFilesBySessionId } from "../../../../db/services/manus/getFilesBySessionId.js";
 import { getTaskBySessionId } from "../../../../db/services/manus/getTaskBySessionId.js";
 import { getManusTaskData } from "../../../manus/index.js";
+import { apiError } from "../../response/apiError.response.js";
 import { preprocessManusResponse } from "./preprocessManusResponse.js";
 
 

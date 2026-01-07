@@ -34,18 +34,10 @@ export async function createNewTask(prompt, fileObject, taskId) {
         }, {
             headers: header
         })
-
+        
         if (!response.data.task_id || response.status !== 200) {
             throw new Error('No task ID returned from Manus API');
         }
-
-        // update name
-        const update = await axios.put(`${MANUS_ENDPOINT}/tasks/${response.data.task_id}`, {
-            title: `ARX-site-task { ${response.data.task_title} }`
-        }, {
-            headers: header
-        })
-        console.log(`Task title updated for task ID: `, update.data);
 
         return response.data.task_id;
     } catch (error) {
