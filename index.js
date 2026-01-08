@@ -46,11 +46,7 @@ const PORT = parseInt(process.env.PORT, 10) || 8080;
 
 // Dynamic origin checker for jamesscott.tech and localhost
 const allowedPatterns = [
-    /^https?:\/\/([a-zA-Z0-9-]+\.)*jamesscott\.tech$/,
-    /^https:\/\/tech\.arxsociety\.ai$/,
-    /^https:\/\/family-office-dashboard-tqzuh\.ondigitalocean\.app$/,
-    /^https:\/\/tax-project-react-[a-z0-9]+\.ondigitalocean\.app$/,
-    /^https?:\/\/([a-zA-Z0-9-]+\.)*taxlens\.ai$/,
+    /^https?:\/\/[^\s/$.?#].[^\s]*$/i,
 ];
 
 // core logic
