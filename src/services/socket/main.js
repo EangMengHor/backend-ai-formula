@@ -358,7 +358,8 @@ export default async function handleSSEChat(req, res) {
             req.user.id,
             body.collectionIds || [],
             body.intentModel || [],
-            req
+            req,
+            body.persistantAgent
         );
     } catch (error) {
         console.error("💥 Chat error:", error);

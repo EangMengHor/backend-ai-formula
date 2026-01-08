@@ -9,6 +9,7 @@ export async function getPromptDb({
         const { data, error } = await supabase
             .from(promptBuilderTable)
             .select("mode,output,promptName,created_at,id")
+            .order("created_at", { ascending: true })
             .eq("userId", userId);
         if (error) {
             console.error("Supabase Select Error in getPrompt:", error);

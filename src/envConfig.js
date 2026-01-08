@@ -55,10 +55,10 @@ const requiredEnvVariables = [
 ];
 
 requiredEnvVariables.forEach((key) => {
-    if (!process.env[key]) {
-        console.error(`Environment variable ${key} is missing.`);
-        process.exit(1);
-    }
+    // if (!process.env[key]) {
+    //     console.error(`Environment variable ${key} is missing.`);
+    //     process.exit(1);
+    // }
 });
 
 const envVariables = {
@@ -146,6 +146,8 @@ const envVariables = {
     LISTEN_NOTE_API: process.env.LISTEN_NOTE_API,
     // FUTURE_HOUSE_URL: process.env.FUTURE_HOUSE_URL
     STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
+    STRIPE_SECRET_KEY_JS: process.env.STRIPE_SECRET_KEY_JS,
+    JS_DOC_URL: process.env.JS_DOC_URL,
     MTR_FRONTEND_URL: process.env.MTR_FRONTEND_URL,
     UNCENSORED_MODEL: process.env.UNCENSORED_MODEL
 };

@@ -11,7 +11,7 @@ export const GPT4o_mini = "gpt-4o-mini";
 export const GPTo3_mini = "o3-mini";
 export const GPT4_1_NANO = "gpt-4.1-nano-2025-04-14";
 export const GPTSearch = "gpt-4o-search-preview-2025-03-11";
-export const GPT5 = "gpt-5-2025-08-07"
+export const GPT5 = "gpt-5.1-2025-11-13"
 // anthropic
 export const CLAUDE_sonnat = "claude-3-5-sonnet-20240620";
 export const CLAUDE_3_5_haiku = "claude-3-haiku-20240307";
@@ -27,3 +27,5 @@ export const GROK_4 = "grok-4-0709";
 export const GROK_3 = "grok-3";
 export const GROK_4_fast = "grok-4-fast-non-reasoning"
 export const GROK_4_fast_reason = "grok-4-fast-reasoning"
+export const GROK_4_1_fast = "grok-4-1-fast-non-reasoning"
+export const GROK_4_1_fast_reason = "grok-4-1-fast-reasoning"

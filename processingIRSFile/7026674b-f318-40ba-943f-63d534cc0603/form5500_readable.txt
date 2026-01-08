@@ -1,0 +1,110 @@
+════════════════════════════════════════════════════════════════════════════════
+                    FORM 5500 E-FILING SUMMARY
+              Annual Return/Report of Employee Benefit Plan
+════════════════════════════════════════════════════════════════════════════════
+
+Generated: 2025-12-12T08:35:01.929Z
+Session ID: 7026674b-f318-40ba-943f-63d534cc0603
+
+────────────────────────────────────────────────────────────────────────────────
+VALIDATION STATUS
+────────────────────────────────────────────────────────────────────────────────
+✓ XML validation PASSED
+
+────────────────────────────────────────────────────────────────────────────────
+DEFAULTS APPLIED (User Review Required)
+────────────────────────────────────────────────────────────────────────────────
+
+⚠️  The following fields were not found in your documents.
+    Default values were applied to make the XML valid.
+    Please review and update these values if needed:
+
+  • DFVC Program Indicator:
+      Field: DFVCProgramInd
+      Default Value: 0 (Unchecked/No)
+      Reason: Field not found in documents
+
+────────────────────────────────────────────────────────────────────────────────
+WARNINGS
+────────────────────────────────────────────────────────────────────────────────
+
+  ⚠️  Administrator address not found. Defaulted to sponsor address (common for benefit committees at same location).
+      Action: Verify administrator is located at this address.
+
+
+────────────────────────────────────────────────────────────────────────────────
+PART 1 - PLAN IDENTIFICATION
+────────────────────────────────────────────────────────────────────────────────
+
+Plan Year: 2024-01-01 to 2024-12-31
+Plan Type: Single-Employer Plan
+Initial Filing: No
+Amended Filing: No
+Final Filing: No
+
+────────────────────────────────────────────────────────────────────────────────
+PART 2 - PLAN INFORMATION
+────────────────────────────────────────────────────────────────────────────────
+
+Plan Name: ABC Corporation 401(k) Retirement Plan
+Plan Number: 001
+Effective Date: 2024-01-01
+
+SPONSOR:
+  Name: ABC Corporation
+  DBA: N/A
+  EIN: 123456789
+  Address: 1257 Corporate Center Drive Suite 400
+           Richmond, VA 23218
+  Phone: N/A
+  Business Code: 999999
+
+────────────────────────────────────────────────────────────────────────────────
+PART 3 - ADMINISTRATOR
+────────────────────────────────────────────────────────────────────────────────
+
+Name: ABC Corporation Benefits Committee
+EIN: N/A
+Address:  ,  
+Phone: N/A
+
+────────────────────────────────────────────────────────────────────────────────
+PART 4 - PARTICIPANTS
+────────────────────────────────────────────────────────────────────────────────
+
+Total at Beginning of Year: 140
+Active at Beginning of Year: 0
+Active at End of Year: 0
+Retired/Separated Receiving Benefits: 14
+Retired/Separated Future Benefits: 28
+Beneficiaries: 4
+Total: 0
+With Account Balances (EOY): 0
+Contributing Employers: 0
+
+────────────────────────────────────────────────────────────────────────────────
+PART 5 - PLAN CHARACTERISTICS
+────────────────────────────────────────────────────────────────────────────────
+
+Pension Benefit Codes: 2E,2F
+Welfare Benefit Codes: 
+
+────────────────────────────────────────────────────────────────────────────────
+PART 6 - FUNDING & BENEFIT ARRANGEMENTS
+────────────────────────────────────────────────────────────────────────────────
+
+Funding Arrangement:
+  Insurance: No
+  Section 412: No
+  Trust: Yes
+  General Assets: No
+
+Benefit Arrangement:
+  Insurance: No
+  Section 412: No
+  Trust: Yes
+  General Assets: No
+
+════════════════════════════════════════════════════════════════════════════════
+                         END OF SUMMARY
+════════════════════════════════════════════════════════════════════════════════

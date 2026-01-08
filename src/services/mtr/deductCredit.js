@@ -4,7 +4,7 @@ import { updateUserCredits } from "../../db/services/MTR/updateUserCredits.js";
 
 export async function deductCredit(userId, serviceId, creditToDeduct) {
     try {
-        console.log(`MTR:   Starting credit deduction for userId: ${userId}, serviceId: ${serviceId}, creditToDeduct: ${creditToDeduct}`);
+        console.log(`MTR: Starting credit deduction for userId: ${userId}, serviceId: ${serviceId}, creditToDeduct: ${creditToDeduct}`);
         const user = await getUserById(userId);
 
         if (!user) {

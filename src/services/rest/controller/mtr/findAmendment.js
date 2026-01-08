@@ -4,6 +4,7 @@ import { MTR_Status_Codes } from "../../../mtrStatusCode.js";
 import handleSSEChat from "../../../socket/main.js";
 import { apiError } from "../../response/apiError.response.js";
 import { analysisPrompt, auditPrompt } from "../utils/amendmentFindingPrompt.js";
+import developerApiUsageMonitering from "./logAndMoniter/logApiUsage.js";
 
 export async function findAmendment(req, res) {
     try {
@@ -54,6 +55,18 @@ export async function findAmendment(req, res) {
         }
         req.body = request;
         // this api handles sse response with connection  closing 
+        // only deduct credit on success and only to external client
+
+        if (!req.isInternalClient) {
+
+            developerApiUsageMonitering({
+                developerId: req.developerMetadata?.developerId,
+                apiKeyId: req.developerMetadata?.apiKeyId,
+                creditToDeduct: req.developerMetadata?.creditsUsed,
+                apiEndpoint: req.developerMetadata?.cleanedEndpoint
+            })
+
+        }
         await handleSSEChat(req, res);
 
     } catch (error) {

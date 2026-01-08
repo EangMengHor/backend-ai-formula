@@ -14,7 +14,7 @@ export async function changeAllTriggerStatus(value) {
         return data
     } catch (error) {
         console.error("Error changing trigger status:", error);
-        throw error;
+        // throw error;
     }
 }
 

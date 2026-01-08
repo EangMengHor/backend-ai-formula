@@ -18,7 +18,6 @@ export async function createIRSSupportingDocumentStructure() {
                     instructionsRef: z.string().describe("Reference to IRS instructions for filling this form (URL, section, or page reference)")
                 })
             )
-
         })
         const llm = new ChatOpenAI({
             model: "gpt-4.1-mini-2025-04-14",

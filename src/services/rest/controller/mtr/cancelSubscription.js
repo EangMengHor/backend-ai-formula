@@ -1,13 +1,13 @@
+import { getUserPayments } from "../../../../db/services/MTR/getUserPayments.js";
 import { toggleActiveSubscription } from "../../../../db/services/MTR/toggleActiveSubscription.js";
 import { cancelSubscriptionService } from "../../../stripe/stripe.js";
 import { apiError } from "../../response/apiError.response.js";
 import { apiResponse } from "../../response/apiResponse.response.js";
 export async function cancelSubscription(req, res) {
     try {
+        const userId = req.user.id;
 
-        const { subscriptionId } = req.body;
-
-        if (!subscriptionId) {
+        if (!userId) {
             return res
                 .status(400)
                 .json(
@@ -15,11 +15,20 @@ export async function cancelSubscription(req, res) {
                 );
         }
 
-        const cancel = await cancelSubscriptionService(subscriptionId);
 
-        if (req.user.id) {
-            await toggleActiveSubscription(req.user.id);
+        const payment = await getUserPayments(userId);
+
+        const subscriptionId = payment.length > 0 ? payment.filter(p => p.isAdditionalCredits === false && p.subscriptionId?.startsWith("sub_"))[0]?.subscriptionId : null;
+
+        if (!subscriptionId) {
+            return res
+                .status(400)
+                .json(
+                    new apiError(400, "Bad Request", "No active subscription found for the user")
+                );
         }
+
+        const cancel = await cancelSubscriptionService(subscriptionId);
 
         return res.status(200).json(
             new apiResponse(200, {

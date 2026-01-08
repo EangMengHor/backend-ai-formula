@@ -82,7 +82,7 @@ export async function jwtMiddleware(req, res, next) {
         // check if user is admin
         const cache = await getRedisData(`user:${req.user.id}`);
         if (!cache) {
-            const isMTR = payload?.type && payload.type === "mtrUser";
+            const isMTR = payload?.type && payload.type === "mtrUser" || payload.type === "mtrApiUser";
             console.log(payload, isMTR, req.isAdminRoute, " Payload type check for isMTR user");
             // since mtr user uid is int8 can't pass that to platform user.
             let dbIsAdmin = false;

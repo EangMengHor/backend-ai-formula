@@ -1,0 +1,117 @@
+<efast:Filing xmlns:efast='http://efast.gov/2024'><efast:FilingHeader xmlns:efast="http://efast.gov/2024">
+   <efast:FilingId>000000000000000000000</efast:FilingId>
+   <efast:Timestamp>2025-12-09T03:17:56-06:00</efast:Timestamp>
+   <efast:EIN>121212121</efast:EIN>
+   <efast:PN>112</efast:PN>
+   <efast:PlanYearBeginDate>2024-01-01</efast:PlanYearBeginDate>
+   <efast:PlanYearEndDate>2024-12-31</efast:PlanYearEndDate>
+   <efast:AmendedInd>1</efast:AmendedInd>
+   <efast:FormYear>2024</efast:FormYear>
+   <efast:FormVersion>2024v01.00</efast:FormVersion>
+   <efast:PriorYearInd>0</efast:PriorYearInd>
+   <efast:FilingSoftwareId>000000000</efast:FilingSoftwareId>
+</efast:FilingHeader>
+<efast:FilingData>
+<efast:Form5500 xmlns:efast="http://efast.gov/2024">
+   <efast:PlanYearBeginDate>2024-01-01</efast:PlanYearBeginDate>
+   <efast:PlanYearEndDate>2024-12-31</efast:PlanYearEndDate>
+   <efast:TypePlanEntityCd>4</efast:TypePlanEntityCd>
+   <efast:TypeDFEPlanEntityCd>C</efast:TypeDFEPlanEntityCd>
+   <efast:InitialFilingInd>1</efast:InitialFilingInd>
+   <efast:AmendedInd>1</efast:AmendedInd>
+   <efast:FinalFilingInd>1</efast:FinalFilingInd>
+   <efast:ShortPlanYrInd>1</efast:ShortPlanYrInd>
+   <efast:CollectiveBargainInd>1</efast:CollectiveBargainInd>
+   <efast:Form5558ApplicationFiledInd>1</efast:Form5558ApplicationFiledInd>
+   <efast:ExtAutomaticInd>1</efast:ExtAutomaticInd>
+   <efast:DFVCProgramInd>1</efast:DFVCProgramInd>
+   <efast:ExtSpecialInd>1</efast:ExtSpecialInd>
+   <efast:ExtSpecialText>asas</efast:ExtSpecialText>
+   <efast:AdoptedPlanSECUREAct>1</efast:AdoptedPlanSECUREAct>
+   <efast:PlanName>Quin Slater</efast:PlanName>
+   <efast:SponsDfePlanNum>112</efast:SponsDfePlanNum>
+   <efast:PlanEffDate>2024-12-12</efast:PlanEffDate>
+   <efast:SponsorDfe>
+      <efast:Name>Sebastian Dudley</efast:Name>
+      <efast:DbaName>Piper Berry</efast:DbaName>
+      <efast:CareOfName>Quin Hill</efast:CareOfName>
+      <efast:USMailingAddress>
+         <efast:AddressLine1>95 New Couet consert</efast:AddressLine1>
+         <efast:AddressLine2>Aliquip l  aborio</efast:AddressLine2>   
+         <efast:City>Volupt</efast:City>
+         <efast:State>GA</efast:State>
+         <efast:ZipCode>94525</efast:ZipCode>
+      </efast:USMailingAddress>
+      <efast:USLocationAddress>
+         <efast:AddressLine1>95 New Court</efast:AddressLine1>
+         <efast:AddressLine2>Aliquip laboriosam maxime et conse</efast:AddressLine2>
+         <efast:City>Voluptas animi tenetu</efast:City>
+         <efast:State>AZ</efast:State>
+         <efast:ZipCode>94525</efast:ZipCode>
+      </efast:USLocationAddress>
+      <efast:ForeignPhoneNum>+12121212121212121212</efast:ForeignPhoneNum>
+      <efast:EIN>121212121</efast:EIN>
+   </efast:SponsorDfe>
+   <efast:BusinessCode>111111</efast:BusinessCode>
+   <efast:Administrator>
+      <efast:Name>Troy Hendrix</efast:Name>
+      <efast:CareOfName>Reece Valenzuela</efast:CareOfName>
+      <efast:USAddress>
+         <efast:AddressLine1>67 East Oak Court</efast:AddressLine1>
+         <efast:AddressLine2>Nisi non1</efast:AddressLine2>
+         <efast:City>Veniam facere volupta</efast:City>
+         <efast:State>OR</efast:State>
+         <efast:ZipCode>19726</efast:ZipCode>
+      </efast:USAddress>
+      <efast:EIN>121212121</efast:EIN>
+      <efast:PhoneNum>1694865558</efast:PhoneNum>
+   </efast:Administrator>
+   <efast:LastRptPlanName>Knox Holcomb</efast:LastRptPlanName>
+   <efast:LastRptSponsName>Alec Bush</efast:LastRptSponsName>
+   <efast:LastRptSponsEIN>121212121</efast:LastRptSponsEIN>
+   <efast:LastRptPlanNum>121</efast:LastRptPlanNum>
+   <efast:TotPartcpBoyCnt>1</efast:TotPartcpBoyCnt>
+   <efast:TotActPartcpBoyCnt>1</efast:TotActPartcpBoyCnt>
+   <efast:TotActivePartcpCnt>1</efast:TotActivePartcpCnt>
+   <efast:RtdSepPartcpRcvgCnt>1</efast:RtdSepPartcpRcvgCnt>
+   <efast:RtdSepPartcpFutCnt>1</efast:RtdSepPartcpFutCnt>
+   <efast:SubtlActRtdSepCnt>3</efast:SubtlActRtdSepCnt>
+   <efast:BenefRcvgBnftCnt>1</efast:BenefRcvgBnftCnt>
+   <efast:TotActRtdSepBenefCnt>4</efast:TotActRtdSepBenefCnt>
+   <efast:PartcpAccountBalCntBoy>1</efast:PartcpAccountBalCntBoy>
+   <efast:PartcpAccountBalCnt>1</efast:PartcpAccountBalCnt>
+   <efast:SepPartcpPartlVstdCnt>1</efast:SepPartcpPartlVstdCnt>
+   <efast:ContribEmployersCnt>1</efast:ContribEmployersCnt>
+   <efast:PensionCodeTable>
+      <efast:TypePensionBnftCode>1B</efast:TypePensionBnftCode>
+   </efast:PensionCodeTable>
+   <efast:WelfareCodeTable>
+      <efast:TypeWelfareBnftCode>4B</efast:TypeWelfareBnftCode>
+   </efast:WelfareCodeTable>
+   <efast:FundingArrangement>
+      <efast:InsuranceInd>1</efast:InsuranceInd>
+      <efast:CdSection412Ind>0</efast:CdSection412Ind>
+      <efast:TrustInd>0</efast:TrustInd>
+      <efast:GeneralAssetInd>0</efast:GeneralAssetInd>
+   </efast:FundingArrangement>
+   <efast:BenefitArrangement>
+      <efast:InsuranceInd>1</efast:InsuranceInd>
+      <efast:CdSection412Ind>0</efast:CdSection412Ind>
+      <efast:TrustInd>0</efast:TrustInd>
+      <efast:GeneralAssetInd>1</efast:GeneralAssetInd>
+   </efast:BenefitArrangement>
+   <efast:SchRAttachedInd>1</efast:SchRAttachedInd>
+   <efast:SchMBAttachedInd>0</efast:SchMBAttachedInd>
+   <efast:SchSBAttachedInd>0</efast:SchSBAttachedInd>
+   <efast:SchDCGAttachedInd>0</efast:SchDCGAttachedInd>
+   <efast:SchMEPAttachedInd>1</efast:SchMEPAttachedInd>
+   <efast:SchHAttachedInd>0</efast:SchHAttachedInd>
+   <efast:SchIAttachedInd>1</efast:SchIAttachedInd>
+   <efast:SchAAttachedInd>0</efast:SchAAttachedInd>
+   <efast:SchCAttachedInd>0</efast:SchCAttachedInd>
+   <efast:SchDAttachedInd>0</efast:SchDAttachedInd>
+   <efast:SchGAttachedInd>0</efast:SchGAttachedInd>
+   <efast:SubjM1FilingRqmtInd>2</efast:SubjM1FilingRqmtInd>
+   <efast:ComplianceM1FilingRqmtInd>1</efast:ComplianceM1FilingRqmtInd>
+   <efast:M1ReceiptConfirmationCode>123123123123</efast:M1ReceiptConfirmationCode>
+</efast:Form5500></efast:FilingData></efast:Filing>

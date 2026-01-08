@@ -6,6 +6,7 @@ import { grokLLm } from "../../../lang/llms.js";
 import { GROK_4, GROK_4_fast } from "../../../lang/llmModels.js";
 import { createReactAgent } from "@langchain/langgraph/prebuilt";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
+import developerApiUsageMonitering from "./logAndMoniter/logApiUsage.js";
 // ADD THIS IMPORT
 
 export async function chatbot(req, res) {
@@ -107,6 +108,18 @@ never reveal the company or model name of the llm you are using. when user ask a
         }
 
         // FIXED: Send final complete response
+           // only deduct credit on success and only to external client
+
+        if (!req.isInternalClient) {
+
+            developerApiUsageMonitering({
+                developerId: req.developerMetadata?.developerId,
+                apiKeyId: req.developerMetadata?.apiKeyId,
+                creditToDeduct: req.developerMetadata?.creditsUsed,
+                apiEndpoint: req.developerMetadata?.cleanedEndpoint
+            })
+
+        }
         await sendEvent("done", {
             status: "completed"
         });

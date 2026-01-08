@@ -27,7 +27,8 @@ export async function queryPinecone(
     metaData = {
         rerank: false,
         rerankThreshold: 70,
-    }
+    },
+    filter = null
 ) {
     if (!VDBConfig) {
         VDBConfig = {
@@ -64,8 +65,15 @@ export async function queryPinecone(
     });
 
     // 1) Get a bigger candidate pool (up to 300 max)
-    const initialResults = await vectorStore.similaritySearch(query, limit);
-    console.log(`Initial similarity search results: ${initialResults.length}`, initialResults);
+    const initialResults = (filter && typeof filter === "object" && Object.keys(filter).length > 0) ? await vectorStore.similaritySearch(
+        query,
+        limit,
+        filter
+    ) : await vectorStore.similaritySearch(
+        query,
+        limit
+    )
+    console.log(`Initial similarity search results: ${initialResults.length}`);
 
     if (!Array.isArray(initialResults) || initialResults.length === 0) {
         return [];
@@ -136,63 +144,74 @@ export async function addDocuments({
     chunkSize = 1000,
     chunkOverlap = 200,
     namespace = null,
-    batchSize = 200,
+    batchSize = 100,
     embedConcurrency = 5,        // tune ↓ to stay within embedding TPM/RPM
     upsertConcurrency = 3        // tune ↓ to match Pinecone write QPS
 }) {
-    const textSplitter = new RecursiveCharacterTextSplitter({ chunkSize, chunkOverlap });
-    const index = pinecone.Index(indexName);
-    const embedLimit = pLimit(embedConcurrency);
-    const upsertLimit = pLimit(upsertConcurrency);
+    try {
+        const textSplitter = new RecursiveCharacterTextSplitter({ chunkSize, chunkOverlap });
+        const index = pinecone.Index(indexName);
+        const embedLimit = pLimit(embedConcurrency);
+        const upsertLimit = pLimit(upsertConcurrency);
 
-    let buffer = [];
+        let buffer = [];
 
-    const flush = async () => {
-        if (!buffer.length) return;
-        const payload = buffer;
-        buffer = [];
+        const flush = async () => {
+            if (!buffer.length) return;
+            const payload = buffer;
+            buffer = [];
 
-        await upsertLimit(async () => {
-            if (namespace) {
-                await index.namespace(namespace).upsert(payload);
-            } else {
-                await index.upsert(payload);
-            }
-        });
-    };
-
-    // ────────────────────────────────────────────────────────────────
-    // 1️⃣ Embed and stream–upsert in parallel
-    // ────────────────────────────────────────────────────────────────
-    await Promise.all(
-        documents.map((doc, docIndex) =>
-            embedLimit(async () => {
-                const chunks = await textSplitter.splitText(doc.value || doc.pageContent);
-                const embeddings = await embedder.embedDocuments(chunks); // typically batched inside
-                console.log(`Document ${docIndex} split into ${chunks.length} chunks.`, chunks);
-                for (let i = 0; i < chunks.length; i++) {
-                    buffer.push({
-                        id: `d${docIndex}_c${i}`,      // shorter, cheaper id
-                        values: embeddings[i],
-                        metadata: {
-                            ...doc.metadata,
-                            text: chunks[i],
-                            chunkIndex: i,
-                            totalChunks: chunks.length,
-                            docIndex
-                        }
-                    });
-
-                    if (buffer.length >= batchSize) await flush();
+            await upsertLimit(async () => {
+                if (namespace) {
+                    await index.namespace(namespace).upsert(payload);
+                } else {
+                    await index.upsert(payload);
                 }
-            })
-        )
-    );
+            });
+        };
 
-    // ────────────────────────────────────────────────────────────────
-    // 2️⃣ Flush whatever is left
-    // ────────────────────────────────────────────────────────────────
-    await flush();
+        // ────────────────────────────────────────────────────────────────
+        // 1️⃣ Embed and stream–upsert in parallel
+        // ────────────────────────────────────────────────────────────────
+        await Promise.all(
+            documents.map((doc, docIndex) =>
+                embedLimit(async () => {
+                    try {
+                        const chunks = await textSplitter.splitText(doc.value || doc.pageContent);
+                        const embeddings = await embedder.embedDocuments(chunks); // typically batched inside
+                        console.log(`Document ${docIndex} split into ${chunks.length} chunks.`);
+                        for (let i = 0; i < chunks.length; i++) {
+                            buffer.push({
+                                id: `d${docIndex}_c${i}`,      // shorter, cheaper id
+                                values: embeddings[i],
+                                metadata: {
+                                    ...doc.metadata,
+                                    text: chunks[i],
+                                    chunkIndex: i,
+                                    totalChunks: chunks.length,
+                                    docIndex
+                                }
+                            });
+
+                            if (buffer.length >= batchSize) await flush();
+                        }
+                    } catch (error) {
+
+                        console.error(`Error processing document at index ${docIndex}:`, error);
+
+                    }
+                })
+            )
+        );
+
+        // ────────────────────────────────────────────────────────────────
+        // 2️⃣ Flush whatever is left
+        // ────────────────────────────────────────────────────────────────
+        await flush();
+    } catch (error) {
+        console.error("Error adding documents to Pinecone:", error);
+
+    }
 }
 /**
  * Delete every vector in `namespace` inside `indexName`.

@@ -30,6 +30,7 @@ export async function getEmailJobDetails(emailJobId, isReplyFilter = false) {
                 throw new Error("Fetch failed: " + podcastError.message);
             }
 
+            console.log(`[getEmailJobDetails] Job ${emailJobId} - Mode: podcast, Podcasts found: ${podcastData?.length || 0}, isCompleted: ${jobData.isCompleted}`);
             return { jobDetails: jobData, podcasts: podcastData || [] };
 
         } else {

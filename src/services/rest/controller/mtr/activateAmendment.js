@@ -4,6 +4,7 @@ import { stripAgentBlocks, wrapWithRetry } from "../../../../libs/utils.js";
 import { amendmentFillingService } from "../../../amendments/index.js";
 import { apiError } from "../../response/apiError.response.js";
 import { apiResponse } from "../../response/apiResponse.response.js";
+import developerApiUsageMonitering from "./logAndMoniter/logApiUsage.js";
 
 export async function activateAmendment(req, res) {
     try {
@@ -46,10 +47,26 @@ export async function activateAmendment(req, res) {
             }).catch((error) => {
                 console.error("Error filling form:", error);
             });
+
+            // only deduct credit on success and only to external client
+
+            if (!req.isInternalClient) {
+
+                developerApiUsageMonitering({
+                    developerId: req.developerMetadata?.developerId,
+                    apiKeyId: req.developerMetadata?.apiKeyId,
+                    creditToDeduct: req.developerMetadata?.creditsUsed,
+                    apiEndpoint: req.developerMetadata?.cleanedEndpoint
+                })
+
+            }
             return res.status(200).json(
                 new apiResponse(200, "Amendment activation initiated")
             );
         }
+
+        // log activity
+
         return res.status(500)
             .json(new apiError(500, "Failed to activate amendment: Missing data"));
     } catch (error) {

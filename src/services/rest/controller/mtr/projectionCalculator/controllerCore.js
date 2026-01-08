@@ -7,6 +7,7 @@ import { computeStateTax } from "./utils/stateTaxEngine.js";
 import { calculateTaxWithExplanations } from "./utils/taxCalculator.js";
 import { deductCredit } from "../../../../mtr/deductCredit.js";
 import { getStateDataFromDb } from "../../../../../db/services/MTR/getStateDataFromDb.js";
+import developerApiUsageMonitering from "../logAndMoniter/logApiUsage.js";
 
 /**
  * Main Tax Projection Calculator Controller
@@ -259,6 +260,19 @@ export async function controllerCore(req, res) {
 
         console.log(`[Tax Projection] Request completed successfully in ${totalTime}ms`);
 
+
+        // only deduct credit on success and only to external client
+
+        if (!req.isInternalClient) {
+
+            developerApiUsageMonitering({
+                developerId: req.developerMetadata?.developerId,
+                apiKeyId: req.developerMetadata?.apiKeyId,
+                creditToDeduct: req.developerMetadata?.creditsUsed,
+                apiEndpoint: req.developerMetadata?.cleanedEndpoint
+            })
+
+        }
         // Return successful response
         return res.status(MTR_Status_Codes.SUCCESS).json(
             new apiResponse(

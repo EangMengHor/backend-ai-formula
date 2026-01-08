@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<efast:Filing xmlns:efast="http://efast.gov/2024">
+<efast:Filing>  <efast:FilingHeader>    <efast:FilingId>123456789251211122614</efast:FilingId>
+    <efast:Timestamp>2025-12-11T12:26:14-06:00</efast:Timestamp>
+    <efast:EIN>123456789</efast:EIN>
+    <efast:PN>001</efast:PN>
+    <efast:PlanYearBeginDate>2024-01-01</efast:PlanYearBeginDate>
+    <efast:PlanYearEndDate>2024-12-31</efast:PlanYearEndDate>
+    <efast:FormYear>2024</efast:FormYear>
+    <efast:FormVersion>2024v01.00</efast:FormVersion>
+    <efast:FilingSoftwareId>000000000</efast:FilingSoftwareId>
+
+  </efast:FilingHeader>
+  <efast:FilingData>    <efast:Form5500>      <efast:PlanYearBeginDate>2024-01-01</efast:PlanYearBeginDate>
+      <efast:PlanYearEndDate>2024-12-31</efast:PlanYearEndDate>
+      <efast:TypePlanEntityCd>2</efast:TypePlanEntityCd>
+      <efast:InitialFilingInd>0</efast:InitialFilingInd>
+      <efast:AmendedInd>0</efast:AmendedInd>
+      <efast:FinalFilingInd>0</efast:FinalFilingInd>
+      <efast:PlanName>ABC Corporation 401k Retirement Plan</efast:PlanName>
+      <efast:SponsDfePlanNum>001</efast:SponsDfePlanNum>
+      <efast:PlanEffDate>2020-01-01</efast:PlanEffDate>
+      <efast:SponsorDfe>        <efast:Name>ABC Corporation</efast:Name>
+        <efast:USMailingAddress>          <efast:AddressLine1>123 Main Street</efast:AddressLine1>
+          <efast:AddressLine2>Suite 100</efast:AddressLine2>
+          <efast:City>Richmond</efast:City>
+          <efast:State>VA</efast:State>
+          <efast:ZipCode>23219</efast:ZipCode>
+
+        </efast:USMailingAddress>
+        <efast:PhoneNum>8045551234</efast:PhoneNum>
+        <efast:EIN>123456789</efast:EIN>
+
+      </efast:SponsorDfe>
+      <efast:BusinessCode>541110</efast:BusinessCode>
+      <efast:Administrator>        <efast:NameSameAsSponsorInd>1</efast:NameSameAsSponsorInd>
+
+      </efast:Administrator>
+      <efast:TotPartcpBoyCnt>150</efast:TotPartcpBoyCnt>
+      <efast:TotActivePartcpCnt>125</efast:TotActivePartcpCnt>
+      <efast:SchHAttachedInd>1</efast:SchHAttachedInd>
+
+    </efast:Form5500>
+
+  </efast:FilingData>
+
+</efast:Filing>
+</efast:Filing>

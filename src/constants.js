@@ -4298,8 +4298,8 @@ export const intentModelToSystemPrompt = [
         prompt: alphafoldSystemPrompt
     },
     {
-        value:"mtr",
-        prompt:mtrSystemPrompt
+        value: "mtr",
+        prompt: mtrSystemPrompt
     }
 ]
 
@@ -17983,4 +17983,830 @@ export const amendmentForms = [
         "link": "https://www.irs.gov/pub/irs-pdf/f1310.pdf",
         "inst": "https://www.irs.gov/forms-pubs/about-form-1310"
     }
+]
+
+export const allTaxFillingFormImages = [
+    {
+        "form": "Form 1040",
+        "folder": "Form_1040",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1040/Form_1040_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1040/Form_1040_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Form 1040-SR",
+        "folder": "Form_1040-SR",
+        "pages": 4,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1040-SR/Form_1040-SR_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1040-SR/Form_1040-SR_PAGE_2.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1040-SR/Form_1040-SR_PAGE_3.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1040-SR/Form_1040-SR_PAGE_4.png"
+        ]
+    },
+    {
+        "form": "Schedule 1",
+        "folder": "Schedule_1",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Schedule_1/Schedule_1_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Schedule_1/Schedule_1_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Schedule 2",
+        "folder": "Schedule_2",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Schedule_2/Schedule_2_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Schedule_2/Schedule_2_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Schedule 3",
+        "folder": "Schedule_3",
+        "pages": 1,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Schedule_3/Schedule_3_PAGE_1.png"
+        ]
+    },
+    {
+        "form": "Schedule A",
+        "folder": "Schedule_A",
+        "pages": 1,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Schedule_A/Schedule_A_PAGE_1.png"
+        ]
+    },
+    {
+        "form": "Schedule B",
+        "folder": "Schedule_B",
+        "pages": 1,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Schedule_B/Schedule_B_PAGE_1.png"
+        ]
+    },
+    {
+        "form": "Schedule C",
+        "folder": "Schedule_C",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Schedule_C/Schedule_C_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Schedule_C/Schedule_C_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Schedule D",
+        "folder": "Schedule_D",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Schedule_D/Schedule_D_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Schedule_D/Schedule_D_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Form 8949",
+        "folder": "Form_8949",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8949/Form_8949_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8949/Form_8949_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Schedule E",
+        "folder": "Schedule_E",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Schedule_E/Schedule_E_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Schedule_E/Schedule_E_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Schedule F",
+        "folder": "Schedule_F",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Schedule_F/Schedule_F_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Schedule_F/Schedule_F_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Schedule SE",
+        "folder": "Schedule_SE",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Schedule_SE/Schedule_SE_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Schedule_SE/Schedule_SE_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Schedule 8812",
+        "folder": "Schedule_8812",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Schedule_8812/Schedule_8812_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Schedule_8812/Schedule_8812_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Form 8995",
+        "folder": "Form_8995",
+        "pages": 1,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8995/Form_8995_PAGE_1.png"
+        ]
+    },
+    {
+        "form": "Form 8995-A",
+        "folder": "Form_8995-A",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8995-A/Form_8995-A_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8995-A/Form_8995-A_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Form 2441",
+        "folder": "Form_2441",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_2441/Form_2441_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_2441/Form_2441_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Form 6251",
+        "folder": "Form_6251",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_6251/Form_6251_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_6251/Form_6251_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Form 8863",
+        "folder": "Form_8863",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8863/Form_8863_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8863/Form_8863_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Form 8862",
+        "folder": "Form_8862",
+        "pages": 3,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8862/Form_8862_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8862/Form_8862_PAGE_2.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8862/Form_8862_PAGE_3.png"
+        ]
+    },
+    {
+        "form": "Form 8962",
+        "folder": "Form_8962",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8962/Form_8962_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8962/Form_8962_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Form 8960",
+        "folder": "Form_8960",
+        "pages": 1,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8960/Form_8960_PAGE_1.png"
+        ]
+    },
+    {
+        "form": "Form 8889",
+        "folder": "Form_8889",
+        "pages": 1,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8889/Form_8889_PAGE_1.png"
+        ]
+    },
+    {
+        "form": "Form 5329",
+        "folder": "Form_5329",
+        "pages": 3,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_5329/Form_5329_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_5329/Form_5329_PAGE_2.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_5329/Form_5329_PAGE_3.png"
+        ]
+    },
+    {
+        "form": "Form 4562",
+        "folder": "Form_4562",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_4562/Form_4562_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_4562/Form_4562_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Form 4797",
+        "folder": "Form_4797",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_4797/Form_4797_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_4797/Form_4797_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Form 8829",
+        "folder": "Form_8829",
+        "pages": 1,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8829/Form_8829_PAGE_1.png"
+        ]
+    },
+    {
+        "form": "Form 461",
+        "folder": "Form_461",
+        "pages": 1,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_461/Form_461_PAGE_1.png"
+        ]
+    },
+    {
+        "form": "Form W 2 Input",
+        "folder": "Form_W-2_Input",
+        "pages": 11,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_W-2_Input/Form_W-2_Input_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_W-2_Input/Form_W-2_Input_PAGE_2.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_W-2_Input/Form_W-2_Input_PAGE_3.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_W-2_Input/Form_W-2_Input_PAGE_4.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_W-2_Input/Form_W-2_Input_PAGE_5.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_W-2_Input/Form_W-2_Input_PAGE_6.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_W-2_Input/Form_W-2_Input_PAGE_7.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_W-2_Input/Form_W-2_Input_PAGE_8.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_W-2_Input/Form_W-2_Input_PAGE_9.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_W-2_Input/Form_W-2_Input_PAGE_10.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_W-2_Input/Form_W-2_Input_PAGE_11.png"
+        ]
+    },
+    {
+        "form": "Form 1099 Series Input",
+        "folder": "Form_1099_Series_Input",
+        "pages": 31,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_2.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_3.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_4.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_5.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_6.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_7.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_8.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_9.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_10.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_11.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_12.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_13.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_14.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_15.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_16.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_17.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_18.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_19.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_20.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_21.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_22.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_23.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_24.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_25.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_26.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_27.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_28.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_29.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_30.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1099_Series_Input/Form_1099_Series_Input_PAGE_31.png"
+        ]
+    },
+    {
+        "form": "Form 1040 ES",
+        "folder": "Form_1040-ES",
+        "pages": 12,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1040-ES/Form_1040-ES_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1040-ES/Form_1040-ES_PAGE_2.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1040-ES/Form_1040-ES_PAGE_3.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1040-ES/Form_1040-ES_PAGE_4.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1040-ES/Form_1040-ES_PAGE_5.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1040-ES/Form_1040-ES_PAGE_6.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1040-ES/Form_1040-ES_PAGE_7.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1040-ES/Form_1040-ES_PAGE_8.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1040-ES/Form_1040-ES_PAGE_9.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1040-ES/Form_1040-ES_PAGE_10.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1040-ES/Form_1040-ES_PAGE_11.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1040-ES/Form_1040-ES_PAGE_12.png"
+        ]
+    },
+    {
+        "form": "Form 4868",
+        "folder": "Form_4868",
+        "pages": 4,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_4868/Form_4868_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_4868/Form_4868_PAGE_2.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_4868/Form_4868_PAGE_3.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_4868/Form_4868_PAGE_4.png"
+        ]
+    },
+    {
+        "form": "Form 1040 X",
+        "folder": "Form_1040-X",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1040-X/Form_1040-X_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1040-X/Form_1040-X_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Form 1310",
+        "folder": "Form_1310",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1310/Form_1310_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1310/Form_1310_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Schedule H",
+        "folder": "Schedule_H",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Schedule_H/Schedule_H_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Schedule_H/Schedule_H_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Form 2555",
+        "folder": "Form_2555",
+        "pages": 3,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_2555/Form_2555_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_2555/Form_2555_PAGE_2.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_2555/Form_2555_PAGE_3.png"
+        ]
+    },
+    {
+        "form": "Form 8938",
+        "folder": "Form_8938",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8938/Form_8938_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8938/Form_8938_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Form 1116",
+        "folder": "Form_1116",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1116/Form_1116_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_1116/Form_1116_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Form 4835",
+        "folder": "Form_4835",
+        "pages": 3,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_4835/Form_4835_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_4835/Form_4835_PAGE_2.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_4835/Form_4835_PAGE_3.png"
+        ]
+    },
+    {
+        "form": "Form 6252",
+        "folder": "Form_6252",
+        "pages": 4,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_6252/Form_6252_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_6252/Form_6252_PAGE_2.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_6252/Form_6252_PAGE_3.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_6252/Form_6252_PAGE_4.png"
+        ]
+    },
+    {
+        "form": "Form 8606",
+        "folder": "Form_8606",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8606/Form_8606_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8606/Form_8606_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Form 8283",
+        "folder": "Form_8283",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8283/Form_8283_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8283/Form_8283_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Form 8379",
+        "folder": "Form_8379",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8379/Form_8379_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8379/Form_8379_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Form 8853",
+        "folder": "Form_8853",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8853/Form_8853_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8853/Form_8853_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Form 8880",
+        "folder": "Form_8880",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8880/Form_8880_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8880/Form_8880_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Form 8885",
+        "folder": "Form_8885",
+        "pages": 1,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8885/Form_8885_PAGE_1.png"
+        ]
+    },
+    {
+        "form": "Form 9465",
+        "folder": "Form_9465",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_9465/Form_9465_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_9465/Form_9465_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Schedule J",
+        "folder": "Schedule_J",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Schedule_J/Schedule_J_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Schedule_J/Schedule_J_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Schedule R",
+        "folder": "Schedule_R",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Schedule_R/Schedule_R_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Schedule_R/Schedule_R_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Form 8839",
+        "folder": "Form_8839",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8839/Form_8839_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8839/Form_8839_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Form 5695",
+        "folder": "Form_5695",
+        "pages": 3,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_5695/Form_5695_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_5695/Form_5695_PAGE_2.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_5695/Form_5695_PAGE_3.png"
+        ]
+    },
+    {
+        "form": "Form 8936",
+        "folder": "Form_8936",
+        "pages": 1,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8936/Form_8936_PAGE_1.png"
+        ]
+    },
+    {
+        "form": "Schedule EIC",
+        "folder": "Schedule_EIC",
+        "pages": 2,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Schedule_EIC/Schedule_EIC_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Schedule_EIC/Schedule_EIC_PAGE_2.png"
+        ]
+    },
+    {
+        "form": "Form 4684",
+        "folder": "Form_4684",
+        "pages": 4,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_4684/Form_4684_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_4684/Form_4684_PAGE_2.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_4684/Form_4684_PAGE_3.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_4684/Form_4684_PAGE_4.png"
+        ]
+    },
+    {
+        "form": "Form 3903",
+        "folder": "Form_3903",
+        "pages": 1,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_3903/Form_3903_PAGE_1.png"
+        ]
+    },
+    {
+        "form": "Form 8615",
+        "folder": "Form_8615",
+        "pages": 1,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8615/Form_8615_PAGE_1.png"
+        ]
+    },
+    {
+        "form": "Form 8814",
+        "folder": "Form_8814",
+        "pages": 1,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_8814/Form_8814_PAGE_1.png"
+        ]
+    },
+    {
+        "form": "Schedule 1-A",
+        "folder": "Schedule_1-A",
+        "pages": 3,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Schedule_1-A/Schedule_1-A_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Schedule_1-A/Schedule_1-A_PAGE_2.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Schedule_1-A/Schedule_1-A_PAGE_3.png"
+        ]
+    },
+    {
+        "form": "Form 3800",
+        "folder": "Form_3800",
+        "pages": 9,
+        "snapshots": [
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_3800/Form_3800_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_3800/Form_3800_PAGE_2.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_3800/Form_3800_PAGE_3.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_3800/Form_3800_PAGE_4.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_3800/Form_3800_PAGE_5.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_3800/Form_3800_PAGE_6.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_3800/Form_3800_PAGE_7.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_3800/Form_3800_PAGE_8.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_3800/Form_3800_PAGE_9.png"
+        ]
+    },
+    {
+        "form":"Form 5500",
+        "folder":"Form_5500",
+        "pages":3,
+        "snapshots":[
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_5500/Form_5500_PAGE_1.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_5500/Form_5500_PAGE_2.png",
+            "https://wohssewzaigezyoucrsu.supabase.co/storage/v1/object/public/taxfillingdocument/IRS-FORM-SNAPSHOT/Form_5500/Form_5500_PAGE_3.png"
+        ]
+    }
+]
+
+export const purposeAndContentClassPrompt = `  all possible content class : 
+
+  Grouped for clarity.
+
+A. VERIFY TAXPAYER CONTENT
+id_document
+ssn_document
+itin_document
+passport
+drivers_license
+residency_proof
+address_proof
+dependent_proof
+marriage_proof
+separation_divorce_proof
+birth_certificate
+adoption_record
+immigration_document
+
+B. INCOME CONTENT (ALL TYPES OF INCOME)
+Wage + Employment
+wage_statement_w2
+paystub
+employment_contract_income
+union_statement
+
+Independent Contractor / Self-employment
+contract_income_1099_nec
+gig_income
+self_employment_activity
+business_sales_report
+tips_income
+
+Interest, Dividends, Investments
+interest_income_1099_int
+dividend_income_1099_div
+capital_gains_1099_b
+brokerage_year_end_summary
+brokerage_monthly_statement
+crypto_transaction_report
+crypto_1099
+foreign_investment_statement
+
+Retirement, Pensions, etc.
+retirement_distribution_1099_r
+social_security_statement_ssa1099
+pension_statement
+ira_distribution
+
+Rental, Royalty, K-1, Pass-through
+rental_income_statement
+royalty_income
+partnership_k1
+s_corp_k1
+trust_k1
+estate_k1
+
+Other Income Classes
+unemployment_1099_g
+gambling_winnings
+alimony_received
+jury_duty_income
+settlement_or_lawsuit_income
+scholarship_grant_income
+foreign_income
+hobby_income
+farm_income
+
+C. DEDUCTIONS & CREDIT CONTENT
+Home + Mortgage
+mortgage_interest_1098
+property_tax_statement
+home_purchase_document
+home_sale_document
+home_improvement_bill
+mortgage_closing_statement
+
+Medical
+medical_receipt
+hospital_bill
+insurance_eob
+pharmacy_statement
+health_insurance_1095_a
+health_insurance_1095_b
+health_insurance_1095_c
+
+Charity
+charitable_receipt
+donation_acknowledgement
+church_donation_log
+non_cash_donation_form_8283
+
+Education
+tuition_statement_1098_t
+student_loan_interest_1098_e
+education_expense_receipt
+school_fee_statement
+
+Child & Dependent Credits
+childcare_expense_receipt
+daycare_statement
+dependent_care_2441_statement
+adoption_expense_statement
+
+Retirement + HSA
+ira_contribution_statement
+401k_contribution_record
+retirement_savings_credit_doc
+hsa_contribution_5498_sa
+hsa_distribution_1099_sa
+fsa_receipt
+
+Energy + Other Credits
+energy_credit_receipt
+solar_install_invoice
+ev_purchase_document
+electric_upgrade_receipt
+home_energy_audit_report
+
+D. SUPPORT COMPUTATION CONTENT
+bank_statement
+credit_card_statement
+bookkeeping_ledger
+profit_and_loss_statement
+balance_sheet
+mileage_log
+business_expense_receipt
+spreadsheet_export
+excel_financial_model
+transaction_history
+year_end_summary
+quarterly_estimate_calculation
+cash_app_export
+venmo_export
+paypal_statement
+invoice
+bill
+contract
+rental_agreement
+rental_ledger
+utility_bill
+
+E. VERIFY PAYMENT CONTENT
+irs_payment_receipt
+state_tax_payment_receipt
+estimated_tax_payment_voucher_1040_es
+property_tax_payment_proof
+withholding_statement
+refund_check_copy
+
+F. PRIOR YEAR CONTENT
+prior_year_tax_return
+carryover_statement
+prior_year_w2
+prior_year_1099
+prior_year_k1
+prior_year_depreciation_schedule
+prior_year_capital_loss_carryforward
+
+G. CORRESPONDENCE CONTENT
+irs_notice
+state_notice
+audit_letter
+cp2000_letter
+refund_status_letter
+identity_verification_letter_5071c
+tax_authority_mail
+tax_professional_letter
+
+H. MISC CONTENT
+unknown_document
+uncategorized_scan
+handwritten_note
+photo_of_screen
+generic_pdf
+
+all possible purpose class :
+
+1. verify_taxpayer
+2. report_income
+3. reduce_tax
+4. support_computation
+5. verify_payment
+6. prior_year_reference
+7. correspondence
+8. misc`
+
+export const formFillerVectorStoreKnowledge = [
+    { "formName": "Schedule 1", "isInstruction": true },
+    { "formName": "Schedule 2", "isInstruction": true },
+    { "formName": "Schedule 3", "isInstruction": true },
+    { "formName": "Form 1040-SR", "isInstruction": true },
+    { "formName": "Schedule A", "isInstruction": false },
+    { "formName": "Form 1040", "isInstruction": true },
+    { "formName": "Schedule B", "isInstruction": true },
+    { "formName": "Schedule C", "isInstruction": true },
+    { "formName": "Schedule D", "isInstruction": true },
+    { "formName": "Schedule SE", "isInstruction": true },
+    { "formName": "Schedule 8812", "isInstruction": true },
+    { "formName": "Schedule F", "isInstruction": true },
+    { "formName": "Form 8995", "isInstruction": true },
+    { "formName": "Schedule E", "isInstruction": false },
+    { "formName": "Form 8995-A", "isInstruction": true },
+    { "formName": "Form 8949", "isInstruction": true },
+    { "formName": "Form 2441", "isInstruction": true },
+    { "formName": "Form 4835", "isInstruction": true },
+    { "formName": "Form 8863", "isInstruction": true },
+    { "formName": "Form 8800", "isInstruction": false },
+    { "formName": "Form 8379", "isInstruction": true },
+    { "formName": "Form 8885", "isInstruction": true },
+    { "formName": "Form 1116", "isInstruction": true },
+    { "formName": "Schedule J", "isInstruction": false },
+    { "formName": "Form 9465", "isInstruction": true },
+    { "formName": "Schedule R", "isInstruction": true },
+    { "formName": "Form 8936", "isInstruction": true },
+    { "formName": "Form 8283", "isInstruction": true },
+    { "formName": "Schedule EIC", "isInstruction": true },
+    { "formName": "Form 5695", "isInstruction": true },
+    { "formName": "Form 3903", "isInstruction": false },
+    { "formName": "Form 8889", "isInstruction": false },
+    { "formName": "Schedule 1-A", "isInstruction": false },
+    { "formName": "Form 8615", "isInstruction": true },
+    { "formName": "Form 8814", "isInstruction": true },
+    { "formName": "Form 4684", "isInstruction": true }
 ]

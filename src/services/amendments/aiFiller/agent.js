@@ -10,9 +10,6 @@ import { ChatOpenAI } from "@langchain/openai";
 import { createReactAgent } from "@langchain/langgraph/prebuilt";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { amendmentLogs } from "../../../db/services/MTR/amendmentLifecycleLogging/amendmentLog.js";
-import { uploadAmendmentDocument } from "../../../db/services/bucket/uploadAmendmentDocument.js";
-import { v4 as uuidv4 } from 'uuid';
-import { mergePDFs } from "../../../libs/utils.js";
 import pLimit from "p-limit";
 import fs from 'fs/promises';
 

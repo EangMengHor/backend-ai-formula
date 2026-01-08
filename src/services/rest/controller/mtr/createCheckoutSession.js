@@ -5,6 +5,10 @@ import { getUserPayments } from "../../../../db/services/MTR/getUserPayments.js"
 import { createSubscription } from "../../../stripe/stripe.js";
 import { getUserById } from "../../../../db/services/MTR/getUserById.js";
 
+
+
+const subscriptionPriceId = process.env.NODE_ENV === "production" ? "price_1SOKTlPeVNL4ADvcVDSOLB0D" : "price_1SIrGNBaYIcX4Xc6ZXzmznyP"
+
 export async function createCheckoutSession(req, res) {
     try {
         const { email, priceId, mode, tapTrackingId } = req.body; // <-- added tapTrackingId
@@ -30,12 +34,18 @@ export async function createCheckoutSession(req, res) {
         }
 
         const allUserPayments = await getUserPayments(userId);
+        const isSubscription = priceId === subscriptionPriceId;
         console.log("allUserPayments:", allUserPayments);
         if (mode == "payment" && !user.isActiveSubscription) {
             return res
                 .status(400)
                 .json(new apiError(400, "Please Purchase Monthly Plan To Buy Additional Credits", "Bad Request"));
         }
+
+        // Check if user had any previous monthly plan (for trial eligibility)
+        const hasHadMonthlyPlanBefore = allUserPayments && allUserPayments.length > 0
+            ? allUserPayments.some(payment => payment.isAdditionalCredits == false)
+            : false;
 
         if (allUserPayments && allUserPayments.length > 0) {
             const monthlyPlan = allUserPayments.find(payment => payment.isAdditionalCredits == false);
@@ -53,7 +63,45 @@ export async function createCheckoutSession(req, res) {
             }
         }
 
-        const session = await createSubscription({
+
+
+        // Only add trial period if user is subscribing and has never had a monthly plan before
+        const isTrial = isSubscription && !hasHadMonthlyPlanBefore;
+        console.log(`trial ${isTrial} | isSubscription: ${isSubscription} | hasHadMonthlyPlanBefore: ${hasHadMonthlyPlanBefore}`);
+        // Build subscription configuration
+        const subscriptionConfig = {
+            mode: mode || "subscription",
+            payment_method_types: ["card"],
+            line_items: [
+                {
+                    price: priceId,
+                    quantity: 1,
+                },
+            ],
+            customer_email: email,
+            allow_promotion_codes: true,
+            billing_address_collection: "auto",
+            phone_number_collection: { enabled: true },
+            success_url: `${envVariables.MTR_FRONTEND_URL}/success?session_id={CHECKOUT_SESSION_ID}&isTrial=${isTrial}`,
+            cancel_url: `${envVariables.MTR_FRONTEND_URL}/cancel`,
+            metadata: {
+                env: envVariables.NODE_ENV || "production",
+                userId: userId || "unknown",
+                plan: priceId,
+                mode: mode || "subscription",
+                tap_tracking_id: tapTrackingId || "",
+                isTrial
+            },
+            automatic_tax: { enabled: true },
+        };
+        if (isTrial) {
+            console.log("Adding trial period to subscription for user:", userId);
+            subscriptionConfig.subscription_data = {
+                trial_period_days: 7
+            };
+        }
+
+        const session = await createSubscription(isSubscription ? subscriptionConfig : {
             mode: mode || "subscription",
             payment_method_types: ["card"],
             line_items: [
@@ -73,7 +121,7 @@ export async function createCheckoutSession(req, res) {
                 userId: userId || "unknown",
                 plan: priceId,
                 mode: mode || "subscription",
-                tap_tracking_id: tapTrackingId || "" // <-- added here
+                tap_tracking_id: tapTrackingId || ""
             },
             automatic_tax: { enabled: true },
         });
