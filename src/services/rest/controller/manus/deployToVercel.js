@@ -2,6 +2,7 @@ import axios from "axios";
 import crypto from "crypto";
 import { apiError } from "../../response/apiError.response.js";
 import { apiResponse } from "../../response/apiResponse.response.js";
+import { saveDeployedWebsite, getDeployedWebsiteByIndex } from "../../../../db/services/manus/deployedWebsite.js";
 
 // Vercel API configuration
 const VERCEL_API_BASE = "https://api.vercel.com";
@@ -843,7 +844,7 @@ async function uploadFilesInBatches(files, batchSize = 10) {
  */
 export async function deployZipToVercel(req, res) {
     try {
-        const { zipUrl, projectName: customProjectName } = req.body;
+        const { zipUrl, projectName: customProjectName, sessionId, chatIndex, websiteLink } = req.body;
         const userId = req.user?.id;
 
         if (!zipUrl) {
@@ -852,9 +853,40 @@ export async function deployZipToVercel(req, res) {
             );
         }
 
+        if (!sessionId) {
+            return res.status(400).json(
+                new apiError(400, "sessionId is required.")
+            );
+        }
+
+        if (chatIndex === undefined || chatIndex === null) {
+            return res.status(400).json(
+                new apiError(400, "chatIndex is required.")
+            );
+        }
+
+        // Check if website is already deployed for this session and chatIndex
+        const existingDeployment = await getDeployedWebsiteByIndex(sessionId, chatIndex);
+        if (existingDeployment) {
+            console.log(`[Vercel Deploy] Website already deployed for session ${sessionId}, chatIndex ${chatIndex}`);
+            return res.status(200).json(
+                new apiResponse(200, {
+                    success: true,
+                    alreadyDeployed: true,
+                    deployment: {
+                        vercelLink: existingDeployment.vercel_link,
+                        websiteLink: existingDeployment.website_link,
+                        chatIndex: existingDeployment.chatIndex
+                    }
+                }, "Website already deployed!")
+            );
+        }
+
         console.log(`\n${"=".repeat(60)}`);
         console.log(`[Vercel Deploy] Starting intelligent deployment`);
         console.log(`[Vercel Deploy] User: ${userId || "anonymous"}`);
+        console.log(`[Vercel Deploy] Session: ${sessionId}`);
+        console.log(`[Vercel Deploy] Chat Index: ${chatIndex}`);
         console.log(`[Vercel Deploy] Zip URL: ${zipUrl.substring(0, 100)}...`);
         console.log(`${"=".repeat(60)}\n`);
 
@@ -910,20 +942,39 @@ export async function deployZipToVercel(req, res) {
         // Step 8: Wait for deployment to be ready
         console.log("\n[Vercel Deploy] Step 8: Waiting for deployment to be ready...");
         const finalDeployment = await waitForDeployment(deployment.id);
+        
+        // Use alias[0] as the actual public URL, fallback to deployment.url
+        const aliasArray = finalDeployment.alias || finalDeployment.automaticAliases || [];
+        const vercelLink = aliasArray.length > 0 
+            ? `https://${aliasArray[0]}` 
+            : `https://${finalDeployment.url}`;
+        
         console.log(`\n[Vercel Deploy] ✅ Deployment successful!`);
-        console.log(`[Vercel Deploy] URL: https://${finalDeployment.url}`);
+        console.log(`[Vercel Deploy] URL: ${vercelLink}`);
+        console.log(`[Vercel Deploy] Alias Array: ${JSON.stringify(aliasArray)}`);
+
+        // Step 9: Save deployment to database
+        console.log("\n[Vercel Deploy] Step 9: Saving deployment to database...");
+        try {
+            await saveDeployedWebsite(sessionId, websiteLink || null, vercelLink, chatIndex);
+            console.log(`[Vercel Deploy] Saved to database: sessionId=${sessionId}, chatIndex=${chatIndex}`);
+        } catch (dbError) {
+            console.error("[Vercel Deploy] Failed to save to database:", dbError.message);
+            // Don't fail the request, deployment was successful
+        }
 
         // Prepare comprehensive response
         const responseData = {
             success: true,
             deployment: {
                 id: finalDeployment.id,
-                url: `https://${finalDeployment.url}`,
+                url: vercelLink,
+                vercelLink: vercelLink,
                 readyState: finalDeployment.readyState,
                 createdAt: finalDeployment.createdAt,
                 name: finalDeployment.name,
                 projectId: finalDeployment.projectId,
-                alias: finalDeployment.alias || [],
+                alias: aliasArray,
                 automaticAliases: finalDeployment.automaticAliases || [],
                 inspectorUrl: finalDeployment.inspectorUrl,
                 buildingAt: finalDeployment.buildingAt,
@@ -932,7 +983,8 @@ export async function deployZipToVercel(req, res) {
                 projectSettings: finalDeployment.projectSettings,
                 meta: finalDeployment.meta,
                 regions: finalDeployment.regions,
-                version: finalDeployment.version
+                version: finalDeployment.version,
+                chatIndex: chatIndex
             },
             analysis: {
                 detectedFramework: analysis.projectType.name,

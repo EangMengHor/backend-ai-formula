@@ -1,5 +1,6 @@
 import { getFilesBySessionId } from "../../../../db/services/manus/getFilesBySessionId.js";
 import { getTaskBySessionId } from "../../../../db/services/manus/getTaskBySessionId.js";
+import { getDeployedWebsitesBySessionId } from "../../../../db/services/manus/deployedWebsite.js";
 import { getManusTaskData } from "../../../manus/index.js";
 import { apiError } from "../../response/apiError.response.js";
 import { preprocessManusResponse } from "./preprocessManusResponse.js";
@@ -29,11 +30,21 @@ export async function pollTask(req, res) {
             return res.status(404).json(
                 new apiError(404, 'No task found for the provided sessionId.')
             );
-        }   
+        }
         const taskId = taskRecord.manus_task_id;
         // get files
         const filesData = await getFilesBySessionId(sessionId);
         const files = filesData.map(f => f.fileName);
+
+        // Fetch deployed websites for this session
+        let deployedWebsites = [];
+        try {
+            deployedWebsites = await getDeployedWebsitesBySessionId(sessionId);
+            console.log(`[Poll Task] Found ${deployedWebsites.length} deployed websites for session ${sessionId}`);
+        } catch (dbError) {
+            console.error('[Poll Task] Error fetching deployed websites:', dbError.message);
+            // Don't fail the request, just continue without deployed websites
+        }
 
         console.log('Polling Manus task with ID:', taskId);
         const data = await getManusTaskData(taskId);
@@ -49,7 +60,13 @@ export async function pollTask(req, res) {
             data: processedData,
             files,
             taskStatus: data.status,
-            metadata: data.metadata
+            metadata: data.metadata,
+            deployedWebsites: deployedWebsites.map(dw => ({
+                chatIndex: dw.chatIndex,
+                vercelLink: dw.vercel_link,
+                websiteLink: dw.website_link,
+                createdAt: dw.created_at
+            }))
         });
     } catch (error) {
 

@@ -38,7 +38,12 @@ only use them when
 2. when we are creating website
 `
 
-const websiteInstruction = `If I am working on website development and looking for a website, we only generate a Next.js and pnpm-based codebase. So, create the codebase using Next.js and pnpm only.
+const websiteInstruction = `If I am working on website development and looking for a website, we only generate a Next.js and pnpm-based codebase. So, create the codebase using Next.js and pnpm only. 
+websites that are not allowed
+1. for backend express JS is not allowed
+2. for frontend react js is not allowed
+
+- only use Next.js and pnpm for website related tasks. because deployment service only support next.js only.
 
 You must also make the website previewable. That means, for any website you create or modify, you must generate a preview link where I can see the live working result.
 
@@ -64,6 +69,12 @@ Terms to remember before using the "WEBSITE_CODE_" prefix in the zip file name:
 5. when i mention "publish button" "download website code button" etc. then provide <preview_link> and website code with "WEBSITE_CODE_" prefixed file name with actual zip file code.
 6. when i ask for changes in website then perform the code changes, make sure it is working code and then provide updated <preview_link> where new code is running and zip file with "WEBSITE_CODE_" prefixed file name. 
 7. dont show any management UI related stuff for example : "manus-webdev://something".
+`
+
+const generalPrompt = `
+
+never add watermark of manus AI in reports ,presentation, websites etc. like made by or prepared by manus AI.
+
 `
 export async function startNewTask(req, res) {
     try {
@@ -105,8 +116,6 @@ export async function startNewTask(req, res) {
             ]
         }
 
-
-
         const validIntent = [
             {
                 category: "website",
@@ -117,7 +126,6 @@ export async function startNewTask(req, res) {
                 desc: "when intent is not categorizable under any other intent, select this. or just general questions."
             }
         ]
-
 
         const llm = openaiLLm(GPT4_1)
         const llmWithResponse = llm.withStructuredOutput(z.object({
@@ -171,11 +179,13 @@ export async function startNewTask(req, res) {
         const completePrompt = intentRes.intent.includes("website") ? `
             ${prompt}
             ---Additional info---
+            i want next.js + pnpm project. dont use express server  etc. it must be official next.js project. 
+            ${generalPrompt}
             i want you to just focus on above prompt first and consider this below instruction as additional info.
             ${aiModelAPIs}
             ${platformAPIInstruction}
             ${websiteInstruction}
-        ` : prompt;
+        ` : prompt + "---Additional info---" + generalPrompt;
         const manusTaskId = prevTaskId ? await createNewTask(completePrompt, fileObject, prevTaskId) : await createNewTask(completePrompt, fileObject);
         if (!manusTaskId) {
             throw new Error('Failed to create task in Manus API');
