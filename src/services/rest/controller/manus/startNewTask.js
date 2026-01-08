@@ -47,7 +47,7 @@ At the end of every response, include this text:
 <preview_link>
 https://3000-abc.us2.manus.computer
 </preview_link>
-
+preview link is development server link where you run the website and provide preview link in something.region.manus.computer format.
 The actual link must be wrapped in <preview_link>...</preview_link> tags.
 
 This applies to all further changes I may ask for. You must provide an updated preview link at the end of every response.
@@ -61,6 +61,9 @@ Terms to remember before using the "WEBSITE_CODE_" prefix in the zip file name:
 2. Do not include "WEBSITE_CODE_" for any other codebase or file.
 3. Always include the preview link in <preview_link>...</preview_link> tags at the end of your response.
 4. properly test the application before delivering and especially functional part.
+5. when i mention "publish button" "download website code button" etc. then provide <preview_link> and website code with "WEBSITE_CODE_" prefixed file name with actual zip file code.
+6. when i ask for changes in website then perform the code changes, make sure it is working code and then provide updated <preview_link> where new code is running and zip file with "WEBSITE_CODE_" prefixed file name. 
+7. dont show any management UI related stuff for example : "manus-webdev://something".
 `
 export async function startNewTask(req, res) {
     try {
