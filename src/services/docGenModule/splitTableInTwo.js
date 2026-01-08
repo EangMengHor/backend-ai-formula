@@ -203,7 +203,7 @@ function rowSplit(body) {
     for (const line of rawLines) {
         // Skip pure LaTeX commands that aren't row content
         if (/^\\(hline|cline|toprule|midrule|bottomrule|arrayrulecolor|rowcolor)/.test(line)) continue;
-        
+
         cur += (cur ? " " : "") + line;
         const ampCount = (cur.match(/(^|[^\\])&/g) || []).length;
 
