@@ -942,13 +942,13 @@ export async function deployZipToVercel(req, res) {
         // Step 8: Wait for deployment to be ready
         console.log("\n[Vercel Deploy] Step 8: Waiting for deployment to be ready...");
         const finalDeployment = await waitForDeployment(deployment.id);
-        
+
         // Use alias[0] as the actual public URL, fallback to deployment.url
         const aliasArray = finalDeployment.alias || finalDeployment.automaticAliases || [];
-        const vercelLink = aliasArray.length > 0 
-            ? `https://${aliasArray[0]}` 
+        const vercelLink = aliasArray.length > 0
+            ? `https://${aliasArray[0]}`
             : `https://${finalDeployment.url}`;
-        
+
         console.log(`\n[Vercel Deploy] ✅ Deployment successful!`);
         console.log(`[Vercel Deploy] URL: ${vercelLink}`);
         console.log(`[Vercel Deploy] Alias Array: ${JSON.stringify(aliasArray)}`);

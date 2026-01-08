@@ -21,9 +21,10 @@ export async function convertHtmlToPpt(req, res) {
 
         console.log(`Converting ${slides.length} HTML slides to PPT for: ${title}`);
 
-        // Launch Puppeteer browser
+        // Launch Puppeteer browser (uses system Chromium via PUPPETEER_EXECUTABLE_PATH env var)
         browser = await puppeteer.launch({
             headless: true,
+            executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined,
             args: [
                 '--no-sandbox',
                 '--disable-setuid-sandbox',

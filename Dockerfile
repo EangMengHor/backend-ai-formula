@@ -1,8 +1,9 @@
 # Use modern Node runtime (22 works best for Firecrawl + your deps)
 FROM node:22-slim
 
-# Install XeLaTeX and required system dependencies
+# Install XeLaTeX, Chromium, and required system dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    # LaTeX packages
     texlive-xetex \
     texlive-latex-extra \
     texlive-fonts-recommended \
@@ -13,8 +14,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     poppler-utils \
     imagemagick \
     ca-certificates \
+    # Chromium for Puppeteer (includes all dependencies)
+    chromium \
+    fonts-liberation \
+    fonts-noto-color-emoji \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
+
+# Use system Chromium instead of Puppeteer's bundled Chrome
+ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true \
+    PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
 
 # Optional: only add if you know you need TikZ or PGFPlots
 # RUN apt-get update && apt-get install -y --no-install-recommends \
