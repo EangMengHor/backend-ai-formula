@@ -201,18 +201,30 @@ function rowSplit(body) {
     const rows = [];
     let cur = "";
     for (const line of rawLines) {
+        // Skip pure LaTeX commands that aren't row content
+        if (/^\\(hline|cline|toprule|midrule|bottomrule|arrayrulecolor|rowcolor)/.test(line)) continue;
+        
         cur += (cur ? " " : "") + line;
         const ampCount = (cur.match(/(^|[^\\])&/g) || []).length;
 
-        if (/(\\\\|\\tabularnewline)\s*$/.test(cur) || ampCount > 1) {
-            rows.push(cur.replace(/(\\\\|\\tabularnewline)\s*$/, "").trim());
+        // End of row: has \\ or \tabularnewline, or we have multiple ampersands (multi-column)
+        if (/(\\\\|\\tabularnewline)\s*$/.test(cur) || ampCount > 0) {
+            const cleaned = cur.replace(/(\\\\|\\tabularnewline)\s*$/, "").trim();
+            if (cleaned && /(^|[^\\])&/.test(cleaned)) {
+                rows.push(cleaned);
+            }
             cur = "";
         }
     }
-    if (cur.trim()) rows.push(cur.trim());
+    // Handle any remaining content
+    if (cur.trim()) {
+        const cleaned = cur.replace(/(\\\\|\\tabularnewline)\s*$/, "").trim();
+        if (cleaned && /(^|[^\\])&/.test(cleaned)) {
+            rows.push(cleaned);
+        }
+    }
 
-    // keep only lines that actually look like table rows
-    return rows.filter(r => /(^|[^\\])&/.test(r));
+    return rows;
 }
 
 function splitCells(row) {
@@ -242,7 +254,8 @@ function splitCells(row) {
 
         buf += ch;
     }
-    if (buf.trim()) cells.push(buf.trim());
+    // Always push the final buffer (even if empty, to preserve column count)
+    cells.push(buf.trim());
     return cells;
 }
 
@@ -327,8 +340,8 @@ function splitTabularray(block, envName, cfg) {
     const outEnv = (envName === "tblr" && cfg.convertTblrToLongtblr) ? "longtblr" : envName;
 
     const blocks = partIdxSets.map((idxs, i) => {
-        const hdr = idxs.map(j => header[j]);
-        const rowsPicked = dataRows.map(r => idxs.map(j => r[j]));
+        const hdr = pick(header, idxs);
+        const rowsPicked = dataRows.map(r => pick(r, idxs));
         const cap = captionForPart(caption, i, partIdxSets.length, cfg);
         const lab = label ? (label + alphaSuffix(i)) : undefined;
 
@@ -451,24 +464,26 @@ function splitLongtable(block, cfg) {
     const rows = rowSplit(stripComments(bodyForRows));
     if (!rows.length) return block;
 
-    const header = splitCells(rows[0]);
-    const colCount = header.length;
+    const headerRaw = splitCells(rows[0]);
+    const colCount = headerRaw.length;
     if (cfg.debug) console.debug(`[longtable] detected columns:`, colCount);
 
     if (colCount <= cfg.maxCols) return block;
 
+    // Normalize ALL rows (including header) to ensure consistent cell counts
     const normalized = rows.map(r => {
         const c = splitCells(r);
         while (c.length < colCount) c.push("");
         return c.slice(0, colCount);
     });
+    const header = normalized[0];  // Use normalized header
     const dataRows = normalized.slice(1);
 
     const { parts: partIdxSets } = computeParts(colCount, cfg);
 
     const blocks = partIdxSets.map((idxs, i) => {
-        const hdr = idxs.map(j => header[j]);
-        const rowsPicked = dataRows.map(r => idxs.map(j => r[j]));
+        const hdr = pick(header, idxs);
+        const rowsPicked = dataRows.map(r => pick(r, idxs));
         const cap = caption ? captionForPart(caption, i, partIdxSets.length, cfg) : "";
         const lab = label ? (label + alphaSuffix(i)) : "";
 
@@ -517,8 +532,8 @@ function captionForPart(base, i, total, cfg) {
     return base + cfg.captionSuffixFmt.replace("{i}", String(i + 1));
 }
 function computeParts(colCount, cfg) {
-    const sticky = Math.max(1, Math.min(cfg.stickyCols || 1, colCount));
-    const nonSticky = Math.max(0, colCount - sticky);
+    const sticky = Math.max(1, Math.min(cfg.stickyCols || 1, colCount - 1)); // ensure at least 1 non-sticky col
+    const nonSticky = Math.max(1, colCount - sticky);
 
     // decide chunk size (non-sticky columns per part)
     let chunk = null;
@@ -537,18 +552,32 @@ function computeParts(colCount, cfg) {
     const parts = [];
     for (let p = 0; p < total; p++) {
         const start = sticky + p * chunk;
+        // Bounds check: skip if start is already beyond columns
+        if (start >= colCount) break;
         const end = Math.min(sticky + (p + 1) * chunk, colCount);
         const idxs = [];
         for (let s = 0; s < sticky; s++) idxs.push(s);
-        for (let k = start; k < end; k++) idxs.push(k);
+        for (let k = start; k < end; k++) {
+            // Extra safety: ensure index is within bounds
+            if (k < colCount) idxs.push(k);
+        }
         if (idxs.length > sticky) parts.push(idxs);
     }
-    // If something degenerated, ensure at least two parts
+    // If something degenerated, ensure at least two parts with valid indices
     if (parts.length < 2) {
-        const mid = sticky + Math.ceil(nonSticky / 2);
+        const mid = Math.min(sticky + Math.ceil(nonSticky / 2), colCount);
         parts.length = 0;
-        parts.push([...Array(sticky).keys(), ...Array(mid - sticky).fill(0).map((_, i) => sticky + i)]);
-        parts.push([...Array(sticky).keys(), ...Array(colCount - mid).fill(0).map((_, i) => mid + i)]);
+        const part1 = [];
+        const part2 = [];
+        for (let s = 0; s < sticky; s++) { part1.push(s); part2.push(s); }
+        for (let k = sticky; k < mid; k++) part1.push(k);
+        for (let k = mid; k < colCount; k++) part2.push(k);
+        if (part1.length > sticky) parts.push(part1);
+        if (part2.length > sticky) parts.push(part2);
+        // Final fallback: if still degenerate, make single valid part with all columns
+        if (parts.length === 0) {
+            parts.push([...Array(colCount).keys()]);
+        }
     }
     return { sticky, parts };
 }
