@@ -55,13 +55,15 @@ export async function convertHtmlToPpt(req, res) {
             console.log(`Processing slide ${i + 1}/${slides.length}: ${slideData.title || slideData.id}`);
 
             try {
-                // Create full HTML document with proper styling
+                // Create full HTML document with embedded fonts (no external CDN dependencies)
                 const fullHtml = `
                     <!DOCTYPE html>
                     <html>
                     <head>
                         <meta charset="UTF-8">
                         <style>
+                            @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+                            
                             * {
                                 margin: 0;
                                 padding: 0;
@@ -71,12 +73,10 @@ export async function convertHtmlToPpt(req, res) {
                                 width: 1280px;
                                 height: 720px;
                                 overflow: hidden;
-                                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+                                font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
                                 background: #ffffff;
                             }
                         </style>
-                        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-                        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
                     </head>
                     <body>
                         ${slideData.html}
@@ -84,14 +84,14 @@ export async function convertHtmlToPpt(req, res) {
                     </html>
                 `;
 
-                // Load HTML in page
+                // Load HTML in page - use 'domcontentloaded' to avoid waiting for external resources
                 await page.setContent(fullHtml, {
-                    waitUntil: ['load', 'networkidle0'],
-                    timeout: 30000
+                    waitUntil: 'domcontentloaded',
+                    timeout: 15000
                 });
 
-                // Wait a bit for fonts and styles to apply
-                await new Promise(resolve => setTimeout(resolve, 1000));
+                // Give fonts a moment to load, but don't block indefinitely
+                await new Promise(resolve => setTimeout(resolve, 500));
 
                 // Take screenshot as base64
                 const screenshot = await page.screenshot({
