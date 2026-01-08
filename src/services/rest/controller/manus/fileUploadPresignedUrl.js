@@ -1,10 +1,11 @@
+import { deleteRedisData } from "../../../../db/redis.js";
 import { generatePresignedUrl } from "../../../manus/index.js";
 import { apiError } from "../../response/apiError.response.js";
 import { apiResponse } from "../../response/apiResponse.response.js";
 
 export async function fileUploadPresignedUrl(req, res) {
     try {
-        const { fileName } = req.body;
+        const { fileName,sessionId } = req.body;
         const userId = req.user.id;
 
         if (!fileName) {
@@ -20,7 +21,7 @@ export async function fileUploadPresignedUrl(req, res) {
         if (!url) {
             throw new Error('Failed to generate presigned URL from Manus API');
         }
-
+        await deleteRedisData(`manus_task_${userId}`);
         return res.status(200).json(
             new apiResponse(200, { uploadUrl: url }, 'Presigned URL generated successfully.')
         );

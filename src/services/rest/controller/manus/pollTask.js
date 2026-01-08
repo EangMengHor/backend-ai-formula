@@ -1,4 +1,3 @@
-import { getRedisData, setRedisData } from "../../../../db/redis.js";
 import { getFilesBySessionId } from "../../../../db/services/manus/getFilesBySessionId.js";
 import { getTaskBySessionId } from "../../../../db/services/manus/getTaskBySessionId.js";
 import { getManusTaskData } from "../../../manus/index.js";
@@ -23,33 +22,19 @@ export async function pollTask(req, res) {
                 new apiError(401, 'Unauthorized: User ID is missing.')
             );
         }
-        let taskId = null;
-        let files = [];
-        const cache = await getRedisData(`manus_task_${sessionId}`);
-        if (!cache) {
-            console.log('No cache found for sessionId:', sessionId);
-            const obj = await getTaskBySessionId(sessionId);
-            const filesData = await getFilesBySessionId(sessionId);
-            console.log('Files associated with sessionId:', filesData);
-            if (!obj) {
-                return res.status(404).json(
-                    new apiError(404, 'No task found for the provided sessionId.')
-                );
-            }
-            console.log('Existing task found in DB:', obj);
-            taskId = obj.manus_task_id;
-            files = filesData.map(f => f.fileName);
-            await setRedisData({
-                key: `manus_task_${sessionId}`,
-                value: { manusTaskId: taskId, files: filesData.map(f => f.fileName) },
-                expirationInSeconds: 3600 // 1 hour
-            })
 
-        }
-        else {
-            taskId = cache.manusTaskId;
-            files = cache?.files || [];
-        }
+        // Always fetch task from database to get the latest task ID
+        const taskRecord = await getTaskBySessionId(sessionId);
+        if (!taskRecord) {
+            return res.status(404).json(
+                new apiError(404, 'No task found for the provided sessionId.')
+            );
+        }   
+        const taskId = taskRecord.manus_task_id;
+        // get files
+        const filesData = await getFilesBySessionId(sessionId);
+        const files = filesData.map(f => f.fileName);
+
         console.log('Polling Manus task with ID:', taskId);
         const data = await getManusTaskData(taskId);
         if (!data) {
@@ -66,8 +51,6 @@ export async function pollTask(req, res) {
             taskStatus: data.status,
             metadata: data.metadata
         });
-
-
     } catch (error) {
 
         console.error('Error polling task:', error);

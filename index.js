@@ -71,7 +71,7 @@ function isAllowedDomain(origin) {
 // dynamic CORS handler
 const corsOptionsDelegate = (req, callback) => {
     const origin = req.headers.origin;
-    console.log("CORS check for origin:", origin, req.headers);
+    console.log("CORS check for origin:", origin);
     // 1) allow all domains for /api/mtr
     if (req.path.startsWith("/api/mtr")) {
         req.isMTRAccess = true;
@@ -285,7 +285,7 @@ app.use("/api/email-outreach", emailOutreachRouter);
 // prompt builder
 app.use("/api/prompt-builder", promptBuilderRouter)
 
-app.use("/api/content-ai",manusRoute)
+app.use("/api/content-ai", manusRoute)
 
 app.get("/test-cors", (req, res) => {
     res.setHeader("Access-Control-Allow-Origin", req.headers.origin);
