@@ -16,7 +16,7 @@ export async function checkApiUserPassword({ email, password }) {
             .select("*")
             .eq("email", email)
             .single();
-
+        
         if (error) {
             console.error("Supabase select error in checkApiUserPassword:", error);
             throw new Error(`Error during login: ${error.message}`);

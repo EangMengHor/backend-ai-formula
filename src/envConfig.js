@@ -50,7 +50,10 @@ const requiredEnvVariables = [
     "NODE_ENV",
     "LISTEN_NOTE_API",
     "STRIPE_SECRET_KEY",
-    "MTR_FRONTEND_URL"
+    "MTR_FRONTEND_URL",
+    "JS_DOC_URL",
+    "UNCENSORED_MODEL",
+    "MANUS_API_KEY"
     // "FUTURE_HOUSE_URL"
 ];
 
@@ -149,7 +152,8 @@ const envVariables = {
     STRIPE_SECRET_KEY_JS: process.env.STRIPE_SECRET_KEY_JS,
     JS_DOC_URL: process.env.JS_DOC_URL,
     MTR_FRONTEND_URL: process.env.MTR_FRONTEND_URL,
-    UNCENSORED_MODEL: process.env.UNCENSORED_MODEL
+    UNCENSORED_MODEL: process.env.UNCENSORED_MODEL,
+MANUS_API_KEY: process.env.MANUS_API_KEY
 };
 
 export default envVariables;

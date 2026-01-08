@@ -41,6 +41,7 @@ import axios from "axios";
 import mtrDevDashboard from "./src/services/rest/routes/mtrDevDashboard.route.js";
 import taxFillingRouter from "./src/services/rest/routes/taxfilling.route.js";
 import mtrPersonaService from "./src/services/rest/routes/mtrPersonaService.route.js";
+import manusRoute from "./src/services/rest/routes/manus.route.js";
 // import fs from "fs";
 // Initialize Express application
 const app = express();
@@ -63,7 +64,7 @@ function isAllowedDomain(origin) {
 // dynamic CORS handler
 const corsOptionsDelegate = (req, callback) => {
     const origin = req.headers.origin;
-    console.log("CORS check for origin:", origin, req.headers);
+    console.log("CORS check for origin:", origin);
     // 1) allow all domains for /api/mtr
     if (req.path.startsWith("/api/mtr")) {
         req.isMTRAccess = true;
@@ -277,14 +278,13 @@ app.use("/api/email-outreach", emailOutreachRouter);
 // prompt builder
 app.use("/api/prompt-builder", promptBuilderRouter)
 
+app.use("/api/content-ai", manusRoute)
 
 app.get("/test-cors", (req, res) => {
     res.setHeader("Access-Control-Allow-Origin", req.headers.origin);
     res.setHeader("Access-Control-Allow-Credentials", "true");
     res.json({ message: "CORS working" });
 });
-
-
 
 app.get("/");
 
