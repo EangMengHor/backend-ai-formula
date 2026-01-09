@@ -82,8 +82,6 @@ export async function startNewTask(req, res) {
         const { sessionId, prompt, prevPrompts } = req.body;
         const userId = req.user.id;
 
-
-
         if (!sessionId) {
             return res.status(400).json(
                 new apiError(400, 'sessionId is required.')
@@ -206,7 +204,6 @@ export async function startNewTask(req, res) {
         return res.status(500).json(
             new apiError(500, null, 'Failed to start new task.' + error.message)
         )
-
     }
 }
 

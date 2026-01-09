@@ -12,7 +12,7 @@ const header = {
 
 export async function createNewTask(prompt, fileObject, taskId) {
     try {
-        console.log(taskId ? {
+        const payload = taskId ? {
             prompt: prompt,
             attachments: fileObject,
             agentProfile: "manus-1.6",
@@ -21,17 +21,11 @@ export async function createNewTask(prompt, fileObject, taskId) {
             prompt: prompt,
             attachments: fileObject,
             agentProfile: "manus-1.6"
-        })
-        const response = await axios.post(`${MANUS_ENDPOINT}/tasks`, taskId ? {
-            prompt: prompt,
-            attachments: fileObject,
-            agentProfile: "manus-1.6",
-            taskId: taskId
-        } : {
-            prompt: prompt,
-            attachments: fileObject,
-            agentProfile: "manus-1.6"
-        }, {
+        };
+        
+        console.log('Creating task with payload:', JSON.stringify(payload, null, 2));
+        
+        const response = await axios.post(`${MANUS_ENDPOINT}/tasks`, payload, {
             headers: header
         })
         
@@ -41,6 +35,12 @@ export async function createNewTask(prompt, fileObject, taskId) {
 
         return response.data.task_id;
     } catch (error) {
+        console.error('Manus API Error Details:', {
+            status: error.response?.status,
+            statusText: error.response?.statusText,
+            data: error.response?.data,
+            message: error.message
+        });
         throw new Error('Failed to create new task: ' + error.message);
     }
 }
