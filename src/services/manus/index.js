@@ -22,13 +22,13 @@ export async function createNewTask(prompt, fileObject, taskId) {
             attachments: fileObject,
             agentProfile: "manus-1.6"
         };
-        
+
         console.log('Creating task with payload:', JSON.stringify(payload, null, 2));
-        
+
         const response = await axios.post(`${MANUS_ENDPOINT}/tasks`, payload, {
             headers: header
         })
-        
+
         if (!response.data.task_id || response.status !== 200) {
             throw new Error('No task ID returned from Manus API');
         }

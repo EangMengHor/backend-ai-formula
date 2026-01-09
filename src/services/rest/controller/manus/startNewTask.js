@@ -156,10 +156,6 @@ export async function startNewTask(req, res) {
         if (intentRes.intent.includes("website")) {
             console.log(`[added files] because of detected intent : ${intentRes.intent}`);
             fileObject.push({
-                file_id: "file-bxWnXMvvK5zJtbjyeirvHg",
-                filename: "api-keys.txt"
-            })
-            fileObject.push({
                 file_id: "file-g6LTe9eKVdCro7EcKuVGBL",
                 filename: "multi-agent-platform-api.txt"
             })
