@@ -335,8 +335,12 @@ function splitTabularray(block, envName, cfg) {
     const caption = readTabularrayOption(optBracket, "caption");
     const label = readTabularrayOption(optBracket, "label");
 
-    // Decide parts
-    const { parts: partIdxSets } = computeParts(colCount, cfg);
+    // Calculate widths and enhance config for width-based splitting
+    const headerWidths = calculateColumnWidths(header);
+    const enhancedCfg = { ...cfg, headerWidths };
+
+    // Decide parts with enhanced config
+    const { parts: partIdxSets } = computeParts(colCount, enhancedCfg);
     const outEnv = (envName === "tblr" && cfg.convertTblrToLongtblr) ? "longtblr" : envName;
 
     const blocks = partIdxSets.map((idxs, i) => {
@@ -374,14 +378,23 @@ function rebuildTabularrayOptions(optB, caption, label) {
 }
 
 function buildQColspec(headerArr) {
-    // Weight by header text length, clamped to [0.8, 3.0]
+    // IMPROVED: Calculate weights based on actual content length with better scaling
     const lens = headerArr.map(h => Math.max(1, stripTexForWeight(h).length));
     const sum = lens.reduce((a, b) => a + b, 0) || 1;
+
     const weights = lens.map(L => {
-        const w = (L / sum) * headerArr.length;
-        return Math.min(3.0, Math.max(0.8, Number(w.toFixed(2))));
+        const proportional = L / sum;
+        const scaled = proportional * headerArr.length;
+        // More generous bounds: 0.5-5.0 instead of 0.8-3.0
+        const bounded = Math.min(5.0, Math.max(0.5, scaled));
+        return Number(bounded.toFixed(2));
     });
-    return `{|${weights.map(w => `Q[${w},l]`).join("|")}|}`;
+
+    // Normalize to preserve total width
+    const weightSum = weights.reduce((a, b) => a + b, 0);
+    const normalized = weights.map(w => Number((w * headerArr.length / weightSum).toFixed(2)));
+
+    return `{|${normalized.map(w => `Q[${w},l]`).join("|")}|}`;
 }
 
 function normalizeTabularraySpec(specB, qspec) {
@@ -479,7 +492,11 @@ function splitLongtable(block, cfg) {
     const header = normalized[0];  // Use normalized header
     const dataRows = normalized.slice(1);
 
-    const { parts: partIdxSets } = computeParts(colCount, cfg);
+    // Calculate widths and enhance config for width-based splitting
+    const headerWidths = calculateColumnWidths(header);
+    const enhancedCfg = { ...cfg, headerWidths };
+
+    const { parts: partIdxSets } = computeParts(colCount, enhancedCfg);
 
     const blocks = partIdxSets.map((idxs, i) => {
         const hdr = pick(header, idxs);
@@ -497,16 +514,23 @@ function splitLongtable(block, cfg) {
 }
 
 function buildLongtableColspec(headerArr, cfg) {
-    // proportional p{<fraction>\textwidth} with borders
+    // IMPROVED: Better proportional sizing for longtable
     const lens = headerArr.map(h => Math.max(1, stripTexForWeight(h).length));
-    let sum = lens.reduce((a, b) => a + b, 0) || 1;
+    const sum = lens.reduce((a, b) => a + b, 0) || 1;
 
-    // compute fractions with a floor, then renormalize to <= 1.0
     const min = cfg.longtableMinFrac;
-    let fracs = lens.map(L => Math.max(min, (L / sum) * (headerArr.length / headerArr.length))); // initial proportional
-    // normalize if sum > 1 (after floors)
+
+    // True proportional fractions (was buggy: multiplied by 1)
+    let fracs = lens.map(L => {
+        const proportion = L / sum;
+        return Math.max(min, proportion * 0.95);
+    });
+
+    // Normalize to ensure sum <= 0.95
     const tot = fracs.reduce((a, b) => a + b, 0);
-    if (tot > 1) fracs = fracs.map(f => f / tot);
+    if (tot > 0.95) {
+        fracs = fracs.map(f => (f * 0.95) / tot);
+    }
 
     const cols = fracs.map(f => `p{${f.toFixed(3)}\\textwidth}`);
     return `|${cols.join("|")}|`;
@@ -531,53 +555,141 @@ function captionForPart(base, i, total, cfg) {
     }
     return base + cfg.captionSuffixFmt.replace("{i}", String(i + 1));
 }
+
+/**
+ * Calculate approximate column widths based on content
+ * Returns array of relative widths (not normalized)
+ */
+function calculateColumnWidths(headerArr) {
+    const lens = headerArr.map(h => Math.max(1, stripTexForWeight(h).length));
+    const sum = lens.reduce((a, b) => a + b, 0) || 1;
+    return lens.map(L => L / sum);
+}
+
+/**
+ * Find optimal split points that balance total width
+ * Returns array of split indices (not including 0 or colCount)
+ */
+function findWidthBalancedSplits(widths, numParts, stickyCount) {
+    if (numParts <= 1) return [];
+
+    const nonStickyWidths = widths.slice(stickyCount);
+    const stickyWidth = widths.slice(0, stickyCount).reduce((a, b) => a + b, 0);
+    const nonStickyTotal = nonStickyWidths.reduce((a, b) => a + b, 0);
+
+    const targetWidth = (stickyWidth * numParts + nonStickyTotal) / numParts;
+
+    const splits = [];
+    let currentWidth = stickyWidth;
+    let currentIdx = 0;
+
+    for (let p = 0; p < numParts - 1; p++) {
+        while (currentIdx < nonStickyWidths.length && currentWidth < targetWidth) {
+            currentWidth += nonStickyWidths[currentIdx];
+            currentIdx++;
+        }
+        splits.push(stickyCount + currentIdx);
+        currentWidth = stickyWidth;
+    }
+
+    return splits;
+}
+
 function computeParts(colCount, cfg) {
-    const sticky = Math.max(1, Math.min(cfg.stickyCols || 1, colCount - 1)); // ensure at least 1 non-sticky col
+    const sticky = Math.max(1, Math.min(cfg.stickyCols || 1, colCount - 1));
     const nonSticky = Math.max(1, colCount - sticky);
 
-    // decide chunk size (non-sticky columns per part)
-    let chunk = null;
-    if (cfg.maxColsPerPart && cfg.maxColsPerPart > sticky) {
-        chunk = Math.max(1, cfg.maxColsPerPart - sticky);
-    } else if (cfg.maxCols && cfg.maxCols > sticky) {
-        chunk = Math.max(1, cfg.maxCols - sticky);
-    } else {
-        chunk = Math.max(1, Math.ceil(nonSticky / 2)); // fallback: halves
-    }
+    let numParts = 2;
 
-    const total = cfg.parts && cfg.parts > 1
-        ? cfg.parts
-        : Math.max(2, Math.ceil(nonSticky / chunk));
+    if (cfg.maxColsPerPart && cfg.maxColsPerPart > sticky) {
+        const chunk = Math.max(1, cfg.maxColsPerPart - sticky);
+        numParts = Math.max(2, Math.ceil(nonSticky / chunk));
+    } else if (cfg.maxCols && cfg.maxCols > sticky) {
+        const chunk = Math.max(1, cfg.maxCols - sticky);
+        numParts = Math.max(2, Math.ceil(nonSticky / chunk));
+    } else if (cfg.parts && cfg.parts > 1) {
+        numParts = cfg.parts;
+    }
 
     const parts = [];
-    for (let p = 0; p < total; p++) {
-        const start = sticky + p * chunk;
-        // Bounds check: skip if start is already beyond columns
-        if (start >= colCount) break;
-        const end = Math.min(sticky + (p + 1) * chunk, colCount);
-        const idxs = [];
-        for (let s = 0; s < sticky; s++) idxs.push(s);
-        for (let k = start; k < end; k++) {
-            // Extra safety: ensure index is within bounds
-            if (k < colCount) idxs.push(k);
+
+    // Width-based splitting if available
+    if (cfg.headerWidths && cfg.headerWidths.length === colCount) {
+        const splits = findWidthBalancedSplits(cfg.headerWidths, numParts, sticky);
+
+        for (let p = 0; p < numParts; p++) {
+            const idxs = [];
+
+            // Sticky columns
+            for (let s = 0; s < sticky; s++) {
+                idxs.push(s);
+            }
+
+            // Non-sticky range
+            const startCol = p === 0 ? sticky : splits[p - 1];
+            const endCol = p === numParts - 1 ? colCount : splits[p];
+
+            for (let k = startCol; k < endCol; k++) {
+                idxs.push(k);
+            }
+
+            if (idxs.length > sticky) {
+                parts.push(idxs);
+            }
         }
-        if (idxs.length > sticky) parts.push(idxs);
+    } else {
+        // Improved column-count-based splitting (no gaps)
+        for (let p = 0; p < numParts; p++) {
+            const idxs = [];
+
+            for (let s = 0; s < sticky; s++) {
+                idxs.push(s);
+            }
+
+            // Fixed: continuous distribution
+            const nonStickyStart = Math.floor(p * nonSticky / numParts);
+            const nonStickyEnd = Math.floor((p + 1) * nonSticky / numParts);
+
+            for (let k = nonStickyStart; k < nonStickyEnd; k++) {
+                const actualIdx = sticky + k;
+                if (actualIdx < colCount) {
+                    idxs.push(actualIdx);
+                }
+            }
+
+            if (idxs.length > sticky) {
+                parts.push(idxs);
+            }
+        }
     }
-    // If something degenerated, ensure at least two parts with valid indices
+
+    // Fallback
     if (parts.length < 2) {
-        const mid = Math.min(sticky + Math.ceil(nonSticky / 2), colCount);
+        const mid = sticky + Math.ceil(nonSticky / 2);
         parts.length = 0;
+
         const part1 = [];
         const part2 = [];
-        for (let s = 0; s < sticky; s++) { part1.push(s); part2.push(s); }
-        for (let k = sticky; k < mid; k++) part1.push(k);
-        for (let k = mid; k < colCount; k++) part2.push(k);
+
+        for (let s = 0; s < sticky; s++) {
+            part1.push(s);
+            part2.push(s);
+        }
+
+        for (let k = sticky; k < mid && k < colCount; k++) {
+            part1.push(k);
+        }
+        for (let k = mid; k < colCount; k++) {
+            part2.push(k);
+        }
+
         if (part1.length > sticky) parts.push(part1);
         if (part2.length > sticky) parts.push(part2);
-        // Final fallback: if still degenerate, make single valid part with all columns
+
         if (parts.length === 0) {
             parts.push([...Array(colCount).keys()]);
         }
     }
+
     return { sticky, parts };
 }
