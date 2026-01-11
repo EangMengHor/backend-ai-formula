@@ -31,7 +31,163 @@ i above instruction if i have specify "Multi agent api" or "platform API" then f
 
 i am providing list of apis that enables multi agent ai capabilities.
 
-read file "multi-agent-platform-api.txt" which has list of api and description on how to use them in app. 
+I am providing you with a list of APIs that you need to understand and apply across all apps. These APIs enable the integration of a multi-agent AI system into each of our website applications. Apply this mechanism correctly to every app (if multiple, apply to each one). Each job takes around 10-15 minutes, so adjust the UI accordingly (e.g., show progress indicators or loading states). The API workflow is as follows: 
+
+1. Hard-coded login API: 
+   - Call the login API when the user lands on the app page to establish a logged-in session. 
+   - Use hard-coded credentials to obtain access token, refresh token, and user ID. 
+   - Persist access token, refresh token, and user ID in localStorage. 
+
+2. Create new session API: 
+   - After login, call the create-new-session API. 
+   - Provide prompt and user ID in the request. 
+   - This creates a new AI session, allowing subsequent calls to agentic chat or document upload APIs. 
+
+3. Main interaction APIs (dynamic): 
+   - Vectorize selected file API (only if files are uploaded). 
+   - Start agentic chat API. 
+   - Call vectorization first if files are available and the app supports file upload. 
+   - If no files, directly call the agentic chat API with the prompt. 
+
+Steps 1 and 2 are mostly static. Step 3 is dynamic, so analyze each project carefully: 
+   - Check if the app/service has a file upload feature. If yes, implement file vectorization API. If no, completely skip file-related APIs. 
+   - Determine how prompts are handled: 
+     - If the app allows users to enter prompts manually, pass the user input directly to the API. 
+     - If the app is simple/pre-built (user selects configuration or clicks a button without manual prompt input), create predefined prompts based on user selections or use static prompts. 
+     - For multiple services with static forms: generate dynamic prompts from form inputs. 
+     - For highly static services: hardcode the prompt. 
+   - When the user activates the service, automatically populate and send the appropriate prompt to the API. 
+
+Implement an authentication wrapper: 
+   - All APIs after login require Authorization header: Bearer <access_token>. 
+   - If any API returns 401/402 (expired token), automatically call the login API again to refresh tokens, update localStorage, and retry the failed request. 
+
+Login API details: 
+   - Endpoint:https://socket-server-lke3f.ondigitalocean.app/api/auth/login
+   - Method: POST 
+   - No special headers required 
+   - Request body (JSON): { "email": "testuser_1748679648640", "password": "password123" } 
+   - Successful response example: { "statuscode": 200, "message": "Login successful, tokens generated successfully", "data": { "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6...asdaswqc1", "refreshToken": "eyJhb...asd", "user": { "id": "63d71cbe-c9b3-4c39-b9da-a2a91ad94e05", "email": "testuser_1748679648640", ... } }, "success": true } 
+
+Persist access token so it can be used in bearer token in authentication header and also userId for some apis into local storage. Also i want you to create auth wrapper where you wrap the api call inside that wrapper so if api return 401 or 402 then wrapper must recall the login api, store new token and then retry the api call so access token is fresh. After that move to 2nd api. When user want to use ai service we must have session created that means to call vectorization api and agentic chat api you must call this first. For that you need to use uuid if possible download the uuid v4 or generate the uuid with vanilla JS after that persist that session id which links all files (if any) and prompt and response together. 
+
+API endpoint: https://socket-server-lke3f.ondigitalocean.app/webhook/create-new-chat 
+POST request 
+Request body: { "prompt": "asd", "userId": "63d71cbe-c9b3-4c39-b9da-a2a91ad94e05" } <sessionid that you generated, this is just example> 
+
+Response: [ { "id": 5263, "userid": "63d71cbe-c9b3-4c39-b9da-a2a91ad94e05", "chatname": "Random Input Query", "sessionid": "3b6c45c7-5e35-4eef-8b50-7f2709ef7f72", "created_at": "2026-01-01T11:26:52.597027", "isExploited": false, "exploitationCount": 0, "options": {} } ] 
+
+After this you can continue to vectorization api. 
+
+3. Vectorization file api: use this api before chat api and after session creation api. 
+https://socket-server-lke3f.ondigitalocean.app/webhook/vectorize-documents 
+POST request 
+This api dont need JSON body it requires form data object which has 3 fields 
+First one is hard coded text field 1. type = "chat" 
+Second - text 2. sessionId: that you generated in frontend 
+Third - file binary 3. data: file must be here 
+If example data: (binary) sessionId: 3b6c45c7-5e35-4eef-8b50-7f2709ef7f72 type: chat 
+- only PDF file, word , text file allowed . no image ,video. 
+4. Chat api endpoint: https://socket-server-lke3f.ondigitalocean.app/api/core/chating 
+POST api. This is SSE api that means it will stream the events, this is not normal REST api. 
+Request body: { "prompt": "check this document\n", "sessionId": "3b6c45c7-5e35-4eef-8b50-7f2709ef7f72", "mode": "quick", "isSwarm": true, "swarmIds": [], "isAutoSwarm": true, "workflowId": null, "collectionIds": [], "intentModel": [], "persistantAgent": [] } 
+
+Only focus on first 2 fields which is prompt and sessionId, everything else will be exact hard coding of example provided above. 
+
+Response events will be: 
+retry: 5000 
+event: conversationId data: {"cid":"f2e7720a-7644-4726-ae0c-63021d62ee45","conversationId":"f2e7720a-7644-4726-ae0c-63021d62ee45"} 
+event: loadingStatus data: {"cid":"f2e7720a-7644-4726-ae0c-63021d62ee45","status":"Waking Agents"} 
+event: swarmId data: {"cid":"f2e7720a-7644-4726-ae0c-63021d62ee45","swarmId":43156} 
+event: ping data: {"cid":"f2e7720a-7644-4726-ae0c-63021d62ee45","ts":1767274547096} 
+event: finalResponse data: {"cid":"f2e7720a-7644-4726-ae0c-63021d62ee45","content":""} 
+
+----
+
+in this events finalResponse event is token of the response that means you will have multiple finalResponse with 1 word or Token
+
+you need to handle that case in frontend and token by token merge it and show the streaming answer to user.
+
+example handler look like this for this : 
+       const reader = response.body.getReader();
+      const processStream = async () => {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+            const parts = buffer.split("\n\n");
+            buffer = parts.pop();
+
+            for (const part of parts) {
+              if (!part.trim()) continue;
+
+              const lines = part.split("\n");
+              let eventType = "message";
+              let dataStr = "";
+
+              for (const line of lines) {
+                if (line.startsWith("event:"))
+                  eventType = line.replace("event:", "").trim();
+                else if (line.startsWith("data:"))
+                  dataStr += line.replace("data:", "").trim();
+              }
+
+              let data = {};
+              try {
+                data = JSON.parse(dataStr);
+              } catch {
+                data = { content: dataStr };
+              }
+
+              handleEvents({ type: eventType, ...data });
+            }
+          }
+        };
+
+
+Description: most important ones are loadingStatus, swarmId and finalResponse. Loading status is stringified version of current status. SwarmId indicates that agent is completed. FinalResponse is stream of tokens from ai where agent is streaming the response so create logic where you capture all the events from finalResponse event and show the merged view of response to user. 
+
+For Swarm ID:
+since this is multi agent system we spin multiple agent and swarmId can be used to fetch the detail of agent , goal of agent , response of agent , interaction with other agent of agent.
+
+here is api if you need to do that.
+
+API : https://socket-server-lke3f.ondigitalocean.app/webhook/get-persona-response
+POST request 
+Request Body: {
+    "id": Integer
+}
+Example Request Body : 
+{
+    "id": 43329
+}
+
+Response Fromat
+{
+    "id": 43329,
+    "created_at": "2026-01-07T08:53:48.193077+00:00",
+    "personaId": "2",
+    "goal": "Collaborate directly with Neo by participating in the interactive team session, providing tactical input and feedback. Use the ARCS framework to enhance the strategic plan through active communication, leveraging her technical analysis skills and securing information flow with Neo.",
+    "output": "\n    <|agent|> \n    <|title| Trinity <|title|>\n    <|goal| Collaborate directly goals <|goal|>\n    <|team| \"Neo\" <|team|>\n    hi i am ai agent.   <|end|>\n    ",
+    "nextNode": [],
+    "conversationIdentifier": -1,
+    "sessionId": "a157d03b-fe89-4f13-850c-b6e4731404da"
+}
+output field includes title of agent(name) , goal , other agent and actual response. 
+
+so create string parser for that.
+
+---- end of swarm ID
+
+Flow of api call 
+1. login api 
+2. create new session when user change the service or open the new service 
+3. call vectorize file api when user drag and drop the file 
+4. if no file upload feature then call chat api 
+5. if files are uploaded then call chat api 
+
+Make sure this when using vectorize file api - you must not call vectorize file api at once, if user upload more than 1 file then you are allowed to only call the api for first document and after that document is done then only call api for 2nd file. So each file will be uploaded sequentially one by one. Not all in parallel. When uploading the file sessionId will be same one for one service. That means user is using the app and uploaded 3-4 file then all the files will fall into 1 sessionid (until user change the service /app completely) so dont generate new sessionId for each file if user bunch upload the file.
 
 only use them when
 1. i have specifically told you to add the multi agent api or platform api feature or in my instruction.
@@ -155,10 +311,7 @@ export async function startNewTask(req, res) {
         // add additional files when website intent is detected
         if (intentRes.intent.includes("website")) {
             console.log(`[added files] because of detected intent : ${intentRes.intent}`);
-            fileObject.push({
-                file_id: "file-g6LTe9eKVdCro7EcKuVGBL",
-                filename: "multi-agent-platform-api.txt"
-            })
+         
         }
         console.log('Files to be sent to Manus API:', fileObject);
 
