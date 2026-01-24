@@ -107,8 +107,8 @@ export async function preprocessManusResponse(manusData) {
                         // Check if it's a JSON file that might be a presentation
                         // Check both fileName and fileUrl for .json (fileUrl may have .json before query params)
                         const isJsonFile = contentItem.fileName?.includes('.json') ||
-                                         contentItem.fileUrl?.includes('.json') ||
-                                         contentItem.fileUrl?.includes('c2xpZGVz'); // base64 for "slides"
+                            contentItem.fileUrl?.includes('.json') ||
+                            contentItem.fileUrl?.includes('c2xpZGVz'); // base64 for "slides"
 
                         if (isJsonFile) {
                             console.log('Detected potential presentation file:', contentItem.fileName || contentItem.fileUrl);
