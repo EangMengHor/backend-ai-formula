@@ -2,7 +2,6 @@ import { Server as SocketIOServer } from "socket.io";
 import express from "express";
 import http from "http";
 // import https from "https";
-import handleSocketService from "./src/services/socket/main.js";
 import cors from "cors";
 import { getSupabaseClient } from "./src/db/connectdb.db.js";
 import { initializeRedis } from "./src/db/redis.js";
@@ -20,7 +19,6 @@ import { chatSessionHistoryRouter } from "./src/services/rest/routes/chatSession
 import { rapidApiNewsRouter } from "./src/services/rest/routes/rapidApiNews.route.js";
 import { auth } from "./src/services/rest/routes/auth.route.js";
 import { comparePassword } from "./src/db/services/auth/becrypt.js";
-import { decodeAccessToken } from "./src/auth/token.js";
 import { agenticAutomationRouter } from "./src/services/rest/routes/agenticAutomation.route.js";
 import voiceToVoiceRouter from "./src/services/rest/routes/voiceToVoice.routes.js";
 import utility from "./src/services/rest/routes/utilitys.route.js";
@@ -37,7 +35,6 @@ import mtrRouter from "./src/services/rest/routes/mtr.route.js";
 import emailOutreachRouter from "./src/services/rest/routes/emailOutreach.js";
 import { promptBuilderRouter } from "./src/services/rest/routes/promptBuilder.route.js";
 import proxy from "express-http-proxy";
-import axios from "axios";
 import mtrDevDashboard from "./src/services/rest/routes/mtrDevDashboard.route.js";
 import taxFillingRouter from "./src/services/rest/routes/taxfilling.route.js";
 import mtrPersonaService from "./src/services/rest/routes/mtrPersonaService.route.js";
@@ -61,6 +58,7 @@ const allowedPatterns = [
     /^http?:\/\/localhost(:\d{1,5})?$/,
     /^https?:\/\/([a-zA-Z0-9-]+\.)*base44\.app$/,
     /^https?:\/\/([a-zA-Z0-9-]+\.)*manus\.computer$/,
+    /^https?:\/\/[a-zA-Z0-9-]+\.ondigitalocean\.app$/,
 ];
 
 // core logic
