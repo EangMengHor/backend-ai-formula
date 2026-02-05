@@ -396,6 +396,7 @@ Very Important message:
                 this.logActivity("DocumentGenerator", `Processed sections: ${processedSections}/${sectionsToAdd}`, { results });
                 this.onLoadingStatus?.('info', `Processing section ${existingSections.length + 1}/${remainingSections + existingSections.length + 1}`);
             }
+
             this.logActivity("DocumentGenerator", `Section expansion completed: ${results.length} sections generated`, { results });
 
             return results;
@@ -774,6 +775,7 @@ IMPORTANT:
 `),
             new SystemMessage(`only use \\safeincludegraphics rather then \\includegraphics`),
             new HumanMessage(`this is the section that you have to generate content for : <section>${sec?.sectionInfo || "not yet"}<section> so this doesn't means you always have to put it as a heading , if the flow of document dont require breakage then you can just continue without any heading or section name. means you can use the section as a internal route also. so both breakage and internal route is ok. decide intelligently as you want to make the flow of document more better and readable. make sure you dont give any intro or conclusion after generating and also dont wrap the content in \`\`\`tex etc. directly give the content in tex format. because your output is going to be directly added in tex file and we want to make it look like 1 concise document. so just start from the main part dont give any thing like 'here is your tex' etc. dont need this. start generating (no comments needed.)`),
+            new HumanMessage(`do not use any tables, i dont want table.`),
             new HumanMessage(`your main goal will be to focus on the section that , but just to align with the users intent i give you the prompt that user gave. dont give it more weightage then the section that i gave you , this is just to align with the user intent  : ${this.prompt || "not yet"} || ${currDateInStr()} so give me most accurate and data driven content. never use placeholder values for data driven answer 
                 ex.
                 Wrong > "stock price for [stock] is [placeholder]
