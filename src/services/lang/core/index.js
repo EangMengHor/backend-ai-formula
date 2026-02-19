@@ -16,7 +16,7 @@ import { deductCredit } from "../../mtr/deductCredit.js";
 export async function chatCore(
     prompt,
     sessionId,
-    mode,
+    mode,   
     isSim = false,
     simIds = [],
     isAutoSim = false,
@@ -60,6 +60,7 @@ export async function chatCore(
             console.log("Exploiting user context, exiting chat workflow.");
             return;
         }
+
         const StateAnnotation = Annotation.Root({
             // Knowledge Base
             knowledge: Annotation, // Object: Knowledge base for the process
