@@ -60,6 +60,7 @@ const allowedPatterns = [
     /^https?:\/\/([a-zA-Z0-9-]+\.)*manus\.computer$/,
     /^https?:\/\/[a-zA-Z0-9-]+\.ondigitalocean\.app$/,
     /^https?:\/\/relayapr\.com$/,
+    /^https?:\/\/([a-zA-Z0-9-]+\.)*axiomos\.tech$/,
 ];
 
 // core logic
