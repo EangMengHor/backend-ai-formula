@@ -24,15 +24,24 @@ function isTaxlensDomain(str) {
         const hostname = parsed.hostname.toLowerCase();
         const labels = hostname.split('.').reverse();
 
-        const endsWithTaxlens = labels[0] === 'ai' && labels[1] === 'taxlens';
-        const isExact = hostname === 'taxlens.ai';
+        // taxlens.ai and *.taxlens.ai
+        const isTaxlens = 
+            labels[0] === 'ai' && 
+            labels[1] === 'taxlens';
 
-        return endsWithTaxlens || isExact;
+        // manus.computer and *.manus.computer
+        const isManus = 
+            labels[0] === 'computer' && 
+            labels[1] === 'manus';
+
+        // exact match taxlens.ai (already covered above, but kept for clarity)
+        const isExactTaxlens = hostname === 'taxlens.ai';
+
+        return isTaxlens || isManus || isExactTaxlens;
     } catch (e) {
         return false;
     }
 }
-
 export async function mtrApiKeyMiddleware(req, res, next) {
     try {
         const origin = req.get('origin') || '';
