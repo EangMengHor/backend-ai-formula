@@ -167,22 +167,23 @@ const FrameworkToolFn = async function (props) {
     }
 };
 
-const quantumScoringTool = (sessionId) => tool(
-    async function (props) {
-        try {
-            const { decision, risk_tolerance } = props;
-            const score = await queryDecision(decision, risk_tolerance);
-            quantumScoringStore(decision, risk_tolerance, score, sessionId);
-            console.log(`[quantumScoring] Decision scored`, { decision, risk_tolerance, score });
-            return `the confidence score for decision "${decision}"(Risk:${risk_tolerance}) is: ${score}`;
-        } catch (error) {
-            console.error("[quantumScoring] Error:", error.message);
-            return `Error in quantum scoring: ${error.message} `;
-        }
-    },
-    {
-        name: "quantumScoring",
-        description: `Use this tool ONLY when the user is comparing or evaluating a specific, clearly defined decision and needs a statistically validated confidence score to support that decision.
+const quantumScoringTool = (sessionId) => {
+    return tool(
+        async function (props) {
+            try {
+                const { decision, risk_tolerance } = props;
+                const score = await queryDecision(decision, risk_tolerance);
+                quantumScoringStore(decision, risk_tolerance, score, sessionId);
+                console.log(`[quantumScoring] Decision scored`, { decision, risk_tolerance, score });
+                return `the confidence score for decision "${decision}"(Risk:${risk_tolerance}) is: ${score}`;
+            } catch (error) {
+                console.error("[quantumScoring] Error:", error.message);
+                return `Error in quantum scoring: ${error.message} `;
+            }
+        },
+        {
+            name: "quantumScoring",
+            description: `Use this tool ONLY when the user is comparing or evaluating a specific, clearly defined decision and needs a statistically validated confidence score to support that decision.
 
 This tool runs 1000 Monte Carlo simulations against the decision under the given risk tolerance and returns a confidence assessment of High, Moderate, or Low. 
 
@@ -207,13 +208,14 @@ IMPORTANT LIMITATIONS TO KNOW:
 DECISION FORMATTING RULE:
 The decision passed to this tool must be a single, concise, actionable statement. Bad: "what is the best strategy for our company". Good: "expand into Vietnam via local distributor partnership with a $50,000 budget".`,
 
-        schema: z.object({
-            decision: z.string().describe("A single, concise, actionable decision statement. Must be specific enough to be meaningful. Example: 'Launch e-commerce channel in Philippines before opening a physical office'"),
-            risk_tolerance: z.enum(["low", "moderate", "high"]).describe("The risk tolerance level for evaluating this decision. Use low for conservative/safe assessments, moderate for balanced, high for aggressive growth scenarios")
-        })
-    }
-)
+            schema: z.object({
+                decision: z.string().describe("A single, concise, actionable decision statement. Must be specific enough to be meaningful. Example: 'Launch e-commerce channel in Philippines before opening a physical office'"),
+                risk_tolerance: z.enum(["low", "moderate", "high"]).describe("The risk tolerance level for evaluating this decision. Use low for conservative/safe assessments, moderate for balanced, high for aggressive growth scenarios")
+            })
+        }
+    )
 
+}
 const internetSearchTool = tool(
     InternSearchToolFn,
     {
