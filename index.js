@@ -59,6 +59,7 @@ const allowedPatterns = [
     /^http?:\/\/localhost(:\d{1,5})?$/,
     /^https?:\/\/([a-zA-Z0-9-]+\.)*base44\.app$/,
     /^https?:\/\/([a-zA-Z0-9-]+\.)*manus\.computer$/,
+    /^https?:\/\/([a-zA-Z0-9-]+\.)*manus\.space$/,
     /^https?:\/\/[a-zA-Z0-9-]+\.ondigitalocean\.app$/,
     /^https?:\/\/relayapr\.com$/,
     /^https?:\/\/([a-zA-Z0-9-]+\.)*axiomos\.tech$/,
