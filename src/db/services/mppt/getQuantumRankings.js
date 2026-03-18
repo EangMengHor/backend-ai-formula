@@ -1,12 +1,13 @@
 import { getSupabaseClient } from "../../connectdb.db.js";
 import { mpptQuantumRanking } from "../../tables.js";
 
-export async function getQuantumRankings() {
+export async function getQuantumRankings(sessionId) {
     try {
         const supabase = await getSupabaseClient();
         const { data, error } = await supabase
             .from(mpptQuantumRanking)
             .select("id, created_at, decisionText, confidence, risk_tolerence")
+            .eq("sessionId", sessionId)
             .order("created_at", { ascending: false });
 
         if (error) {
