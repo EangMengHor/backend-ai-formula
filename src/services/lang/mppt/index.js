@@ -21,93 +21,6 @@ import { getSessionFiles } from "../../../db/services/mppt/getSessionFiles.js";
 import { queryDecision } from "../../quantum/query.js";
 import { quantumScoringStore } from "../../../db/services/mppt/quantumScoringStore.js";
 
-// tools
-const ans2 = `<o>
-**Tesla 5-Year Investment Strategy and 4-Year Decision Framework**
-
-**1. Investment Decision for the Next 4 Years (2026–2030):**
-- **Neutral-to-Cautious Buy or Hold:** Given Tesla’s current valuation (rich on forward and trailing earnings), high volatility, and an analyst consensus around “Hold” (with a $420 12-month price target), a balanced investor should treat TSLA as a high-potential but high-risk satellite position for the next four years.
-- **Rationale:** Consensus expects revenue to grow from ~$105B (2026) to ~$120B (2027), with EPS recovering but volatile ($2.00–$2.81). The core auto business is pressured, but energy storage is ramping fast and could become a large, less cyclical profit stream. The biggest wildcard is robotaxi/autonomy—potentially massive, but realization by 2030 is uncertain.
-
-**2. 5-Year Investment Strategy — Model Portfolio Playbook**
-   
-**A. Role in Portfolio & Position Sizing**
-- Treat TSLA as a satellite/high-conviction growth position, not a core anchor unless risk tolerance is very high.
-- Position sizing rules by risk:
-    - Conservative: 2% initial, hard cap 4%
-    - Moderate: 3–5% initial, 7–8% cap
-    - Aggressive: 6–10% initial, 12%+ only for active risk-takers
-
-**B. Entry Plan**
-- Build exposure with staged, hybrid dollar-cost-averaging (DCA):
-    - Initial deploy 25–35% now (or after a 15–20% pullback if already at highs)
-    - Remainder in monthly/quarterly tranches over 12–18 months
-    - Reserve cash for opportunistic adds after 15–30% drawdowns or company-specific panic (if thesis intact)
-
-**C. Core/Tactical Split**
-- Core sleeve (70–80%): Held for 5-year horizon, rarely traded.
-- Tactical sleeve (20–30%): Use to buy dips, trim rallies, fund hedges.
-
-**D. Scenario-Driven Position Rebalancing**
-- **Bull Case (robotaxi proves viable, energy scales fast):**
-    - Let position approach upper target.
-    - Add on confirmation of strong autonomy/energy results.
-- **Base Case (steady energy growth, auto matures, autonomy still developing):**
-    - Maintain target, rebalance by DCA.
-    - Trim if stock runs ahead of fundamentals.
-- **Bear Case (auto/energy underperform, autonomy stagnant, valuation compresses):**
-    - Cut 50% or more, only keep core.
-    - Avoid new buys.
-- **Thesis Failure (clear fundamental breakdown):**
-    - Exit most or all.
-
-**E. Explicit Exit/Review Rules**
-- Quarterly reviews after earnings (+ major headlines):
-    - Review deliveries, auto and energy gross margins, free cash, energy deployment, autonomy progress.
-- Annual deep-dive: Scorecard on auto competitiveness, energy ramp, autonomy/FSD, manufacturing, management.
-- Trim position if above target weight after large rallies.
-- Add only if multiple business lines show real, repeatable profit momentum.
-- Exit if 2+ “thesis break” signals appear (see below).
-
-**F. Red Flags/“Thesis Break” Triggers**
-- Another 2 years of weak/dropping vehicle deliveries with no big profit from energy.
-- Auto/energy operating/gross margins fall and don’t recover.
-- FSD/robotaxi regulatory/commercial progress stalls or falls behind rivals.
-- Management/gov credibility faulters; bad capital allocation.
-
-**G. Hedging and Risk Controls**
-- Size first! Avoid permanent hedges.
-- Use index diversification, tech/electrification peers to offset risk.
-- Consider put spreads/collars on tactical sleeve during major risk windows (earnings, regulatory events).
-- Use tax-aware discipline in trimming/hedging.
-
-**H. Review Triggers for Buying More**
-- Energy revenue/margins growing sequentially/compounding.
-- Auto gross margins rise on cost-down, not just price rises.
-- FSD subscriptions/robotaxi show commercial progress (not just “soon” narrative).
-- Lower-cost new vehicle platform launches successfully.
-
-**3. Key Scenario & Tactical Rules**
-- Add after 15–30% pullback if thesis intact (fundamental improvement, not just price drop).
-- Trim 10–20% after 40–50% rally or if position > target cap.
-- Only average down when 2–3 business lines show clear profit progress.
-- DCA should pause if overall position is at/above upper cap or valuation > growth.
-
-**4. Model Example for Moderate Risk Investor**
-- Strategic weight: 5–6% of portfolio, 7–8% hard cap.
-- Initial buy: 1.5%.
-- DCA: 0.25%/mo for 12–18 months.
-- Keep 1% dry powder for drawdowns.
-- Quarterly/annual review decides trim/add/hold.
-- Exit 50–100% if 2 thesis-break triggers appear.
-
-**5. Summary:**
-For the next 4 years, TSLA is a high-risk, high-reward investment. Favorable execution on energy storage and margin recovery can support returns, but the premium stock price already assumes future breakthroughs (especially in autonomy/robotaxi). The wise path is a disciplined, scenario-based allocation, strict review/position rules, and a willingness to trim on euphoria or cut exposure if business performance disappoints, all while using DCA and tactical adds to manage volatility. Treat robotaxi and humanoid robotics as options with potential, but not base-case revenue drivers. Watch for tangible delivery/profit growth in energy and improved auto margins for any substantial increase in allocation.
-</o>
-<decisions>
-<Thorough scenario-based mapping of Tesla's financials, risks, and competitive edge was performed using latest consensus and industry data>
-<Treated Tesla as high-conviction satellite, not core, due to volatility and valuation>
-</decisions>`
 
 const generalHeliosPrompt = `Your mandate is to produce reliable, evidence-disciplined, regulator-aware work product that is 
 clear, useful, and professionally formatted. 
@@ -389,7 +302,7 @@ export class MPPT {
         onStreamingOutput = () => { }
     }) {
         this.prompt = prompt;
-        this.chatMemory = chatMemory;
+        this.chatMemory = trimChatMemory(chatMemory);
         this.isInternetSearchEnabled = isInternetSearchEnabled;
         this.ARXKnowledgeGuardrail = ARXKnowledgeGuardrail;
         this.userId = userId || uuidv4();
@@ -529,9 +442,9 @@ export class MPPT {
 
 example
 
-    < o >
+    <o>
     the tesla stock related report is here 
-                                </o >
+                                </o>
     <decisions>
         <tesla stock price prediction for your scenario was 200 USD Up>
         <tesla stock velocity prediction for your scenario was 20% up every year>
@@ -549,11 +462,8 @@ example
                     }
                 }),
                 ...this.chatMemory.map(i => {
-                    return i.type == "user" ? {
-                        role: "user",
-                        content: i.content
-                    } : {
-                        role: "assistant",
+                    return {
+                        role: i.role,
                         content: i.content
                     }
                 }),
@@ -565,13 +475,13 @@ example
 
             const parsed = parseDecisionBlock(finalAgentResponse.content);
 
-            await this.decisionLogging(parsed.decisions);
-
             await updateMpptJobStatus({
                 jobId: this.jobId,
                 status: "completed",
                 answer: parsed.output
             });
+
+            await this.decisionLogging(parsed.decisions);
 
             console.log("[MPPT] All phases completed. Final thinking context:", this.thinkingContext);
         } catch (error) {
@@ -692,7 +602,7 @@ example
                 new SystemMessage(quantumToolPrompt),
                 // provide thinking context.
                 ...this.chatMemory.map(i => {
-                    return i.type == "user" ? new HumanMessage(i.content) : new AIMessage(i.content)
+                    return i.role === "user" ? new HumanMessage(i.content) : i.role === "assistant" ? new AIMessage(i.content) : new SystemMessage(i.content)
                 }),
             ]
 
@@ -728,8 +638,10 @@ example
             console.log("[MPPT][initialAgent] Raw agent response:", ans);
             let finalJson;
             if (ans.length > 0) {
+                // Use the LAST AI message — earlier messages may be acknowledgements of chat memory context
+                const lastMessage = ans[ans.length - 1];
                 try {
-                    finalJson = JSON.parse(ans[0]);
+                    finalJson = extractJson(lastMessage);
                 } catch (e) {
                     console.error("[MPPT][initialAgent] Failed to parse JSON:", e.message);
                     throw new Error("Failed to parse JSON: " + e.message);
@@ -784,22 +696,25 @@ example
                 .map(i => i.content)
                 .filter(i => i !== undefined && i !== "");
 
+            // Use the LAST AI message — the most complete reasoning result
+            const lastAns = ans.length > 0 ? ans[ans.length - 1] : null;
+
             await updateBranchStatus({
                 dbId,
                 status: "completed",
-                result: ans.length > 0 ? ans[0] : null
+                result: lastAns
             })
 
-            if (ans.length > 0) {
+            if (lastAns) {
                 console.log(`[MPPT][thinkingBranchAgent] Branch completed: ${title} `);
             } else {
                 console.warn(`[MPPT][thinkingBranchAgent] No result for branch: ${title} `);
             }
 
-            return ans.length > 0 ? {
+            return lastAns ? {
                 title,
                 goal,
-                result: ans[0]
+                result: lastAns
             } : null;
         }
         catch (error) {
@@ -812,6 +727,33 @@ example
         }
     }
 
+}
+
+function trimChatMemory(memory) {
+    if (!Array.isArray(memory)) return [];
+    if (memory.length <= 30) return memory;
+    // keep first 10 + last 20 = 30 max
+    return [...memory.slice(0, 10), ...memory.slice(-20)];
+}
+
+function extractJson(text) {
+    // 1. Direct parse
+    try { return JSON.parse(text); } catch { }
+
+    // 2. Strip markdown code block (```json ... ``` or ``` ... ```)
+    const codeBlock = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+    if (codeBlock) {
+        try { return JSON.parse(codeBlock[1].trim()); } catch { }
+    }
+
+    // 3. Find the first { ... } span in the text
+    const first = text.indexOf("{");
+    const last = text.lastIndexOf("}");
+    if (first !== -1 && last > first) {
+        try { return JSON.parse(text.slice(first, last + 1)); } catch { }
+    }
+
+    throw new Error("Could not extract valid JSON from response");
 }
 
 function parseDecisionBlock(input) {
