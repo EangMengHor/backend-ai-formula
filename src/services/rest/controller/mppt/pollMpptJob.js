@@ -15,10 +15,13 @@ export async function pollMpptJob(req, res) {
                 })
             )
         }
-        const [data, quantumRankings] = await Promise.all([
-            getMpptJob(jobId),
-            getQuantumRankings()
-        ]);
+
+        const data = await getMpptJob(jobId);
+        const sessionId = data?.sessionId || null;
+        let quantumRankings = [];
+        if (sessionId) {
+            quantumRankings = await getQuantumRankings(sessionId);
+        }
 
         // Format branches as an array: if generalContent, keep as string; else, array of objects grouped by phase
         let formattedBranches = [];
