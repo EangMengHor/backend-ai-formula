@@ -12,6 +12,7 @@ export const GPTo3_mini = "o3-mini";
 export const GPT4_1_NANO = "gpt-4.1-nano-2025-04-14";
 export const GPTSearch = "gpt-4o-search-preview-2025-03-11";
 export const GPT5 = "gpt-5.1-2025-11-13"
+export const GPT5_4 = "gpt-5.4-2026-03-05"
 // anthropic
 export const CLAUDE_sonnat = "claude-3-5-sonnet-20240620";
 export const CLAUDE_3_5_haiku = "claude-3-haiku-20240307";
