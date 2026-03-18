@@ -23,18 +23,22 @@ export async function createNewBlockchainEvent({
             throw new Error("decisionString must be a valid string");
         }
 
-        const privateKeyPem = envVariables.BLOCKCHAIN_PRIVATE_KEY;
+        const rawKey = envVariables.BLOCKCHAIN_PRIVATE_KEY;
 
-        if (!privateKeyPem) {
+        if (!rawKey) {
             throw new Error("Missing BLOCKCHAIN_PRIVATE_KEY");
         }
 
-        // No need to createPrivateKey unless you want to validate the key
+        // DigitalOcean (and most CI/CD env vars) store PEM newlines as literal \n —
+        // replace them with real newlines so OpenSSL can parse the key correctly.
+        const privateKeyPem = rawKey.replace(/\\n/g, "\n");
+        const privateKey = crypto.createPrivateKey({ key: privateKeyPem, format: "pem" });
+
         const signature = crypto
             .sign(
                 null, // Ed25519 ignores digest
                 Buffer.from(decisionString, "utf8"),
-                privateKeyPem
+                privateKey
             )
             .toString("base64");
 
