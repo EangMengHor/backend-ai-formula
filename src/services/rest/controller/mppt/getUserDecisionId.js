@@ -4,7 +4,7 @@ import { apiError } from "../../response/apiError.response.js";
 
 export async function getUserDecisionId(req, res) {
     try {
-        const { userId, page, limit } = req.body;
+        const { userId } = req.body;
 
         if (!userId) {
             return res.status(400).json(
@@ -12,18 +12,13 @@ export async function getUserDecisionId(req, res) {
                     statuscode: 400,
                     message: "userId is required in request body"
                 })
-            );
+            )
         }
 
-        const pageNum = Math.max(1, parseInt(page) || 1);
-        const limitNum = Math.min(50, Math.max(1, parseInt(limit) || 10));
-
-        const { decisions: dbDecision, total } = await getDecisionByUserId(userId, { page: pageNum, limit: limitNum });
+        const dbDecision = await getDecisionByUserId(userId);
         console.log("[MPPT][getUserDecisionId] Fetched decisions from DB for userId", userId, dbDecision);
-
-        const uniqueScenarioIds = [...new Set(dbDecision.map((d) => d.scenarioId))];
+        const uniqueScenarioIds = [...new Set(dbDecision.decisions.map(d => d.scenarioId))];
         console.log("[MPPT][getUserDecisionId] Unique scenario IDs extracted from DB decisions", uniqueScenarioIds);
-
         const chains = [];
         for (const scenarioId of uniqueScenarioIds) {
             console.log(`[MPPT][getUserDecisionId] Fetching decisions for scenarioId ${scenarioId} and userId ${userId}`);
@@ -34,9 +29,9 @@ export async function getUserDecisionId(req, res) {
         console.log("[MPPT][getUserDecisionId] Final combined decisions for userId", userId, { dbDecisions: dbDecision, blockchainDecisions: chains });
 
         // map the db with chains
-        const mappedDecisions = dbDecision.map((dbDec) => {
-            const matchingChain = chains.find((chain) => chain.extra_metadata.i === dbDec.id);
-            console.log(`[MPPT][getUserDecisionId] `, matchingChain, dbDec);
+        const mappedDecisions = dbDecision.decisions.map(dbDec => {
+            const matchingChain = chains.find(chain => chain.extra_metadata.i === dbDec.id);
+            console.log(`[MPPT][getUserDecisionId] `, matchingChain, dbDec)
             return {
                 ...dbDec,
                 chain: matchingChain ? {
@@ -47,18 +42,12 @@ export async function getUserDecisionId(req, res) {
                     s: matchingChain.signature,
                     id: matchingChain.extra_metadata.id
                 } : null
-            };
-        });
+            }
+        })
 
         return res.status(200).json({
             success: true,
-            data: mappedDecisions,
-            pagination: {
-                page: pageNum,
-                limit: limitNum,
-                total,
-                totalPages: Math.ceil(total / limitNum),
-            }
+            data: mappedDecisions
         });
     } catch (error) {
         console.error("[MPPT][getUserDecisionId] Error:", error.message);
@@ -68,6 +57,6 @@ export async function getUserDecisionId(req, res) {
                 message: "Failed to fetch user decision IDs",
                 details: error.message
             })
-        );
+        )
     }
 }

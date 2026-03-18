@@ -20,7 +20,8 @@ export async function pollMpptJob(req, res) {
         const sessionId = data?.sessionId || null;
         let quantumRankings = [];
         if (sessionId) {
-            quantumRankings = await getQuantumRankings(sessionId);
+            console.log(`[MPPT][pollMpptJob] Fetching quantum rankings for sessionId ${sessionId}`); quantumRankings = await getQuantumRankings(sessionId);
+            console.log(`[MPPT][pollMpptJob] Fetched quantum rankings for sessionId ${sessionId}`, quantumRankings);
         }
 
         // Format branches as an array: if generalContent, keep as string; else, array of objects grouped by phase
