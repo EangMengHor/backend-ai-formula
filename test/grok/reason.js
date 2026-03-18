@@ -210,11 +210,9 @@ async function a() {
         });
 
         let mergedRes
-
         for await (const messages of finalResponseStream) {
             messages.ops.forEach(async (msg) => {
                 if (msg?.path.includes("streamed_output") && msg?.path?.toLowerCase().includes("openai")) {
-
                     sectionResponse += msg?.value?.text || "";
                     mergedRes += msg?.value?.text || "";
                 }
@@ -222,9 +220,7 @@ async function a() {
         }
 
     } catch (error) {
-
         console.error("Error in personaChat:", error);
-
     }
 }
 a();

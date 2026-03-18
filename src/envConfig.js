@@ -53,8 +53,12 @@ const requiredEnvVariables = [
     "MTR_FRONTEND_URL",
     "JS_DOC_URL",
     "UNCENSORED_MODEL",
-    "MANUS_API_KEY"
-    // "FUTURE_HOUSE_URL"
+    "MANUS_API_KEY",
+    "BLOCKCHAIN_URL",
+    "BLOCKCHAIN_API_KEY",
+    "BLOCKCHAIN_PUBLIC_KEY",
+    "BLOCKCHAIN_PRIVATE_KEY",
+    "QUANTUM_URL"
 ];
 
 requiredEnvVariables.forEach((key) => {
@@ -153,7 +157,12 @@ const envVariables = {
     JS_DOC_URL: process.env.JS_DOC_URL,
     MTR_FRONTEND_URL: process.env.MTR_FRONTEND_URL,
     UNCENSORED_MODEL: process.env.UNCENSORED_MODEL,
-MANUS_API_KEY: process.env.MANUS_API_KEY
+    MANUS_API_KEY: process.env.MANUS_API_KEY,
+    BLOCKCHAIN_URL: process.env.BLOCKCHAIN_URL,
+    BLOCKCHAIN_API_KEY: process.env.BLOCKCHAIN_API_KEY,
+    BLOCKCHAIN_PUBLIC_KEY: process.env.BLOCKCHAIN_PUBLIC_KEY,
+    BLOCKCHAIN_PRIVATE_KEY: process.env.BLOCKCHAIN_PRIVATE_KEY,
+    QUANTUM_URL: process.env.QUANTUM_URL
 };
 
 export default envVariables;

@@ -93,3 +93,10 @@ export const MTR_persona_chats = "MTR_persona_chats"
 export const MTR_DOL_form = "MTR_DOL_form"
 export const MTR_e_filling = "MTR_e-filling"
 export const MTR_cancel_subscription_feedback = "MTR_cancel_subscription_feedback"
+
+// MPPT
+export const mpptJobTable = "mpptJob"
+export const mpptBranchesTable = "mpptBranches"
+export const mpptDecisionTable = "mpptDecisions"
+export const mpptFilesTable = "mpptFiles"
+export const mpptQuantumRanking = "mpptQuantumRanking"

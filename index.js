@@ -39,6 +39,7 @@ import mtrDevDashboard from "./src/services/rest/routes/mtrDevDashboard.route.js
 import taxFillingRouter from "./src/services/rest/routes/taxfilling.route.js";
 import mtrPersonaService from "./src/services/rest/routes/mtrPersonaService.route.js";
 import manusRoute from "./src/services/rest/routes/manus.route.js";
+import mpptRouter from "./src/services/rest/routes/mppt.route.js";
 // import fs from "fs";
 // Initialize Express application
 const app = express();
@@ -344,6 +345,8 @@ app.get("/test-cors", (req, res) => {
     res.setHeader("Access-Control-Allow-Credentials", "true");
     res.json({ message: "CORS working" });
 });
+
+app.use("/api/mppt", mpptRouter)
 
 app.get("/");
 

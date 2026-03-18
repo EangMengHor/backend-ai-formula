@@ -27,7 +27,7 @@
         "@mendable/firecrawl-js": "^1.10.4",
         "@pinecone-database/pinecone": "^5.1.1",
         "@polygon.io/client-js": "^7.4.0",
-        "@sentry/node": "^10.19.0",
+        "@sentry/node": "^10.19.0", 
         "@supabase/supabase-js": "^2.49.4",
         "@tavily/core": "^0.5.10",
         "ajv": "^8.17.1",
