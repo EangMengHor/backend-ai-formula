@@ -645,8 +645,24 @@ example
                 try {
                     finalJson = extractJson(lastMessage);
                 } catch (e) {
-                    console.error("[MPPT][initialAgent] Failed to parse JSON:", e.message);
-                    throw new Error("Failed to parse JSON: " + e.message);
+                    // LLM returned plain prose — ask it to reformat as the required JSON
+                    console.warn("[MPPT][initialAgent] Could not parse JSON, requesting JSON reformat from LLM.");
+                    const fixResponse = await this.llm.invoke([
+                        new SystemMessage(`You are a JSON formatter. The following text is a valid reasoning response but was not wrapped in the required JSON structure. Convert it into this exact JSON format with no extra text:
+{
+  "expandedBranches": [], // branches if any
+  "content": "<summarize the response as the content string>",
+  "isEnd": true
+}
+Only return raw JSON. No markdown, no explanation.`),
+                        new HumanMessage(lastMessage),
+                    ]);
+                    try {
+                        finalJson = extractJson(fixResponse.content);
+                    } catch (e2) {
+                        console.error("[MPPT][initialAgent] Failed to parse JSON after reformat attempt:", e2.message);
+                        throw new Error("Failed to parse JSON: " + e2.message);
+                    }
                 }
                 console.log("[MPPT][initialAgent] Parsed initial agent response", { branchCount: finalJson.expandedBranches?.length });
             } else {
