@@ -4,7 +4,7 @@ import { apiError } from "../../response/apiError.response.js";
 
 export async function getUserDecisionId(req, res) {
     try {
-        const { userId } = req.body;
+        const { userId, page = 1, limit = 10 } = req.body;
 
         if (!userId) {
             return res.status(400).json(
@@ -15,7 +15,7 @@ export async function getUserDecisionId(req, res) {
             )
         }
 
-        const dbDecision = await getDecisionByUserId(userId);
+        const dbDecision = await getDecisionByUserId(userId, { page, limit });
         console.log("[MPPT][getUserDecisionId] Fetched decisions from DB for userId", userId, dbDecision);
         const uniqueScenarioIds = [...new Set(dbDecision.decisions.map(d => d.scenarioId))];
         console.log("[MPPT][getUserDecisionId] Unique scenario IDs extracted from DB decisions", uniqueScenarioIds);
@@ -45,9 +45,17 @@ export async function getUserDecisionId(req, res) {
             }
         })
 
+        const totalPages = Math.ceil(dbDecision.total / limit);
+
         return res.status(200).json({
             success: true,
-            data: mappedDecisions
+            data: mappedDecisions,
+            pagination: {
+                total: dbDecision.total,
+                page,
+                limit,
+                totalPages,
+            }
         });
     } catch (error) {
         console.error("[MPPT][getUserDecisionId] Error:", error.message);
