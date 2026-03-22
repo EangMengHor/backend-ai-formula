@@ -1,13 +1,13 @@
 import { getSupabaseClient } from "../../connectdb.db.js";
 import { mpptBranchesTable, mpptDecisionTable, mpptJobTable } from "../../tables.js";
 
-export async function getMpptJob(jobId) {
+export async function getMpptJob(jobId, isVerbose = false) {
     try {
         const supabase = await getSupabaseClient();
 
         const { data, error } = await supabase
             .from(mpptJobTable)
-            .select("id,created_at,userId,sessionId,status,answer")
+            .select("id,created_at,userId,sessionId,status,answer,scenarioId,prompt")
             .eq("id", jobId)
             .single();
 
@@ -22,7 +22,7 @@ export async function getMpptJob(jobId) {
 
         const branches = await supabase
             .from(mpptBranchesTable)
-            .select("id,status,phase,title,goal,generalContent")
+            .select(isVerbose ? "id,status,phase,title,goal,generalContent,result" : "id,status,phase,title,goal,generalContent")
             .eq("jobId", jobId);
 
         if (branches.error) {
@@ -33,7 +33,7 @@ export async function getMpptJob(jobId) {
 
         const decision = await supabase
             .from(mpptDecisionTable)
-            .select("decision")
+            .select("decision,id")
             .eq("jobId", jobId);
 
         if (decision.error) {
@@ -43,7 +43,8 @@ export async function getMpptJob(jobId) {
         const result = {
             ...data,
             branches: branches.data,
-            decisions: decision.data.map(i => i.decision) // Extract just the decision text
+            decisions: decision.data.map(i => i.decision), // Extract just the decision text
+            fullDecisions: decision.data // Keep the full decision objects for download
         }
         console.log(result, "polling .....")
         return result;
