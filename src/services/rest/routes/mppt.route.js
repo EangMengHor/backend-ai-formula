@@ -5,6 +5,7 @@ import { getUserDecisionId } from "../controller/mppt/getUserDecisionId.js";
 import { startMppt } from "../controller/mppt/startMppt.js";
 import { getChatHistory } from "../controller/mppt/getChatHistory.js";
 import { getUserJobs } from "../controller/mppt/getUserJobs.js";
+import { getContentToDownload } from "../controller/mppt/getContentToDownload.js";
 
 const mpptRouter = Router()
 
@@ -20,4 +21,5 @@ mpptRouter.route("/get-chat-history/:sessionId").get(getChatHistory)
 
 mpptRouter.route("/get-user-jobs").post(getUserJobs)
 
+mpptRouter.route("/get-content-to-download").post(getContentToDownload)
 export default mpptRouter;
