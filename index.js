@@ -48,7 +48,6 @@ const PORT = parseInt(process.env.PORT, 10) || 8080;
 // Trust proxy for proper IP forwarding
 app.set('trust proxy', 1);
 
-
 // Dynamic origin checker for jamesscott.tech and localhost
 const allowedPatterns = [
     /^https?:\/\/([a-zA-Z0-9-]+\.)*jamesscott\.tech$/,

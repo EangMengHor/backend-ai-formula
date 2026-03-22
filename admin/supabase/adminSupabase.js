@@ -9,10 +9,8 @@ const SUPABASE_URL = "https://wohssewzaigezyoucrsu.supabase.co"
 
 
 // Inputs
-const email = 'mark@example.com';
-const password = 'mark1234';
-
-
+const email = 'eang@js.com';
+const password = 'eang@js.com@123';
 
 // Step 3: Sign in to get access token
 const anonClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
