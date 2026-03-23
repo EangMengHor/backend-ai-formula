@@ -7,21 +7,21 @@ export async function startMppt(req, res) {
         const { chatMemory, prompt, userId, sessionId, isInternetSearch, arxKnowledgeGuardrail } = req.body || {};
 
         //validate inputs
-        if (!prompt || typeof prompt !== "string" || prompt.trim() === "" || prompt.length > 5000) {
+        if (!prompt || typeof prompt !== "string" || prompt.trim() === "" || prompt.length > 20000) {
             return res.status(400).json({
                 statuscode: 400,
-                message: "Invalid prompt. Prompt must be a non-empty string with a maximum length of 5000 characters."
+                message: "Invalid prompt. Prompt must be a non-empty string with a maximum length of 20000 characters."
             })
         }
 
         if (Array.isArray(chatMemory) && chatMemory.some((msg) => {
             const isValidRole = ["user", "assistant", "system"].includes(msg.role);
-            const isValidContent = typeof msg.content === "string" && msg.content.trim() !== "" && msg.content.length <= 5000;
+            const isValidContent = typeof msg.content === "string" && msg.content.trim() !== ""
             return typeof msg !== "object" || !isValidRole || !isValidContent;
         })) {
             return res.status(400).json({
                 statuscode: 400,
-                message: "Invalid chatMemory. chatMemory must be an array of messages with 'role' and 'content' properties. Role must be 'user', 'assistant', or 'system'. Content must be a non-empty string with maximum 5000 characters. Example: [{ role: 'user', content: 'Hello' }, { role: 'assistant', content: 'Hi there!' }]"
+                message: "Invalid chatMemory. chatMemory must be an array of messages with 'role' and 'content' properties. Role must be 'user', 'assistant', or 'system'. Content must be a non-empty string with maximum 20000 characters. Example: [{ role: 'user', content: 'Hello' }, { role: 'assistant', content: 'Hi there!' }]"
             })
         }
 
