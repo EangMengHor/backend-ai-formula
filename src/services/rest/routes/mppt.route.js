@@ -6,6 +6,9 @@ import { startMppt } from "../controller/mppt/startMppt.js";
 import { getChatHistory } from "../controller/mppt/getChatHistory.js";
 import { getUserJobs } from "../controller/mppt/getUserJobs.js";
 import { getContentToDownload } from "../controller/mppt/getContentToDownload.js";
+import { addToFavorites } from "../controller/mppt/addToFavorites.js";
+import { removeFromFavoritesController } from "../controller/mppt/removeFromFavoritesController.js";
+import { getUserFavorites } from "../controller/mppt/getUserFavorites.js";
 
 const mpptRouter = Router()
 
@@ -22,4 +25,11 @@ mpptRouter.route("/get-chat-history/:sessionId").get(getChatHistory)
 mpptRouter.route("/get-user-jobs").post(getUserJobs)
 
 mpptRouter.route("/get-content-to-download").post(getContentToDownload)
+
+mpptRouter.route("/add-favorite").post(addToFavorites)
+
+mpptRouter.route("/remove-favorite").post(removeFromFavoritesController)
+
+mpptRouter.route("/get-user-favorites").post(getUserFavorites)
+
 export default mpptRouter;
