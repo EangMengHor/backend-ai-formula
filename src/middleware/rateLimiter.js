@@ -1,6 +1,6 @@
 import rateLimit from 'express-rate-limit';
 import Redis from 'ioredis';
-import envVariables from '../envConfig.js';
+import envVariables from '../config/envConfig.js';
 import { RedisStore } from 'rate-limit-redis'
 import RedisClient from 'ioredis'
 

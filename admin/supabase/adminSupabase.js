@@ -8,6 +8,7 @@ const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const SUPABASE_URL = "https://wohssewzaigezyoucrsu.supabase.co"
 
 
+
 // Inputs
 const email = 'eang@js.com';
 const password = 'eang@js.com@123';

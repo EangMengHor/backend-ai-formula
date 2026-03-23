@@ -1,5 +1,5 @@
 import { tool } from "@langchain/core/tools";
-import { fetchUrlsMetadata } from "../../../getMetadataOfUrl.js";
+import { fetchUrlsMetadata } from "../../../utils/getMetadataOfUrl.js";
 import { deepResearch } from "../llmModels.js";
 import { perplexityLLm } from "../llms.js";
 import { currDateInStr } from "../prompts/arx_system_config.js";

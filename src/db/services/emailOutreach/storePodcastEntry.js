@@ -1,5 +1,5 @@
 import getGenreByIDs from "../../../services/email-outreach/listOfGenreConstant.js"
-import { getSupabaseClient } from "../../connectdb.db.js";
+import { getSupabaseClient } from "../../connections/connectdb.db.js";
 import { emailPodTable } from "../../tables.js";
 
 export async function storePodcastEntry(data, jobId) {

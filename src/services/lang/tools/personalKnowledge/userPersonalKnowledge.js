@@ -1,6 +1,6 @@
 import { tool } from "@langchain/core/tools";
 import { queryPinecone } from "../../../pineconeStore.js";
-import { textAda002 } from "../../../../constants.js";
+import { textAda002 } from "../../../../config/constants.js";
 import { personalKnowledgeToolSchemaDefination } from "../toolSchemaDefination.js";
 
 export function userPersonalKnowledgeTool(userContext) {

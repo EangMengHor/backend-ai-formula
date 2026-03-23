@@ -1,7 +1,7 @@
 import axios from "axios";
 import Bottleneck from "bottleneck";
-import envVariables from "../../envConfig.js";
-import { wrapWithRetry } from "../../libs/utils.js";
+import envVariables from "../../config/envConfig.js";
+import { wrapWithRetry } from "../../utils/utils.js";
 
 // Map for Firecrawl freshness filters
 const freshnessMap = {

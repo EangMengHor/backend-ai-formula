@@ -1,16 +1,16 @@
 import axios from "axios";
 import { getChatSessionData } from "../../db/services/exploitationStore/getChatSessionData.js";
-import envVariables from "../../envConfig.js";
+import envVariables from "../../config/envConfig.js";
 import { appendToOSINTDump } from "../../db/services/osint/appendToOSINTDump.js";
 import { addDocuments } from "../pineconeStore.js";
 import { OpenAIEmbeddings } from "@langchain/openai";
 import { embeddingAda2 } from "../lang/llmModels.js";
 import { AddOsintNameSpaceToSession } from "../../db/services/osint/AddOsintNameSpaceToSession.js";
-import { flattenObjectToText, sanitizeMetadata } from "../../libs/utils.js";
+import { flattenObjectToText, sanitizeMetadata } from "../../utils/utils.js";
 import { createNewSnovDynamicWorkflow } from "../../db/services/osint/createNewSnovDynamicWorkflow.js";
 import { osintSnovDynamicWorkflow } from "../../db/services/osint/osintSnovDynamicWorkflow.js";
 import { getOsintSnovWorkflow } from "../../db/services/osint/getOsintSnoveWorkflow.js";
-import { deleteRedisData } from "../../db/redis.js";
+import { deleteRedisData } from "../../db/connections/redis.js";
 function extractTaskHash(resp) {
     return resp?.data?.task_hash        // enrichment / finder endpoints
         ?? resp?.meta?.task_hash        // domain-search family

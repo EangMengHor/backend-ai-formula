@@ -1,7 +1,7 @@
 import { ChatOpenAI } from "@langchain/openai";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { emailContentSchema } from "./schema.js";
-import envVariables from "../../envConfig.js";
+import envVariables from "../../config/envConfig.js";
 import sendCoreEmail from "../emails/sendCoreEmail.js";
 
 

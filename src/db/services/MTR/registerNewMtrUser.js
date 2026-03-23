@@ -1,4 +1,4 @@
-import { getSupabaseClient } from "../../connectdb.db.js";
+import { getSupabaseClient } from "../../connections/connectdb.db.js";
 import { mtrClientRegistration } from "../../tables.js";
 import { registerUser } from "../auth/registerUser.js";
 

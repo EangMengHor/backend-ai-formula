@@ -1,4 +1,4 @@
-import { getSupabaseClient } from "../../connectdb.db.js";
+import { getSupabaseClient } from "../../connections/connectdb.db.js";
 import { vectorStoreScraperJob } from "../../tables.js";
 
 export async function dbCreateNewVectorStoreScrapperJob({ name, prompt, reasoning = null, userId, vectorStoreId }) {

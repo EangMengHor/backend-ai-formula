@@ -1,4 +1,4 @@
-import { expandedFinancialQueryOutput } from "../../../Schema.js";
+import { expandedFinancialQueryOutput } from "../../../config/Schema.js";
 import { CLAUDE_sonnat, GPT4o_mini } from "../llmModels.js";
 import { anthropicLLm, openaiLLm } from "../llms.js";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";

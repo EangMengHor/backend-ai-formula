@@ -13,7 +13,7 @@ import {
     GPT4_1_NANO,
 } from "../lang/llmModels.js";
 import { openaiLLm, perplexityLLm } from "../lang/llms.js";
-import { getSession } from "../../db/neo4j.db.js";
+import { getSession } from "../../db/connections/neo4j.db.js";
 import {
     deepResearchOnInternet,
     internetSearch,
@@ -21,15 +21,15 @@ import {
     PlannerOutputSchema,
     standAloneQueryArray,
     vectorDatabaseToolItem,
-} from "../../Schema.js";
+} from "../../config/Schema.js";
 import { queryPinecone } from "../pineconeStore.js";
 import { tool } from "@langchain/core/tools";
 import { currDateInStr } from "../lang/prompts/arx_system_config.js";
 import { createReactAgent } from "@langchain/langgraph/prebuilt";
 import pLimit from "p-limit";
-import sanitizeUnicode from "../../libs/sanitizer.js";
-import { textLarge3 } from "../../constants.js";
-import { getRedisData, setRedisData } from "../../db/redis.js";
+import sanitizeUnicode from "../../utils/sanitizer.js";
+import { textLarge3 } from "../../config/constants.js";
+import { getRedisData, setRedisData } from "../../db/connections/redis.js";
 
 const llm = openaiLLm(GPTo3_mini);
 const lowReason = openaiLLm(GPTo3_mini, "low");

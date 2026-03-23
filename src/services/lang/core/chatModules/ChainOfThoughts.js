@@ -3,8 +3,8 @@ import { GPT4_1, GPT4_1_NANO, sonar, sonarPro } from "../../llmModels.js";
 import { openaiLLm, perplexityLLm } from "../../llms.js";
 import { chainOfThoughtsSystemPrompt, chatMemoryDataPrefix, currentDatePrompt, knowledgeDataPrefix, restrictedAccessOfSystem } from "../../chat/SYSTEM_PROMPT.js";
 import { queryPinecone } from "../../../pineconeStore.js";
-import sanitizeUnicode from "../../../../libs/sanitizer.js";
-import { fileDataVector, textAda002 } from "../../../../constants.js";
+import sanitizeUnicode from "../../../../utils/sanitizer.js";
+import { fileDataVector, textAda002 } from "../../../../config/constants.js";
 import { currDateInStr } from "../../prompts/arx_system_config.js";
 
 // =====================

@@ -1,5 +1,5 @@
-import { getSupabaseClient } from "../connectdb.db.js";
-import { getKnowledgeBaseSupabaseClient } from "../connectKnowledgeBase.db.js";
+import { getSupabaseClient } from "../connections/connectdb.db.js";
+import { getKnowledgeBaseSupabaseClient } from "../connections/connectKnowledgeBase.db.js";
 import { superiorPersonaTableName } from "../tables.js";
 
 export async function getAllSuperiorPersona(idArray) {

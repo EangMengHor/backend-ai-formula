@@ -25,7 +25,7 @@ import { XMLValidator, createXMLValidator } from './lib/xmlValidator.js';
 import { generateAIContext, generateEnhancedAIContext, normalizeValues, validateFields, FORM5500_FIELDS } from './lib/fieldMapper.js';
 
 // Import existing dependencies
-import { fileDataVector, textAda002 } from "../../../../constants.js";
+import { fileDataVector, textAda002 } from "../../../../config/constants.js";
 import { queryPinecone } from "../../../pineconeStore.js";
 
 // Import database utilities for persistence

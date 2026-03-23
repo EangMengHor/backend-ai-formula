@@ -1,6 +1,6 @@
 import axios from "axios";
 import Bottleneck from "bottleneck";
-import envVariables from "../../envConfig.js";
+import envVariables from "../../config/envConfig.js";
 
 // Firecrawl Growth plan: 5000 req/min (~83/sec)
 const firecrawlLimiter = new Bottleneck({

@@ -1,4 +1,4 @@
-import { getSupabaseClient } from "../../connectdb.db.js";
+import { getSupabaseClient } from "../../connections/connectdb.db.js";
 
 /**
  * Create citations for a scraper job with optional citation metadata

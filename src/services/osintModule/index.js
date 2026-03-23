@@ -5,7 +5,7 @@
 
 // // ========== LEGACY EXPORTS (for backward compatibility) ==========
 // import OSINTCore from './OSINTCore.js';
-// import { newVector } from '../../constants.js';
+// import { newVector } from '../../config/constants.js';
 
 // export { OSINTCore };
 // export function createOSINT(config = {}) {

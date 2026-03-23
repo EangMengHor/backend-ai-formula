@@ -2,7 +2,7 @@ import { tool } from "@langchain/core/tools";
 import { dbCreateNewVectorStoreScrapperJob } from "../../../../db/services/createVectorStoreScrapper/createNewVectorStoreJob.js";
 import { createUserPersonalKnowledgeDb } from "../../../../db/services/personalKnowledge/createUserPersonalKnowledge.db.js";
 import { createKnowledgeBaseToolSchemaDefiniation } from "../toolSchemaDefination.js";
-import { vectorStoreScrapperFC } from "../../../rest/controller/personalKnowledge/vectorStoreScrapperFC.js";
+import { vectorStoreScrapperFC } from "../../../../controllers/personalKnowledge/vectorStoreScrapperFC.js";
 
 export function createNewVectorScrapperJob(userContextObject) {
     console.log("createNewVectorScrapperJob called with userContextObject:", userContextObject);

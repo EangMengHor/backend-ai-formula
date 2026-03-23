@@ -3,7 +3,7 @@
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { GPT4_1 } from "./llmModels.js";
 import { openaiLLm } from "./llms.js";
-import { knowledgeGraphValidatorSchema } from "../../Schema.js";
+import { knowledgeGraphValidatorSchema } from "../../config/Schema.js";
 
 export async function validatorAgent({
   userQuery,

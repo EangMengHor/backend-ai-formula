@@ -1,6 +1,6 @@
 import axios from "axios";
 import https from "https";
-import envVariables from "../../envConfig.js";
+import envVariables from "../../config/envConfig.js";
 import { blockchainReadLimiter } from "./rateLimiter.js";
 
 let token = null;

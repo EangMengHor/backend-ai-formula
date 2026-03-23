@@ -1,4 +1,4 @@
-import { getSupabaseClient } from "../../connectdb.db.js";
+import { getSupabaseClient } from "../../connections/connectdb.db.js";
 import { visualization } from "../../tables.js";
 
 export async function getGraph(dataId) {

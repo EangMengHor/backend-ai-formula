@@ -2,7 +2,7 @@ import OpenAI from "openai";
 import fs from "fs/promises";
 import path from "path";
 import { v4 as uuidv4 } from "uuid";
-import envVariables from "../../envConfig.js";
+import envVariables from "../../config/envConfig.js";
 
 const openai = new OpenAI({ apiKey: envVariables.OPENAI_API_KEY });
 

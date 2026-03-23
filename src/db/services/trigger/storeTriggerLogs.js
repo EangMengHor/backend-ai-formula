@@ -1,4 +1,4 @@
-import { getSupabaseClient } from "../../connectdb.db.js";
+import { getSupabaseClient } from "../../connections/connectdb.db.js";
 import { triggerExecutionLogs } from "../../tables.js";
 
 export async function storeTriggerLogs(triggerId, logs, isTriggered = false) {

@@ -4,13 +4,13 @@ import path from "path";
 import FormData from "form-data";
 import pLimit from "p-limit";
 import { extractPdfFormData } from "../../services/amendments/utils/pdf-extractor.mjs";
-import { allTaxFillingFormImages } from "../../constants.js";
+import { allTaxFillingFormImages } from "../../config/constants.js";
 import { grokLLm, openaiLLm } from "../../services/lang/llms.js";
 import { GPT4_1, GROK_4, GROK_4_fast } from "../../services/lang/llmModels.js";
 import z from "zod";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { taxFillingDocumentFieldInput } from "../../db/services/bucket/taxfillingdocumentFieldsInput.js";
-import { performOCROnPDF } from "../../libs/utils.js";
+import { performOCROnPDF } from "../../utils/utils.js";
 async function downloadPDF(url, outputPath) {
     try {
         const response = await fetch(url);

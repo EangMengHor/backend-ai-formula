@@ -1,4 +1,4 @@
-import { getSupabaseClient } from "../../connectdb.db.js";
+import { getSupabaseClient } from "../../connections/connectdb.db.js";
 
 export async function markJobAsError(jobId, errorMsg = "An error occurred") {
   try {

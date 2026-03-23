@@ -3,9 +3,9 @@ import {
     familyOfficeWorkflows,
     fileDataVector,
     textAda002,
-} from "../../../constants.js";
-import { currDateInStr, outputCompiler } from "../../../libs/fun.js";
-import groupByExecutionThread from "../../../libs/utils.js";
+} from "../../../config/constants.js";
+import { currDateInStr, outputCompiler } from "../../../utils/fun.js";
+import groupByExecutionThread from "../../../utils/utils.js";
 import {
     agentSelectorSchema,
     deepResearchOnInternet,
@@ -15,7 +15,7 @@ import {
     swarmSelectorSchema,
     taxOutput,
     vectorDatabaseToolItem,
-} from "../../../Schema.js";
+} from "../../../config/Schema.js";
 import FileUploadKnowledgeModule from "../../fileUploadKnowledge/getFileUploadKnowledgeModule.js";
 import { knowledgeModule } from "../../knowledge/knowledgeModule.js";
 import { GPT4_1, sonar, sonarPro } from "../llmModels.js";
@@ -24,7 +24,7 @@ import {
     agentBehaviourCreatorPrompt,
     finalReport as fr,
 } from "./SYSTEM_PROMPT.js";
-import { fetchUrlsMetadata } from "../../../getMetadataOfUrl.js";
+import { fetchUrlsMetadata } from "../../../utils/getMetadataOfUrl.js";
 import { queryPinecone } from "../../pineconeStore.js";
 import { tool } from "@langchain/core/tools";
 import { createReactAgent } from "@langchain/langgraph/prebuilt";

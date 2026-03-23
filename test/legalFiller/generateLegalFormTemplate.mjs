@@ -7,7 +7,7 @@ import z from "zod";
 import { ChatOpenAI } from "@langchain/openai";
 import { GPT4_1 } from "../../src/services/lang/llmModels.js";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
-// import { textAda002 } from "../../src/constants.js";
+// import { textAda002 } from "../../src/config/constants.js";
 // import { tool } from "@langchain/core/tools";
 // import { queryPinecone } from "../../src/services/pineconeStore.js";
 // import { fileDataToolSchemaDefination } from "../../src/services/lang/tools/toolSchemaDefination.js";

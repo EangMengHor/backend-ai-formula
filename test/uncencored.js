@@ -24,7 +24,7 @@
 //     responseType: "stream", // critical for event streaming
 // });
 
-import { frameworkAwareness } from "../src/constants.js";
+import { frameworkAwareness } from "../src/config/constants.js";
 import { getUncensoredAnswer } from "../src/services/uncensored/model.js";
 
 // response.data.on("data", (chunk) => {

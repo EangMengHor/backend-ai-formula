@@ -3,7 +3,7 @@
 // Uses the official SDK with your API key.
 
 import { extractDomainFromUrl, parseAuthorName } from "./authorUtils.js";
-import envVariables from "../../envConfig.js";
+import envVariables from "../../config/envConfig.js";
 import { storePodcastEntry } from "../../db/services/emailOutreach/storePodcastEntry.js";
 
 const BATCH_SIZE = 10;

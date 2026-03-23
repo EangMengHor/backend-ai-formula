@@ -9,7 +9,7 @@ import pLimit from "p-limit";
 import { createReactAgent } from "@langchain/langgraph/prebuilt";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { queryPinecone } from "../../src/services/pineconeStore.js";
-import { fileDataVector, textAda002 } from "../../src/constants.js";
+import { fileDataVector, textAda002 } from "../../src/config/constants.js";
 import { getFileOfChat } from "../../src/db/services/getFilesOfChat.js";
 
 const agenticSearch = tool(

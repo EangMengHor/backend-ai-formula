@@ -1,4 +1,4 @@
-import { nameTheTrigger } from "../../src/services/rest/controller/triggers/generateTriggerMetadata.js"
+import { nameTheTrigger } from "../../src/controllers/triggers/generateTriggerMetadata.js"
 
 (
     async function () {

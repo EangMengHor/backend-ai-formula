@@ -1,4 +1,4 @@
-import { getKnowledgeBaseSupabaseClient } from "../connectKnowledgeBase.db.js";
+import { getKnowledgeBaseSupabaseClient } from "../connections/connectKnowledgeBase.db.js";
 
 export async function getAllPersonas(idArray) {
   try {

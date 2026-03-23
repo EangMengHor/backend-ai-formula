@@ -1,4 +1,4 @@
-import { getSupabaseClient } from "../../connectdb.db.js";
+import { getSupabaseClient } from "../../connections/connectdb.db.js";
 import fs from 'fs/promises';
 import { visualizationBucket } from "./bucketNames.js";
 import { bucketImage } from "../../tables.js";

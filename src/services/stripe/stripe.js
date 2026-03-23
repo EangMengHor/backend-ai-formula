@@ -1,5 +1,5 @@
 import Stripe from "stripe";
-import envVariables from "../../envConfig.js";
+import envVariables from "../../config/envConfig.js";
 
 // Create stripe instances for different accounts
 const stripeInstances = {

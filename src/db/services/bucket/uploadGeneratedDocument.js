@@ -1,4 +1,4 @@
-import { getSupabaseClient } from "../../connectdb.db.js";
+import { getSupabaseClient } from "../../connections/connectdb.db.js";
 import { generatedDocBucket } from "./bucketNames.js";
 import fs from 'fs/promises';
 export async function uploadGenerateDocument(localPath, destPath, bucket = generatedDocBucket, getPublicUrl = false) {

@@ -1,7 +1,7 @@
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { GPT4_1_NANO, GPT4o_mini } from "./llmModels.js";
 import { openaiLLm } from "./llms.js";
-import { isPromptEnhancementNeededSchema } from "../../Schema.js";
+import { isPromptEnhancementNeededSchema } from "../../config/Schema.js";
 
 export async function nonAdminPromptEnhancer(prompt, socket) {
     try {

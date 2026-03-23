@@ -1,5 +1,5 @@
 import axios from "axios";
-// import envVariables from "../../envConfig.js";
+// import envVariables from "../../config/envConfig.js";
 const envVariables = {
     MANUS_API_KEY: "sk-e3CJ2xntNNiWTrqvkcnS0JVQXCxE4dhvEmDL2ZmKuA3WdJinfRfA6XcQ98MXqDYazDluUF3sIq9UGA3UdRufAncHJaQB"
 }

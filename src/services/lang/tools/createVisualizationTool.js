@@ -4,7 +4,7 @@ import { anthropicLLm } from "../llms.js";
 import { CLAUDE_3_5_haiku, CLAUDE_sonnat } from "../llmModels.js";
 import { visualizationToolSystemPrompt } from "../chat/SYSTEM_PROMPT.js";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
-import { dataChart } from "../../../Schema.js";
+import { dataChart } from "../../../config/Schema.js";
 import { storeGraph } from "../../../db/services/visualizationTool/storeGraph.js";
 export function isValidHex(color) {
     return /^#(?:[0-9a-fA-F]{3}){1,2}$/.test(color);

@@ -1,7 +1,7 @@
     // import { ChatOpenAI } from "@langchain/openai";
-// import { trimMessages } from "../../../chatHistoryTokenLimiter.js";
+// import { trimMessages } from "../../../utils/chatHistoryTokenLimiter.js";
 // import { getChatData } from "../../../db/services/getChatData.js";
-// import envVariables from "../../../envConfig.js";
+// import envVariables from "../../../config/envConfig.js";
 // import {
 //     Annotation,
 //     StateGraph,
@@ -49,7 +49,7 @@
 //     userQuerRouter,
 //     vectorDatabaseToolItem,
 //     vectorDatabaseToolSchema,
-// } from "../../../Schema.js";
+// } from "../../../config/Schema.js";
 // import { tool } from "@langchain/core/tools";
 // import { createReactAgent, ToolNode } from "@langchain/langgraph/prebuilt";
 // import { queryPinecone } from "../../pineconeStore.js";
@@ -60,20 +60,20 @@
 //     oldVector,
 //     textAda002,
 //     textLarge3,
-// } from "../../../constants.js";
+// } from "../../../config/constants.js";
 // import { getAllPersonas } from "../../../db/services/getAllPersonas.js";
 // import { z } from "zod";
 // import groupByExecutionThread, {
 //     generateFullProfileParagraph,
 //     isHelloMessage,
 //     isVerboseRequest,
-// } from "../../../libs/utils.js";
+// } from "../../../utils/utils.js";
 // import { getKnowledge } from "../../knowledge/getKnowledgeModule.js";
 // import { knowledgeModule } from "../../knowledge/knowledgeModule.js";
-// import { outputCompiler } from "../../../libs/fun.js";
+// import { outputCompiler } from "../../../utils/fun.js";
 // import { StoreEachAgentRes } from "../../../db/services/agenticSimulation/StoreEachAgentRes.js";
 // import { getAllSuperiorPersona } from "../../../db/services/getAllSuperiorPersona.js";
-// import { fetchUrlsMetadata } from "../../../getMetadataOfUrl.js";
+// import { fetchUrlsMetadata } from "../../../utils/getMetadataOfUrl.js";
 // import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 // import {
 //     agentDecisionError,
@@ -91,7 +91,7 @@
 // import { getUserIdFromSessionId } from "../../../db/services/getUserIdFromSessionId.js";
 // import { getIsUserPersonalProfileComplete } from "../../../db/services/personalProfile/getIsUserPersonalProfileComplete.js";
 // import { getUserPersonalProfileDb } from "../../../db/services/personalProfile/getUserPersonalProfile.db.js";
-// import { getRedisData, setRedisData } from "../../../db/redis.js";
+// import { getRedisData, setRedisData } from "../../../db/connections/redis.js";
 // import { getWorkflowById } from "../../../db/services/userSavedWorkflow/getWorkflowById.db.js";
 // import { getUserHasPersonalKnowledge } from "../../../db/services/personalKnowledge/getUserHasPersonalKnowledge.db.js";
 // import FileUploadKnowledgeModule from "../../fileUploadKnowledge/getFileUploadKnowledgeModule.js";

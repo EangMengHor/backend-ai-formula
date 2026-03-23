@@ -1,4 +1,4 @@
-import { compareWithPrevious } from "../../src/services/rest/controller/triggers/modules/compareWithPrevious.js";
+import { compareWithPrevious } from "../../src/controllers/triggers/modules/compareWithPrevious.js";
 
 console.log(await compareWithPrevious(33, {
     title: 'Bitcoin (BTC-USD) Price and 24h Change Summary',

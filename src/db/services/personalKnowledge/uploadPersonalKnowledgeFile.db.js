@@ -1,4 +1,4 @@
-import { getSupabaseClient } from "../../connectdb.db.js";
+import { getSupabaseClient } from "../../connections/connectdb.db.js";
 import axios from "axios";
 
 const ENQUEUE_API_ROUTE = `${process.env.BULL_MQ_PROJECT_URL}/enqueue-personal-knowledge-job`;

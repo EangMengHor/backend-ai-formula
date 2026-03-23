@@ -1,14 +1,14 @@
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
-import { expandedDocSectionSchema } from "../../Schema.js";
+import { expandedDocSectionSchema } from "../../config/Schema.js";
 import { grokLLm, openaiLLm } from "../lang/llms.js";
 import { GPT4_1, GROK_3 } from "../lang/llmModels.js";
-import { fileDataVector, knowledge, textAda002 } from "../../constants.js";
+import { fileDataVector, knowledge, textAda002 } from "../../config/constants.js";
 import { v4 as uuid } from "uuid";
 import path from "path";
 import { fileURLToPath } from "url";
 import { runPdflatex } from "../../../renderPdf.js";
 import fs from 'fs/promises';
-import { getGeneratedDocumentUrl, removeThinkingTokens, wrapWithRetry } from "../../libs/utils.js";
+import { getGeneratedDocumentUrl, removeThinkingTokens, wrapWithRetry } from "../../utils/utils.js";
 import { Visualization } from "../lang/visualizations/visualization.js";
 import { currDateInStr } from "../lang/prompts/arx_system_config.js";
 import { generateAllImages } from "../images/docGenImage.js";

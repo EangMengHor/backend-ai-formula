@@ -4,7 +4,7 @@ import { chainOfThoughts } from "./chatModules/ChainOfThoughts.js";
 import { divertHeliosComplexityFlow, divertHeliosSelfImprovementFlow, divertUserFlowToVerbosity, divertUserIntent } from "./routers.js";
 import { swarmRunner } from "./chatModules/agenticSimulation.js";
 import { finalResult } from "./chatModules/finalResponse.js";
-import { setRedisData } from "../../../db/redis.js";
+import { setRedisData } from "../../../db/connections/redis.js";
 import { heliosContextCreation } from "./chatModules/helios/index.js";
 import { HELIOSShortAnswer } from "./chatModules/helios/HELIOSShortAnswer.js";
 import { HELIOSAuditPlanner } from "./chatModules/helios/audit/HELIOSAuditPlanner.js";

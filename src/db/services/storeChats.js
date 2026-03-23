@@ -1,5 +1,5 @@
-import sanitizeUnicode from "../../libs/sanitizer.js";
-import { getSupabaseClient } from "../connectdb.db.js";
+import sanitizeUnicode from "../../utils/sanitizer.js";
+import { getSupabaseClient } from "../connections/connectdb.db.js";
 import { chatTableName } from "../tables.js";
 
 export async function storeChat(sessionId, chats, citations = [], cot = "", agentCitations = [], images) {

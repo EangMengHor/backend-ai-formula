@@ -1,4 +1,4 @@
-import { getFamilyOfficeSupabaseClient } from "../../connectFamiltOffice.db.js";
+import { getFamilyOfficeSupabaseClient } from "../../connections/connectFamiltOffice.db.js";
 
 export async function storeNewJob(sessionId, workflowId, userId) {
   if (!sessionId || !workflowId || !userId) {

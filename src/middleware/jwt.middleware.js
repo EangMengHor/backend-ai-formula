@@ -1,5 +1,5 @@
 import { verifyAccessToken } from "../auth/token.js";
-import { getRedisData, setRedisData } from "../db/redis.js";
+import { getRedisData, setRedisData } from "../db/connections/redis.js";
 import { dbIsAdminAvailable } from "../db/services/auth/dbIsAdminAvailable.js";
 import { apiError } from "../services/rest/response/apiError.response.js";
 export async function jwtMiddleware(req, res, next) {

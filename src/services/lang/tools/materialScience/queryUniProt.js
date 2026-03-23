@@ -1,5 +1,5 @@
 import { tool } from "@langchain/core/tools";
-import { queryUniProtSchema } from "../../../../Schema.js";
+import { queryUniProtSchema } from "../../../../config/Schema.js";
 
 export function queryUniProt(socket) {
     return tool(

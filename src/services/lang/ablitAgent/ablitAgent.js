@@ -2,7 +2,7 @@ import { ChatOpenAI } from "@langchain/openai";
 import { StateGraph, START, END, Annotation } from "@langchain/langgraph";
 import { EventEmitter } from "events";
 import OpenAI from "openai";
-import envVariables from "../../../envConfig.js";
+import envVariables from "../../../config/envConfig.js";
 
 /**
  * Enhanced tool call parser that handles:

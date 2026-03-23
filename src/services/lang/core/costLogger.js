@@ -1,5 +1,5 @@
 import { encoding_for_model } from "tiktoken";
-import { getRedisData, setRedisData } from "../../../db/redis.js";
+import { getRedisData, setRedisData } from "../../../db/connections/redis.js";
 import fs from "fs/promises";
 // Token counting utility
 const gpt41Enc = encoding_for_model("gpt-4o"); // Using gpt-4o as proxy for GPT-4.1

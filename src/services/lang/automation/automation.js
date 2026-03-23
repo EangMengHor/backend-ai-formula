@@ -10,7 +10,7 @@ import {
 import {
     agenticAutomationMetadataGen,
     expandedSectionResponse,
-} from "../../../Schema.js";
+} from "../../../config/Schema.js";
 import {
     deepResearchAgentHumanPrompt,
     deepResearchAgentSystemPrompt,
@@ -20,7 +20,7 @@ import {
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { currDateInStr } from "../prompts/arx_system_config.js";
 import { successStoreAutomationData } from "../../../db/services/agenticAutomation/successStoreAutomationData.js";
-import { getRedisData, setRedisData } from "../../../db/redis.js";
+import { getRedisData, setRedisData } from "../../../db/connections/redis.js";
 import { dbIsAdminAvailable } from "../../../db/services/auth/dbIsAdminAvailable.js";
 import { restrictedAccessOfSystem } from "../chat/SYSTEM_PROMPT.js";
 import { automationEmail } from "../../emails/automationEmail.js";

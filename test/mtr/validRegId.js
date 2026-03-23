@@ -1,4 +1,4 @@
-import { validateRegistrationId } from "../../src/services/rest/controller/mtr/validateRegistrationId.js";
+import { validateRegistrationId } from "../../src/controllers/mtr/validateRegistrationId.js";
 
 (
     async function () {

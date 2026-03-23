@@ -1,4 +1,4 @@
-import { resultIRS } from "../../../IRSConstants.js";
+import { resultIRS } from "../../../config/IRSConstants.js";
 import { formDependencyTreeData } from "../dump/formDependencyTree.js";
 import fs from 'fs';
 import path from 'path';

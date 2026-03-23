@@ -1,6 +1,6 @@
 import https from "https";
 import http from "http";
-import { getSupabaseClient } from "../../db/connectdb.db.js";
+import { getSupabaseClient } from "../../db/connections/connectdb.db.js";
 import { taxfillingdocument } from "../../db/services/bucket/bucketNames.js";
 
 const FINAL_IRS_FORMS_2025 = [

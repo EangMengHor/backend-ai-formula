@@ -1,6 +1,6 @@
 import FirecrawlApp from "@mendable/firecrawl-js";
-import envVariables from "../../../envConfig.js";
-import { wrapWithRetry } from "../../../libs/utils.js";
+import envVariables from "../../../config/envConfig.js";
+import { wrapWithRetry } from "../../../utils/utils.js";
 import { tool } from "@langchain/core/tools";
 import { crawlOrScrapeWholePageToolSchemaDefination } from "./toolSchemaDefination.js";
 

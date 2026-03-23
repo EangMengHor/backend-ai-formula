@@ -1,4 +1,4 @@
-import { getSupabaseClient } from "../../../connectdb.db.js";
+import { getSupabaseClient } from "../../../connections/connectdb.db.js";
 import { amendments } from "../../../tables.js";
 // form filled logs are jsonb
 // for isAmendment boolean check the log will be 

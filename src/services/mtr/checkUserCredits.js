@@ -1,4 +1,4 @@
-import { getRedisData, setRedisData } from "../../db/redis.js";
+import { getRedisData, setRedisData } from "../../db/connections/redis.js";
 import { getUserById } from "../../db/services/MTR/getUserById.js";
 import { getUserPayments } from "../../db/services/MTR/getUserPayments.js";
 import { updateFreeCredits } from "../../db/services/MTR/updateFreeCredits.js";

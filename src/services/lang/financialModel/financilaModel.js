@@ -1,6 +1,6 @@
 import axios from "axios";
 import { financialQueryExpanderAgent } from "./queryExpanderAgent.js";
-import envVariables from "../../../envConfig.js";
+import envVariables from "../../../config/envConfig.js";
 
 export async function financialModelTool(prompt) {
     try {

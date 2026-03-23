@@ -1,8 +1,8 @@
 // downloadIRSForm.js  →  FINAL, NO MORE BULLSHIT
-import envVariables from "../../../envConfig.js";
+import envVariables from "../../../config/envConfig.js";
 import fs from "fs";
 import path from "path";
-import { sanitizeFileName } from "../../../libs/utils.js";
+import { sanitizeFileName } from "../../../utils/utils.js";
 
 
 

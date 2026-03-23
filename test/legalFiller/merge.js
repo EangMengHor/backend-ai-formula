@@ -1,4 +1,4 @@
-import { mergePDFs } from "../../src/libs/utils.js"
+import { mergePDFs } from "../../src/utils/utils.js"
 import path from 'path'
 import { v4 as uuidv4 } from 'uuid'
 (

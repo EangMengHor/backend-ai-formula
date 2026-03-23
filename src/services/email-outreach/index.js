@@ -1,7 +1,7 @@
 import { ChatOpenAI } from "@langchain/openai";
 import { articleFinderExpansionSchema } from "./schema.js";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
-import envVariables from "../../envConfig.js";
+import envVariables from "../../config/envConfig.js";
 import getArticals from "./getArticals.js";
 import getAuthorName from "./getAuthorName.js";
 import hunterGetEmail from "./hunterGetEmail.js";

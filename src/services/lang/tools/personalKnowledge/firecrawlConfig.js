@@ -1,5 +1,5 @@
 import axios from "axios";
-import envVariables from "../../../../envConfig.js";
+import envVariables from "../../../../config/envConfig.js";
 
 /**
  * Direct Firecrawl API call (matches N8N working implementation)

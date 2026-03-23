@@ -4,7 +4,7 @@
 
 import { extractDomainFromUrl, parseAuthorName } from "./email-outreach/authorUtils.js";
 import hunterGetEmail from "./email-outreach/hunterGetEmail.js";
-import envVariables from "../envConfig.js";
+import envVariables from "../config/envConfig.js";
 import { storePodcastEntry } from "../db/services/emailOutreach/storePodcastEntry.js";
 
 const BATCH_SIZE = 10;

@@ -1,12 +1,12 @@
 import { tool } from "@langchain/core/tools";
-import { fetchUrlsMetadata } from "../../../getMetadataOfUrl.js";
+import { fetchUrlsMetadata } from "../../../utils/getMetadataOfUrl.js";
 import { quickSearchToolSchemaDefination } from "./toolSchemaDefination.js";
 import { realtimeSearchTavily } from "../search/tavilySearch.js";
 import pLimit from "p-limit";
 import {
     wrapWithRetry,
     createCitationAwarePrompt
-} from "../../../libs/utils.js";
+} from "../../../utils/utils.js";
 import { logCost, calculateTavilyCost } from "../core/costLogger.js";
 
 

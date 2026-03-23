@@ -1,10 +1,10 @@
 import { tool } from "@langchain/core/tools";
-import { financialModelSchema } from "../../../Schema.js";
+import { financialModelSchema } from "../../../config/Schema.js";
 import { financialModelTool } from "../financialModel/financilaModel.js";
-import { getRedisData, setRedisData } from "../../../db/redis.js";
+import { getRedisData, setRedisData } from "../../../db/connections/redis.js";
 import { validatorAgent } from "../validatorAgent.js";
 import { financialModelToolSchemaDefination } from "./toolSchemaDefination.js";
-import { FinancialFeedModule } from "../../rest/controller/realtimeFiananceFeed/modules/financialFeedModule.js";
+import { FinancialFeedModule } from "../../../controllers/realtimeFiananceFeed/modules/financialFeedModule.js";
 
 export function createFinancialModelTool(userContextObject) {
     if (!userContextObject || !userContextObject.socket || !userContextObject.userId) {

@@ -1,6 +1,6 @@
 import { Pinecone } from "@pinecone-database/pinecone";
 import crypto from "crypto";
-import envVariables from "../../src/envConfig.js";
+import envVariables from "../../src/config/envConfig.js";
 
 function contentHash(text) {
     return crypto.createHash("sha256").update(text.trim()).digest("hex");

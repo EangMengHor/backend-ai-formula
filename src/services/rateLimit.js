@@ -1,4 +1,4 @@
-import envVariables from "../envConfig.js";
+import envVariables from "../config/envConfig.js";
 
 const rateLimit = {
     tavily: {

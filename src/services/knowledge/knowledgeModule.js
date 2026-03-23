@@ -1,4 +1,4 @@
-import { getRedisData, setRedisData } from "../../db/redis.js";
+import { getRedisData, setRedisData } from "../../db/connections/redis.js";
 import { createSessionKnowledgeGraph } from "../../db/services/knowledgeModule/createSessionKnowledgeGraph.js";
 import { getSessionIdKnowledgeGraph } from "../../db/services/knowledgeModule/getSessionIdKnowledgeGraph.js";
 import { validatorAgent } from "../lang/validatorAgent.js";

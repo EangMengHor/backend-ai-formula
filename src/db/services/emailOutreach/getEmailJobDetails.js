@@ -1,4 +1,4 @@
-import { getSupabaseClient } from "../../connectdb.db.js";
+import { getSupabaseClient } from "../../connections/connectdb.db.js";
 import { emailArticlesTable, emailAuthorTable, emailJobsTable, emailPodTable } from "../../tables.js";
 
 export async function getEmailJobDetails(emailJobId, isReplyFilter = false) {

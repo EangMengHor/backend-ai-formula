@@ -1,5 +1,5 @@
 import axios from "axios";
-import envVariables from "../../../envConfig.js";
+import envVariables from "../../config/envConfig.js";
 import { blockchainReadLimiter } from "./rateLimiter.js";
 export async function blockchainHeathCheck() {
     try {

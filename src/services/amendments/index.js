@@ -1,5 +1,5 @@
 import { amendmentLogs } from "../../db/services/MTR/amendmentLifecycleLogging/amendmentLog.js";
-import { mergePDFs, wrapWithRetry } from "../../libs/utils.js"
+import { mergePDFs, wrapWithRetry } from "../../utils/utils.js"
 import { realtimeSearchTavily } from "../lang/search/tavilySearch.js";
 import { quickSearchToolSchemaDefination } from "../lang/tools/toolSchemaDefination.js";
 import { IRSResult, stringifiedIRSResult } from "./IRSConstant.js";
@@ -16,7 +16,7 @@ import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { uploadAmendmentDocument } from "../../db/services/bucket/uploadAmendmentDocument.js";
 import fs from "fs/promises";
 import path from "path";
-import { currDateInStr } from "../../libs/fun.js";
+import { currDateInStr } from "../../utils/fun.js";
 
 // Wrap performSearch with retry logic (3 retries, 2s delay for search API calls)
 const performSearchWithRetry = wrapWithRetry(async function performSearch(searchQueries) {

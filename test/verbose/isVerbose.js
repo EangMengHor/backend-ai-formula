@@ -1,4 +1,4 @@
-import { isVerboseSection, verboseSection } from "../../src/Schema.js";
+import { isVerboseSection, verboseSection } from "../../src/config/Schema.js";
 import { GPT4_1 } from "../../src/services/lang/llmModels.js";
 import { openaiLLm } from "../../src/services/lang/llms.js";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";

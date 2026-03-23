@@ -1,6 +1,6 @@
 import axios from "axios";
 import { EventEmitter } from "events";
-import envVariables from "../../envConfig.js";
+import envVariables from "../../config/envConfig.js";
 
 export async function getUncensoredAnswer({
     messages,

@@ -1,4 +1,4 @@
-import { frameworkAwareness } from "../../constants.js";
+import { frameworkAwareness } from "../../config/constants.js";
 import { getUncensoredAnswer } from "./model.js";
 
 export async function uncensoredAnswer({

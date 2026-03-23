@@ -1,5 +1,5 @@
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
-import { outputGurardrailSchema } from "../../../Schema.js";
+import { outputGurardrailSchema } from "../../../config/Schema.js";
 import { GPT4_1 } from "../llmModels.js";
 import { openaiLLm } from "../llms.js";
 import { outputGuardrailSystemPrompt } from "../chat/SYSTEM_PROMPT.js";

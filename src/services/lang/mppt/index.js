@@ -13,8 +13,8 @@ import { updateBranchStatus } from "../../../db/services/mppt/updateBranchStatus
 import { updateMpptJobStatus } from "../../../db/services/mppt/updateJobStatus.js";
 import { addDocuments, queryPinecone } from "../../pineconeStore.js";
 import { OpenAIEmbeddings } from "@langchain/openai";
-import { frameworkAwareness, textLarge3 } from "../../../constants.js";
-import envVariables from "../../../envConfig.js";
+import { frameworkAwareness, textLarge3 } from "../../../config/constants.js";
+import envVariables from "../../../config/envConfig.js";
 import { createNewDecisions } from "../../../db/services/mppt/createNewDecision.js";
 import { createNewBlockchainEvent } from "../../blockchain/createNewBlockchainEvent.js";
 import { getSessionFiles } from "../../../db/services/mppt/getSessionFiles.js";

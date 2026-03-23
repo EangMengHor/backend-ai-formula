@@ -1,9 +1,9 @@
 
 import { OpenAIEmbeddings } from "@langchain/openai";
-import { wrapWithRetry } from "../../../../../../libs/utils.js";
+import { wrapWithRetry } from "../../../../../../utils/utils.js";
 import { addDocuments } from "../../../../../pineconeStore.js";
-import { textLarge3 } from "../../../../../../constants.js";
-import envVariables from "../../../../../../envConfig.js";
+import { textLarge3 } from "../../../../../../config/constants.js";
+import envVariables from "../../../../../../config/envConfig.js";
 
 export async function selfImprovement(ctx, _) {
     try {

@@ -1,6 +1,6 @@
 import axios from "axios";
 import Bottleneck from "bottleneck";
-import envVariables from "../../envConfig.js";
+import envVariables from "../../config/envConfig.js";
 
 // Hunter limits: 15/sec, 500/min
 const limiter = new Bottleneck({

@@ -3,7 +3,7 @@ import { GROK_4_fast_reason } from "../../../../llmModels.js";
 import z from "zod";
 import { currDateInStr } from "../../../../prompts/arx_system_config.js";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
-import envVariables from "../../../../../../envConfig.js";
+import envVariables from "../../../../../../config/envConfig.js";
 
 export async function HELIOSNormalAudit(ctx, state) {
     try {

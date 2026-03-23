@@ -1,4 +1,4 @@
-import { countTokens } from "../src/libs/utils.js";
+import { countTokens } from "../src/utils/utils.js";
 
 (
     async function () {

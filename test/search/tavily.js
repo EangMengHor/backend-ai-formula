@@ -1,7 +1,7 @@
 import pLimit from "p-limit";
 import { tavily } from "@tavily/core";
-import envVariables from "../../src/envConfig.js";
-import { currDateInStr } from "../../src/libs/fun.js";
+import envVariables from "../../src/config/envConfig.js";
+import { currDateInStr } from "../../src/utils/fun.js";
 
 export class tavilySearch {
     constructor({

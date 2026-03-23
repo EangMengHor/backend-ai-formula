@@ -1,4 +1,4 @@
-import { getFamilyOfficeSupabaseClient } from "../../connectFamiltOffice.db.js";
+import { getFamilyOfficeSupabaseClient } from "../../connections/connectFamiltOffice.db.js";
 
 const defaultLoader = [
   { name: "File Upload", isDone: false },

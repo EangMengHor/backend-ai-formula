@@ -1,13 +1,13 @@
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
-import { getFileSession } from "../../db/neo4jFileUploadInstance.db.js";
-import { narrowedDomain } from "../../Schema.js";
+import { getFileSession } from "../../db/connections/neo4jFileUploadInstance.db.js";
+import { narrowedDomain } from "../../config/Schema.js";
 import { GPT4_1 } from "../lang/llmModels.js";
 import { openaiLLm } from "../lang/llms.js";
-import { textAda002 } from "../../constants.js";
+import { textAda002 } from "../../config/constants.js";
 import graphToStructuredTextByParent from "../knowledge/getKnowledgeModule.js";
 import pLimit from "p-limit";
 import { queryPinecone } from "../pineconeStore.js";
-import sanitizeUnicode from "../../libs/sanitizer.js";
+import sanitizeUnicode from "../../utils/sanitizer.js";
 
 
 // Default configuration for knowledge retrieval

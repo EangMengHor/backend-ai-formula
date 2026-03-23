@@ -1,6 +1,6 @@
 import axios from "axios";
-import envVariables from "../../envConfig.js";
-import { getUtcAndEasternTimestamps } from "../../libs/utils.js";
+import envVariables from "../../config/envConfig.js";
+import { getUtcAndEasternTimestamps } from "../../utils/utils.js";
 
 function getContent({
     header = "",

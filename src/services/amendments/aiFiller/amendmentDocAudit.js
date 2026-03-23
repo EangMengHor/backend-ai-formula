@@ -6,7 +6,7 @@ import { v4 as uuidv4 } from "uuid";
 import { createRequire } from "module";
 import { uploadImage } from "../../../db/services/bucket/uploadImage.js";
 import z from "zod";
-import { textAda002 } from "../../../constants.js";
+import { textAda002 } from "../../../config/constants.js";
 import { tool } from "@langchain/core/tools";
 import { queryPinecone } from "../../pineconeStore.js";
 import { ChatOpenAI } from "@langchain/openai";

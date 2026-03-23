@@ -1,6 +1,6 @@
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
-import { assetClassSymbolFinder } from "../../../Schema.js";
-import { FinancialFeedModule } from "../../rest/controller/realtimeFiananceFeed/modules/financialFeedModule.js";
+import { assetClassSymbolFinder } from "../../../config/Schema.js";
+import { FinancialFeedModule } from "../../../controllers/realtimeFiananceFeed/modules/financialFeedModule.js";
 import { sonar, sonarPro } from "../llmModels.js";
 import { perplexityLLm } from "../llms.js";
 import { tool } from "@langchain/core/tools";

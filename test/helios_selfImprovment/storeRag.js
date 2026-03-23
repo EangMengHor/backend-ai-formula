@@ -2,8 +2,8 @@ import { queryPinecone } from "../../src/services/pineconeStore.js";
 import { OpenAIEmbeddings } from "@langchain/openai";
 import { embeddingAda2 } from "../../src/services/lang/llmModels.js";
 import { addDocuments } from "../../src/services/pineconeStore.js";
-import envVariables from "../../src/envConfig.js";
-import { textLarge3 } from "../../src/constants.js";
+import envVariables from "../../src/config/envConfig.js";
+import { textLarge3 } from "../../src/config/constants.js";
 
 export async function storeRag() {
     try {

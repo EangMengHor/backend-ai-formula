@@ -1,5 +1,5 @@
 // import { tool } from "@langchain/core/tools"
-// import { futureHouseToolSchema } from "../../../Schema.js"
+// import { futureHouseToolSchema } from "../../../config/Schema.js"
 // import { futureHouseService } from "../../futureHouseService.js";
 
 // export const futureHouseTool = (socket) => {

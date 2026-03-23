@@ -1,7 +1,7 @@
 import { createReactAgent } from "@langchain/langgraph/prebuilt";
 import { tool } from "@langchain/core/tools";
 import z from "zod";
-import envVariables from "../../../envConfig.js";
+import envVariables from "../../../config/envConfig.js";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { ChatOpenAI } from "@langchain/openai";
 import { EventEmitter } from "events";

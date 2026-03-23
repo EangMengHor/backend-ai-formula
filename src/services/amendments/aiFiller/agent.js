@@ -1,5 +1,5 @@
 import z from "zod";
-import { amendmentForms, textAda002 } from "../../../constants.js";
+import { amendmentForms, textAda002 } from "../../../config/constants.js";
 import { getAutoFormFiller } from "../../../db/services/MTR/getAutoFormFiller.js";
 import { tool } from "@langchain/core/tools";
 
@@ -13,7 +13,7 @@ import { amendmentLogs } from "../../../db/services/MTR/amendmentLifecycleLoggin
 import pLimit from "p-limit";
 import fs from 'fs/promises';
 
-import { currDateInStr } from "../../../libs/fun.js";
+import { currDateInStr } from "../../../utils/fun.js";
 
 const limit = pLimit(5)
 

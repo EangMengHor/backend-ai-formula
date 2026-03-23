@@ -1,4 +1,4 @@
-import { getSupabaseClient } from "../../connectdb.db.js";
+import { getSupabaseClient } from "../../connections/connectdb.db.js";
 import { chatSession, chatTableName } from "../../tables.js";
 
 export async function dbDeleteChatThreadChats(sessionId) {

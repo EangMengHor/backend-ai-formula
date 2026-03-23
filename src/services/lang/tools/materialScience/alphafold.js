@@ -1,5 +1,5 @@
 import { tool } from "@langchain/core/tools";
-import { alphafoldToolSchame } from "../../../../Schema.js";
+import { alphafoldToolSchame } from "../../../../config/Schema.js";
 import { getAlphafoldData } from "../../../alphafold.js";
 import { alphaFoldOutputPrompt } from "../../chat/SYSTEM_PROMPT.js";
 import { alphafoldUniProtToolSchemaDefination } from "../toolSchemaDefination.js";

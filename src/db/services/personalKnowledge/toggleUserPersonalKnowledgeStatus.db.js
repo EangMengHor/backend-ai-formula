@@ -1,4 +1,4 @@
-import { getSupabaseClient } from "../../connectdb.db.js";
+import { getSupabaseClient } from "../../connections/connectdb.db.js";
 import { user } from "../../tables.js";
 
 export async function toggleUserPersonalKnowledgeStatusDb(userId, toggleValue) {

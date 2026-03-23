@@ -6,7 +6,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { OpenAIEmbeddings } from "@langchain/openai";
-import envVariables from "../../envConfig.js";
+import envVariables from "../../config/envConfig.js";
 import { addDocuments } from "../../services/pineconeStore.js";
 
 const __filename = fileURLToPath(import.meta.url);

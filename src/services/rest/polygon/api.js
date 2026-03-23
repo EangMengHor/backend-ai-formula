@@ -1,8 +1,8 @@
 import { restClient } from "@polygon.io/client-js";
-import envVariables from "../../../envConfig.js";
-import { wrapWithRetry } from "../../../libs/utils.js";
+import envVariables from "../../../config/envConfig.js";
+import { wrapWithRetry } from "../../../utils/utils.js";
 import axios from "axios";
-import { getRedisData, setRedisData } from "../../../db/redis.js";
+import { getRedisData, setRedisData } from "../../../db/connections/redis.js";
 import { openaiLLm } from "../../lang/llms.js";
 import { GPT4_1 } from "../../lang/llmModels.js";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";

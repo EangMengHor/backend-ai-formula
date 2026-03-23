@@ -1,14 +1,14 @@
 // --- Rewritten SSEEmitter using Server-Sent Events instead of WebSocket ---
 
 import FirecrawlApp from "@mendable/firecrawl-js";
-import { appendRedisData, deleteRedisData, getRedisData, setRedisData } from "../../db/redis.js";
-import { fetchUrlsMetadata } from "../../getMetadataOfUrl.js";
-import { chatSchema } from "../../Schema.js";
+import { appendRedisData, deleteRedisData, getRedisData, setRedisData } from "../../db/connections/redis.js";
+import { fetchUrlsMetadata } from "../../utils/getMetadataOfUrl.js";
+import { chatSchema } from "../../config/Schema.js";
 // import { chat } from "../lang/chat/main.js";
 import { chatCore } from "../lang/core/index.js";
 import { nonAdminPromptEnhancer } from "../lang/nonAdminPromptEnhancer.js";
 import { v4 as uuidv4 } from "uuid"; // Importing uuid for unique ID generation
-import envVariables from "../../envConfig.js";
+import envVariables from "../../config/envConfig.js";
 
 const setRedisReplyMessageKey = (sessionId) => `replyMessage:${sessionId}`;
 class SSEEmitter {

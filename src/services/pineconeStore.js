@@ -1,8 +1,8 @@
 import { Pinecone } from "@pinecone-database/pinecone";
 import { PineconeStore } from "@langchain/pinecone";
 import { OpenAIEmbeddings } from "@langchain/openai";
-import envVariables from "../envConfig.js";
-import { textLarge3 } from "../constants.js";
+import envVariables from "../config/envConfig.js";
+import { textLarge3 } from "../config/constants.js";
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
 import pLimit from 'p-limit';
 import Bottleneck from "bottleneck";

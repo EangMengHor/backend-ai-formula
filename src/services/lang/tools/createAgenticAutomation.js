@@ -1,5 +1,5 @@
 import { tool } from "@langchain/core/tools";
-import { agenticWorkflowName } from "../../../Schema.js";
+import { agenticWorkflowName } from "../../../config/Schema.js";
 import { createNewAutomation } from "../../../db/services/agenticAutomation/createNewAutomation.js";
 import { createAutomationToolSchemaDefination } from "./toolSchemaDefination.js";
 

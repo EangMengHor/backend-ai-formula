@@ -1,4 +1,4 @@
-import { getSupabaseClient } from "../../connectdb.db.js";
+import { getSupabaseClient } from "../../connections/connectdb.db.js";
 import { chatTableName } from "../../tables.js";
 
 export async function storeMessageBatch(sessionId, messageChunks) {

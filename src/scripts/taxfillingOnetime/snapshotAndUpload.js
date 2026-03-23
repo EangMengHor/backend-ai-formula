@@ -4,7 +4,7 @@ import fs from "fs";
 import path from "path";
 import { createCanvas } from "canvas";
 import { createRequire } from "module";
-import { getSupabaseClient } from "../../db/connectdb.db.js";
+import { getSupabaseClient } from "../../db/connections/connectdb.db.js";
 import { taxfillingdocument } from "../../db/services/bucket/bucketNames.js";
 
 const require = createRequire(import.meta.url);

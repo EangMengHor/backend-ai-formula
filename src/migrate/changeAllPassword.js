@@ -1,4 +1,4 @@
-import { getSupabaseClient } from "../db/connectdb.db.js";
+import { getSupabaseClient } from "../db/connections/connectdb.db.js";
 import { hashPassword } from "../db/services/auth/becrypt.js";
 import { user } from "../db/tables.js";
 

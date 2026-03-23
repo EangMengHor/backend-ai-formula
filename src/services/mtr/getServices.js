@@ -1,4 +1,4 @@
-import { getRedisData, setRedisData } from "../../db/redis.js";
+import { getRedisData, setRedisData } from "../../db/connections/redis.js";
 import { getMTRServices } from "../../db/services/MTR/getMTRServices.js";
 
 export async function getServices() {

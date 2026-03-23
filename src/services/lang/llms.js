@@ -1,7 +1,7 @@
 import { ChatOpenAI, OpenAI } from "@langchain/openai";
 import { ChatAnthropic } from "@langchain/anthropic";
 import { ChatPerplexity } from "@langchain/community/chat_models/perplexity";
-import envVariables from "../../envConfig.js";
+import envVariables from "../../config/envConfig.js";
 import { GPTo3_mini, GPT4_1, GPT4_1_NANO, GROK_4 } from "./llmModels.js";
 import axios from "axios";
 import { ChatXAI } from "@langchain/xai";

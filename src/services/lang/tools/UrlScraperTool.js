@@ -1,9 +1,9 @@
 import FirecrawlApp from "@mendable/firecrawl-js";
-import envVariables from "../../../envConfig.js";
+import envVariables from "../../../config/envConfig.js";
 import { storeUrlScraper } from "../../../db/services/urlScraper/storeUrlScraper.js";
 import { anthropicLLm, openaiLLm } from "../llms.js";
 import { CLAUDE_sonnat, GPT4_1 } from "../llmModels.js";
-import { expandSchema } from "../../../Schema.js";
+import { expandSchema } from "../../../config/Schema.js";
 import { tool } from "@langchain/core/tools";
 import { urlScraperToolSchemaDefination } from "./toolSchemaDefination.js";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";

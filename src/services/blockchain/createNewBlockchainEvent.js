@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import envVariables from '../../envConfig.js';
+import envVariables from '../../config/envConfig.js';
 import axios from 'axios';
 import { getEventById } from './getEventById.js';
 import { getBlockchainToken } from './getToken.js';

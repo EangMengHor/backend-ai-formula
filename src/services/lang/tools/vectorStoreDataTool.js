@@ -2,7 +2,7 @@ import { tool } from "@langchain/core/tools";
 import { queryPinecone } from "../../pineconeStore.js";
 import { vectorStoreToolSchemaDefination } from "./toolSchemaDefination.js";
 import { agenticRag } from "../agenticRAG/index.js";
-import { frameworkAwareness } from "../../../constants.js";
+import { frameworkAwareness } from "../../../config/constants.js";
 import { logCost, calculatePineconeCost } from "../core/costLogger.js";
 
 export default function vectorStoreDataTool(userContextObject) {

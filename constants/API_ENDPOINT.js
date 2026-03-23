@@ -24,9 +24,6 @@ const API_ENDPOINT = {
   CHAT_SESSION_HISTORY: {
     BASE_PATH: "/api/chatSessionHistory",
   },
-  RAPID_API_NEWS: {
-    BASE_PATH: "/api/rapidApiNews",
-  },
 };
 
 export default API_ENDPOINT;

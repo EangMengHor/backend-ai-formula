@@ -1,5 +1,5 @@
 import { tool } from "@langchain/core/tools";
-import { fileDataVector, textAda002 } from "../../../constants.js";
+import { fileDataVector, textAda002 } from "../../../config/constants.js";
 import { queryPinecone } from "../../pineconeStore.js";
 import { fileDataToolSchemaDefination } from "./toolSchemaDefination.js";
 

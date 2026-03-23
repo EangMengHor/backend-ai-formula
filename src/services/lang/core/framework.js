@@ -1,6 +1,6 @@
 import { restClient } from "@polygon.io/client-js";
 import { openaiLLm } from "../llms.js";
-import { lvdiItemsSchema } from "../../../Schema.js";
+import { lvdiItemsSchema } from "../../../config/Schema.js";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { polygonIO } from "../../rest/polygon/api.js";
 

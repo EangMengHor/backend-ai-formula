@@ -1,10 +1,10 @@
 import z from "zod";
 import pLimit from "p-limit";
 import path from "path";
-import { fileDataVector, formFillerVectorStoreKnowledge, purposeAndContentClassPrompt, tax, textAda002, textLarge3, allTaxFillingFormImages } from "../../constants.js";
+import { fileDataVector, formFillerVectorStoreKnowledge, purposeAndContentClassPrompt, tax, textAda002, textLarge3, allTaxFillingFormImages } from "../../config/constants.js";
 import { queryPinecone } from "../pineconeStore.js";
 import { tool } from "@langchain/core/tools";
-import { performOCROnPDF, sanitizeFileName, wrapWithRetry, mergePDFs } from "../../libs/utils.js";
+import { performOCROnPDF, sanitizeFileName, wrapWithRetry, mergePDFs } from "../../utils/utils.js";
 import { createReactAgent } from "@langchain/langgraph/prebuilt";
 import { grokLLm, openaiLLm } from "../lang/llms.js";
 import { GPT4_1, GPT5, GROK_4_1_fast, GROK_4_fast, GROK_4_fast_reason } from "../lang/llmModels.js";
@@ -32,7 +32,7 @@ import { snapshotAndUpload } from "../amendments/aiFiller/amendmentDocAudit.js";
 import { snapshotAllPagesToBase64 } from "./pdfToBase64.js";
 import { quickSearchToolSchemaDefination } from "../lang/tools/toolSchemaDefination.js";
 import { performSearchWithRetry } from "../lang/tools/quickSearchTool.js";
-import { getRedisData, setRedisData } from "../../db/redis.js";
+import { getRedisData, setRedisData } from "../../db/connections/redis.js";
 import { deductCredit } from "../mtr/deductCredit.js";
 
 const limit = pLimit(5);

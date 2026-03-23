@@ -1,4 +1,4 @@
-import { getSupabaseClient } from "../../connectdb.db.js";
+import { getSupabaseClient } from "../../connections/connectdb.db.js";
 import { mpptDecisionTable, mpptJobTable } from "../../tables.js";
 
 export async function getDecisionByUserId(userId, { page = 1, limit = 10 } = {}) {

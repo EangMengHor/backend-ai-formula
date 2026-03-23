@@ -1,6 +1,6 @@
 import { tavily } from "@tavily/core";
 import Bottleneck from "bottleneck";
-import envVariables from "../../../envConfig.js";
+import envVariables from "../../../config/envConfig.js";
 import rateLimit from "../../../services/rateLimit.js";
 
 // 🔒 Global, shared Bottleneck instance for Tavily
