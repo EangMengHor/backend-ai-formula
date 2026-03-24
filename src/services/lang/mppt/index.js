@@ -632,7 +632,7 @@ export class MPPT {
             console.log("[MPPT] Creating new MPPT job", { prompt: this.prompt, userId: this.userId, sessionId: this.sessionId });
 
 
-            while (this.phase <= 20) {
+            while (this.phase <= 12) {
                 // this will provide thinking branches 
                 console.log(`[MPPT] Phase ${this.phase}: Generating initial thinking branches`);
                 const initThinkingWithRetry = wrapWithRetry(this.initialAgent.bind(this), 5, 2000);
@@ -745,6 +745,7 @@ export class MPPT {
                     role: "system",
                     content: "You are the final agent. Your task is to take all the thinking progress made so far and generate the final answer for the user.  At the end, include a clear list of all key decisions that were made during the process."
                 },
+                new SystemMessage(`be aware of context limit : make sure that you dont blindly mass call the tools like internet search , file read or framework search. parallel calling is ok but dont mass call the tools without thinking because it can crash the request because of context limit. carefully call those tools. `),
                 {
                     role: "system",
                     content: quantumToolPrompt
@@ -884,6 +885,7 @@ example
             const defaultMessages = [
                 new SystemMessage(`you are Assistant that will help to break down the questions into multiple thinking branches so sub agents can start thinking deeper into it.`),
                 new SystemMessage(`${this.isInternetSearchEnabled ? "use internet search tool to find any information which can help you provide thinking branch. " : ""} `),
+                new SystemMessage(`be aware of context limit : make sure that you dont blindly mass call the tools like internet search , file read or framework search. parallel calling is ok but dont mass call the tools without thinking because it can crash the request because of context limit. carefully call those tools. `),
                 new SystemMessage(generalHeliosPrompt),
                 new SystemMessage(`to archive and depth and extra personalized branches for thinking, you can check if prompt requires internet check and if needed check the internet to provide hyper focused branches.not just shollow, overview type branches.`),
                 new SystemMessage(`now you need to provide multiple thinking branch of given prompt and chat memory.the output format must be {
@@ -992,6 +994,7 @@ Only return raw JSON. No markdown, no explanation.`),
 
             const defaultMessage = [
                 new SystemMessage(`you are thinking agent and you need think and answer for parent agent, gather context if needed and properly give your answer.make sure to provide a clear and concise response.your answer is not final answer it is just context so make it raw and complete(no markdown or conversational answer.just full of fact with most efficient wording.where needed avoid full large sentences ). your task can be one of 2 things 1. reason deep into right and cognitive fact and decision making 2. research in internet and find the accurate facts.current date is ${currDateInStr()}.`),
+                new SystemMessage(`be aware of context limit : make sure that you dont blindly mass call the tools like internet search , file read or framework search. parallel calling is ok but dont mass call the tools without thinking because it can crash the request because of context limit. carefully call those tools. `),
                 new SystemMessage(generalHeliosPrompt),
                 new SystemMessage(quantumToolPrompt),
                 new SystemMessage(personaMorf),
