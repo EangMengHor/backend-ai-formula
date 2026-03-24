@@ -1,5 +1,5 @@
 import { createReactAgent } from "@langchain/langgraph/prebuilt";
-import { GPT4_1, GPT5_4, GPTo3_mini } from "../llmModels.js"
+import { GPT5_4 } from "../llmModels.js"
 import { openaiLLm } from "../llms.js"
 import { tool } from "@langchain/core/tools";
 import z from "zod";
@@ -13,14 +13,15 @@ import { updateBranchStatus } from "../../../db/services/mppt/updateBranchStatus
 import { updateMpptJobStatus } from "../../../db/services/mppt/updateJobStatus.js";
 import { addDocuments, queryPinecone } from "../../pineconeStore.js";
 import { OpenAIEmbeddings } from "@langchain/openai";
-import { frameworkAwareness, textLarge3 } from "../../../constants.js";
+import { textLarge3 } from "../../../constants.js";
 import envVariables from "../../../envConfig.js";
 import { createNewDecisions } from "../../../db/services/mppt/createNewDecision.js";
 import { createNewBlockchainEvent } from "../../blockchain/createNewBlockchainEvent.js";
 import { getSessionFiles } from "../../../db/services/mppt/getSessionFiles.js";
 import { queryDecision } from "../../quantum/query.js";
 import { quantumScoringStore } from "../../../db/services/mppt/quantumScoringStore.js";
-
+import { wrapWithRetry } from "../../../libs/utils.js";
+import { createMpptErrorLog } from "../../../db/services/mppt/createErrorLog.js";
 
 const generalHeliosPrompt = `CANONICAL MASTER SYSTEM PROMPT — START OF EVERY MPPT THREAD 
 You are MPPT, a multi-path planning thinker for evidence-bounded, contradiction-aware, 
@@ -357,7 +358,7 @@ task, but do not omit:
 evidence labels for material claims 
 contradiction handling 
 fail-closed behavior 
-key unknowns 
+key unknowns    
 high-stakes escalation when triggered 
 PROFESSIONAL AND SAFETY BOUNDARIES Provide analysis, drafting, and decision 
 support. Do not impersonate licensed professionals. For final legal, medical, or financial 
@@ -584,10 +585,18 @@ export class MPPT {
         this.thinkingContext = [];
         this.isFiles = false;
         this.fileNames = [];
+        this.logMetadata = {
+            sessionId: this.sessionId,
+            userId: this.userId,
+            scenarioId: this.scenarioId,
+            phases: [],
+            failedBranches: [],
+            retryEvents: [],
+        };
 
         // tools
         const defaultTools = [arcFrameworkTool, quantumScoringTool(this.sessionId)];
-        this.tools = this.isInternetSearchEnabled ? [...defaultTools, internetSearchTool] : [];
+        this.tools = this.isInternetSearchEnabled ? [...defaultTools, internetSearchTool] : defaultTools;
     }
     async storeNewJobInDb() {
         try {
@@ -604,7 +613,9 @@ export class MPPT {
         }
     }
     async init() {
+        let parsed = null;
         try {
+
             console.log("[mppt] chat memory at start of init: ", this.chatMemory);
             // check if session has uploaded file
             const files = await getSessionFiles(this.sessionId);
@@ -624,7 +635,8 @@ export class MPPT {
             while (this.phase <= 20) {
                 // this will provide thinking branches 
                 console.log(`[MPPT] Phase ${this.phase}: Generating initial thinking branches`);
-                const initThinkingBranch = await this.initialAgent();
+                const initThinkingWithRetry = wrapWithRetry(this.initialAgent.bind(this), 5, 2000);
+                const initThinkingBranch = await initThinkingWithRetry();
 
                 // database store all branches
                 // - if content then store the content
@@ -640,46 +652,94 @@ export class MPPT {
                     console.log(`[MPPT] Phase ${this.phase}: Stored main thinking content`);
                     this.phase += 1;
                 }
-                const branches = await createNewBranches(initThinkingBranch.expandedBranches.map(i => ({
-                    status: "loading",
+                this.logMetadata.phases.push({
                     phase: this.phase,
-                    jobId: this.jobId,
-                    title: i.title,
-                    goal: i.goal,
-                    result: null
-                })));
+                    branchCount: initThinkingBranch?.expandedBranches?.length || 0,
+                    isEnd: initThinkingBranch?.isEnd || false,
+                });
 
-                console.log(`[MPPT] Phase ${this.phase}: Created ${initThinkingBranch.expandedBranches.length} sub - branches`);
-
-                console.log(`[MPPT] Phase ${this.phase}: All sub - branches completed`);
-                this.phase += 1;
-
-                // start parellel thinking
-                const allReasoningData = await Promise.all(branches.map(i => {
-                    return this.thinkingBranchAgent({
+                if (initThinkingBranch && initThinkingBranch?.expandedBranches && initThinkingBranch?.expandedBranches.length > 0) {
+                    const branches = await createNewBranches(initThinkingBranch.expandedBranches.map(i => ({
+                        status: "loading",
+                        phase: this.phase,
+                        jobId: this.jobId,
                         title: i.title,
                         goal: i.goal,
-                        dbId: i.id
-                    })
-                }))
+                        result: null
+                    })));
 
-                this.thinkingContext = [
-                    ...this.thinkingContext,
-                    {
-                        phase: this.phase,
-                        content: initThinkingBranch.content,
-                        branches: allReasoningData
-                    }
-                ]
+                    console.log(`[MPPT] Phase ${this.phase}: Created ${initThinkingBranch.expandedBranches.length} sub - branches`);
+
+                    console.log(`[MPPT] Phase ${this.phase}: All sub - branches completed`);
+                    this.phase += 1;
+
+                    // start parellel thinking
+                    const allReasoningData = await Promise.all(branches.map(i => {
+                        return this.thinkingBranchAgent({
+                            title: i.title,
+                            goal: i.goal,
+                            dbId: i.id
+                        })
+                    }))
+
+                    this.thinkingContext = [
+                        ...this.thinkingContext,
+                        {
+                            phase: this.phase,
+                            content: initThinkingBranch.content,
+                            branches: allReasoningData.filter(Boolean)
+                        }
+                    ]
+                }
 
                 // check if ended
                 if ("isEnd" in initThinkingBranch && initThinkingBranch.isEnd === true) {
                     console.log(`[MPPT] Phase ${this.phase}: isEnd is true, ending thinking process: > `, initThinkingBranch.content);
                     break;
                 }
+
             }
 
             // final answer generation
+            const finalAgentWithRetryFn = wrapWithRetry(this.finalAnswerAgent.bind(this), 3, 1000);
+            parsed = await finalAgentWithRetryFn();
+
+            await updateMpptJobStatus({
+                jobId: this.jobId,
+                status: "completed",
+                answer: parsed.output
+            });
+
+            console.log("[MPPT] All phases completed. Final thinking context:", this.thinkingContext);
+        } catch (error) {
+            console.error("[MPPT][init] Error:", error.message);
+            if (this.jobId) {
+                await updateMpptJobStatus({
+                    jobId: this.jobId,
+                    status: "error",
+                    answer: null
+                })
+            }
+            await createMpptErrorLog({
+                jobId: this.jobId || null,
+                error: error.message,
+                metadata: {
+                    ...this.logMetadata,
+                    failedAt: "init",
+                    prompt: this.prompt,
+                    timestamp: new Date().toISOString(),
+                }
+            });
+        }
+        try {
+            if (parsed && parsed?.decisions && parsed?.decisions.length > 0) await this.decisionLogging(parsed.decisions);
+        } catch (error) {
+            console.error("[MPPT][init] Error during decision logging:", error.message);
+        }
+    }
+
+    async finalAnswerAgent() {
+        try {
             const finalAgentResponse = await this.llm.invoke([
                 {
                     role: "system",
@@ -733,27 +793,11 @@ example
                     content: this.prompt + ": now generate the very detailed , large and consice answer for my prompt, with proper descriptive decisions as per output format. "
                 }
             ])
-
             const parsed = parseDecisionBlock(finalAgentResponse.content);
-
-            await updateMpptJobStatus({
-                jobId: this.jobId,
-                status: "completed",
-                answer: parsed.output
-            });
-
-            await this.decisionLogging(parsed.decisions);
-
-            console.log("[MPPT] All phases completed. Final thinking context:", this.thinkingContext);
+            return parsed;
         } catch (error) {
-            console.error("[MPPT][init] Error:", error.message);
-            if (this.jobId) {
-                await updateMpptJobStatus({
-                    jobId: this.jobId,
-                    status: "error",
-                    answer: null
-                })
-            }
+            console.error("[MPPT][finalAnswerAgent] Error:", error.message);
+            throw new Error(error.message);
         }
     }
 
@@ -925,7 +969,7 @@ Only return raw JSON. No markdown, no explanation.`),
                 console.log("[MPPT][initialAgent] Parsed initial agent response", { branchCount: finalJson.expandedBranches?.length });
             } else {
                 console.warn("[MPPT][initialAgent] No valid answer found.");
-                return null;
+                throw new Error("No valid answer found from initial agent.");
             }
             return finalJson;
         } catch (error) {
@@ -955,7 +999,7 @@ Only return raw JSON. No markdown, no explanation.`),
                 new SystemMessage(`Current Date is: ${currDateInStr()}.`),
             ]
 
-            const invoke = await agent.invoke({
+            const invokeAgentWithRetryFn = wrapWithRetry(async () => await agent.invoke({
                 messages: this.isFiles ? [
                     ...defaultMessage,
                     new SystemMessage(`you have following files to use for this branch thinking process.${this.fileNames.join(", ")}. you can use file vector store tool to get the information from the files. `),
@@ -964,8 +1008,8 @@ Only return raw JSON. No markdown, no explanation.`),
                     ...defaultMessage,
                     new HumanMessage(`${title} : ${goal} `)
                 ]
-            })
-
+            }), 3, 1000);
+            const invoke = await invokeAgentWithRetryFn();
             const ans = invoke.messages
                 .filter(i => i.getType() === "ai")
                 .map(i => i.content)
@@ -993,12 +1037,20 @@ Only return raw JSON. No markdown, no explanation.`),
             } : null;
         }
         catch (error) {
-            await updateBranchStatus({
-                jobId: this.jobId,
-                status: "error"
-            })
             console.error(`[MPPT][thinkingBranchAgent] Error in branch: ${title} `, error.message);
-            throw new Error(error.message)
+            try {
+                await updateBranchStatus({ dbId: dbId, status: "error" });
+            } catch (dbError) {
+                console.error(`[MPPT][thinkingBranchAgent] Failed to update branch status for ${title}:`, dbError.message);
+            }
+            this.logMetadata.failedBranches.push({
+                title,
+                goal,
+                dbId,
+                error: error.message,
+                timestamp: new Date().toISOString(),
+            });
+            return false;
         }
     }
 
