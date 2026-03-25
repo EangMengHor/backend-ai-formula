@@ -7,7 +7,7 @@ export async function getUserJobsDb(userId) {
 
         const { data, error } = await supabase
             .from(mpptJobTable)
-            .select("id,sessionId,status")
+            .select("id,sessionId,status,created_at")
             .eq("userId", userId)
             .order("created_at", { ascending: false });
 
