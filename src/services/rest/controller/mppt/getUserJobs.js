@@ -1,5 +1,6 @@
 import { getUserJobsDb } from "../../../../db/services/mppt/getUserJobs.js";
 import { getUsersMpptFavoritesDb } from "../../../../db/services/mppt/getUserMpptFavorites.js";
+import { getMpptSessionNamesBySessionIds } from "../../../../db/services/mppt/getMpptSessionNamesBySessionIds.js";
 import { apiError } from "../../response/apiError.response.js";
 import { apiResponse } from "../../response/apiResponse.response.js";
 
@@ -19,10 +20,14 @@ export async function getUserJobs(req, res) {
             getUsersMpptFavoritesDb(userId),
         ]);
 
+        const uniqueSessionIds = [...new Set((jobs || []).map((j) => j.sessionId))];
+        const sessionNamesMap = await getMpptSessionNamesBySessionIds(uniqueSessionIds);
+
         const favoriteSessionIds = new Set((favorites || []).map((f) => f.sessionId));
         const jobsWithFavorites = (jobs || []).map((job) => ({
             ...job,
             isFavorited: favoriteSessionIds.has(job.sessionId),
+            sessionName: sessionNamesMap[job.sessionId] || null,
         }));
 
         return res.status(200).json(

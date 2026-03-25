@@ -22,6 +22,8 @@ import { queryDecision } from "../../quantum/query.js";
 import { quantumScoringStore } from "../../../db/services/mppt/quantumScoringStore.js";
 import { wrapWithRetry } from "../../../libs/utils.js";
 import { createMpptErrorLog } from "../../../db/services/mppt/createErrorLog.js";
+import { getSessionNameBySessionId } from "../../../db/services/mppt/getSessionNameBySessionId.js";
+import { createNewSessionName } from "../../../db/services/mppt/createNewSessionName.js";
 
 const generalHeliosPrompt = `CANONICAL MASTER SYSTEM PROMPT — START OF EVERY MPPT THREAD 
 You are MPPT, a multi-path planning thinker for evidence-bounded, contradiction-aware, 
@@ -598,6 +600,7 @@ export class MPPT {
         const defaultTools = [arcFrameworkTool, quantumScoringTool(this.sessionId)];
         this.tools = this.isInternetSearchEnabled ? [...defaultTools, internetSearchTool] : defaultTools;
     }
+
     async storeNewJobInDb() {
         try {
             const mpptId = await createNewMPPTJob({
@@ -612,10 +615,13 @@ export class MPPT {
             throw new Error("Error storing new MPPT job in DB: " + error.message);
         }
     }
+
     async init() {
         let parsed = null;
         try {
-
+            // generate session name
+            const sessionName = await this.sessionNamingAgent();
+            console.log(`[MPPT][init] Session name for session ${this.sessionId}: ${sessionName}`);
             console.log("[mppt] chat memory at start of init: ", this.chatMemory);
             // check if session has uploaded file
             const files = await getSessionFiles(this.sessionId);
@@ -735,6 +741,31 @@ export class MPPT {
             if (parsed && parsed?.decisions && parsed?.decisions.length > 0) await this.decisionLogging(parsed.decisions);
         } catch (error) {
             console.error("[MPPT][init] Error during decision logging:", error.message);
+        }
+    }
+
+    async sessionNamingAgent() {
+        try {
+            const existingName = await getSessionNameBySessionId(this.sessionId);
+            if (existingName) {
+                console.log(`[MPPT][sessionNamingAgent] Existing session name found for session ${this.sessionId}: ${existingName}`);
+                return existingName;
+            }
+            const llmName = await this.llm.invoke([
+                new SystemMessage(`you are naming agent which takes user's prompt and generate small 3-4 word name for that prompt, the name should be very concise and catchy and should reflect the essence of the prompt. always generate name in format like this : <name> and nothing else, dont include any other text except the name in that format. if you are not sure about the name then generate something which is related to the prompt and catchy.`),
+                new HumanMessage(this.prompt + " : generate a concise and catchy name for this prompt in less than 4 words, always respond in format <name> chat name </name>"),
+            ])
+
+            const parsedNameMatch = llmName.content.match(/<name>(.*?)<\/name>/);
+            const parsedName = parsedNameMatch ? parsedNameMatch[1].trim() : `Chat - ${this.sessionId.slice(0, 5)}`;
+
+            console.log(`[MPPT][sessionNamingAgent] Generated session name for session ${this.sessionId}: ${parsedName}`);
+            await createNewSessionName(this.sessionId, parsedName);
+            return parsedName;
+
+        } catch (error) {
+            console.error("[MPPT][sessionNamingAgent] Error:", error.message);
+            throw new Error(error.message);
         }
     }
 
