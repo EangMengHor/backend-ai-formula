@@ -1,4 +1,6 @@
 import { getUserJobsDb } from "../../db/services/mppt/getUserJobs.js";
+import { getUsersMpptFavoritesDb } from "../../db/services/mppt/getUserMpptFavorites.js";
+import { getMpptSessionNamesBySessionIds } from "../../db/services/mppt/getMpptSessionNamesBySessionIds.js";
 import { apiError } from "../../services/rest/response/apiError.response.js";
 import { apiResponse } from "../../services/rest/response/apiResponse.response.js";
 
@@ -13,14 +15,28 @@ export async function getUserJobs(req, res) {
             );
         }
 
-        const jobs = await getUserJobsDb(userId);
+        const [jobs, favorites] = await Promise.all([
+            getUserJobsDb(userId),
+            getUsersMpptFavoritesDb(userId),
+        ]);
+
+        const uniqueSessionIds = [...new Set((jobs || []).map((j) => j.sessionId))];
+        const sessionNamesMap = await getMpptSessionNamesBySessionIds(uniqueSessionIds);
+
+        const favoriteSessionIds = new Set((favorites || []).map((f) => f.sessionId));
+        const jobsWithFavorites = (jobs || []).map((job) => ({
+            ...job,
+            isFavorited: favoriteSessionIds.has(job.sessionId),
+            sessionName: sessionNamesMap[job.sessionId] || null,
+        }));
+
         return res.status(200).json(
-            new apiResponse(200, jobs || [], "User MPPT jobs retrieved successfully")
-        )
+            new apiResponse(200, jobsWithFavorites, "User MPPT jobs retrieved successfully")
+        );
     } catch (error) {
         console.error("[MPPT][getUserJobs] Error:", error.message);
         return res.status(500).json(
             new apiError(500, "Failed to get user MPPT jobs", error.message)
-        )
+        );
     }
 }

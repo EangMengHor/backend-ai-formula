@@ -1,5 +1,6 @@
 import { getMpptJob } from "../../db/services/mppt/getMppptJob.js";
 import { getQuantumRankings } from "../../db/services/mppt/getQuantumRankings.js";
+import { getSessionNameBySessionId } from "../../db/services/mppt/getSessionNameBySessionId.js";
 import { apiError } from "../../services/rest/response/apiError.response.js";
 import { apiResponse } from "../../services/rest/response/apiResponse.response.js";
 
@@ -19,8 +20,13 @@ export async function pollMpptJob(req, res) {
         const data = await getMpptJob(jobId);
         const sessionId = data?.sessionId || null;
         let quantumRankings = [];
+        let sessionName = null;
         if (sessionId) {
-            console.log(`[MPPT][pollMpptJob] Fetching quantum rankings for sessionId ${sessionId}`); quantumRankings = await getQuantumRankings(sessionId);
+            console.log(`[MPPT][pollMpptJob] Fetching quantum rankings for sessionId ${sessionId}`);
+            [quantumRankings, sessionName] = await Promise.all([
+                getQuantumRankings(sessionId),
+                getSessionNameBySessionId(sessionId).catch(() => null),
+            ]);
             console.log(`[MPPT][pollMpptJob] Fetched quantum rankings for sessionId ${sessionId}`, quantumRankings);
         }
 
@@ -57,7 +63,8 @@ export async function pollMpptJob(req, res) {
         const responseData = {
             ...data,
             branches: formattedBranches,
-            quantumRankings
+            quantumRankings,
+            sessionName,
         };
 
         return res.status(200).json(
